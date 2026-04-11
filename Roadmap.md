@@ -4,6 +4,14 @@
 
 ## Released
 
+### v0.8.2 — 2026-04-11
+- **Y-axis label rotation fix** — labels now render rotated 90° instead of horizontally
+- **Dollar sign in labels** — `MathTextParser` no longer strips lone `$` (currency symbol); requires paired `$…$` for math mode
+- **Heatmap / area series fix** — `SvgSeriesRenderer` now passes the correct `PlotArea` to area-based renderers (was always zero)
+- **Indicator chaining fix** — `BollingerBands` followed by `Sma` now resolves original price data correctly
+- **`BarCenterFormatter`** — tick formatter for category labels centred under each bar
+- **`DrawRichText` rotation** — rotated math-text Y-axis labels via `transform="rotate(…)"` in SVG
+
 ### v0.8.1 — 2026-04-11
 - **PropCycler** — cycles Color, LineStyle, MarkerStyle, and LineWidth simultaneously; LCM-based wrap-around; `ThemeBuilder.WithPropCycler()` and `FigureBuilder.WithPropCycler()`
 - **Date Axis** — `AutoDateLocator` + `AutoDateFormatter`; `DateTime[]` overloads on `AxesBuilder` and `FigureBuilder`; interval range: years → seconds
