@@ -1,158 +1,111 @@
 # Notebooks
 
-`MatPlotLibNet.Notebooks` renders `Figure` objects as **inline SVG** directly inside [Polyglot Notebooks](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.dotnet-interactive-vscode) (VS Code) and **Jupyter** notebooks with a .NET kernel.
+> **⚠ Deprecation notice:** Microsoft has [announced](https://github.com/dotnet/interactive/issues/4163) that **Polyglot Notebooks** (VS Code extension) reached end-of-life on **March 27, 2026**, and the **.NET Interactive** repository will be archived in **April 2026**. No further bug fixes or security patches will be issued.
+>
+> `MatPlotLibNet.Notebooks` depends on `Microsoft.DotNet.Interactive` and targets this infrastructure. The package continues to work for existing setups but will not receive feature updates. See [Alternatives](#alternatives) below.
 
 ---
 
-## Installation
+## What it does
 
-In the first cell of your notebook:
+`MatPlotLibNet.Notebooks` registers `Figure` as an inline SVG display type inside Polyglot Notebooks (VS Code) and Jupyter notebooks with a .NET kernel. Returning a `Figure` from a cell, or calling `.Display()`, renders it in-place.
+
+---
+
+## Installation (existing setups)
 
 ```csharp
 #r "nuget: MatPlotLibNet.Notebooks"
 ```
 
-That's it. The package auto-registers a kernel extension via the Polyglot Notebooks extension discovery mechanism (`interactive-extensions/dotnet`) — no manual setup required.
+Auto-discovered by the Polyglot Notebooks runtime — no manual setup required.
 
 ---
 
-## Rendering a Chart
-
-### Return a Figure from a cell
-
-The simplest approach — the last expression in a cell is displayed automatically:
+## Usage
 
 ```csharp
 using MatPlotLibNet;
-using MatPlotLibNet.Styling;
 
 double[] x = [1, 2, 3, 4, 5];
 double[] y = [2, 4, 3, 5, 1];
 
+// Return a Figure — displayed inline automatically
 Plt.Create()
-    .WithTitle("My First Notebook Chart")
-    .Plot(x, y, s => { s.Color = Color.Blue; s.Label = "Data"; })
-    .WithLegend()
-    .Build()   // returns a Figure — displayed inline
-```
-
-### Display() explicitly
-
-Use `.Display()` anywhere in a cell — useful when you want to show multiple charts from one cell:
-
-```csharp
-Plt.Create().Plot(x, y1).WithTitle("Series A").Build().Display();
-Plt.Create().Plot(x, y2).WithTitle("Series B").Build().Display();
-```
-
-### Save alongside displaying
-
-You can both display inline and save to a file in the same cell:
-
-```csharp
-var fig = Plt.Create()
-    .WithTitle("Chart")
-    .Plot(x, y)
-    .Build();
-
-fig.Display();          // inline in notebook
-fig.Save("chart.svg");  // also write to disk
-```
-
----
-
-## Combining Chart Types
-
-All 60 series types work identically in notebooks:
-
-```csharp
-// Statistical
-Plt.Create().Hist(data, bins: 20).WithTitle("Distribution").Build()
-```
-
-```csharp
-// Financial
-double[] open = [...], high = [...], low = [...], close = [...];
-
-Plt.Create()
-    .AddSubPlot(1, 1, 1, ax => ax
-        .Candlestick(open, high, low, close)
-        .Sma(20)
-        .WithLegend())
-    .Build()
-```
-
-```csharp
-// Subplots side by side
-Plt.Create()
-    .WithSize(1200, 500)
-    .AddSubPlot(1, 2, 1, ax => ax.WithTitle("Line").Plot(x, y))
-    .AddSubPlot(1, 2, 2, ax => ax.WithTitle("Scatter").Scatter(x, y))
-    .Build()
-```
-
----
-
-## Styling in Notebooks
-
-```csharp
-// Dark theme — works well on dark notebook backgrounds
-Plt.Create()
-    .WithTheme(Theme.Dark)
+    .WithTitle("My Chart")
     .Plot(x, y)
     .Build()
 ```
 
 ```csharp
-// Math text labels
-Plt.Create()
-    .WithTitle("$\sigma^{2}$ vs $\mu$")
-    .Plot(x, y)
-    .Build()
+// Explicit display — useful for multiple charts in one cell
+Plt.Create().Plot(x, y1).WithTitle("A").Build().Display();
+Plt.Create().Plot(x, y2).WithTitle("B").Build().Display();
 ```
-
----
-
-## Tight Layout
-
-Long Y-axis labels can get clipped without constrained layout. Use `.TightLayout()` for subplots with verbose axis labels:
 
 ```csharp
-Plt.Create()
-    .TightLayout()
-    .AddSubPlot(1, 2, 1, ax => { ax.SetYLabel("Amplitude (mV)"); ax.Plot(x, y1); })
-    .AddSubPlot(1, 2, 2, ax => { ax.SetYLabel("Phase ($\degree$)"); ax.Plot(x, y2); })
-    .Build()
+// Display inline and save to disk
+var fig = Plt.Create().Plot(x, y).Build();
+fig.Display();
+fig.Save("chart.svg");
 ```
 
 ---
 
-## How It Works
+## How it works
 
-The package registers a custom `Formatter` for `MatPlotLibNet.Models.Figure` with MIME type `text/html`:
+The package places its DLL in `interactive-extensions/dotnet` so Polyglot Notebooks auto-discovers it as a kernel extension. On load it registers a `Formatter<Figure>` with MIME type `text/html`:
 
 ```
 Figure → figure.ToSvg() → <div style="overflow:auto;max-width:100%;">{svg}</div>
 ```
 
-The SVG is inline in the DOM — it scales to the cell width, is CSS-styleable, and prints as a vector graphic. The `Microsoft.DotNet.Interactive` dependency is marked `PrivateAssets="all"` so it does not flow into your project as a transitive dependency.
+The SVG is inline in the DOM — CSS-styleable, accessible, and print-quality.
 
 ---
 
-## Package Details
+## Alternatives
+
+Since Polyglot Notebooks is EOL, the recommended paths forward are:
+
+### 1. VS Code Jupyter extension + standard .NET kernel
+Microsoft's guidance is to migrate to the [VS Code Jupyter extension](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter) with an alternative Jupyter kernel for .NET. In a Jupyter cell you can render SVG directly via `IPython.display` equivalents or write SVG to a file and display it.
+
+```csharp
+// Save SVG and reference it from a Markdown cell
+Plt.Create().Plot(x, y).Save("chart.svg");
+// In a Markdown cell: ![chart](chart.svg)
+```
+
+### 2. MatPlotLibNet.Interactive (no notebook needed)
+For exploratory work without a notebook, `MatPlotLibNet.Interactive` opens a live browser popup with a single method call — no server infrastructure required:
+
+```csharp
+dotnet add package MatPlotLibNet.Interactive
+```
+
+```csharp
+using MatPlotLibNet.Interactive;
+
+var handle = await Plt.Create().Plot(x, y).Build().ShowAsync();
+// Edit and push updates live
+await handle.UpdateAsync();
+```
+
+### 3. Export to SVG / PNG and open in browser
+For scripts and console apps, save to a file and open it:
+
+```csharp
+Plt.Create().Plot(x, y).Save("chart.svg");
+// open chart.svg in any browser — scales to any size, no rasterization
+```
+
+---
+
+## Package details
 
 | | |
 |---|---|
 | **Target framework** | net8.0 |
 | **Key dependency** | `Microsoft.DotNet.Interactive` (private, not transitive) |
-| **Auto-discovery** | DLL placed in `interactive-extensions/dotnet` — picked up automatically |
-| **Output** | Inline SVG wrapped in a scrollable `<div>` |
-
----
-
-## Tips
-
-- **Cell size** — charts default to 800×500. Use `.WithSize(width, height)` to match your notebook's column width.
-- **Multiple outputs** — use `.Display()` per chart; only the last expression auto-displays.
-- **PNG export** — add `MatPlotLibNet.Skia` if you also want to save PNG files from the same notebook.
-- **Kernel restart** — after restarting the kernel, re-run the `#r "nuget: ..."` cell to re-register the formatter.
+| **Status** | Maintenance only — no new features planned given upstream EOL |
