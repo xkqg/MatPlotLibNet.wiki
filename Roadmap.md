@@ -4,6 +4,22 @@
 
 ## Released
 
+### v0.8.9 — 2026-04-11
+
+#### Added
+
+**Phase F — Geo / Map Projections**
+- `IMapProjection` interface — `Project(lon, lat) → (Nx, Ny)` in [0,1]²; `Bounds` property
+- `EquirectangularProjection` (plate carrée) + `MercatorProjection` (Web Mercator, clamped to ±85.05°); `MapProjections` static factory
+- `GeoJsonDocument` / `GeoJsonFeatureCollection` / `GeoJsonFeature` / `GeoJsonGeometry` records; `GeoJsonGeometryType` enum; `GeoJsonReader.FromJson()` / `FromFile()`; `GeoJsonWriter.ToJson()`
+- `MapSeries` — renders GeoJSON Polygon, MultiPolygon, LineString, MultiLineString, GeometryCollection using projection + `IRenderContext.DrawPolygon`
+- `ChoroplethSeries : MapSeries` — per-feature fill color from `Values[i]` → colormap (default Viridis); `VMin`/`VMax`/`Normalizer` support
+- `ISeriesVisitor` — two new default (no-op) interface methods `Visit(MapSeries)` / `Visit(ChoroplethSeries)` for ISP safety
+- `FigureBuilder.Map()` / `FigureBuilder.Choropleth()` + `Axes.Map()` / `Axes.Choropleth()` builder entry points
+- `SeriesDto.GeoJson?` + `SeriesDto.Projection?`; `SeriesRegistry` entries `"map"` + `"choropleth"`; full JSON round-trip
+
+#### Tests: 2,940 → 3,001 (+61)
+
 ### v0.8.8 — 2026-04-11
 
 #### Added
@@ -149,12 +165,7 @@
 
 ## Planned
 
-### Phase F — Geo / Map Projections _(next)_
-- Basic map projections (equirectangular, Mercator)
-- GeoJSON overlay support
-- Choropleth series
-
-### Phase G — True 3-D
+### Phase G — True 3-D _(next)_
 - Perspective camera with configurable elevation / azimuth
 - Per-face lighting model
 - Interactive rotation (SVG + browser)
