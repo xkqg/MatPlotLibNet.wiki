@@ -133,3 +133,37 @@ ax.WithSpines(s => s with
     Bottom = s.Bottom with { Position = SpinePosition.Data(0) }
 });
 ```
+
+---
+
+## Grid Lines
+
+Grid lines are **on by default** with all built-in themes. Major Y grid lines are visible in the chart images above.
+
+```csharp
+// Default — major grid on both axes, dashed, theme color
+ax.Plot(x, y);  // grid is already there
+
+// Customize
+ax.WithGrid(g => g with
+{
+    MajorX        = true,
+    MajorY        = true,
+    MinorX        = false,
+    MinorY        = false,
+    MajorColor    = Color.FromHex("#444444"),
+    MajorLineStyle = LineStyle.Dashed,
+    MajorLineWidth = 0.5
+});
+
+// Add minor grid lines (pair with minor ticks)
+ax.WithMinorTicks()
+  .WithGrid(g => g with { MinorX = true, MinorY = true,
+                           MinorColor = Color.FromHex("#333333"),
+                           MinorLineWidth = 0.3 });
+
+// Turn off entirely
+ax.WithNoGrid();
+```
+
+Grid styling is inherited from the active `Theme` — changing `Theme.GridColor` or `Theme.GridLineStyle` via `Theme.CreateFrom()` applies globally to all axes in the figure.
