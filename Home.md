@@ -2,7 +2,7 @@
 
 > **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 60+ series types, fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
 
-**Current version: 0.8.9** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: LGPL-3.0](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 0.9.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: LGPL-3.0](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
 ---
 
@@ -94,4 +94,4 @@ Plt.Create()
 | **Date axes** | Auto tick selection from years down to seconds |
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
-| **Tests** | 3,000+ xUnit v3 tests |
+| **Tests** | 3,042 xUnit v3 tests |

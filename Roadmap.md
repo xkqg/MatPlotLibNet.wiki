@@ -4,6 +4,24 @@
 
 ## Released
 
+### v0.9.0 — 2026-04-11
+
+#### Added
+
+**Phase G — True 3-D**
+- **Camera system**: `Axes.Elevation` (default 30°), `Axes.Azimuth` (default −60°), `Axes.CameraDistance` (null = orthographic, ≥ 2.0 = perspective); `AxesBuilder.WithCamera()` / `FigureBuilder.WithCamera()`
+- **Perspective projection**: `Projection3D` gains optional `distance` parameter; scale = `d / (d − viewDepth)` applied post-rotation; `Normalize()` method returns [−1,1] data coords for JS
+- **Unified projection bug fix**: all 5 3D renderers now use `Context.Projection3D` (threaded from `ThreeDAxesRenderer`) instead of independent hardcoded `Projection3D(30, -60, ...)`; fixes user-set elevation/azimuth being ignored
+- **Lighting model**: `ILightSource` interface; `DirectionalLight` sealed record (Lambertian: ambient + diffuse·max(0, N̂·L̂)); `LightingHelper` static utility (`ComputeFaceNormal`, `ModulateColor`); `Axes.LightSource` property; `AxesBuilder.WithLighting()` / `FigureBuilder.WithLighting()`
+- **Per-face shading**: `SurfaceSeriesRenderer` modulates quad color via face normal + `ILightSource`; `Bar3DSeriesRenderer` uses `LightingHelper` for top/front/side face lighting (falls back to legacy alpha shading when no light source)
+- **Interactive 3D rotation**: `Figure.Enable3DRotation`; `IRenderContext.SetNextElementData` default no-op; `SvgRenderContext.Begin3DSceneGroup` emits `<g class="mpl-3d-scene" data-elevation/azimuth/distance>`; `data-v3d` attributes on all 3D polygons/circles; `Svg3DRotationScript` embedded JS — mouse drag (azimuth + elevation), keyboard arrows, Home reset, re-sorts by depth; `FigureBuilder.With3DRotation()`
+- **Serialization fixes**: `SurfaceSeries`, `WireframeSeries`, `Scatter3DSeries` `ToSeriesDto()` now round-trips all properties; `AxesDto` gains `Elevation`, `Azimuth`, `CameraDistance`, `LightSourceType`; `FigureDto` gains `Enable3DRotation`; `SeriesRegistry` factories updated
+- **`SeriesRenderContext`** gains `Projection3D?`, `ILightSource?`, `bool Emit3DData` init-only properties
+
+#### Tests: 3,001 → 3,042 (+41)
+
+---
+
 ### v0.8.9 — 2026-04-11
 
 #### Added
@@ -165,10 +183,7 @@
 
 ## Planned
 
-### Phase G — True 3-D _(next)_
-- Perspective camera with configurable elevation / azimuth
-- Per-face lighting model
-- Interactive rotation (SVG + browser)
+_(No phases currently planned — all roadmap items through Phase G are complete.)_
 
 ---
 
