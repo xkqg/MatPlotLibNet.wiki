@@ -440,3 +440,94 @@ fig.Save("output.svg", new SaveOptions
     Title               = "Annual Revenue",
     Author              = "Finance Team"
 });
+
+---
+
+## Annotations (v0.8.7)
+
+### Reference Line Labels
+
+Labels on `AxHLine` / `AxVLine` are now rendered automatically.
+
+```csharp
+var line = ax.AxHLine(50.0);
+line.Label = "Mean";
+line.Color = Colors.Red;
+// Horizontal: label appears right-aligned at the right edge, above the line.
+// Vertical:   label appears near the top of the line.
+```
+
+### Connection Styles
+
+Control how the arrow connects the annotation text to its target.
+
+```csharp
+var ann = ax.Annotate("Peak", 42.0, 150.0);
+ann.ArrowTargetX = 45.0;
+ann.ArrowTargetY = 90.0;
+ann.ConnectionStyle = ConnectionStyle.Arc3;   // or Straight / Angle / Angle3
+ann.ConnectionRad   = 0.4;                    // curvature for Arc3/Angle3
+ann.ArrowStyle      = ArrowStyle.FancyArrow;
+ann.ArrowHeadSize   = 10;
+```
+
+| `ConnectionStyle` | Shape |
+|---|---|
+| `Straight` | Direct line (default) |
+| `Arc3` | Bezier arc, offset by `ConnectionRad × distance` |
+| `Angle` | Horizontal then vertical (elbow) |
+| `Angle3` | Smoothed elbow with bezier rounding |
+
+### Arrow Head Styles
+
+```csharp
+ann.ArrowStyle = ArrowStyle.Wedge;      // wider filled arrowhead
+ann.ArrowStyle = ArrowStyle.CurveB;     // open curved head at target
+ann.ArrowStyle = ArrowStyle.BracketAB;  // perpendicular brackets at both ends
+ann.ArrowStyle = ArrowStyle.None;       // no arrowhead (line only)
+```
+
+### Callout Boxes
+
+Wrap annotation text in a styled box.
+
+```csharp
+var ann = ax.Annotate("Note", 1.5, 1.5);
+ann.BoxStyle        = BoxStyle.Round;
+ann.BoxPadding      = 6;
+ann.BoxCornerRadius = 8;
+ann.BoxFaceColor    = Colors.White;
+ann.BoxEdgeColor    = Colors.Gray;
+ann.BoxLineWidth    = 1.5;
+```
+
+| `BoxStyle` | Shape |
+|---|---|
+| `None` | No box (default) |
+| `Square` | Plain rectangle |
+| `Round` | Rounded corners (bezier arcs) |
+| `RoundTooth` | Rounded rect with zigzag bottom edge |
+| `Sawtooth` | Sawtooth edges on all sides |
+
+### Fluent API — Annotation with Arrow
+
+```csharp
+// Single call sets text, position, and arrow target:
+Plt.Create()
+   .Plot(x, y)
+   .Annotate("High", 42.0, 150.0, arrowX: 45.0, arrowY: 90.0, ann =>
+   {
+       ann.ConnectionStyle = ConnectionStyle.Angle;
+       ann.ArrowStyle = ArrowStyle.FancyArrow;
+   })
+   .ToSvg();
+```
+
+### Span Region Border and Label
+
+```csharp
+var span = ax.AxHSpan(1.0, 2.0);
+span.Label     = "Support zone";
+span.LineStyle = LineStyle.Dashed;
+span.LineWidth = 1.5;
+span.EdgeColor = Colors.DarkGray;

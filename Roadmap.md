@@ -4,6 +4,22 @@
 
 ## Released
 
+### v0.8.7 — 2026-04-11
+
+#### Added
+
+**Phase D — Annotation System**
+- `ConnectionStyle` enum (`Straight`, `Arc3`, `Angle`, `Angle3`) + `Annotation.ConnectionStyle` / `ConnectionRad` / `ArrowHeadSize` properties; `ConnectionPathBuilder` utility
+- Extended `ArrowStyle` enum: `Wedge`, `CurveA/B/AB`, `BracketA/B/AB`; `ArrowHeadBuilder` utility (polygon + path heads)
+- `BoxStyle` enum (`None`, `Square`, `Round`, `RoundTooth`, `Sawtooth`) + `Annotation.BoxStyle`, `BoxPadding`, `BoxCornerRadius`, `BoxFaceColor`, `BoxEdgeColor`, `BoxLineWidth`; `CalloutBoxRenderer` utility
+- `ReferenceLine.Label` rendered: horizontal → right-aligned at right edge; vertical → left-aligned near top
+- `SpanRegion` border lines: `LineStyle`, `LineWidth`, `EdgeColor?` properties; 4 border lines drawn when `LineStyle != None`
+- `SpanRegion.Label?` property — horizontal spans draw top-left, vertical spans draw top-center
+- Builder: `FigureBuilder` + `AxesBuilder` `Annotate(text, x, y, arrowX, arrowY, configure?)` overload; `FigureBuilder` now exposes `Annotate`, `AxHLine`, `AxVLine`, `AxHSpan`, `AxVSpan`
+- Serialization: `AnnotationDto` + `SpanRegionDto` extended; full round-trip for all new properties
+
+#### Tests: 2,814 → 2,880 (+66)
+
 ### v0.8.6 — 2026-04-11
 
 #### Added
@@ -117,13 +133,7 @@
 
 ## Planned
 
-### Phase D — Annotation System _(next)_
-- Arrow annotations with head styles
-- Callout boxes
-- `axvline`, `axhline`, `axvspan`, `axhspan`
-- Text annotations with connection patches
-
-### Phase E — Accessibility
+### Phase E — Accessibility _(next)_
 - `alt` text on SVG exports
 - ARIA labels for interactive SVG elements
 - High-contrast built-in palette
