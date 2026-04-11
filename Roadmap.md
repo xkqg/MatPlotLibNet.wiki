@@ -5,6 +5,8 @@
 ## Released
 
 ### v0.8.3 — 2026-04-11
+
+#### Added
 - **Stacked base classes** — DRY/SOLID/Liskov refactoring across all layers:
   - `CandleIndicator<T>` — OHLCV cache + shared computations for 7 HLC indicators
   - `PriceIndicator<T>` — shared `Prices` + PriceSource for 6 price indicators
@@ -13,30 +15,42 @@
   - `DatasetSeries` — shared distribution base (Stripplot, Swarmplot, Pointplot, Box, Violin)
   - `SeriesRenderer` enriched with `ApplyAlpha()` + `ApplyDownsampling()`
 - **`UseBarSlotX()`** — panel indicators auto-align to bar centres
-- **Panel indicator alignment fix** — RSI/Stochastic/MACD offset handled through the base class pipe
+
+#### Fixed
+- **Panel indicator alignment** — RSI/Stochastic/MACD offset handled through the base class pipe
 
 ### v0.8.2 — 2026-04-11
-- **Y-axis label rotation fix** — labels now render rotated 90° instead of horizontally
+
+#### Fixed
+- **Y-axis label rotation** — labels now render rotated 90° instead of horizontally
 - **Dollar sign in labels** — `MathTextParser` no longer strips lone `$` (currency symbol); requires paired `$…$` for math mode
-- **Heatmap / area series fix** — `SvgSeriesRenderer` now passes the correct `PlotArea` to area-based renderers (was always zero)
-- **Indicator chaining fix** — `BollingerBands` followed by `Sma` now resolves original price data correctly
+- **Heatmap / area series blank** — `SvgSeriesRenderer` now passes the correct `PlotArea` to area-based renderers
+- **Indicator chaining crash** — `BollingerBands` followed by `Sma` now resolves original price data correctly
+
+#### Added
 - **`BarCenterFormatter`** — tick formatter for category labels centred under each bar
 - **`DrawRichText` rotation** — rotated math-text Y-axis labels via `transform="rotate(…)"` in SVG
 
 ### v0.8.1 — 2026-04-11
-- **PropCycler** — cycles Color, LineStyle, MarkerStyle, and LineWidth simultaneously; LCM-based wrap-around; `ThemeBuilder.WithPropCycler()` and `FigureBuilder.WithPropCycler()`
-- **Date Axis** — `AutoDateLocator` + `AutoDateFormatter`; `DateTime[]` overloads on `AxesBuilder` and `FigureBuilder`; interval range: years → seconds
-- **Math Text Parser** — LaTeX-like inline math in all text elements; `$\alpha$`, `x^{2}`, `H_{2}O`; SVG `<tspan>` super/subscript; Unicode fallback for non-SVG backends
-- **Constrained Layout Engine** — measures text extents, auto-computes exact margins; `TightLayout()` / `ConstrainedLayout()` on `FigureBuilder`
-- **GIF Animation Export** — `AnimationBuilder.SaveGif()` / `ToGif()`; GIF89a, LZW, NETSCAPE2.0 loop; no FFmpeg dependency; 252-color quantization
+
+#### Added
+- **PropCycler** — cycles Color, LineStyle, MarkerStyle, and LineWidth simultaneously; LCM-based wrap-around
+- **Date Axis** — `AutoDateLocator` + `AutoDateFormatter`; `DateTime[]` overloads; interval range: years → seconds
+- **Math Text Parser** — LaTeX-like inline math: `$\alpha$`, `x^{2}`, `H_{2}O`; SVG `<tspan>` super/subscript
+- **Constrained Layout Engine** — measures text extents, auto-computes exact margins
+- **GIF Animation Export** — `AnimationBuilder.SaveGif()` / `ToGif()`; GIF89a, LZW, NETSCAPE2.0 loop; no FFmpeg
 
 ### v0.8.0 — 2026-03-xx
+
+#### Added
 - 17 new series (43 → **60 total**)
 - `FftHelper`, `DelaunayHelper`, `HierarchicalClusteringHelper`
 - `PairPlotBuilder`, `FacetGridBuilder`, `ClustermapBuilder` templates
 - 2,268 tests
 
 ### v0.7.0
+
+#### Added
 - `rcParams` / style sheets (`plt.style.use(…)`)
 - `ContourfSeries`, image interpolation, blend modes
 - `KdeSeries`, `RegressionSeries` + LeastSquares
@@ -45,6 +59,8 @@
 - Interactive SVG — legend toggle, highlight, rich tooltips, selection
 
 ### v0.6.x – v0.4.x
+
+#### Added
 - OO refactor: `IHasDataRange`, `ISeriesSerializable`, `SeriesRegistry`
 - Layout engine v1: GridSpec, shared axes, inset axes, spines
 - SignalR live charts (Blazor, Angular, React, Vue)

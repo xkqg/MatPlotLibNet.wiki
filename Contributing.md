@@ -75,7 +75,7 @@ dotnet run
 |---|---|
 | **Records** | Prefer `record` / `record struct` for immutable data types |
 | **No `Base` suffix** | Abstract classes get descriptive names, not `XyzBase` |
-| **DRY generics** | Use generic base classes with constrained type parameters rather than duplicating logic |
+| **DRY generics** | Use stacked base classes — each layer enriches for specific behaviour: `Indicator` → `CandleIndicator<T>` / `PriceIndicator<T>`, `ChartSeries` → `OhlcSeries` / `DatasetSeries`, `SeriesRenderer` → shared helpers |
 | **Fluent API** | Public builders chain with `return this` — keep the API intuitive and discoverable |
 | **No statics for shared behavior** | Prefer generic base + overrides over static utility methods |
 | **Minimal error handling** | Only validate at system boundaries (user input, external APIs) |
@@ -85,11 +85,21 @@ dotnet run
 
 ## Adding a New Series
 
-1. Add the record to `Src/MatPlotLibNet/Series/` following the existing pattern.
-2. Add a renderer in `Src/MatPlotLibNet/Rendering/Series/`.
-3. Add a builder method to `AxesBuilder`.
-4. Add tests in `Tst/MatPlotLibNet/Series/`.
-5. Register the series in `SeriesRegistry` for JSON round-trip support.
+1. Pick the right base class: `ChartSeries` (generic), `XYSeries` (X/Y data), `OhlcSeries` (financial OHLC), `DatasetSeries` (multi-dataset distribution).
+2. Add the class to `Src/MatPlotLibNet/Models/Series/` in the appropriate family folder.
+3. Add a renderer in `Src/MatPlotLibNet/Rendering/SeriesRenderers/` — use `ApplyAlpha()` for alpha conversions, `ApplyDownsampling()` for XY data.
+4. Add a builder method to `AxesBuilder`.
+5. Add tests in `Tst/MatPlotLibNet/`.
+6. Register the series in `SeriesRegistry` for JSON round-trip support.
+
+## Adding a New Indicator
+
+1. Pick the right base class: `CandleIndicator<T>` (needs OHLCV), `PriceIndicator<T>` (needs single price array), or `Indicator<T>` (other).
+2. Add the class to `Src/MatPlotLibNet/Indicators/`.
+3. Implement `Compute()` — use base helpers: `ComputeTrueRange()`, `ComputeTypicalPrice()`, `ComputeDonchianMid()`.
+4. Implement `Apply()` — use base helpers: `PlotSignal()` for single lines, `PlotBands()` for band indicators, `MakeX()` for custom X coordinates.
+5. Add a builder method to `AxesBuilder` — use `IsBarSlotContext()` for bar-chart offset.
+6. Add tests in `Tst/MatPlotLibNet/Indicators/`.
 
 ---
 
