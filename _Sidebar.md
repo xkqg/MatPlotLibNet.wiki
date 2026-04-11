@@ -2,8 +2,8 @@
 
 - [[Home]]
 - [[Getting Started]]
-- [[Chart Types]]
 - [[Styling]]
+- [[Chart Types]]
 - [[Advanced]]
 - [[Package Map]]
 - [[Notebooks]]
