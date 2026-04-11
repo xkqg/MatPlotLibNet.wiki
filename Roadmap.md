@@ -4,20 +4,46 @@
 
 ## Released
 
-### v0.8.3 — 2026-04-11
+### v0.8.5 — 2026-04-11
 
 #### Added
-- **Stacked base classes** — DRY/SOLID/Liskov refactoring across all layers:
-  - `CandleIndicator<T>` — OHLCV cache + shared computations for 7 HLC indicators
-  - `PriceIndicator<T>` — shared `Prices` + PriceSource for 6 price indicators
-  - `Indicator` enriched with `MakeX()`, `PlotSignal()`, `PlotBands()` — all indicators flow through the pipe
-  - `OhlcSeries` — shared financial series base (Candlestick, OhlcBar)
-  - `DatasetSeries` — shared distribution base (Stripplot, Swarmplot, Pointplot, Box, Violin)
-  - `SeriesRenderer` enriched with `ApplyAlpha()` + `ApplyDownsampling()`
-- **`UseBarSlotX()`** — panel indicators auto-align to bar centres
+
+**Gap Phase 2 — Chrome Configuration**
+- `TextStyle` record — nullable partial font override with `ApplyTo(Font)` merge; used throughout the chrome system
+- **Legend enrichment** — `NCols`, `FontSize`, `Title`, `TitleFontSize`, `FrameOn`, `FrameAlpha`, `FancyBox`, `Shadow`, `EdgeColor`, `FaceColor`, `MarkerScale`, `LabelSpacing`, `ColumnSpacing`; 6 new `LegendPosition` values; `WithLegend(Func<>)` overload; multi-column layout + shadow/fancy rendering
+- **Title/Label styling** — `TitleLocation` enum (Left/Center/Right), `Axes.TitleLoc`, `Axes.TitleStyle`, `Axis.LabelStyle`; builder overloads with `Func<TextStyle,TextStyle>?`
+- **Tick configuration** — `TickDirection` enum (In/Out/InOut), 7 new `TickConfig` properties: `Direction`, `Length`, `Width`, `Color?`, `LabelSize?`, `LabelColor?`, `Pad`; `DrawTickMark` helper
+- **Grid enrichment** — `GridWhich` enum (Major/Minor/Both), `GridAxis` enum (X/Y/Both); `WithGrid(Func<>)` overload; minor grid lines at 5× density
+- **ColorBar enrichment** — `ColorBarOrientation` enum (Vertical/Horizontal), `Shrink`, `DrawEdges`, `Aspect`; full horizontal layout support
+- **Spine enrichment** — `SpineConfig.Color?` + `SpineConfig.LineStyle`; per-spine color and dash pattern
+
+#### Tests: 2,662 → 2,730 (+68)
+
+### v0.8.4 — 2026-04-11
+
+#### Added
+
+**Roadmap Phase B — Colormap Engine**
+- `LinearColorMap` (public) — replaces internal `LerpColorMap`; `FromPositions` factory for arbitrary gradient stop positions
+- `ListedColorMap` — discrete floor-index lookup; fixes all 10 qualitative maps (Tab10, Tab20, Set1–3, Pastel1–2, Dark2, Accent, Paired)
+- Extreme values on `IColorMap` — default interface methods `GetUnderColor()` / `GetOverColor()` / `GetBadColor()`; `ReversedColorMap` swaps under/over
+- 4 new normalizers: `SymLogNormalizer`, `PowerNormNormalizer`, `CenteredNormNormalizer`, `NoNormNormalizer`
+- 13 new colormaps (65 total, 130 with reversed): `gray`, `spring`, `summer`, `autumn`, `winter`, `cool`, `afmhot`, `prgn`, `rdgy`, `rainbow`, `ocean`, `terrain`, `cmrmap`
+- `ColorBarExtend` enum + `ColorBar.Extend` — under/over extension rectangles in color bar renderer
+- `SurfaceSeries` implements `INormalizable`
+- `ScatterSeries.C` — per-point scalar array for colormap lookup
+
+**Gap Phase 1 — Core Series Properties**
+- 30 new properties across 8 series: `LineSeries`, `ScatterSeries`, `BarSeries`, `HistogramSeries`, `PieSeries`, `BoxSeries`, `ViolinSeries`, `ErrorBarSeries`
+- 4 new enums: `DrawStyle`, `BarAlignment`, `HistType`, `ViolinSide`
+
+**SOLID/DRY Refactoring — Stacked Base Classes**
+- `Indicator` + `CandleIndicator<T>` + `PriceIndicator<T>` — all 14 plotable indicators flow through the pipe
+- `OhlcSeries`, `DatasetSeries`, `SeriesRenderer` with `ApplyAlpha()` + `ApplyDownsampling()`
+- `UseBarSlotX()` — panel bar-slot context
 
 #### Fixed
-- **Panel indicator alignment** — RSI/Stochastic/MACD offset handled through the base class pipe
+- Panel indicator alignment — RSI/Stochastic/MACD offset handled through the base class pipe
 
 ### v0.8.2 — 2026-04-11
 
@@ -71,13 +97,7 @@
 
 ## Planned
 
-### Phase B — Colormaps _(next)_
-- Full perceptually-uniform colormap engine
-- Custom color stops (arbitrary gradient definitions)
-- Discrete / boundary-normalised colormaps
-- `ColorMapRegistry` extension points for user-defined maps
-
-### Phase C — Layout Engine v2
+### Phase C — Layout Engine v2 _(next)_
 - Subplot grids with row/column spanning
 - Inset axes improvements
 - Twin axes (`twinx()`, `twiny()`)

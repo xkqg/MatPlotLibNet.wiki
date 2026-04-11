@@ -62,16 +62,17 @@ var theme = Theme.CreateFrom(Theme.Dark)
 
 ## Color Maps
 
-52 built-in colormaps across four families:
+65 built-in colormaps (130 including reversed `_r` variants) across five families:
 
 ![Colormap comparison](images/colormap_comparison.png)
 
 | Family | Examples |
 |---|---|
-| Sequential | `viridis`, `plasma`, `inferno`, `magma`, `cividis`, `blues`, `greens` |
-| Diverging | `rdbu`, `rdylgn`, `bwr`, `seismic`, `coolwarm` |
-| Qualitative | `tab10`, `tab20`, `set1`, `set2`, `set3`, `paired` |
-| Cyclic | `hsv`, `twilight` |
+| Sequential | `viridis`, `plasma`, `inferno`, `magma`, `cividis`, `blues`, `greens`, `gray`, `hot`, `spring`, `summer`, `autumn`, `winter`, `cool`, `afmhot` |
+| Diverging | `rdbu`, `rdylgn`, `bwr`, `seismic`, `coolwarm`, `prgn`, `rdgy` |
+| Qualitative | `tab10`, `tab20`, `set1`, `set2`, `set3`, `paired`, `dark2`, `accent` |
+| Cyclic | `hsv`, `twilight`, `twilight_shifted` |
+| Misc | `rainbow`, `ocean`, `terrain`, `cmrmap`, `jet`, `turbo` |
 
 ```csharp
 using MatPlotLibNet.Styling.ColorMaps;
@@ -81,20 +82,67 @@ Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
         .Heatmap(data)
         .WithColorMap("plasma")
-        .WithColorBar(cb => cb with { Label = "Intensity" }))
+        .WithColorBar(cb => cb with { Label = "Intensity", Extend = ColorBarExtend.Both }))
     .Save("heatmap.svg");
 
 // Registry lookup — case-insensitive, append _r for reversed variant
 var map      = ColorMapRegistry.Get("rdylgn");
 var reversed = ColorMapRegistry.Get("viridis_r");
+
+// Custom gradient with positioned stops
+var custom = LinearColorMap.FromPositions("my_map",
+[
+    (0.0, Color.FromHex("#000080")),
+    (0.3, Color.FromHex("#FFFFFF")),
+    (1.0, Color.FromHex("#800000")),
+]);
+
+// Discrete categorical colormap (no interpolation)
+var discrete = new ListedColorMap("my_cat", [Color.Blue, Color.Red, Color.Green]);
+```
+
+### Colormappable Series
+
+All series that support `IColorMap` (via `IColormappable`): `HeatmapSeries`, `ImageSeries`, `Histogram2DSeries`, `ContourSeries`, `ContourfSeries`, `SurfaceSeries`, `ScatterSeries`, `PcolormeshSeries`, `HexbinSeries`, `SpectrogramSeries`, `TripcolorSeries`, `TricontourSeries`, `HierarchicalSeries`.
+
+`ScatterSeries` supports per-point colormap coloring via the `C` scalar array:
+
+```csharp
+ax.Scatter(x, y, s =>
+{
+    s.C        = values;          // scalar per point
+    s.ColorMap = ColorMaps.Viridis;
+    s.VMin     = 0;
+    s.VMax     = 100;
+    s.Normalizer = new PowerNormNormalizer(gamma: 0.5);
+});
 ```
 
 ### Normalizers
 
 ```csharp
+LinearNormalizer.Instance               // (v - min) / (max - min) — default
 new LogNormalizer()                     // log scale mapping
 new TwoSlopeNormalizer(center: 0.0)    // diverging, center at value
 new BoundaryNormalizer(double[] bounds) // discrete boundaries
+new SymLogNormalizer(linthresh: 1.0)   // symmetric log — linear near zero, log beyond
+new PowerNormNormalizer(gamma: 0.5)    // power-law: gamma < 1 expands low values
+new CenteredNormNormalizer(vcenter: 0) // maps chosen center to 0.5
+NoNormNormalizer.Instance              // pass-through — data already in [0, 1]
+```
+
+### Extreme Values (Under / Over / Bad)
+
+```csharp
+var cm = new LinearColorMap("custom", stops)
+{
+    UnderColor = Color.FromHex("#222222"),  // values below VMin
+    OverColor  = Color.FromHex("#FFFFFF"),  // values above VMax
+    BadColor   = Color.FromHex("#FF00FF"),  // NaN / masked values
+};
+
+// ColorBar extension slots show under/over colors
+.WithColorBar(cb => cb with { Extend = ColorBarExtend.Both })
 ```
 
 ---
@@ -140,32 +188,109 @@ ax.WithSpines(s => s with
 
 ## Grid Lines
 
-Grid lines are **on by default** with all built-in themes, matching matplotlib's default: solid `#B0B0B0` lines at width 0.8. The theme's `DefaultGrid` propagates automatically to every axes even when `Axes.Grid.Visible` is not explicitly set.
+Grid lines are **on by default** with all built-in themes, matching matplotlib's default: solid `#B0B0B0` lines at width 0.8.
 
 ```csharp
-// Default — major grid on both axes, solid, theme color (#B0B0B0)
-ax.Plot(x, y);  // grid is already there
+// Default — major grid on both axes
+ax.Plot(x, y);
 
-// Customize
+// Customize color and style
 ax.WithGrid(g => g with
 {
-    MajorX        = true,
-    MajorY        = true,
-    MinorX        = false,
-    MinorY        = false,
-    MajorColor    = Color.FromHex("#444444"),
-    MajorLineStyle = LineStyle.Dashed,
-    MajorLineWidth = 0.5
+    Color     = Color.FromHex("#444444"),
+    LineStyle = LineStyle.Dashed,
+    LineWidth = 0.5
 });
 
-// Add minor grid lines (pair with minor ticks)
-ax.WithMinorTicks()
-  .WithGrid(g => g with { MinorX = true, MinorY = true,
-                           MinorColor = Color.FromHex("#333333"),
-                           MinorLineWidth = 0.3 });
+// Only X-axis grid lines
+ax.WithGrid(g => g with { Axis = GridAxis.X });
+
+// Add minor grid lines
+ax.WithGrid(g => g with { Which = GridWhich.Both });
 
 // Turn off entirely
-ax.WithNoGrid();
+ax.ShowGrid(false);
 ```
 
-Grid styling is inherited from the active `Theme` — changing `Theme.GridColor` or `Theme.GridLineStyle` via `Theme.CreateFrom()` applies globally to all axes in the figure.
+`GridWhich` controls tick level: `Major` (default), `Minor`, `Both`. `GridAxis` controls which axis: `X`, `Y`, `Both` (default).
+
+---
+
+## Chrome Configuration (v0.8.5)
+
+### TextStyle
+
+`TextStyle` is a nullable partial font override. Apply it to a theme `Font` via `ApplyTo(Font)`:
+
+```csharp
+var style = new TextStyle { FontSize = 18, FontWeight = FontWeight.Bold, Color = Colors.Navy };
+var font = style.ApplyTo(Theme.DefaultFont);
+```
+
+### Title and Axis Label Styling
+
+```csharp
+ax.WithTitle("Revenue 2026", ts => ts with { FontSize = 22, Color = Colors.DarkBlue })
+  .SetXLabel("Quarter", ts => ts with { FontSize = 14 })
+  .SetYLabel("USD (M)", ts => ts with { FontSize = 14, FontSlant = FontSlant.Italic });
+
+// Title alignment
+ax.TitleLoc = TitleLocation.Left;   // Left / Center (default) / Right
+```
+
+### Legend Configuration
+
+```csharp
+ax.WithLegend(l => l with
+{
+    NCols       = 2,
+    Title       = "Series",
+    FontSize    = 11,
+    FrameOn     = true,
+    FrameAlpha  = 0.9,
+    FancyBox    = true,
+    Shadow      = true,
+    EdgeColor   = Colors.Gray,
+    MarkerScale = 1.2,
+    Position    = LegendPosition.LowerRight
+});
+```
+
+### Tick Customization
+
+```csharp
+ax.XAxis.MajorTicks = ax.XAxis.MajorTicks with
+{
+    Direction  = TickDirection.In,   // In / Out (default) / InOut
+    Length     = 8,
+    Width      = 1.2,
+    Color      = Colors.DarkGray,
+    LabelSize  = 11,
+    LabelColor = Colors.DimGray,
+    Pad        = 5
+};
+```
+
+### Spine Styling
+
+```csharp
+ax.WithSpines(s => s with
+{
+    Top   = s.Top   with { Visible = false },
+    Right = s.Right with { Visible = false },
+    Left  = s.Left  with { Color = Colors.Navy, LineStyle = LineStyle.Solid },
+    Bottom = s.Bottom with { LineWidth = 1.5 }
+});
+```
+
+### ColorBar Orientation and Shrink
+
+```csharp
+ax.WithColorBar(cb => cb with
+{
+    Orientation = ColorBarOrientation.Horizontal,
+    Shrink      = 0.8,
+    DrawEdges   = true,
+    Label       = "Intensity"
+});
+```
