@@ -66,6 +66,8 @@ Plt.Create().Count(categories).Save("count.svg");
 
 ## Financial
 
+![Financial dashboard](https://raw.githubusercontent.com/xkqg/MatPlotLibNet/main/Samples/MatPlotLibNet.Samples.Console/financial_dashboard.svg)
+
 ### Candlestick
 ```csharp
 Plt.Create()
@@ -86,6 +88,8 @@ Plt.Create()
 ---
 
 ## Grid / Field
+
+![Heatmap with colormap](https://raw.githubusercontent.com/xkqg/MatPlotLibNet/main/Samples/MatPlotLibNet.Samples.Console/heatmap_colormap.svg)
 
 ### Heatmap
 ```csharp
@@ -184,6 +188,8 @@ Plt.Create().Streamplot(x, y, u, v).Save("stream.svg");
 ---
 
 ## Specialty
+
+![Sparkline dashboard](https://raw.githubusercontent.com/xkqg/MatPlotLibNet/main/Samples/MatPlotLibNet.Samples.Console/sparkline_dashboard.svg)
 
 ```csharp
 Plt.Create().Radar(categories, values).Save("radar.svg");

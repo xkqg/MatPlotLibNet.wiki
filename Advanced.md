@@ -4,6 +4,8 @@
 
 ## Date Axes
 
+![Date axis with auto ticks](https://raw.githubusercontent.com/xkqg/MatPlotLibNet/main/Samples/MatPlotLibNet.Samples.Console/tick_locators.svg)
+
 Plot time-series data with automatic tick placement. The `DateTime[]` overload auto-sets the X axis to `AxisScale.Date`.
 
 ```csharp
@@ -89,6 +91,8 @@ The engine measures Y-tick label widths, axis label sizes, and subplot title hei
 ---
 
 ## Layouts
+
+![GridSpec layout](https://raw.githubusercontent.com/xkqg/MatPlotLibNet/main/Samples/MatPlotLibNet.Samples.Console/gridspec_layout.svg)
 
 ### GridSpec — Unequal Subplot Sizes
 

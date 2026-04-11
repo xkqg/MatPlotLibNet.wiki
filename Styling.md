@@ -62,6 +62,8 @@ var theme = Theme.CreateFrom(Theme.Dark)
 
 52 built-in colormaps across four families:
 
+![Colormap comparison](https://raw.githubusercontent.com/xkqg/MatPlotLibNet/main/Samples/MatPlotLibNet.Samples.Console/colormap_comparison.svg)
+
 | Family | Examples |
 |---|---|
 | Sequential | `viridis`, `plasma`, `inferno`, `magma`, `cividis`, `blues`, `greens` |

@@ -54,6 +54,8 @@ Every `LineSeries`, `ScatterSeries`, `AreaSeries`, and `BubbleSeries` renderer u
 
 ## Technical Indicators (100K data points)
 
+![Phase F indicators](https://raw.githubusercontent.com/xkqg/MatPlotLibNet/main/Samples/MatPlotLibNet.Samples.Console/phase_f_indicators.svg)
+
 At 100K points (a full trading day at 1-second bars), every indicator completes in **under 3.3 ms**. Multiple indicators run in parallel on separate cores.
 
 | Indicator | v0.5.1 | v0.6.0 | Note |
