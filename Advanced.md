@@ -4,7 +4,7 @@
 
 ## Date Axes
 
-![Date axis with auto ticks](images/tick_locators.png)
+![Date axis with auto ticks](images/date_axis.png)
 
 Plot time-series data with automatic tick placement. The `DateTime[]` overload auto-sets the X axis to `AxisScale.Date`.
 
@@ -41,6 +41,8 @@ ax.SetXTickLocator(new AutoDateLocator())
 ---
 
 ## Math Text Labels
+
+![Math text labels with Greek letters and super/subscript](images/math_text.png)
 
 Use mini-LaTeX syntax in any title, axis label, annotation, or legend entry. Wrap math in `$...$`.
 

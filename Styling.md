@@ -27,6 +27,8 @@ Plt.Create().WithTheme(theme).Plot(x, y).Save("custom.svg");
 
 ## PropCycler
 
+![PropCycler — four series cycling color and line style](images/prop_cycler.png)
+
 Cycle Color, LineStyle, MarkerStyle, and LineWidth simultaneously across series. Properties cycle at their own lengths; the series index wraps modulo the LCM. When `PropCycler` is null the original `Theme.CycleColors[]` path is used (fully backward compatible).
 
 ```csharp
