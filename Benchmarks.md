@@ -1,0 +1,147 @@
+# Benchmarks
+
+Measured on **AMD Ryzen 9 3950X (16C/32T)**, .NET 10.0.5, X64 RyuJIT AVX2, BenchmarkDotNet v0.14.0, Release mode. Data from v0.6.0.
+
+---
+
+## Architecture — Why Server-Side SVG?
+
+MatPlotLibNet renders charts **server-side as SVG** and delivers them to clients. No JavaScript chart library on the client — the browser just swaps `innerHTML`.
+
+| Benefit | Detail |
+|---|---|
+| **Zero client-side cost** | Browser swaps innerHTML — no canvas redraws, no layout recalculation |
+| **Inline SVG** | Part of the DOM — styleable via CSS, accessible to screen readers, prints as vector |
+| **Consistent** | Every client sees the exact same chart, no browser rendering differences |
+| **Bandwidth-efficient** | Typical chart SVG is 5–15 KB; SignalR pushes only changed charts |
+| **Scales with hardware** | Parallel subplot rendering uses all available cores |
+
+---
+
+## Coordinate Transform (DataTransform)
+
+The hot path: data space → pixel space. v0.6.0 replaced a two-pass TensorPrimitives approach with a **single-pass AVX SIMD interleave** — `Vector256.Multiply` + `Add` (FMA when available) → `Avx.UnpackLow/High` → `Avx.Permute2x128` → direct store via `MemoryMarshal.Cast`. Scalar fallback on non-x86.
+
+| Size | v0.5.1 | v0.6.0 | Speedup | Alloc reduction |
+|---|---:|---:|---:|---:|
+| 1K pts | 9 µs | 764 ns | **11.8×** | 2× |
+| 10K pts | 124 µs | 53 µs | **2.3×** | 2× |
+| 100K pts | 1,298 µs / 3,047 KB | 208 µs / 1,563 KB | **6.2×** | 2× |
+
+Every `LineSeries`, `ScatterSeries`, `AreaSeries`, and `BubbleSeries` renderer uses this path — all indicator output benefits automatically.
+
+---
+
+## SVG Rendering
+
+| Chart | Time | Allocated |
+|---|---:|---:|
+| Simple line (100 pts) | 94 µs | 136 KB |
+| Line + scatter + bar | 109 µs | 133 KB |
+| 3×3 subplot grid | 754 µs | 933 KB |
+| Treemap (6 nodes) | 60 µs | 109 KB |
+| Sunburst (4 nodes, depth 2) | 65 µs | 118 KB |
+| Sankey (4 nodes, 4 links) | 63 µs | 118 KB |
+| Polar line (50 pts) | 33 µs | 56 KB |
+| 3D surface (10×10) | 69 µs | 124 KB |
+| Line + legend (3 series) | 140 µs | 214 KB |
+| Large line (10K pts) | 3,105 µs | 3,714 KB |
+| Large line (100K pts, LTTB→2K) | 1,332 µs | 2,429 KB |
+
+> LTTB downsampling makes 100K-point charts faster than full-resolution 10K charts.
+
+---
+
+## Technical Indicators (100K data points)
+
+At 100K points (a full trading day at 1-second bars), every indicator completes in **under 3.3 ms**. Multiple indicators run in parallel on separate cores.
+
+| Indicator | v0.5.1 | v0.6.0 | Note |
+|---|---:|---:|---|
+| SMA(20) | 196 µs | 195 µs | Sliding sum |
+| EMA(20) | 496 µs | 491 µs | Sequential |
+| RSI(14) | 851 µs | 892 µs | |
+| VWAP | 212 µs | 238 µs | |
+| EquityCurve | 349 µs | 226 µs | CumulativeSum + Linspace |
+| BollingerBands(20) | 2,016 µs | 2,231 µs | SIMD inner loop |
+| MACD(12,26,9) | 1,574 µs | 1,495 µs | |
+| ADX(14) | 2,609 µs | 2,434 µs | |
+| **Stochastic(14,3)** | **7,669 µs** | **3,308 µs** | **2.3× — O(n*p) → O(n) monotone deque** |
+
+### New indicators (v0.6.0) at 100K
+
+| Indicator | Time | Allocated |
+|---|---:|---:|
+| OBV | 645 µs | 781 KB |
+| ParabolicSAR | 1,211 µs | 879 KB |
+| CCI(20) | 2,159 µs | 2,344 KB |
+| WilliamsR(14) | 2,972 µs | 3,125 KB |
+
+---
+
+## Vec SIMD Operations
+
+`Vec` is a `readonly record struct` wrapping `double[]` with SIMD-accelerated operators via `TensorPrimitives`.
+
+### Element-wise (allocates result array)
+
+| Operation | 1K | 10K | 100K |
+|---|---:|---:|---:|
+| a + b | 452 ns | 3.8 µs | 120 µs |
+| a × scalar | 386 ns | 2.9 µs | 120 µs |
+| (a+b)×1.5−b | 1.3 µs | 11 µs | 447 µs |
+| Std | 803 ns | 8.4 µs | 172 µs |
+
+### Reductions (zero allocation)
+
+| Operation | 1K | 10K | 100K |
+|---|---:|---:|---:|
+| Sum | 164 ns | 1.8 µs | 18 µs |
+| Mean | 166 ns | 1.8 µs | 18 µs |
+| Min | 434 ns | 4.5 µs | 44 µs |
+| Max | 335 ns | 3.4 µs | 34 µs |
+
+Reductions are **zero-alloc** and ~6× faster than element-wise ops at 100K.
+
+---
+
+## JSON Serialization
+
+Round-trip under 50 µs → **>20,000 chart specs/sec** on a single core.
+
+| Method | Time | Allocated |
+|---|---:|---:|
+| ToJson | 26 µs | 8 KB |
+| FromJson | 21 µs | 12 KB |
+| Round-trip | 41 µs | 20 KB |
+
+---
+
+## PNG / PDF Export (SkiaSharp)
+
+Dominated by SkiaSharp rasterization. Suited for batch export, not real-time streaming.
+
+| Method | Time | Allocated |
+|---|---:|---:|
+| PNG (simple) | 27 ms | 88 KB |
+| PNG (complex) | 22 ms | 81 KB |
+| PDF (simple) | 47 ms | 3,925 KB |
+| PDF (complex) | 47 ms | 3,922 KB |
+
+---
+
+## Running the Benchmarks Yourself
+
+```bash
+cd Benchmarks/MatPlotLibNet.Benchmarks
+
+dotnet run -c Release -- --filter "*SvgRendering*"
+dotnet run -c Release -- --filter "*DataTransform*"
+dotnet run -c Release -- --filter "*Indicator*"
+dotnet run -c Release -- --filter "*VectorMath*"
+dotnet run -c Release -- --filter "*Serialization*"
+dotnet run -c Release -- --filter "*SkiaExport*"
+dotnet run -c Release -- --filter "*"    # all suites
+```
+
+Run one suite at a time — concurrent benchmark runs inflate timings due to CPU contention.
