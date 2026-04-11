@@ -61,6 +61,8 @@ Plt.Create()
    .Save("chart.svg");
 ```
 
+![MatPlotLibNet dashboard](images/dashboard.png)
+
 ---
 
 ## Wiki Pages

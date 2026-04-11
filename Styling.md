@@ -62,7 +62,7 @@ var theme = Theme.CreateFrom(Theme.Dark)
 
 52 built-in colormaps across four families:
 
-![Colormap comparison](https://raw.githubusercontent.com/xkqg/MatPlotLibNet/main/Samples/MatPlotLibNet.Samples.Console/colormap_comparison.svg)
+![Colormap comparison](images/colormap_comparison.png)
 
 | Family | Examples |
 |---|---|

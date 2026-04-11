@@ -6,6 +6,8 @@ MatPlotLibNet includes **60 series types** across 9 categories.
 
 ## Basic
 
+![Bar and line charts](images/bar_labels.png)
+
 ### Line — `Plot()`
 ```csharp
 Plt.Create().Plot(x, y).Save("line.svg");
@@ -66,7 +68,7 @@ Plt.Create().Count(categories).Save("count.svg");
 
 ## Financial
 
-![Financial dashboard](https://raw.githubusercontent.com/xkqg/MatPlotLibNet/main/Samples/MatPlotLibNet.Samples.Console/financial_dashboard.svg)
+![Financial dashboard](images/financial_dashboard.png)
 
 ### Candlestick
 ```csharp
@@ -89,7 +91,7 @@ Plt.Create()
 
 ## Grid / Field
 
-![Heatmap with colormap](https://raw.githubusercontent.com/xkqg/MatPlotLibNet/main/Samples/MatPlotLibNet.Samples.Console/heatmap_colormap.svg)
+![Heatmap with colormap](images/heatmap_colormap.png)
 
 ### Heatmap
 ```csharp
@@ -189,7 +191,7 @@ Plt.Create().Streamplot(x, y, u, v).Save("stream.svg");
 
 ## Specialty
 
-![Sparkline dashboard](https://raw.githubusercontent.com/xkqg/MatPlotLibNet/main/Samples/MatPlotLibNet.Samples.Console/sparkline_dashboard.svg)
+![Sparkline dashboard](images/sparkline_dashboard.png)
 
 ```csharp
 Plt.Create().Radar(categories, values).Save("radar.svg");
