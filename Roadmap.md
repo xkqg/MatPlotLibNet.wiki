@@ -4,6 +4,22 @@
 
 ## Released
 
+### v0.8.8 — 2026-04-11
+
+#### Added
+
+**Phase E — Accessibility**
+- All SVG exports carry `role="img"` on root `<svg>`, `<title id="chart-title">` (alt text → figure title fallback), optional `<desc id="chart-desc">`, `aria-labelledby`, `aria-describedby`
+- `Figure.AltText?` + `Figure.Description?`; `FigureBuilder.WithAltText()` + `WithDescription()`; serialization round-trip (`FigureDto`)
+- `SvgXmlHelper` — DRY XML escaping shared by `SvgRenderContext` and `SvgTransform`
+- ARIA groups: `BeginAccessibleGroup(cssClass, ariaLabel)` on `SvgRenderContext`; legend group (`aria-label="Chart legend"`), colorbar group (`aria-label="Color bar"`), labeled series always wrapped
+- **Keyboard navigation** in all 5 JS scripts: legend toggle (Enter/Space, `role="button"`, `aria-pressed`); highlight (focus/blur, `tabindex`); zoom/pan (`+`/`-`/arrows/Home, `tabindex`, `aria-roledescription`); selection (Escape cancel); tooltip (`role="tooltip"`, `aria-live="polite"`, focus/blur)
+- `QualitativeColorMaps.OkabeIto` — 8-color palette safe for all 3 forms of color vision deficiency; registered as `"okabe_ito"` / `"okabe_ito_r"`
+- `Theme.ColorBlindSafe` — Okabe-Ito cycle, white background, `"colorblind-safe"` name
+- `Theme.HighContrast` — bold 13pt font, 1.5px dark grid, WCAG AAA target, `"high-contrast"` name
+
+#### Tests: 2,880 → 2,940 (+60)
+
 ### v0.8.7 — 2026-04-11
 
 #### Added
@@ -133,13 +149,7 @@
 
 ## Planned
 
-### Phase E — Accessibility _(next)_
-- `alt` text on SVG exports
-- ARIA labels for interactive SVG elements
-- High-contrast built-in palette
-- Color-blind safe default cycle
-
-### Phase F — Geo / Map Projections
+### Phase F — Geo / Map Projections _(next)_
 - Basic map projections (equirectangular, Mercator)
 - GeoJSON overlay support
 - Choropleth series

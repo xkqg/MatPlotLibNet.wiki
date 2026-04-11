@@ -12,6 +12,34 @@ Plt.Create().WithTheme(Theme.Dark).Plot(x, y).Save("dark.svg");
 Plt.Create().WithTheme(Theme.Solarized).Plot(x, y).Save("solarized.svg");
 ```
 
+### Theme.ColorBlindSafe
+
+Okabe-Ito 8-color palette — safe for all three common forms of color vision deficiency (deuteranopia, protanopia, tritanopia). White background, black text.
+
+```csharp
+Plt.Create()
+    .WithTheme(Theme.ColorBlindSafe)
+    .Plot(x, y, s => s.Label = "Revenue")
+    .Save("accessible.svg");
+```
+
+The same colors are also available as a colormap (`"okabe_ito"` / `"okabe_ito_r"`):
+
+```csharp
+var map = ColorMaps.Get("okabe_ito");
+```
+
+### Theme.HighContrast
+
+WCAG AAA target (white/black = 21:1 contrast ratio). Bold 13pt font, thick 1.5px dark grid, 8-color high-chroma cycle.
+
+```csharp
+Plt.Create()
+    .WithTheme(Theme.HighContrast)
+    .Plot(x, y)
+    .Save("high-contrast.svg");
+```
+
 ### Custom Theme
 
 ```csharp
