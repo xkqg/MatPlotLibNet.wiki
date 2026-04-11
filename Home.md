@@ -14,7 +14,7 @@ MatPlotLibNet is built for **.NET developers** who need charting that fits natur
 |---|---|
 | **Blazor / ASP.NET Core developer** | Drop-in `<MplChart>` and `<MplLiveChart>` components; SignalR push; REST endpoint — all wired with standard DI |
 | **MAUI developer** | Native `MplChartView` control via Microsoft.Maui.Graphics — no WebView |
-| **Data scientist / analyst** | Inline SVG in Polyglot Notebooks or Jupyter; 60 series types covering statistical, financial, and scientific charts |
+| **Data scientist / analyst** | Inline SVG in Polyglot Notebooks or Jupyter; 62 series types covering statistical, financial, scientific, and geographic charts |
 | **Financial / trading app developer** | Candlestick, OHLC, 13 technical indicators (SMA, EMA, RSI, MACD, Bollinger, Stochastic, …), backtesting panels |
 | **Full-stack .NET + JS developer** | TypeScript clients for Angular, React, and Vue — same SignalR hub, same chart definitions |
 | **Backend / headless pipeline** | Render SVG, PNG, PDF, or animated GIF server-side with zero UI dependencies |
@@ -39,7 +39,7 @@ Commercial libraries with per-developer or per-app licensing. MatPlotLibNet is *
 | Rendering | Server-side SVG — zero client cost |
 | Output | SVG, PNG, PDF, JSON, animated GIF |
 | Real-time | SignalR push to Blazor, Angular, React, Vue |
-| Series types | 60 — including 3D, polar, financial, hierarchical |
+| Series types | 62 — including 3D, polar, financial, hierarchical, geo/maps |
 | Math text | LaTeX-like inline math in any label or title |
 | Performance | AVX SIMD coordinate transform, parallel subplot rendering |
 | License | LGPL-3.0 — commercial-friendly |
@@ -86,7 +86,7 @@ Plt.Create()
 
 | | |
 |---|---|
-| **Series types** | 60 — line, scatter, bar, financial, statistical, 3D, polar, hierarchical, vector |
+| **Series types** | 62 — line, scatter, bar, financial, statistical, 3D, polar, hierarchical, geo/maps, vector |
 | **Output formats** | SVG (built-in), PNG, PDF, JSON, animated GIF |
 | **Platforms** | .NET 10 / .NET 8, Blazor, MAUI, ASP.NET Core, Angular, React, Vue, Jupyter |
 | **Real-time** | SignalR push to any connected client |
