@@ -76,6 +76,7 @@ Plt.Create()
 | [[Styling]] | Themes, colors, colormaps, rcParams, PropCycler |
 | [[Advanced]] | Layouts, date axes, math text, animations, real-time charts |
 | [[Benchmarks]] | SVG rendering, SIMD transforms, indicators, JSON, PNG/PDF |
+| [[GeoProjections]] | Map projections, GeoJSON reader/writer, MapSeries, ChoroplethSeries |
 | [[Roadmap]] | Version history and planned phases B–G |
 | [[Contributing]] | How to build, test, and contribute |
 
