@@ -1,0 +1,160 @@
+# Package Map
+
+All packages target **.NET 10** unless noted. The two core packages (`MatPlotLibNet` and `MatPlotLibNet.Skia`) also support **.NET 8**.
+
+---
+
+## MatPlotLibNet _(core)_
+
+```bash
+dotnet add package MatPlotLibNet
+```
+
+The foundation. Everything else depends on this.
+
+- Models: `Figure`, `Axes`, all 60 series records
+- Fluent builder API: `Plt.Create()`, `FigureBuilder`, `AxesBuilder`
+- Built-in SVG renderer (zero native dependencies)
+- JSON serialization / deserialization (round-trip)
+- Coordinate transforms, tick locators, tick formatters
+- Themes, colormaps, rcParams, PropCycler
+- Math text parser (`$\alpha$`, superscripts, subscripts)
+- Constrained layout engine / tight layout
+- Animation frame model (`AnimationBuilder`)
+- Date axis: `AutoDateLocator`, `AutoDateFormatter`
+
+---
+
+## MatPlotLibNet.Skia
+
+```bash
+dotnet add package MatPlotLibNet.Skia
+```
+
+Adds raster and vector export via **SkiaSharp**.
+
+- `PngTransform` — renders `Figure` to PNG bytes
+- `PdfTransform` — renders `Figure` to PDF bytes
+- `GifEncoder` — encodes `AnimationBuilder` frames to animated GIF (LZW, NETSCAPE2.0 loop)
+- Register at startup:
+
+```csharp
+FigureExtensions.RegisterTransform(".png", new PngTransform());
+FigureExtensions.RegisterTransform(".pdf", new PdfTransform());
+```
+
+---
+
+## MatPlotLibNet.Blazor
+
+```bash
+dotnet add package MatPlotLibNet.Blazor
+```
+
+Razor component library for Blazor Server and Blazor WebAssembly.
+
+- `<MplChart Figure="fig" />` — static chart component
+- `<MplLiveChart ChartId="id" HubUrl="/charts-hub" />` — live SignalR-driven component
+- Auto-updates when the publisher pushes a new figure
+
+---
+
+## MatPlotLibNet.AspNetCore
+
+```bash
+dotnet add package MatPlotLibNet.AspNetCore
+```
+
+Server-side infrastructure for serving and pushing charts.
+
+- `IChartPublisher` — push SVG/JSON to connected clients
+- `IChartRenderer` — render figures on-demand
+- SignalR hub (`/charts-hub`)
+- REST endpoint: `GET /charts/{id}.svg`
+- DI registration:
+
+```csharp
+builder.Services.AddMatPlotLibNetSignalR();
+```
+
+---
+
+## MatPlotLibNet.Interactive
+
+```bash
+dotnet add package MatPlotLibNet.Interactive
+```
+
+Opens the default browser with a self-hosted mini server. No external infrastructure needed.
+
+```csharp
+var handle = await figure.ShowAsync();
+await handle.UpdateAsync();   // push a new figure version
+```
+
+Ideal for scripts, notebooks, and local tools.
+
+---
+
+## MatPlotLibNet.GraphQL
+
+```bash
+dotnet add package MatPlotLibNet.GraphQL
+```
+
+Exposes charts via **HotChocolate** GraphQL.
+
+- Query: `chart(id: "sensor-1") { svg }` 
+- Subscription: `onChartUpdated(id: "sensor-1") { svg }`
+- DI registration mirrors AspNetCore — works alongside or standalone
+
+---
+
+## MatPlotLibNet.Maui
+
+```bash
+dotnet add package MatPlotLibNet.Maui
+```
+
+Native MAUI control rendered via `Microsoft.Maui.Graphics`.
+
+- `MplChartView` — drop into any MAUI layout
+- Updates by setting the `Figure` bindable property
+- No WebView — rendered directly by the graphics canvas
+
+---
+
+## MatPlotLibNet.Notebooks
+
+```csharp
+#r "nuget: MatPlotLibNet.Notebooks"
+```
+
+Inline SVG rendering for **Polyglot Notebooks** (VS Code) and **Jupyter**.
+
+```csharp
+Plt.Create().Plot(x, y).Display();   // renders inline in the notebook cell
+```
+
+---
+
+## JavaScript Clients
+
+All three packages provide a **TypeScript SignalR client** that connects to `MatPlotLibNet.AspNetCore` and renders received SVG.
+
+| Package | Install | Framework |
+|---|---|---|
+| `@matplotlibnet/angular` | `npm install @matplotlibnet/angular` | Angular 17+ |
+| `@matplotlibnet/react` | `npm install @matplotlibnet/react` | React 18+ |
+| `@matplotlibnet/vue` | `npm install @matplotlibnet/vue` | Vue 3 |
+
+```tsx
+// React example
+<MplLiveChart chartId="sensor-1" hubUrl="/charts-hub" />
+
+// Angular example
+<mpl-live-chart chartId="sensor-1" hubUrl="/charts-hub"></mpl-live-chart>
+
+// Vue example
+<MplLiveChart chart-id="sensor-1" hub-url="/charts-hub" />
+```

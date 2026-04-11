@@ -1,38 +1,84 @@
-# MatPlotLibNet Wiki
+# MatPlotLibNet — Overview
 
-> **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 60+ series types,
-> fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
-
----
-
-## Table of Contents
-
-1. [What is MatPlotLibNet?](#1-what-is-matplotlibnet)
-2. [Quick Start](#2-quick-start)
-3. [Package Map](#3-package-map)
-4. [Series Types (60)](#4-series-types-60)
-5. [Key Features](#5-key-features)
-6. [Roadmap](#6-roadmap)
-7. [Contributing](#7-contributing)
-8. [Links](#8-links)
+This page is the canonical overview of the **MatPlotLibNet** core package.
+For installation and usage, see [[Getting Started]].
 
 ---
 
-## 1. What is MatPlotLibNet?
+## What It Does
 
-MatPlotLibNet is a **pure-.NET charting library** that brings the matplotlib
-workflow to C#. Charts are described with a **fluent builder API** and rendered
-to **SVG** (zero dependencies) or **PNG / PDF** (via SkiaSharp). The same chart
-definition can be served from ASP.NET Core, embedded in a Blazor component,
-displayed in MAUI, or pushed as a live update over SignalR.
+`MatPlotLibNet` is the **core NuGet package** that all other packages depend on. It provides:
 
-**Current version: 0.8.1** · [NuGet](https://www.nuget.org/profiles/xkqg) ·
-[Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md)
+- The full **model layer** — `Figure`, `Axes`, and all 60 series records
+- The **fluent builder API** — `Plt.Create()`, `FigureBuilder`, `AxesBuilder`
+- A **built-in SVG renderer** with zero native dependencies
+- **JSON round-trip** serialization (save and reload any figure)
+- The **coordinate transform** pipeline (data → pixel space)
+- Tick **locators** and **formatters** (numeric, log, date, custom)
+- **Themes**, **colormaps**, `rcParams`, **PropCycler**
+- **Math text parser** — LaTeX-like inline math in any text element
+- **Constrained layout engine** — auto-computes margins from text extents
+- **Animation frame model** — `AnimationBuilder`
 
 ---
 
-## 2. Quick Start
+## Design Principles
 
-```bash
-dotnet add package MatPlotLibNet
+| Principle | How it shows up |
+|---|---|
+| **Fluent API** | Every builder method returns `this` — chain without intermediate variables |
+| **Immutable data** | Series, themes, and colormaps are C# records — safe to share across threads |
+| **No `Build()` for simple use** | `Save()`, `ToSvg()`, and `ToJson()` call `Build()` internally |
+| **DI-friendly** | `IChartRenderer` and `IChartPublisher` are interfaces you wire into `IServiceCollection` |
+| **Extensible renders** | Register custom format transforms via `FigureExtensions.RegisterTransform()` |
+| **Backward compatible** | New features (PropCycler, constrained layout) are opt-in — existing code is unaffected |
 
+---
+
+## Quick Example
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
+Plt.Create()
+    .WithTitle("My First Chart")
+    .WithTheme(Theme.Dark)
+    .Plot(x, y, s => { s.Color = Color.Blue; s.Label = "Data"; })
+    .WithLegend()
+    .Save("chart.svg");
+```
+
+---
+
+## Key Types
+
+| Type | Role |
+|---|---|
+| `Plt` | Static entry point — `Plt.Create()` returns a `FigureBuilder` |
+| `FigureBuilder` | Fluent builder for `Figure` — size, theme, subplots, layout |
+| `AxesBuilder` | Fluent builder for `Axes` — series, labels, ticks, spines |
+| `Figure` | Immutable root model — holds all `Axes` and rendering metadata |
+| `Axes` | One subplot — holds a list of `ISeries` and axis config |
+| `ISeries` | Marker interface for all 60 series records |
+| `Theme` | Colors, fonts, grid style, PropCycler — applied at the figure level |
+| `PropCycler` | Cycles Color / LineStyle / MarkerStyle / LineWidth across series |
+| `ColorMapRegistry` | Lookup by name (case-insensitive), reversed variants via `_r` suffix |
+| `AutoDateLocator` | Selects optimal date tick interval (years → seconds) |
+| `AutoDateFormatter` | Formats date ticks to match the chosen interval |
+| `AnimationBuilder` | Defines frames for browser animation or GIF export |
+
+---
+
+## Supported Output Formats
+
+| Format | How |
+|---|---|
+| SVG | Built-in — `figure.ToSvg()` or `figure.Save("chart.svg")` |
+| JSON | Built-in — `figure.ToJson()` or `figure.Save("chart.json")` |
+| PNG | Via `MatPlotLibNet.Skia` — register `PngTransform` |
+| PDF | Via `MatPlotLibNet.Skia` — register `PdfTransform` |
+| GIF | Via `MatPlotLibNet.Skia` — `animation.SaveGif()` |
