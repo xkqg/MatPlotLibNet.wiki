@@ -70,11 +70,11 @@ Plt.Create()
 | Page | Contents |
 |---|---|
 | [[Getting Started]] | Installation, quick start, output formats (SVG/PNG/PDF/JSON/GIF) |
+| [[Package Map]] | All 8 NuGet packages + 3 JS packages explained |
+| [[Notebooks]] | Polyglot Notebooks + Jupyter — inline SVG, Display(), tips |
 | [[Chart Types]] | All 60 series types with code examples |
 | [[Styling]] | Themes, colors, colormaps, rcParams, PropCycler |
 | [[Advanced]] | Layouts, date axes, math text, animations, real-time charts |
-| [[Package Map]] | All 8 NuGet packages + 3 JS packages explained |
-| [[Notebooks]] | Polyglot Notebooks + Jupyter — inline SVG, Display(), tips |
 | [[Benchmarks]] | SVG rendering, SIMD transforms, indicators, JSON, PNG/PDF |
 | [[Roadmap]] | Version history and planned phases B–G |
 | [[Contributing]] | How to build, test, and contribute |
