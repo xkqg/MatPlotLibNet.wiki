@@ -4,6 +4,17 @@
 
 ## Released
 
+### v0.8.3 — 2026-04-11
+- **Stacked base classes** — DRY/SOLID/Liskov refactoring across all layers:
+  - `CandleIndicator<T>` — OHLCV cache + shared computations for 7 HLC indicators
+  - `PriceIndicator<T>` — shared `Prices` + PriceSource for 6 price indicators
+  - `Indicator` enriched with `MakeX()`, `PlotSignal()`, `PlotBands()` — all indicators flow through the pipe
+  - `OhlcSeries` — shared financial series base (Candlestick, OhlcBar)
+  - `DatasetSeries` — shared distribution base (Stripplot, Swarmplot, Pointplot, Box, Violin)
+  - `SeriesRenderer` enriched with `ApplyAlpha()` + `ApplyDownsampling()`
+- **`UseBarSlotX()`** — panel indicators auto-align to bar centres
+- **Panel indicator alignment fix** — RSI/Stochastic/MACD offset handled through the base class pipe
+
 ### v0.8.2 — 2026-04-11
 - **Y-axis label rotation fix** — labels now render rotated 90° instead of horizontally
 - **Dollar sign in labels** — `MathTextParser` no longer strips lone `$` (currency symbol); requires paired `$…$` for math mode
