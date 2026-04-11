@@ -70,6 +70,25 @@ Plt.Create().Count(categories).Save("count.svg");
 
 ![Financial dashboard](images/financial_dashboard.png)
 
+`FigureTemplates.FinancialDashboard` produces a 3-panel layout (price 60 %, volume 15 %, oscillator 25 %) with grid lines on every panel, bar-center-aligned tick labels, and optional indicator overlays. Indicators chain correctly: calling `BollingerBands` followed by `Sma` always resolves the original close prices, not the intermediate indicator output.
+
+### Financial dashboard (3-panel)
+```csharp
+FigureTemplates.FinancialDashboard(open, high, low, close, volume,
+    title: "BTC/USDT",
+    configurePricePanel: ax => {
+        ax.BollingerBands(20);   // BB(20, 2σ) with semi-transparent fill
+        ax.Sma(5);
+    },
+    configureOscillatorPanel: ax => {
+        ax.Rsi(close, 14);
+        ax.AxHLine(70, rl => { rl.Color = Color.FromHex("#E24A33"); rl.LineStyle = LineStyle.Dashed; });
+        ax.AxHLine(30, rl => { rl.Color = Color.FromHex("#E24A33"); rl.LineStyle = LineStyle.Dashed; });
+    })
+    .WithSize(1200, 700)
+    .Save("financial_dashboard.svg");
+```
+
 ### Candlestick
 ```csharp
 Plt.Create()

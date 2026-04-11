@@ -138,10 +138,10 @@ ax.WithSpines(s => s with
 
 ## Grid Lines
 
-Grid lines are **on by default** with all built-in themes. Major Y grid lines are visible in the chart images above.
+Grid lines are **on by default** with all built-in themes, matching matplotlib's default: solid `#B0B0B0` lines at width 0.8. The theme's `DefaultGrid` propagates automatically to every axes even when `Axes.Grid.Visible` is not explicitly set.
 
 ```csharp
-// Default — major grid on both axes, dashed, theme color
+// Default — major grid on both axes, solid, theme color (#B0B0B0)
 ax.Plot(x, y);  // grid is already there
 
 // Customize

@@ -93,4 +93,4 @@ Plt.Create()
 | **Date axes** | Auto tick selection from years down to seconds |
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
-| **Tests** | 2,430+ xUnit v3 tests |
+| **Tests** | 2,432+ xUnit v3 tests |
