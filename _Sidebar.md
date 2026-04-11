@@ -8,5 +8,7 @@
 - [[Styling]]
 - [[Advanced]]
 - [[Benchmarks]]
+- [[GeoProjections]]
+- [[Accessibility]]
 - [[Roadmap]]
 - [[Contributing]]
