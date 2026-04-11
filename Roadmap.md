@@ -4,6 +4,26 @@
 
 ## Released
 
+### v0.8.6 — 2026-04-11
+
+#### Added
+
+**Gap Phase 3 — Series Enhancements**
+- `HatchPattern` enum (9 values) + `HatchRenderer` static utility — no `IRenderContext` changes; uses existing clip + draw primitives
+- Hatch properties on 6 series: `BarSeries`, `HistogramSeries`, `AreaSeries`, `StackedAreaSeries` (`Hatch` + `HatchColor`); `PieSeries` + `ContourfSeries` (`Hatches[]` per-slice/level)
+- `AreaSeries.EdgeColor` + `AreaSeries.StepMode` (`StepsPre` / `StepsMid` / `StepsPost`)
+- `StackedBaseline` enum (`Zero`, `Symmetric`, `Wiggle`, `WeightedWiggle`) + `BaselineHelper` — strategy via pure functions, Liskov preserved
+- `ContourSeries.LevelValues` + `ContourfSeries.LevelValues` — explicit threshold overrides
+- `SurfaceSeries.EdgeColor`, `RowStride`, `ColStride`
+- `SaveOptions` record — `Dpi`, `PrettifySvg`, `SvgDecimalPrecision`, `Title`, `Author`
+
+**Phase C — Layout Engine v2**
+- `TwinY` — `Axes.TwinY()`, `SecondaryXAxis`, `PlotXSecondary()`, `ScatterXSecondary()`; top-edge ticks in `CartesianAxesRenderer`
+- ConstrainedLayout spanning fix — edge-aware margin computation via `GetEffectivePosition()`; center subplots no longer inflate outer margins
+- Figure-level ColorBar — `Figure.FigureColorBar`, `FigureBuilder.WithColorBar()`, `ChartRenderer.RenderFigureColorBar()`; horizontal + vertical orientations; SVG parallel-rendering path included
+
+#### Tests: 2,730 → 2,814 (+84)
+
 ### v0.8.5 — 2026-04-11
 
 #### Added
@@ -97,13 +117,7 @@
 
 ## Planned
 
-### Phase C — Layout Engine v2 _(next)_
-- Subplot grids with row/column spanning
-- Inset axes improvements
-- Twin axes (`twinx()`, `twiny()`)
-- Figure-level colorbar placement
-
-### Phase D — Annotation System
+### Phase D — Annotation System _(next)_
 - Arrow annotations with head styles
 - Callout boxes
 - `axvline`, `axhline`, `axvspan`, `axhspan`

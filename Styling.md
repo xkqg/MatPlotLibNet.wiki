@@ -294,3 +294,149 @@ ax.WithColorBar(cb => cb with
     Label       = "Intensity"
 });
 ```
+
+---
+
+## Hatch Patterns (v0.8.6)
+
+Fill a bar, area, or pie slice with a hatch pattern instead of (or on top of) a solid fill.
+
+```csharp
+using MatPlotLibNet.Styling;
+
+// Bar series with cross hatch
+ax.Bar(categories, values, s =>
+{
+    s.Color      = Colors.SteelBlue;
+    s.Hatch      = HatchPattern.Cross;
+    s.HatchColor = Colors.White;
+});
+
+// Area series with forward-diagonal lines
+ax.Area(x, y1, y2, s =>
+{
+    s.Hatch      = HatchPattern.ForwardDiagonal;
+    s.HatchColor = Colors.DarkGray;
+});
+
+// Pie with per-slice hatches
+ax.Pie(values, s =>
+{
+    s.Hatches = [HatchPattern.Horizontal, HatchPattern.Vertical,
+                 HatchPattern.DiagonalCross, HatchPattern.Dots];
+});
+```
+
+**Available patterns:** `None`, `ForwardDiagonal` (/), `BackDiagonal` (\\), `Horizontal` (-), `Vertical` (|), `Cross` (+), `DiagonalCross` (x), `Dots` (.), `Stars` (*).
+
+Series with hatch support: `BarSeries`, `HistogramSeries`, `AreaSeries`, `StackedAreaSeries`, `PieSeries`, `ContourfSeries`.
+
+---
+
+## StackedBaseline (v0.8.6)
+
+Control how the zero baseline is positioned in a stacked area chart.
+
+```csharp
+using MatPlotLibNet.Styling;
+
+ax.StackedArea(x, ySets, s =>
+{
+    s.Baseline = StackedBaseline.Wiggle;   // Byron-Wattenberg stream graph
+});
+```
+
+| Value | Description |
+|---|---|
+| `Zero` (default) | Stack grows upward from y=0 |
+| `Symmetric` | Stack centered at y=0 — useful for symmetric data |
+| `Wiggle` | Byron-Wattenberg baseline minimizes perceived slope (stream graph) |
+| `WeightedWiggle` | Like Wiggle but weighted by layer magnitude |
+
+---
+
+## AreaSeries Enhancements (v0.8.6)
+
+```csharp
+ax.Area(x, y1, y2, s =>
+{
+    s.EdgeColor = Colors.DarkBlue;          // separate stroke for boundary lines
+    s.StepMode  = DrawStyle.StepsPre;       // step interpolation (Pre/Mid/Post)
+});
+```
+
+`StepMode` uses the same `DrawStyle` enum as `LineSeries`: `Default` (smooth), `StepsPre`, `StepsMid`, `StepsPost`.
+
+---
+
+## SurfaceSeries Enhancements (v0.8.6)
+
+```csharp
+ax.Surface(z, s =>
+{
+    s.EdgeColor = Colors.Black.WithAlpha(40);  // wireframe stroke (null = default)
+    s.RowStride = 2;   // render every 2nd row — faster for large grids
+    s.ColStride = 2;   // render every 2nd column
+});
+```
+
+---
+
+## Figure-Level ColorBar (v0.8.6)
+
+Render a single colorbar shared across all subplots, positioned outside the plot area.
+
+```csharp
+Plt.Create()
+    .WithColorBar(cb => cb with
+    {
+        Label       = "Signal Intensity",
+        Orientation = ColorBarOrientation.Vertical,   // or Horizontal
+        Shrink      = 0.9,
+        Padding     = 10
+    })
+    .AddSubPlot(1, 2, 1, ax => ax.Heatmap(dataA))
+    .AddSubPlot(1, 2, 2, ax => ax.Heatmap(dataB))
+    .Save("shared_colorbar.svg");
+```
+
+The colorbar picks up its colormap and range from the first `IColorBarDataProvider` series found across all subplots.
+
+---
+
+## TwinY — Secondary X-Axis (v0.8.6)
+
+Add a second X-axis at the top of a subplot, independent of the primary X-axis.
+
+```csharp
+ax.TwinY();
+ax.PlotXSecondary(x2, y, s => { s.Color = Colors.Red; s.Label = "Secondary"; });
+
+// Or via AxesBuilder
+ax.WithSecondaryXAxis(b =>
+{
+    b.SetXLabel("Temperature (°C)");
+    b.SetXLim(-10, 50);
+    b.PlotXSecondary(celsius, power, s => s.Color = Colors.OrangeRed);
+});
+```
+
+Top-edge ticks and label are rendered automatically. The secondary X range is computed from `XSecondarySeries` data.
+
+---
+
+## SaveOptions (v0.8.6)
+
+Pass rendering options when saving a figure to disk.
+
+```csharp
+using MatPlotLibNet;
+
+fig.Save("output.svg", new SaveOptions
+{
+    Dpi                 = 150,
+    PrettifySvg         = true,
+    SvgDecimalPrecision = 1,
+    Title               = "Annual Revenue",
+    Author              = "Finance Team"
+});
