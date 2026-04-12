@@ -4,6 +4,42 @@ Measured on **AMD Ryzen 9 3950X (16C/32T)**, .NET 10.0.5, X64 RyuJIT AVX2, Bench
 
 ---
 
+## v1.1.1 — New Series Benchmarks
+
+`PolarHeatmapSeries` rendering and the NumPy-style numeric operations added in v1.1.1 are not yet in the benchmark suite. The polar heatmap renders via the same 12-segment polygon path as `PolarBarSeries` — expected render time is comparable to the existing `PolarLine` (33 µs) given similar polygon counts per chart.
+
+Run the full suite to establish a baseline:
+
+```bash
+dotnet run -c Release --project Benchmarks/MatPlotLibNet.Benchmarks -- --filter "*"
+```
+
+---
+
+## v1.1.1 — DataFrame Benchmarks
+
+New `DataFrameBenchmarks` class covers every public method in `MatPlotLibNet.DataFrame` — column reader, all 16 financial indicators, polynomial numerics, and figure builder extensions (with and without hue grouping).
+
+**27 benchmarks across 5 groups, 3 data sizes (1K / 10K / 100K rows):**
+
+| Group | Benchmarks |
+|---|---|
+| Column reader | `ToDoubleArray` *(baseline)*, `ToStringArray` |
+| Price indicators | SMA, EMA, RSI, MACD, BollingerBands, DrawDown, OBV |
+| OHLCV indicators | ATR, ADX, ADXFull, CCI, Stochastic, WilliamsR, KeltnerChannels, VWAP, ParabolicSAR |
+| Numerics | PolyFit(deg 3), PolyEval(deg 3), ConfidenceBand(95%) |
+| Figure builders | Line, Scatter, Hist (plain + with 3-group hue split) |
+
+Key insight: **hue grouping overhead** is measurable by comparing `Line_Close` vs `Line_WithHue` — isolates the `HueGrouper` cost from the render cost.
+
+```bash
+dotnet run -c Release --project Benchmarks/MatPlotLibNet.Benchmarks -- --filter "*DataFrame*"
+dotnet run -c Release --project Benchmarks/MatPlotLibNet.Benchmarks -- --filter "*DataFrame*Indicator*"
+dotnet run -c Release --project Benchmarks/MatPlotLibNet.Benchmarks -- --filter "*DataFrame*Hue*"
+```
+
+---
+
 ## v1.1.0 — New Benchmarks
 
 Three new series types added to `SvgRenderingBenchmarks` and one SIMD improvement:

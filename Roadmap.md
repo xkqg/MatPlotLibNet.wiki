@@ -4,6 +4,24 @@
 
 ## Planned
 
+### v1.1.1 ✅ complete — 2026-04-12
+
+NumPy-style numerics, polar heatmap, broken axis, and inset constrained-layout fix.
+
+#### NumPy numeric core ✅ done
+`Mat` (2-D matrix, SIMD operators), `Linalg` (Solve/Inv/Det/Eigh/Svd), `NpStats` (Diff/Median/Histogram/Argsort/Unique/Cov/Corrcoef), `NpRandom` (Normal/Uniform/Lognormal/Integers), `Fft.Inverse`/`Frequencies`/`Shift`. Zero new dependencies — pure C# + existing TensorPrimitives.
+
+#### `PolarHeatmapSeries` ✅ done
+Wedge/sector cells on a polar grid (wind rose, circular heatmap). 12-segment arc polygon per cell; `IColormappable` / `INormalizable` / `IColorBarDataProvider`; fluent `Axes.PolarHeatmap` / `AxesBuilder.PolarHeatmap`; JSON round-trip via `"polarheatmap"` type discriminator.
+
+#### Broken / discontinuous axis ✅ done
+`AxisBreak` sealed record + `BreakStyle` enum (`Zigzag`, `Straight`, `None`). `Axes.AddXBreak` / `AddYBreak`; `AxesBuilder.WithXBreak` / `WithYBreak`. `AxisBreakMapper` compresses the `DataTransform` range and draws visual markers. Full serialization round-trip.
+
+#### Inset axes constrained-layout fix ✅ done
+`AxesRenderer.ComputeInnerBounds()` virtual override in `CartesianAxesRenderer` returns the post-margin inner data area. `ChartRenderer.RenderAxes` uses it to position insets inside the data area when `ConstrainedLayout` is active. Added `Axes.InsetAxes` alias and `FigureBuilder.AddInset` entry point.
+
+---
+
 ### v1.1.0 ✅ complete — 2026-04-12
 
 Feature release (Tier 2 subset): perceptual colormaps, user-defined gradients, spline smoothing, mosaic layouts, and SIMD/benchmark improvements.
@@ -174,12 +192,12 @@ No behaviour changes — all tests green throughout. Seven sub-phases:
 - ✅ Additional colormaps: `rocket`, `mako`, `crest`, `flare`, `icefire` (+ `_r` reversed variants)
 - ✅ `LinearColorMap.FromList` for user-defined gradients
 - ✅ Spline / monotone-cubic smoothing for `LineSeries` and `AreaSeries`
-- ⏭ Inset axes — deferred to Tier 3
-- ⏭ Broken / discontinuous axis — deferred to Tier 3
+- ✅ Inset axes constrained-layout fix + `Axes.InsetAxes` + `FigureBuilder.AddInset` (v1.1.1)
+- ✅ Broken / discontinuous axis — `AxisBreak`, `BreakStyle`, `WithXBreak`/`WithYBreak` (v1.1.1)
+- ✅ Polar heatmap series — `PolarHeatmapSeries` (v1.1.1)
+- ✅ NumPy-style numerics — `Mat`, `Linalg`, `NpStats`, `NpRandom`, `Fft` extensions (v1.1.1)
 - ⏭ True constrained-layout solver — deferred to Tier 3
 - ⏭ Label collision-avoidance — deferred to Tier 3
-- ⏭ Polar heatmap series — deferred to Tier 3
-- ⏭ Phase 3 faceting OO layer — deferred to Tier 3
 
 ---
 
@@ -194,6 +212,25 @@ No behaviour changes — all tests green throughout. Seven sub-phases:
 ---
 
 ## Changelog
+
+### v1.1.1 — 2026-04-12
+
+NumPy-style numerics (`Mat`, `Linalg`, `NpStats`, `NpRandom`, `Fft` extensions), `PolarHeatmapSeries` (wind rose / circular heatmap), broken/discontinuous axis (`AxisBreak`, `BreakStyle`, `WithXBreak`/`WithYBreak`), inset axes constrained-layout fix (`ComputeInnerBounds`, `Axes.InsetAxes`, `FigureBuilder.AddInset`). 3,359 tests (+61).
+
+#### Added
+- `Mat` record struct — 2-D matrix, SIMD operators, transpose, row/col slices
+- `Linalg` — Solve (LU), Inv, Det, Eigh (Jacobi), Svd (one-sided Jacobi); `EighResult` / `SvdResult`
+- `NpStats` — Diff, Median, Histogram, Argsort, Unique, Cov, Corrcoef; `HistogramResult` / `UniqueResult`
+- `NpRandom` — Normal (Box-Muller), Uniform, Lognormal, Integers
+- `Fft.Inverse`, `Fft.Frequencies`, `Fft.Shift` (double[] and Complex[])
+- `PolarHeatmapSeries` — wedge-sector polar grid, 12-segment arcs, colormappable, JSON round-trip
+- `AxisBreak` sealed record + `BreakStyle` enum; `Axes.AddXBreak`/`AddYBreak`; `AxesBuilder.WithXBreak`/`WithYBreak`
+- `AxisBreakMapper` — `IsInBreak`, `CompressedRange`, `Remap`
+- `Axes.InsetAxes` — matplotlib-compatible alias for `AddInset`
+- `FigureBuilder.AddInset` — add and configure an inset on any subplot by index
+- `AxesRenderer.ComputeInnerBounds()` virtual; `CartesianAxesRenderer` override
+
+---
 
 ### v1.1.0 — 2026-04-12
 
