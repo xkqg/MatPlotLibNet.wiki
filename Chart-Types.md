@@ -1,6 +1,6 @@
 # Chart Types
 
-MatPlotLibNet includes **60 series types** across 9 categories.
+MatPlotLibNet includes **62 series types** across 10 categories.
 
 ---
 
@@ -45,6 +45,22 @@ Plt.Create().ErrorBar(x, y, yErr).Save("errbar.svg");
 Plt.Create().Stem(x, y).Save("stem.svg");
 Plt.Create().Box(groups).Save("box.svg");             // groups: double[][]
 Plt.Create().Violin(groups).Save("violin.svg");
+```
+
+### SignalSeries / SignalXYSeries — High-Performance Large Datasets
+
+For data ≥ 100 k points. Uses O(1) viewport slicing (uniform) or O(log n) binary search (non-uniform) + LTTB downsampling. Zero gen-2 GC allocation on the render path.
+
+```csharp
+// Uniform sample rate (e.g. audio, sensor data) — O(1) IndexRangeFor
+Plt.Create().Signal(samples, sampleRate: 44100).Save("audio.svg");
+
+// Non-uniform ascending X — O(log n) binary search
+Plt.Create().SignalXY(xNonUniform, y).Save("signal_xy.svg");
+
+// One-liner shortcuts
+QuickPlot.Signal(samples, sampleRate: 44100, title: "Audio").Save("audio.svg");
+QuickPlot.SignalXY(x, y).Save("xy.svg");
 ```
 
 ---
@@ -142,6 +158,8 @@ Plt.Create().Tripcolor(x, y, z).Save("tripcolor.svg");
 
 ## 3-D
 
+Five 3-D series with perspective camera, per-face lighting, and interactive SVG rotation.
+
 ```csharp
 Plt.Create().Surface3D(x, y, z).Save("surface.svg");
 Plt.Create().Wireframe3D(x, y, z).Save("wireframe.svg");
@@ -149,6 +167,50 @@ Plt.Create().Scatter3D(x, y, z).Save("scatter3d.svg");
 Plt.Create().Bar3D(x, y, heights).Save("bar3d.svg");
 Plt.Create().Stem3D(x, y, z).Save("stem3d.svg");
 ```
+
+Camera, lighting, and interactive rotation:
+
+```csharp
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Surface3D(x, y, z)
+        .WithCamera(elevation: 35, azimuth: -55, distance: 8)
+        .WithLighting(ambient: 0.4, diffuse: 0.6, dirX: 1.0)
+        .With3DRotation())
+    .Save("surface3d.svg");
+```
+
+`distance` controls perspective (orthographic when omitted). `With3DRotation()` embeds JS for mouse-drag and keyboard rotation (arrow keys + Home reset). See [[Advanced]] for more.
+
+---
+
+## Geo / Map
+
+```csharp
+using MatPlotLibNet.Geo;
+
+// Load GeoJSON from file or string
+var geoDoc = GeoJsonReader.FromFile("world.geojson");
+
+// Basic map — renders polygons using equirectangular projection
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Map(geoDoc)
+        .SetXLabel("Longitude").SetYLabel("Latitude"))
+    .Save("world.svg");
+
+// Choropleth — fill each feature by data value via colormap
+double[] gdp = /* one value per feature */;
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Choropleth(geoDoc, gdp)
+        .WithColorMap("YlOrRd")
+        .WithColorBar(cb => cb with { Label = "GDP (USD bn)" }))
+    .Save("choropleth.svg");
+```
+
+`IMapProjection` options: `MapProjections.Equirectangular()` (default), `MapProjections.Mercator()`.
+`GeoJsonReader` reads `FeatureCollection`, `Feature`, and all geometry types including `MultiPolygon`. See [[GeoProjections]] for full reference.
 
 ---
 

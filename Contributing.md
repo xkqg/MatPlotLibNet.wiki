@@ -103,12 +103,35 @@ dotnet run
 
 ---
 
+## CI Checks
+
+Three GitHub Actions workflows run on every PR:
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `ci.yml` | Every push / PR | Restore, build, and run all test suites via `dotnet run` |
+| `publish.yml` | `release: [published]` | Packs all 9 packages in `MatPlotLibNet.CI.slnf` and pushes to NuGet |
+| `release.yml` | `push: tags: v*` | Creates a GitHub Release with auto-generated notes |
+
+The CI solution filter `MatPlotLibNet.CI.slnf` covers all cross-platform packages. `MatPlotLibNet.Maui` and `MatPlotLibNet.Skia` require Windows runners and are excluded from the Linux CI build.
+
+**Adding a new package:** you must add both the `Src/` and `Tst/` `.csproj` paths to `MatPlotLibNet.CI.slnf`, and add the test runner line to `publish.yml`, otherwise the package will never be packed or published.
+
+---
+
+## Per-Package Developer Guides
+
+Each subpackage ships a `howTo.md` alongside its `README.md` in `Src/<Package>/`. These cover integration patterns, gotchas, and advanced configuration specific to that package (e.g. Blazor component lifecycle, SignalR hub wiring, MAUI graphics surface). Update `howTo.md` when changing the public API of that package.
+
+---
+
 ## Pull Request Guidelines
 
 - Keep PRs focused on a single change.
 - Include tests for all new functionality.
 - Ensure all existing tests pass before opening the PR.
 - Update `howTo.md` or `README.md` if the change affects the public API.
+- Bump `<Version>` in all affected `.csproj` files (use `CHANGELOG.md` as the version source).
 - CI must be green before merge — do not merge with failing checks.
 
 ---
@@ -126,4 +149,4 @@ For bugs, include:
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [LGPL-3.0 License](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE).
+By contributing, you agree that your contributions will be licensed under the [MIT License](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE).

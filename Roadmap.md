@@ -1,14 +1,37 @@
 # Roadmap
 
-> **License** — MatPlotLibNet is currently released under **LGPL-3.0**. As the library matures toward
-> v1.0 and the feature set stabilizes, the plan is to relicense to **MIT**. This removes all copyleft
-> conditions: you will be free to use MatPlotLibNet in any project — open-source or closed-source,
-> commercial or personal — with no restrictions beyond keeping the copyright notice. The switch will be
-> announced in the changelog when it happens.
-
 ---
 
 ## Planned
+
+### v1.1.0 ✅ complete — 2026-04-12
+
+Feature release (Tier 2 subset): perceptual colormaps, user-defined gradients, spline smoothing, mosaic layouts, and SIMD/benchmark improvements.
+
+#### 2-A — Perceptual colormaps ✅ done
+Five new `LinearColorMap` instances from Seaborn's perceptually-uniform palette: `rocket`, `mako`, `crest`, `flare`, `icefire`. Each auto-registers its `_r` reversed variant (10 new names total). Registered alongside existing `viridis`, `plasma`, `inferno`, `magma`, `cividis`.
+
+#### 2-B — `LinearColorMap.FromList` ✅ done
+Factory for user-defined gradients from `(double Position, Color Color)` pairs. Validates at least 2 stops, auto-normalizes positions to [0,1], and auto-registers under the given name plus `name_r`.
+
+#### 2-C — Spline smoothing (`LineSeries` / `AreaSeries`) ✅ done
+`Smooth = true` + `SmoothResolution` (default 10) properties on both series types. Renderer applies **Fritsch-Carlson monotone-cubic interpolation** — no overshoot, monotonicity preserved. Properties round-trip via JSON.
+
+#### 2-D — `Plt.Mosaic` string-pattern layout ✅ done
+`Plt.Mosaic("AAB\nCCB", m => { m.Panel("A", ax => ...); })` — parses a mosaic string into a `GridSpec` layout. Repeated labels span multiple cells. `SubplotMosaicParser` validates rectangular regions; `MosaicFigureBuilder` exposes `Panel`, `Build`, `ToSvg`, and `Save`.
+
+#### 2-E — Performance: benchmarks + VectorMath ✅ done
+- `Surface3D_WithLighting`, `GeoMap_Equirectangular`, `Choropleth_Viridis` benchmarks added to `SvgRenderingBenchmarks`
+- `VectorMath.SplitPositiveNegative`: replaced per-element branching with `TensorPrimitives.Max/Min` SIMD passes
+- `VectorMath.CumulativeSum`: added `<remarks>` confirming no `TensorPrimitives` prefix-sum exists in .NET 10
+
+---
+
+### v1.0.3 ✅ complete — 2026-04-12
+
+MIT relicense. No features, no behaviour changes — pure license and header swap.
+
+---
 
 ### v1.0.1 ✅ complete — 2026-04-12
 
@@ -171,6 +194,15 @@ No behaviour changes — all tests green throughout. Seven sub-phases:
 ---
 
 ## Changelog
+
+### v1.0.3 — 2026-04-12
+
+Relicensed from LGPL-3.0 to MIT across all 9 packages. No copyleft conditions — free for any use.
+
+#### Changed
+- License: LGPL-3.0 → MIT (all source headers, `LICENSE` file, all `.csproj` files)
+
+---
 
 ### v1.0.2 — 2026-04-12
 

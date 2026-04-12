@@ -104,6 +104,9 @@ Plt.Create()
 ## Legend
 
 ```csharp
+double[] temp     = [22.1, 23.4, 21.8, 24.2, 22.9];
+double[] humidity = [61.0, 58.0, 65.0, 60.0, 63.0];
+
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
         .Plot(x, temp,     s => s.Label = "Temperature")
@@ -114,7 +117,46 @@ Plt.Create()
 
 ---
 
+## DataFrame Package
+
+Plot, compute indicators, and run regressions directly from `Microsoft.Data.Analysis.DataFrame` column names:
+
+```csharp
+dotnet add package MatPlotLibNet.DataFrame
+```
+
+```csharp
+using MatPlotLibNet.DataFrame;
+
+// Line/scatter/histogram from named columns
+df.Line(x: "date", y: "price", hue: "ticker").Save("prices.svg");
+df.Scatter(x: "longitude", y: "latitude", hue: "category").Save("map.svg");
+
+// Technical indicators
+double[] sma   = df.Sma("close", period: 20);
+double[] rsi   = df.Rsi("close", period: 14);
+var      bands = df.BollingerBands("close", period: 20);
+
+// Polynomial regression + confidence band
+double[] coefs = df.PolyFit("x", "y", degree: 2);
+var      ci    = df.ConfidenceBand("x", "y", coefs, evalX);
+```
+
+---
+
 ## Prerequisites
 
 - **.NET 10 SDK** (or .NET 8 for `MatPlotLibNet` and `MatPlotLibNet.Skia`)
 - Visual Studio 2022 / VS Code / JetBrains Rider
+
+---
+
+## Common Issues
+
+| Problem | Cause | Fix |
+|---|---|---|
+| SVG renders blank / axes only | Data arrays empty, all-NaN, or X range too narrow | Check your data before plotting; verify `x.Length > 0` |
+| `Save("chart.png")` throws | `MatPlotLibNet.Skia` not installed | `dotnet add package MatPlotLibNet.Skia` and register transforms (see above) |
+| Legend labels missing | Series added without `.Label` | Set `s.Label = "..."` in the configure lambda |
+| Subplots overlap | No spacing configured | Add `.TightLayout()` or `.WithSubPlotSpacing(...)` |
+| `ShowAsync()` hangs | `MatPlotLibNet.Interactive` not installed | `dotnet add package MatPlotLibNet.Interactive` |

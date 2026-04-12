@@ -185,6 +185,81 @@ The encoder writes GIF89a with a NETSCAPE2.0 loop extension, 252-color uniform q
 
 ---
 
+## 3-D Charts — Camera, Lighting, and Rotation
+
+MatPlotLibNet renders 3-D charts as SVG using a perspective camera with depth-sorted polygons.
+
+### Camera
+
+```csharp
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax =>
+    {
+        ax.Surface3D(x, y, z);
+        ax.WithCamera(elevation: 35, azimuth: -55, distance: 8);
+    })
+    .Save("surface3d.svg");
+```
+
+- `elevation` — camera tilt in degrees (default 30°)
+- `azimuth` — camera rotation in degrees (default −60°)
+- `distance` — perspective distance ≥ 2.0 (omit for orthographic)
+
+### Lighting
+
+```csharp
+ax.WithLighting(ambient: 0.4, diffuse: 0.6, dirX: 1.0, dirY: 0.5, dirZ: -1.0);
+```
+
+Uses Lambertian (ambient + diffuse) shading. Face normals are computed per-quad; shaded color replaces the series fill color per face.
+
+### Interactive SVG Rotation
+
+```csharp
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.Surface3D(x, y, z))
+    .With3DRotation()
+    .Save("interactive.svg");
+```
+
+Embeds a small inline JS block (`Svg3DRotationScript`). Mouse drag re-computes elevation + azimuth and re-sorts polygons by depth. Keyboard: arrow keys (±5°), Home resets to initial view. No framework dependency — works in any browser or HTML email viewer that allows SVG scripts.
+
+---
+
+## Geo / Map Projections
+
+See also [[GeoProjections]] for the full API reference.
+
+```csharp
+using MatPlotLibNet.Geo;
+
+var geoDoc = GeoJsonReader.FromFile("world.geojson");
+
+// Map with Mercator projection
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax =>
+    {
+        ax.Map(geoDoc, m => m.Projection = MapProjections.Mercator());
+        ax.SetXLabel("Longitude").SetYLabel("Latitude");
+    })
+    .Save("world.svg");
+
+// Choropleth — data value per feature via colormap
+double[] values = /* one per feature */;
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax =>
+    {
+        ax.Choropleth(geoDoc, values)
+          .WithColorMap("YlOrRd")
+          .WithColorBar(cb => cb with { Label = "Value" });
+    })
+    .Save("choropleth.svg");
+```
+
+`GeoJsonReader.FromFile()` / `FromJson()` reads any valid GeoJSON `FeatureCollection`. `GeoJsonWriter.ToJson()` writes back. Both `MapSeries` and `ChoroplethSeries` support all geometry types (`Polygon`, `MultiPolygon`, `LineString`, `MultiLineString`, `GeometryCollection`).
+
+---
+
 ## Real-Time Charts
 
 ### ASP.NET Core + SignalR

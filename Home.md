@@ -1,10 +1,8 @@
 # MatPlotLibNet Wiki
 
-> **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 60+ series types, fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
+> **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 62+ series types, fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
 
-**Current version: 1.0.2** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: LGPL-3.0](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
-
-> **License note** — MatPlotLibNet is currently released under **LGPL-3.0**. As the library matures and the feature set stabilizes, the plan is to relicense to **MIT**. This removes all copyleft conditions: you will be free to use MatPlotLibNet in any project — open-source or closed-source, commercial or personal — with no restrictions beyond keeping the copyright notice. The switch will be announced in the changelog when it happens.
+**Current version: 1.1.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
 ---
 
@@ -32,7 +30,7 @@ These are excellent **WinForms / WPF / MAUI** renderers. MatPlotLibNet targets t
 Plotly.NET emits JavaScript that runs in the browser. MatPlotLibNet renders entirely in .NET — the browser receives finished SVG. That means **no JS dependency**, consistent output, inline SVG in the DOM (CSS-styleable, accessible, print-quality), and rendering that scales with your server hardware.
 
 ### vs. SciChart / Syncfusion
-Commercial libraries with per-developer or per-app licensing. MatPlotLibNet is **LGPL-3.0** — free for closed-source commercial use as a library dependency.
+Commercial libraries with per-developer or per-app licensing. MatPlotLibNet is **MIT** — free for any use, open-source or commercial, with no copyleft conditions.
 
 ### Key differentiators at a glance
 
@@ -44,7 +42,7 @@ Commercial libraries with per-developer or per-app licensing. MatPlotLibNet is *
 | Series types | 62 — including 3D, polar, financial, hierarchical, geo/maps |
 | Math text | LaTeX-like inline math in any label or title |
 | Performance | AVX SIMD coordinate transform, parallel subplot rendering |
-| License | LGPL-3.0 — commercial-friendly |
+| License | MIT — no copyleft, free for any use |
 | Dependencies | Zero for SVG; SkiaSharp opt-in for PNG/PDF/GIF |
 
 ---
@@ -79,7 +77,7 @@ Plt.Create()
 | [[Advanced]] | Layouts, date axes, math text, animations, real-time charts |
 | [[Benchmarks]] | SVG rendering, SIMD transforms, indicators, JSON, PNG/PDF |
 | [[GeoProjections]] | Map projections, GeoJSON reader/writer, MapSeries, ChoroplethSeries |
-| [[Roadmap]] | Version history; v1.0.1 complete |
+| [[Roadmap]] | Version history; v1.1.0 complete |
 | [[Contributing]] | How to build, test, and contribute |
 
 ---
@@ -96,4 +94,4 @@ Plt.Create()
 | **Date axes** | Auto tick selection from years down to seconds |
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
-| **Tests** | 3,255 xUnit v3 tests (3,201 core + 54 DataFrame) |
+| **Tests** | 3,298 xUnit v3 tests (3,244 core + 54 DataFrame) |

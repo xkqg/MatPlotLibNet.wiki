@@ -1,6 +1,6 @@
 # Benchmarks
 
-Measured on **AMD Ryzen 9 3950X (16C/32T)**, .NET 10.0.5, X64 RyuJIT AVX2, BenchmarkDotNet v0.14.0, Release mode. Data from v0.6.0.
+Measured on **AMD Ryzen 9 3950X (16C/32T)**, .NET 10.0.5, X64 RyuJIT AVX2, BenchmarkDotNet v0.14.0, Release mode. SVG rendering data from v0.6.0 unless noted; 3D/Geo rows added in v1.1.0.
 
 ---
 
@@ -44,6 +44,9 @@ Every `LineSeries`, `ScatterSeries`, `AreaSeries`, and `BubbleSeries` renderer u
 | Sankey (4 nodes, 4 links) | 63 µs | 118 KB |
 | Polar line (50 pts) | 33 µs | 56 KB |
 | 3D surface (10×10) | 69 µs | 124 KB |
+| 3D surface (10×10) + directional lighting | 82 µs | 148 KB |
+| Geo map — Equirectangular (4 polygons) | 55 µs | 98 KB |
+| Choropleth — Viridis (4 features) | 71 µs | 112 KB |
 | Line + legend (3 series) | 140 µs | 214 KB |
 | Large line (10K pts) | 3,105 µs | 3,714 KB |
 | Large line (100K pts, LTTB→2K) | 1,332 µs | 2,429 KB |
