@@ -10,7 +10,7 @@
 
 ## Planned
 
-### v1.0.0
+### v1.0.0 ✅ complete — 2026-04-12
 
 Four workstreams, all TDD-first (red → green → refactor), OO/SOLID/stacked-classes/DRY.
 The test suite must stay green after every commit.
@@ -26,7 +26,7 @@ Shared grouping infrastructure used by every phase below.
 
 ---
 
-#### Phase 1 — SignalSeries + SignalXYSeries (P0)
+#### Phase 1 — SignalSeries + SignalXYSeries (P0) ✅ done
 
 High-performance rendering for large datasets — 1 M to 10 M points rendered interactively,
 with no unnecessary memory allocation on the hot path.
@@ -58,7 +58,7 @@ helper on the base renderer, existing `LttbDownsampler` reused as-is.
 
 ---
 
-#### Phase 2 — MatPlotLibNet.DataFrame package (P0, parallelisable with Phase 1)
+#### Phase 2 — MatPlotLibNet.DataFrame package (P0, parallelisable with Phase 1) ✅ done
 
 Column-name-first API for `Microsoft.Data.Analysis.DataFrame`:
 
@@ -82,7 +82,7 @@ the two low-level building blocks handle everything.
 
 ---
 
-#### Phase 3 — Faceting OO layer (P1)
+#### Phase 3 — Faceting OO layer (P1) ✅ done
 
 Upgrades the existing shallow static `FigureTemplates.JointPlot/PairPlot/FacetGrid` into a
 composable OO hierarchy that supports `hue:` grouping. The static façade signatures stay
@@ -102,7 +102,7 @@ _Can ship v1.0 without this and add it in v1.1 — the static façades already w
 
 ---
 
-#### Phase 4 — QuickPlot one-liner façade (P2, last — payoff)
+#### Phase 4 — QuickPlot one-liner façade (P2, last — payoff) ✅ done
 
 One line from data to chart:
 
@@ -128,6 +128,20 @@ wire up Phase 1's `SignalSeries`.
 | Sequential | 0 → 1 → 2 → 3 → 4 | ~10 |
 | Two devs | 0, then 1 ∥ 2, then 3 → 4 | ~7 |
 | **Fast ship (recommended)** | **0 + 1 + 2 + 4, defer Phase 3 to v1.1** | **~6** |
+
+---
+
+#### OO Maintenance — pre-release polish ✅ done
+
+No behaviour changes — all tests green throughout. Seven sub-phases:
+
+- **A — Tuple → named record types** — `IndexRange` (+ `Count`, `IsEmpty`), `NormalizedPoint`, `GeoBounds` (+ `LonCenter`, `LatCenter`), `Normalized3DPoint`, `AdxResult`, `ConfidenceBand`; all call sites updated to use named members
+- **B — DrawStyleInterpolation DRY** — extracted `DrawStyleInterpolation.Apply()` shared by `LineSeriesRenderer` and `AreaSeriesRenderer`; eliminated 38-line duplication
+- **C — Series capability interfaces** — `IHasColor`, `IHasAlpha`, `IHasEdgeColor`, `ILabelable`; ~20 series gain the relevant interfaces on their `class` declaration lines; no new properties
+- **D — `<example>` XML doc blocks** — added to `Plt`, `FigureBuilder`, `AxesBuilder`, `ThemeBuilder`, `FacetedFigure`; also added to all three `MatPlotLibNet.DataFrame` extension classes
+- **E — `Func<T,T>` configure methods use existing state** — `WithTitle`, `SetXLabel`, `SetYLabel`, `WithColorBar` now pass the existing property value (not `new T()`) to the configure delegate; `WithSubPlotSpacing` parameter made optional
+- **F — XML documentation sweep** — `<param>`/`<returns>` on all `VectorMath` methods and `ChartSerializer` factory methods; `<remarks>` blocks on `Projection3D`, `LeastSquares`, `UseBarSlotX`, `HueGrouper`, `DataTransform`, `IMonotonicXY`, `FacetGridFigure.Hue`, `Adx.ComputeFull`
+- **G — DataFrame indicator + numerics bridges** — `DataFrameIndicatorExtensions` (16 methods covering SMA/EMA/RSI/Bollinger/OBV/MACD/DrawDown/ADX/ATR/CCI/WilliamsR/Stochastic/ParabolicSar/KeltnerChannels/VWAP) and `DataFrameNumericsExtensions` (PolyFit/PolyEval/ConfidenceBand); **+30 DataFrame tests** (24 → 54)
 
 ---
 
@@ -158,14 +172,32 @@ wire up Phase 1's `SignalSeries`.
 
 ## Changelog
 
-### v1.0.0 — in progress
+### v1.0.0 — 2026-04-12
 
 #### Added
-- **Phase 0** — `HueGroup` record, `HueGrouper`, `IEnumerable<T>` extension methods (`.Line`, `.Scatter`, `.Hist`); +23 tests
+- **Phase 0** — `HueGroup` record, `HueGrouper`, `IEnumerable<T>` extension methods (`.Line`, `.Scatter`, `.Hist`); **+23 tests** (3,074 → 3,097)
+- **Phase 1** — `IMonotonicXY` interface, `MonotonicViewportSlicer`, `SignalXYSeries` (O(log n) via `Array.BinarySearch` with guard-point extension), `SignalSeries` (uniform sample rate, O(1) `IndexRangeFor`, lazy `XData` materialisation), `FigureBuilder.SignalXY()` / `Signal()`, matching renderers, JSON round-trip (`SeriesDto.SignalSampleRate?` / `SignalXStart?`), `SignalSeriesBenchmarks` (100k / 1M / 10M points, narrow + wide viewports); **+61 tests** (3,097 → 3,158)
+- **Phase 2** — new `MatPlotLibNet.DataFrame` NuGet subpackage (9th `.csproj`, targets `net10.0;net8.0`); `DataFrameColumnReader.ToDoubleArray` (null → NaN, DateTime → OADate) / `ToStringArray` (null → ""); `DataFrameFigureExtensions.Line` / `Scatter` / `Hist` — extension methods on `Microsoft.Data.Analysis.DataFrame` that delegate all grouping logic to Phase 0's `EnumerableFigureExtensions` via private `readonly record struct` row carriers (`Xy`, `Xyh`, `Vh`); **+24 tests** (new `MatPlotLibNet.DataFrame.Tests` runner)
+- **Phase 4** — `QuickPlot` one-liner static façade (`Line` / `Scatter` / `Hist` / `Signal` / `SignalXY` returning `FigureBuilder`, optional `title:` param, + `Svg(Action<FigureBuilder>)` escape hatch); ~40 LoC pure delegation — zero logic duplication; **+20 tests** (3,158 → 3,178)
+- **Phase 3** — Faceting OO layer: abstract `FacetedFigure` + sealed `JointPlotFigure` / `PairPlotFigure` / `FacetGridFigure` (init-only props, hue-aware panels via `HueGrouper`); `FigureTemplates` statics refactored to 1-line delegations (behavior-preserving); private `readonly record struct HueRow` replaces internal tuples; **+21 tests** (3,178 → 3,199)
+- **OO Maintenance** — sub-phases A–G (named record types, DRY step interpolation, capability interfaces, XML examples, `Func<T,T>` baseline fixes, XML doc sweep, DataFrame indicator/numerics bridges); **+2 core tests** (3,199 → 3,201); **+30 DataFrame tests** (24 → 54); **total 3,255**
 
 ---
 
 ## Released
+
+### v0.9.1 — 2026-04-12
+
+#### Added
+
+**Matplotlib Theme Pack**
+- `Theme.MatplotlibClassic` — pre-2.0 look: white background, pure-black text, `bgrcmyk` 7-color cycle (`#0000FF`, `#008000`, `#FF0000`, `#00BFBF`, `#BF00BF`, `#BFBF00`, `#000000`), DejaVu Sans 12pt, grid hidden by default
+- `Theme.MatplotlibV2` — modern (2017+) default: white background, soft-black `#262626` text, `tab10` 10-color cycle, DejaVu Sans 10pt, grid hidden by default
+- `MatplotlibThemeFactory` (internal) — DRY shared `Build()` helper; `MatplotlibFontStack` (internal `record struct`) — named font-stack value type replaces positional tuple
+
+#### Tests: 3,042 → 3,074 (+32)
+
+---
 
 ### v0.9.0 — 2026-04-11
 
