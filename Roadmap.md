@@ -195,6 +195,22 @@ No behaviour changes — all tests green throughout. Seven sub-phases:
 
 ## Changelog
 
+### v1.1.0 — 2026-04-12
+
+Feature release: perceptual colormaps (`rocket`, `mako`, `crest`, `flare`, `icefire` + `_r` reversed variants), `LinearColorMap.FromList` user-defined gradients, spline smoothing for `LineSeries`/`AreaSeries` (Fritsch-Carlson monotone-cubic), `Plt.Mosaic` string-pattern subplot layout, 3D/geo benchmarks, `VectorMath.SplitPositiveNegative` SIMD. 3,298 tests.
+
+#### Added
+- Perceptual colormaps: `rocket`, `mako`, `crest`, `flare`, `icefire` (+ `_r` reversed, 10 new names)
+- `LinearColorMap.FromList` — user-defined gradients, auto-normalize, auto-register
+- `LineSeries.Smooth` / `AreaSeries.Smooth` + `SmoothResolution` — monotone-cubic spline, JSON round-trip
+- `Plt.Mosaic("AAB\nCCB")` — string-pattern subplot layout via `SubplotMosaicParser` + `MosaicFigureBuilder`
+- `Surface3D_WithLighting`, `GeoMap_Equirectangular`, `Choropleth_Viridis` benchmarks
+
+#### Changed
+- `VectorMath.SplitPositiveNegative`: branchy scalar → `TensorPrimitives.Max/Min` SIMD passes
+
+---
+
 ### v1.0.3 — 2026-04-12
 
 Relicensed from LGPL-3.0 to MIT across all 9 packages. No copyleft conditions — free for any use.
