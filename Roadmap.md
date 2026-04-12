@@ -4,6 +4,38 @@
 
 ## Planned
 
+### v1.1.2 ✅ complete — 2026-04-12
+
+Matplotlib fidelity audit — visible margin/tick/spine corrections, a perceptual-diff test harness, and **57 fidelity tests** (12 core + 45 Phase 5) anchoring every renderable series that has a matplotlib reference. **3 378 unit tests + 57 fidelity tests green.**
+
+#### Visible bug fixes ✅ done
+- `SpinesConfig.LineWidth` default `1.0 → 0.8` (matplotlib `axes.linewidth`).
+- `Axis.TickLength` default `5.0 → 3.5` (matplotlib `xtick.major.size`).
+- `CartesianAxesRenderer.DrawTickMark` extends outward ticks inward by half the spine width, closing a subpixel gap.
+- `MatplotlibClassic` / `MatplotlibV2` now ship `DefaultSpacing = SubPlotSpacing.FromFractions(0.125, 0.10, 0.12, 0.11)`, matching matplotlib's `figure.subplot.*`. Fixes a ~40-px leftward drift of the plot origin. Non-breaking for users on the default theme.
+
+#### Fidelity test harness ✅ done
+New `Tst/MatPlotLibNet.Fidelity/` xunit v3 Exe project with `FidelityTest` base, `FidelityToleranceAttribute`, and a pure-C# `PerceptualDiff` (RMS + block-SSIM + ΔE*76 top-5 color match). Python reference generator at `tools/mpl_reference/generate.py`, pinned to `matplotlib==3.10.*`, `seaborn==0.13.*`, `squarify==0.4.*`; generates `800 × 600` PNGs at DPI 100 with fixed seed 42. Not run in CI — developers regenerate locally and commit the PNGs.
+
+#### Theme plumbing ✅ done
+`SeriesRenderContext.Theme` threaded through `SvgSeriesRenderer` and every `AxesRenderer.RenderSeries` overload. Adds `Theme.PatchEdgeColor`, `ViolinBodyColor`, `ViolinStatsColor` (nullable init properties) — `MatplotlibClassic` sets `#000000` / `#BFBF00` / `#FF0000` (empirically confirmed against matplotlib 3.10.8).
+
+#### Renderer corrections ✅ done
+- `HistogramSeries.Alpha` default `0.7 → 1.0` (matplotlib hist bars are opaque); `HistogramSeriesRenderer` reads `PatchEdgeColor` from theme.
+- `ViolinSeries.Alpha` default `0.7 → 0.3` (matplotlib violin body alpha); `ViolinSeriesRenderer` body/stats colors from theme.
+- `ScatterSeriesRenderer` marker radius = `sqrt(s / π) × (dpi / 72)` — matplotlib's pt² convention, ~33 % larger than the previous `sqrt(s) / 2`.
+- `ScatterSeriesRenderer` dispatches `MarkerStyle.Square` via `DrawRectangle` (previously fell through to `DrawCircle`).
+
+#### API parity ✅ done
+`AxesBuilder.Signal(y, sampleRate, xStart)` / `SignalXY(x, y)` — filled a parity gap (these only existed on `FigureBuilder`; every other series had both entrypoints).
+
+#### Phase 5 coverage — 57 fidelity tests across 9 families ✅ done
+`CoreChartFidelityTests` (12) · `XyChartFidelityTests` (10) · `GridChartFidelityTests` (8) · `FieldChartFidelityTests` (4) · `PolarChartFidelityTests` (3) · `CategoricalChartFidelityTests` (4) · `DistributionChartFidelityTests` (6, seaborn refs) · `ThreeDChartFidelityTests` (5, mpl_toolkits.mplot3d refs) · `FinancialChartFidelityTests` (1) · `SpecialChartFidelityTests` (4: sankey, table, treemap, radar).
+
+**Out of Phase 5 scope — no matplotlib equivalent:** `GaugeSeries`, `SunburstSeries`, `FunnelSeries`, `ProgressBarSeries`, `DonutSeries`, `ChoroplethSeries`. These remain supported via their existing unit tests and render correctly under `MatplotlibClassic`; they're excluded from *fidelity* testing because there is no matplotlib reference image to diff against.
+
+---
+
 ### v1.1.1 ✅ complete — 2026-04-12
 
 NumPy-style numerics, polar heatmap, broken axis, and inset constrained-layout fix.
