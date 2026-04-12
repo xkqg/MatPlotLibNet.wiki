@@ -172,6 +172,16 @@ No behaviour changes — all tests green throughout. Seven sub-phases:
 
 ## Changelog
 
+### v1.0.2 — 2026-04-12
+
+Pipeline fix — `MatPlotLibNet.DataFrame` added to the CI publish pipeline so all 9 packages release automatically on every tagged release.
+
+#### Fixed
+- `MatPlotLibNet.DataFrame` missing from `MatPlotLibNet.CI.slnf` — never built, tested, or packed by the publish workflow
+- `publish.yml` did not run DataFrame tests or pack the DataFrame project
+
+---
+
 ### v1.0.1 — 2026-04-12
 
 Dependency update release — all NuGet packages bumped to latest stable versions.
