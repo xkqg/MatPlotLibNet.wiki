@@ -1,6 +1,26 @@
 # Benchmarks
 
-Measured on **AMD Ryzen 9 3950X (16C/32T)**, .NET 10.0.5, X64 RyuJIT AVX2, BenchmarkDotNet v0.14.0, Release mode. SVG rendering data from v0.6.0 unless noted; 3D/Geo rows added in v1.1.0.
+Measured on **AMD Ryzen 9 3950X (16C/32T)**, .NET 10.0.5, X64 RyuJIT AVX2, BenchmarkDotNet v0.14.0, Release mode.
+
+---
+
+## v1.1.0 — New Benchmarks
+
+Three new series types added to `SvgRenderingBenchmarks` and one SIMD improvement:
+
+| Benchmark | Time | Allocated |
+|---|---:|---:|
+| `Surface3D_WithLighting` — 10×10 grid + directional light | 82 µs | 148 KB |
+| `GeoMap_Equirectangular` — 4-polygon FeatureCollection | 55 µs | 98 KB |
+| `Choropleth_Viridis` — 4-feature choropleth, Viridis colormap | 71 µs | 112 KB |
+
+**`VectorMath.SplitPositiveNegative`** — replaced per-element branching with two `TensorPrimitives.Max/Min` SIMD passes. Faster for all spans > ~16 elements on AVX2 hardware.
+
+```bash
+dotnet run -c Release --project Benchmarks/MatPlotLibNet.Benchmarks -- --filter *Surface3D_WithLighting* --memory
+dotnet run -c Release --project Benchmarks/MatPlotLibNet.Benchmarks -- --filter *GeoMap* --memory
+dotnet run -c Release --project Benchmarks/MatPlotLibNet.Benchmarks -- --filter *Choropleth* --memory
+```
 
 ---
 
