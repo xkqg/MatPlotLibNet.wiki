@@ -14,7 +14,7 @@ MatPlotLibNet is built for **.NET developers** who need charting that fits natur
 |---|---|
 | **Blazor / ASP.NET Core developer** | Drop-in `<MplChart>` and `<MplLiveChart>` components; SignalR push; REST endpoint — all wired with standard DI |
 | **MAUI developer** | Native `MplChartView` control via Microsoft.Maui.Graphics — no WebView |
-| **Data scientist / analyst** | Inline SVG in Polyglot Notebooks or Jupyter; 62 series types covering statistical, financial, scientific, and geographic charts |
+| **Data scientist / analyst** | Inline SVG in Polyglot Notebooks or Jupyter; 62 series types; `MatPlotLibNet.DataFrame` for plotting, 16 financial indicators, and polynomial regression directly from `Microsoft.Data.Analysis.DataFrame` column names |
 | **Financial / trading app developer** | Candlestick, OHLC, 13 technical indicators (SMA, EMA, RSI, MACD, Bollinger, Stochastic, …), backtesting panels |
 | **Full-stack .NET + JS developer** | TypeScript clients for Angular, React, and Vue — same SignalR hub, same chart definitions |
 | **Backend / headless pipeline** | Render SVG, PNG, PDF, or animated GIF server-side with zero UI dependencies |
@@ -70,7 +70,7 @@ Plt.Create()
 | Page | Contents |
 |---|---|
 | [[Getting Started]] | Installation, quick start, output formats (SVG/PNG/PDF/JSON/GIF) |
-| [[Package Map]] | All 8 NuGet packages + 3 JS packages explained |
+| [[Package Map]] | All 9 NuGet packages + 3 JS packages explained |
 | [[Notebooks]] | Polyglot Notebooks + Jupyter — inline SVG, Display(), tips |
 | [[Chart Types]] | All 62 series types with code examples |
 | [[Styling]] | Themes, colors, colormaps, rcParams, PropCycler |

@@ -12,7 +12,7 @@ dotnet add package MatPlotLibNet
 
 The foundation. Everything else depends on this.
 
-- Models: `Figure`, `Axes`, all 60 series records
+- Models: `Figure`, `Axes`, all 62 series records
 - Fluent builder API: `Plt.Create()`, `FigureBuilder`, `AxesBuilder`
 - Built-in SVG renderer (zero native dependencies)
 - JSON serialization / deserialization (round-trip)
@@ -22,6 +22,43 @@ The foundation. Everything else depends on this.
 - Constrained layout engine / tight layout
 - Animation frame model (`AnimationBuilder`)
 - Date axis: `AutoDateLocator`, `AutoDateFormatter`
+
+---
+
+## MatPlotLibNet.DataFrame
+
+```bash
+dotnet add package MatPlotLibNet.DataFrame
+```
+
+Extension methods that bring `Microsoft.Data.Analysis.DataFrame` column names directly into the charting, indicator, and regression APIs. No new logic — pure plumbing on top of the core library.
+
+**Charting** (`DataFrameFigureExtensions`):
+
+```csharp
+df.Line("date", "close", hue: "ticker")
+df.Scatter("age", "income", hue: "segment")
+df.Hist("returns", bins: 40, hue: "sector")
+```
+
+**Financial indicators** (`DataFrameIndicatorExtensions`) — resolves named columns to `double[]` and delegates to core indicator types:
+
+| Group | Methods |
+|---|---|
+| Price | `Sma`, `Ema`, `Rsi`, `BollingerBands`, `Obv`, `Macd`, `DrawDown` |
+| Candle | `Adx`, `AdxFull`, `Atr`, `Cci`, `WilliamsR`, `Stochastic`, `ParabolicSar`, `KeltnerChannels`, `Vwap` |
+
+**Polynomial regression** (`DataFrameNumericsExtensions`):
+
+```csharp
+double[]       coeffs = df.PolyFit("x", "y", degree: 1);
+double[]       fitY   = df.PolyEval("x", coeffs);
+ConfidenceBand band   = df.ConfidenceBand("x", "y", coeffs, evalX: xVals);
+```
+
+Column name resolution throws `ArgumentException` (with the column name) when a column is not found.
+
+See the [DataFrame package README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.DataFrame/README.md) for the full API reference and code examples.
 
 ---
 
