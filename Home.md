@@ -2,7 +2,7 @@
 
 > **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 60+ series types, fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
 
-**Current version: 1.0.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: LGPL-3.0](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 1.0.1** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: LGPL-3.0](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
 > **License note** — MatPlotLibNet is currently released under **LGPL-3.0**. As the library matures and the feature set stabilizes, the plan is to relicense to **MIT**. This removes all copyleft conditions: you will be free to use MatPlotLibNet in any project — open-source or closed-source, commercial or personal — with no restrictions beyond keeping the copyright notice. The switch will be announced in the changelog when it happens.
 
@@ -79,7 +79,7 @@ Plt.Create()
 | [[Advanced]] | Layouts, date axes, math text, animations, real-time charts |
 | [[Benchmarks]] | SVG rendering, SIMD transforms, indicators, JSON, PNG/PDF |
 | [[GeoProjections]] | Map projections, GeoJSON reader/writer, MapSeries, ChoroplethSeries |
-| [[Roadmap]] | Version history; v1.0.0 complete |
+| [[Roadmap]] | Version history; v1.0.1 complete |
 | [[Contributing]] | How to build, test, and contribute |
 
 ---

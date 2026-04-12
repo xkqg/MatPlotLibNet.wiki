@@ -10,7 +10,7 @@
 
 ## Planned
 
-### v1.0.0 ✅ complete — 2026-04-12
+### v1.0.1 ✅ complete — 2026-04-12
 
 Four workstreams, all TDD-first (red → green → refactor), OO/SOLID/stacked-classes/DRY.
 The test suite must stay green after every commit.
@@ -172,7 +172,7 @@ No behaviour changes — all tests green throughout. Seven sub-phases:
 
 ## Changelog
 
-### v1.0.0 — 2026-04-12
+### v1.0.1 — 2026-04-12
 
 #### Added
 - **Phase 0** — `HueGroup` record, `HueGrouper`, `IEnumerable<T>` extension methods (`.Line`, `.Scatter`, `.Hist`); **+23 tests** (3,074 → 3,097)
