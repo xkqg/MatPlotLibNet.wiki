@@ -29,6 +29,21 @@ The same colors are also available as a colormap (`"okabe_ito"` / `"okabe_ito_r"
 var map = ColorMaps.Get("okabe_ito");
 ```
 
+### Theme.MatplotlibClassic and Theme.MatplotlibV2
+
+Visually faithful matplotlib look-alikes — drop-in matplotlib styling in pure .NET, no Python runtime required. `Theme.MatplotlibClassic` mimics matplotlib's pre-2.0 look (white background, the iconic `bgrcmyk` 7-color cycle, DejaVu Sans 12pt). `Theme.MatplotlibV2` mimics the modern default since 2017 (white background, soft-black `#262626` text, the `tab10` 10-color cycle, DejaVu Sans 10pt). Both ship with the grid hidden by default to stay faithful to matplotlib's `plt.grid(False)` default.
+
+```csharp
+Plt.Create()
+    .WithTheme(Theme.MatplotlibV2)
+    .Plot(x, y, s => s.Label = "Series 1")
+    .Plot(x, y2, s => s.Label = "Series 2")
+    .WithLegend()
+    .Save("matplotlib_v2.svg");
+```
+
+See [[MatplotlibThemes]] for the full color cycles, comparison table, and implementation notes.
+
 ### Theme.HighContrast
 
 WCAG AAA target (white/black = 21:1 contrast ratio). Bold 13pt font, thick 1.5px dark grid, 8-color high-chroma cycle.

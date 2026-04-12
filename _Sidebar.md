@@ -6,6 +6,7 @@
 - [[Notebooks]]
 - [[Chart Types]]
 - [[Styling]]
+  - [[MatplotlibThemes]]
 - [[Advanced]]
 - [[Benchmarks]]
 - [[GeoProjections]]
