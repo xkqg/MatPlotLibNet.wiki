@@ -168,18 +168,18 @@ No behaviour changes — all tests green throughout. Seven sub-phases:
 
 ---
 
-### Tier 2 — v1.1 (planned, not yet scheduled)
+### Tier 2 — v1.1 ✅ complete — 2026-04-12
 
-- `SubplotMosaic` string-pattern layout (e.g. `"AAB\nCCB"`)
-- Inset axes
-- Broken / discontinuous axis
-- True constrained-layout solver
-- Additional colormaps: `cividis`, `rocket`, `mako`, `crest`, `flare`, `icefire`
-- `LinearSegmentedColormap.FromList` for user-defined gradients
-- Spline / monotone-cubic smoothing for line series
-- Label collision-avoidance
-- Polar heatmap series
-- Phase 3 faceting OO layer (if deferred from v1.0)
+- ✅ `SubplotMosaic` string-pattern layout (`Plt.Mosaic("AAB\nCCB")`)
+- ✅ Additional colormaps: `rocket`, `mako`, `crest`, `flare`, `icefire` (+ `_r` reversed variants)
+- ✅ `LinearColorMap.FromList` for user-defined gradients
+- ✅ Spline / monotone-cubic smoothing for `LineSeries` and `AreaSeries`
+- ⏭ Inset axes — deferred to Tier 3
+- ⏭ Broken / discontinuous axis — deferred to Tier 3
+- ⏭ True constrained-layout solver — deferred to Tier 3
+- ⏭ Label collision-avoidance — deferred to Tier 3
+- ⏭ Polar heatmap series — deferred to Tier 3
+- ⏭ Phase 3 faceting OO layer — deferred to Tier 3
 
 ---
 
