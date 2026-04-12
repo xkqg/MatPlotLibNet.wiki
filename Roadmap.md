@@ -1,5 +1,168 @@
 # Roadmap
 
+> **License** — MatPlotLibNet is currently released under **LGPL-3.0**. As the library matures toward
+> v1.0 and the feature set stabilizes, the plan is to relicense to **MIT**. This removes all copyleft
+> conditions: you will be free to use MatPlotLibNet in any project — open-source or closed-source,
+> commercial or personal — with no restrictions beyond keeping the copyright notice. The switch will be
+> announced in the changelog when it happens.
+
+---
+
+## Planned
+
+### v1.0.0
+
+Four workstreams, all TDD-first (red → green → refactor), OO/SOLID/stacked-classes/DRY.
+The test suite must stay green after every commit.
+
+#### Phase 0 — Foundation ✅ done
+
+Shared grouping infrastructure used by every phase below.
+
+- `HueGroup` sealed record — `(Label, Color, double[] X, double[] Y)`
+- `HueGrouper.GroupBy<T,TKey>()` — single-pass, first-seen order, Tab10 default palette
+- `IEnumerable<T>` extension methods: `.Line(x, y, hue?, palette?)`, `.Scatter(...)`, `.Hist(...)` → `FigureBuilder`
+- **+23 tests**, all green
+
+---
+
+#### Phase 1 — SignalSeries + SignalXYSeries (P0)
+
+High-performance rendering for large datasets — 1 M to 10 M points rendered interactively,
+with no unnecessary memory allocation on the hot path.
+
+**Design — stacked classes:**
+```
+ChartSeries (abstract, existing)
+ └── XYSeries (abstract — XData gains virtual)
+      ├── LineSeries / ScatterSeries / …  (existing, unchanged)
+      ├── SignalXYSeries  (sealed, NEW — non-uniform monotonic X, O(log n) viewport slice)
+      └── SignalSeries    (sealed, NEW — uniform sample rate, O(1) index arithmetic,
+                           lazy XData materialization only if legacy code requests it)
+```
+
+Shared interface (`IMonotonicXY`) keeps the two renderers DRY — one `ApplyMonotonicDownsampling<T>`
+helper on the base renderer, existing `LttbDownsampler` reused as-is.
+
+**Sub-phases:**
+1. `1a` — `XYSeries.XData` → `virtual` (1-line, source-compatible)
+2. `1b` — `IMonotonicXY` interface + `MonotonicViewportSlicer` + shared renderer helper
+3. `1c` — `SignalXYSeries` first (simpler — validates the full pipeline before the lazy-X dance)
+4. `1d` — `SignalSeries` (uniform sample rate, lazy `XData` override)
+5. `1e` — Benchmarks: 100 k / 1 M / 10 M points, narrow/wide viewport; target < 16 ms/frame, zero gen-2 GC
+
+**New:** `IMonotonicXY.cs`, `SignalSeries.cs`, `SignalXYSeries.cs`, `MonotonicViewportSlicer.cs`,
+`SignalSeriesRenderer.cs`, `SignalXYSeriesRenderer.cs`, serialization factory + registry entries  
+**Modified:** `XYSeries.cs` (+1 keyword), `ISeriesVisitor.cs` (+2), `SvgSeriesRenderer.cs` (+2),
+`SeriesRenderer.cs` (+1 protected method), `SeriesRegistry.cs` (+2)
+
+---
+
+#### Phase 2 — MatPlotLibNet.DataFrame package (P0, parallelisable with Phase 1)
+
+Column-name-first API for `Microsoft.Data.Analysis.DataFrame`:
+
+```csharp
+df.Line(x: "date",         y: "price",       hue: "ticker")
+df.Scatter(x: "longitude", y: "latitude",    hue: "category")
+df.Hist(column: "age",     bins: 30,          hue: "gender")
+df.Bar(category: "region", value: "revenue")
+df.BoxPlot(value: "score", groupBy: "group")
+df.JointPlot(x: "height",  y: "weight")
+df.PairPlot("col_a", "col_b", "col_c")
+df.FacetGrid(x: "gdp",     y: "life_exp",    groupBy: "continent")
+```
+
+New 9th project (`MatPlotLibNet.DataFrame.csproj`). All column access funnelled through one
+`DataFrameColumnReader`; all grouping funnelled through `HueGrouper` (Phase 0). Zero new logic —
+the two low-level building blocks handle everything.
+
+**New:** `MatPlotLibNet.DataFrame.csproj`, `DataFrameFigureExtensions.cs`,
+`DataFrameColumnReader.cs`, `DataFrameToHueGroups.cs`, `README.md`, `HowTo.md`
+
+---
+
+#### Phase 3 — Faceting OO layer (P1)
+
+Upgrades the existing shallow static `FigureTemplates.JointPlot/PairPlot/FacetGrid` into a
+composable OO hierarchy that supports `hue:` grouping. The static façade signatures stay
+unchanged — existing callers are unaffected.
+
+```
+FacetedFigure (abstract — shared palette, title, spine policy, shared-axis wiring)
+ ├── JointPlotFigure  (sealed — scatter + X marginal + Y marginal, hue-aware)
+ ├── PairPlotFigure   (sealed — N×N grid: diagonal = Hist/KDE, off-diagonal = Scatter)
+ └── FacetGridFigure  (sealed — one panel per category, O(n) grouping via HueGrouper)
+```
+
+_Can ship v1.0 without this and add it in v1.1 — the static façades already work._
+
+**New:** `FacetedFigure.cs`, `JointPlotFigure.cs`, `PairPlotFigure.cs`, `FacetGridFigure.cs`  
+**Modified:** `FigureTemplates.cs` (3 method bodies become 3-line delegations)
+
+---
+
+#### Phase 4 — QuickPlot one-liner façade (P2, last — payoff)
+
+One line from data to chart:
+
+```csharp
+QuickPlot.Line(x, y).Save("out.svg");
+QuickPlot.Signal(samples, sampleRate: 44100).Save("audio.svg");
+QuickPlot.Scatter(x, y, title: "My Chart").ToSvg();
+QuickPlot.Hist(data, bins: 30).Build();
+QuickPlot.Svg(fb => fb.Plot(x, y).WithTitle("..."));
+```
+
+Pure static façade (~50 lines). `AxesBuilder.Signal` + `FigureBuilder.Signal` partial classes
+wire up Phase 1's `SignalSeries`.
+
+**New:** `QuickPlot.cs`, `AxesBuilder.Signal.cs`, `FigureBuilder.Signal.cs`
+
+---
+
+#### Shipping order
+
+| Option | Phases | Days (single dev) |
+|---|---|---|
+| Sequential | 0 → 1 → 2 → 3 → 4 | ~10 |
+| Two devs | 0, then 1 ∥ 2, then 3 → 4 | ~7 |
+| **Fast ship (recommended)** | **0 + 1 + 2 + 4, defer Phase 3 to v1.1** | **~6** |
+
+---
+
+### Tier 2 — v1.1 (planned, not yet scheduled)
+
+- `SubplotMosaic` string-pattern layout (e.g. `"AAB\nCCB"`)
+- Inset axes
+- Broken / discontinuous axis
+- True constrained-layout solver
+- Additional colormaps: `cividis`, `rocket`, `mako`, `crest`, `flare`, `icefire`
+- `LinearSegmentedColormap.FromList` for user-defined gradients
+- Spline / monotone-cubic smoothing for line series
+- Label collision-avoidance
+- Polar heatmap series
+- Phase 3 faceting OO layer (if deferred from v1.0)
+
+---
+
+### Tier 3 — v1.2+ (ideas, not committed)
+
+- **Real LaTeX via KaTeX/MathJax** embedded in SVG
+- **Brush-linked views** across subplots (crossfilter style)
+- **Clipboard + Office export** for WinForms/WPF/MAUI
+- **Zero-dependency streaming ring-buffer** series for desktop hosts
+- **Live cookbook website** — one runnable example per chart type
+
+---
+
+## Changelog
+
+### v1.0.0 — in progress
+
+#### Added
+- **Phase 0** — `HueGroup` record, `HueGrouper`, `IEnumerable<T>` extension methods (`.Line`, `.Scatter`, `.Hist`); +23 tests
+
 ---
 
 ## Released
