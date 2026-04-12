@@ -4,6 +4,8 @@
 
 **Current version: 1.0.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: LGPL-3.0](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
+> **License note** — MatPlotLibNet is currently released under **LGPL-3.0**. As the library matures and the feature set stabilizes, the plan is to relicense to **MIT**. This removes all copyleft conditions: you will be free to use MatPlotLibNet in any project — open-source or closed-source, commercial or personal — with no restrictions beyond keeping the copyright notice. The switch will be announced in the changelog when it happens.
+
 ---
 
 ## Who Should Use This?
