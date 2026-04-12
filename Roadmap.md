@@ -174,6 +174,21 @@ No behaviour changes — all tests green throughout. Seven sub-phases:
 
 ### v1.0.1 — 2026-04-12
 
+Dependency update release — all NuGet packages bumped to latest stable versions.
+
+#### Changed
+- `Microsoft.SourceLink.GitHub` `8.*` → `10.*`
+- `System.Numerics.Tensors` `9.*` → `10.*` (aligned with .NET 10)
+- `Microsoft.Data.Analysis` `0.22.*` → `0.23.*`
+- `BenchmarkDotNet` `0.14.*` → `0.15.*`
+- `HotChocolate.AspNetCore` `14.*` → `15.*`
+- `Microsoft.Maui.Controls` / `Microsoft.Maui.Graphics` `10.0.20` → `10.0.51`
+- `xunit.v3` `1.*` → `3.*`
+
+---
+
+### v1.0.0 — 2026-04-12
+
 #### Added
 - **Phase 0** — `HueGroup` record, `HueGrouper`, `IEnumerable<T>` extension methods (`.Line`, `.Scatter`, `.Hist`); **+23 tests** (3,074 → 3,097)
 - **Phase 1** — `IMonotonicXY` interface, `MonotonicViewportSlicer`, `SignalXYSeries` (O(log n) via `Array.BinarySearch` with guard-point extension), `SignalSeries` (uniform sample rate, O(1) `IndexRangeFor`, lazy `XData` materialisation), `FigureBuilder.SignalXY()` / `Signal()`, matching renderers, JSON round-trip (`SeriesDto.SignalSampleRate?` / `SignalXStart?`), `SignalSeriesBenchmarks` (100k / 1M / 10M points, narrow + wide viewports); **+61 tests** (3,097 → 3,158)
