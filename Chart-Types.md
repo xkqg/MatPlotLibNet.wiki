@@ -86,12 +86,12 @@ Plt.Create().Count(categories).Save("count.svg");
 
 ![Financial dashboard](images/financial_dashboard.png)
 
-`FigureTemplates.FinancialDashboard` produces a 3-panel layout (price 60 %, volume 15 %, oscillator 25 %) with grid lines on every panel, bar-center-aligned tick labels, and optional indicator overlays. Indicators chain correctly: calling `BollingerBands` followed by `Sma` always resolves the original close prices, not the intermediate indicator output.
+`FigureTemplates.FinancialDashboard` produces a 3-panel layout (price 60 %, volume 15 %, oscillator 25 %) with grid lines on every panel, bar-center-aligned tick labels, and optional indicator overlays. Each indicator resolves against the **most recently added price series** — so `.BollingerBands(20)` followed by `.Sma(5)` computes the SMA over the raw close (not over the Bollinger middle band) because both draw their input from the underlying OHLC series; chained indicators that want to operate on a prior indicator's output pass the output array explicitly.
 
 ### Financial dashboard (3-panel)
 ```csharp
 FigureTemplates.FinancialDashboard(open, high, low, close, volume,
-    title: "BTC/USDT",
+    title: "ACME Corp",
     configurePricePanel: ax => {
         ax.BollingerBands(20);   // BB(20, 2σ) with semi-transparent fill
         ax.Sma(5);
