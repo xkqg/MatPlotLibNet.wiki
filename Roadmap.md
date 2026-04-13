@@ -6,12 +6,17 @@
 
 ### v1.1.3 ✅ complete — 2026-04-13
 
-Dual-theme matplotlib fidelity sweep + three multi-subplot rendering fixes surfaced by the v1.1.2 `math_text` regression. **3 378 unit tests + 146 fidelity tests green.**
+Dual-theme matplotlib fidelity sweep, three multi-subplot rendering fixes surfaced by the v1.1.2 `math_text` regression, **plus three latent rendering bugs caught by pixel-by-pixel inspection** of the bar chart sample. **3 378 unit tests + 146 fidelity tests green.**
 
-#### Three rendering fixes ✅ done
+#### Three multi-subplot rendering fixes ✅ done
 - **Legend labels render mathtext** — `AxesRenderer.RenderLegend` now parses each label via `MathTextParser` and dispatches `DrawRichText`. Column widths measured against the parsed `RichText`. Fixes `$\alpha$ decay` rendering as raw LaTeX in legend entries.
 - **Interior-subplot y-label gutter** — `ConstrainedLayoutEngine` widens `HorizontalGap` from non-leftmost subplots' `LeftNeeded`; renderer uses `MeasuredYTickMaxWidth` (captured during tick rendering) to compute the y-label x-offset dynamically instead of the hardcoded `PlotArea.X - 45`. Fixes interior y-labels rendering inside the previous subplot's plot area.
 - **Dynamic suptitle height** — `ChartRenderer.RenderBackground` measures the actual title height (mathtext-aware via `MeasureRichText`) and `ConstrainedLayoutEngine` reserves `titleH + 8 + 12` px on `MarginTop`. Fixes suptitle/subplot-title collisions on figures with bold large suptitles.
+
+#### Three latent rendering bugs ✅ done
+- **Y-axis tick marks drawn at top of plot area** — `CartesianAxesRenderer` called `DrawTickMark(yAxisX, pt.Y, ...)` with arguments **swapped**. Function signature is `(tickPos, axisEdge, ...)`; for the y-axis path `tickPos` should be the Y coord of the tick and `axisEdge` should be the X of the spine. Result: every y-tick mark was a 4-pixel segment at `y = PlotArea.X` instead of at the correct row. Pre-existing since at least v0.8 — fidelity tests didn't catch it because the wrong pixels were too few to displace the perceptual-diff metrics. Fix: pass `(pt.Y, yAxisX, ...)`.
+- **`SkiaRenderContext` ignored `rotation`** — only the SVG backend honoured rotated text. `DrawText`/`DrawRichText` calls with a `rotation` argument fell through to the `IRenderContext` default that **discards rotation**, drawing horizontally instead. Result: rotated y-axis labels rendered horizontal in PNG/PDF/GIF output, clipping off the figure left edge. Fix: add a rotation overload that wraps the draw in `_canvas.Save() / RotateDegrees(-rotation, x, y) / Restore()` (negative because matplotlib/SVG positive rotation is CCW while Skia's `RotateDegrees` is CW). Same fix for `DrawRichText`, including per-span super/subscript baseline offsets.
+- **`ConstrainedLayoutEngine` reserved wrong width for rotated y-labels** — used `halfLabelWidth = MeasureText(label).Width / 2` plus a hardcoded `YLabelLeftPos = 45 px` offset, which is the correct math only if the label is *horizontal* (it isn't). With Skia now rotating the label correctly, the rotated text's horizontal footprint is the **label height**, not the text width. Fix: `leftNeeded = yMajor.Length + yMajor.Pad + maxYTickWidth + 12 + labelHeight + PadLeft` — same formula the renderer uses. Eliminates both the wasted left margin (when text width was over-reserved) and the clipping (when the renderer placed the label closer to the figure edge than the layout had reserved).
 
 #### Dual-theme fidelity sweep ✅ done
 - **`tools/mpl_reference/generate.py`** accepts `--style {classic,v2,both}` (default `both`); fixtures land in `Tst/MatPlotLibNet.Fidelity/Fixtures/Matplotlib/{classic,v2}/`. v2 fixtures generated via `plt.style.context('default')` (matplotlib v2+ tab10/DejaVu).

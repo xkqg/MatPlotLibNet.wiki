@@ -142,6 +142,27 @@ var v2WithGrid = Theme.CreateFrom(Theme.MatplotlibV2)
 
 ---
 
+## Pixel-verified against matplotlib (v1.1.3)
+
+Since v1.1.3 every chart that has a matplotlib equivalent is verified against a pinned matplotlib (3.10.8) reference PNG **under both themes**. The fidelity test suite runs **146 tests** = 73 fixtures × 2 themes:
+
+```bash
+# regenerate reference PNGs (developers only — not run in CI)
+pip install -r tools/mpl_reference/requirements.txt
+python tools/mpl_reference/generate.py --all --style both
+
+# run the dual-theme fidelity tests
+dotnet run --project Tst/MatPlotLibNet.Fidelity/MatPlotLibNet.Fidelity.Tests.csproj
+```
+
+Each test renders one MatPlotLibNet figure, exports to PNG via the SkiaSharp backend, and compares against the matplotlib reference using three independent metrics: **RMS** pixel error, **block SSIM** (structural similarity), and **MaxColorDeltaE** (CIE ΔE\*76 across the 5 dominant colours). Failures emit a 3-panel side-by-side diff PNG (reference | actual | abs-difference heatmap) under `bin/Debug/net10.0/fidelity-failures/{theme}_{name}.diff.png`.
+
+Coverage: **73 fixtures** = 12 core (line, scatter, bar, hist, pie, box, violin, heatmap, contour, polar, candlestick, errorbar) + 45 Phase 5 (XY, grid, field, polar, categorical, distribution, 3D, financial, special) + 15 Phase 6 (`pandas_ta` technical indicators) + 1 composition (multi-subplot suptitle + mathtext labels + mathtext legend).
+
+The v2 fixtures are generated via `plt.style.context('default')` — that **is** the modern matplotlib default style (tab10 cycle, DejaVu Sans 10pt, soft-black `#262626` foreground), the exact look `Theme.MatplotlibV2` reproduces.
+
+---
+
 ## Implementation notes
 
 Both themes are built by an internal `MatplotlibThemeFactory` that centralizes the shared font stack and grid defaults via a single `Build(...)` helper, so the two themes only differ in the values they actually disagree on (color cycle, font size, foreground text). The font stack is captured as a `record struct` (`MatplotlibFontStack`) — named fields with value-equality semantics, not a positional tuple.

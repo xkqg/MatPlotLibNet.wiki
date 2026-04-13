@@ -2,7 +2,9 @@
 
 > **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 62+ series types, fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
 
-**Current version: 1.1.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 1.1.3** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+
+> **v1.1.3** — Dual-theme matplotlib fidelity sweep: every chart now has **146 pixel-verified fidelity tests** running against pinned matplotlib 3.10.8 references under both `Theme.MatplotlibClassic` and `Theme.MatplotlibV2`. Three latent multi-subplot rendering bugs fixed (legend mathtext, interior y-label gutter, dynamic suptitle height) plus three pre-existing rendering bugs caught by pixel-by-pixel inspection (swapped y-tick mark coordinates, missing Skia text rotation, wrong layout reservation for rotated y-labels).
 
 ---
 
@@ -77,7 +79,7 @@ Plt.Create()
 | [[Advanced]] | Layouts, date axes, math text, animations, real-time charts |
 | [[Benchmarks]] | SVG rendering, SIMD transforms, indicators, JSON, PNG/PDF |
 | [[GeoProjections]] | Map projections, GeoJSON reader/writer, MapSeries, ChoroplethSeries |
-| [[Roadmap]] | Version history; v1.1.0 complete |
+| [[Roadmap]] | Version history; v1.1.3 complete |
 | [[Contributing]] | How to build, test, and contribute |
 
 ---
@@ -94,4 +96,4 @@ Plt.Create()
 | **Date axes** | Auto tick selection from years down to seconds |
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
-| **Tests** | 3,298 xUnit v3 tests (3,244 core + 54 DataFrame) |
+| **Tests** | 3,378 unit tests + **146 dual-theme matplotlib fidelity tests** (73 fixtures × `MatplotlibClassic` + `MatplotlibV2`) — every chart pixel-verified against matplotlib 3.10.8 |
