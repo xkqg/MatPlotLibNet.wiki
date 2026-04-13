@@ -4,6 +4,26 @@
 
 ## Planned
 
+### v1.1.3 ✅ complete — 2026-04-13
+
+Dual-theme matplotlib fidelity sweep + three multi-subplot rendering fixes surfaced by the v1.1.2 `math_text` regression. **3 378 unit tests + 146 fidelity tests green.**
+
+#### Three rendering fixes ✅ done
+- **Legend labels render mathtext** — `AxesRenderer.RenderLegend` now parses each label via `MathTextParser` and dispatches `DrawRichText`. Column widths measured against the parsed `RichText`. Fixes `$\alpha$ decay` rendering as raw LaTeX in legend entries.
+- **Interior-subplot y-label gutter** — `ConstrainedLayoutEngine` widens `HorizontalGap` from non-leftmost subplots' `LeftNeeded`; renderer uses `MeasuredYTickMaxWidth` (captured during tick rendering) to compute the y-label x-offset dynamically instead of the hardcoded `PlotArea.X - 45`. Fixes interior y-labels rendering inside the previous subplot's plot area.
+- **Dynamic suptitle height** — `ChartRenderer.RenderBackground` measures the actual title height (mathtext-aware via `MeasureRichText`) and `ConstrainedLayoutEngine` reserves `titleH + 8 + 12` px on `MarginTop`. Fixes suptitle/subplot-title collisions on figures with bold large suptitles.
+
+#### Dual-theme fidelity sweep ✅ done
+- **`tools/mpl_reference/generate.py`** accepts `--style {classic,v2,both}` (default `both`); fixtures land in `Tst/MatPlotLibNet.Fidelity/Fixtures/Matplotlib/{classic,v2}/`. v2 fixtures generated via `plt.style.context('default')` (matplotlib v2+ tab10/DejaVu).
+- **All 11 fidelity test files converted to `[Theory] [InlineData("classic")] [InlineData("v2")]`** — every test runs once per theme via `FidelityTest.ResolveTheme(themeId)` mapped to `Theme.MatplotlibClassic` / `Theme.MatplotlibV2`. **146 tests** = 73 fixtures × 2 themes (12 core + 45 Phase 5 + 15 Phase 6 indicators + 1 new composition).
+- **`Tst/MatPlotLibNet.Fidelity/Charts/CompositionFidelityTests.cs`** — new permanent regression guard for the user-reported `math_text` failure case (two side-by-side subplots, suptitle, mathtext labels + mathtext legends).
+- **`FidelityTest.AssertFidelity` v2 tolerance relaxation** — `RMS ×1.5`, `ΔE ×1.7`, `SSIM −0.10`. Justified by matplotlib v2's tab10 anti-aliased blends (`#257AB5`, `#3785BB`) dominating the reference top-5 colour list while our SkiaSharp backend's sub-pixel blending produces different intermediate colours.
+
+#### IRenderContext addition ✅ done
+`IRenderContext.MeasureRichText(RichText, Font)` — default interface method that sums per-span widths at their effective font sizes. Lets the legend renderer measure mathtext at the rendered width.
+
+---
+
 ### v1.1.2 ✅ complete — 2026-04-12
 
 Matplotlib fidelity audit — visible margin/tick/spine corrections, a perceptual-diff test harness, and **57 fidelity tests** (12 core + 45 Phase 5) anchoring every renderable series that has a matplotlib reference. **3 378 unit tests + 57 fidelity tests green.**
