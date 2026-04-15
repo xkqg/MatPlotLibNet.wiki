@@ -9,6 +9,7 @@
 - [[Styling]]
   - [[MatplotlibThemes]]
 - [[Advanced]]
+- [[Bidirectional SignalR]]
 - [[Benchmarks]]
 - [[Accessibility]]
 - [[Roadmap]]

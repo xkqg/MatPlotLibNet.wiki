@@ -102,17 +102,32 @@ Razor component library for Blazor Server and Blazor WebAssembly.
 dotnet add package MatPlotLibNet.AspNetCore
 ```
 
-Server-side infrastructure for serving and pushing charts.
+Server-side infrastructure for serving, pushing, **and receiving** chart interactions.
 
 - `IChartPublisher` — push SVG/JSON to connected clients
 - `IChartRenderer` — render figures on-demand
-- SignalR hub (`/charts-hub`)
+- SignalR hub (`/charts-hub`) — `Subscribe` / `Unsubscribe` plus the four v1.2.0 client→server methods: `OnZoom` / `OnPan` / `OnReset` / `OnLegendToggle`
+- **`FigureRegistry`** (v1.2.0) — per-chart channel-based pub/sub pipeline. `Register(chartId, figure)` installs a background reader task that drains interaction events through `FigureInteractionEvent.ApplyTo` and re-publishes via `IChartPublisher.PublishSvgAsync`. Single-reader semantics = structurally serial mutation, no locks, no semaphores, natural burst coalescing.
 - REST endpoint: `GET /charts/{id}.svg`
-- DI registration:
+- DI registration — now also registers `FigureRegistry` as a singleton:
 
 ```csharp
 builder.Services.AddMatPlotLibNetSignalR();
 ```
+
+**Bidirectional interaction quick start:**
+
+```csharp
+var figure = Plt.Create()
+    .Plot(xs, ys)
+    .WithServerInteraction("live-1", i => i.All())
+    .Build();
+
+var registry = app.Services.GetRequiredService<FigureRegistry>();
+registry.Register("live-1", figure);
+```
+
+Full docs in [[Bidirectional SignalR]].
 
 ---
 

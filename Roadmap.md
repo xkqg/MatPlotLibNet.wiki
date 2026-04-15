@@ -4,25 +4,29 @@
 
 ## Planned
 
-### v1.2.0 — "Modern Desktop" 🚧 next
+### v1.3.0 — "Cross-Platform UI Coverage" 🚧 next
 
-Add a native desktop surface so MatPlotLibNet figures can be hosted directly in modern cross-platform .NET apps. **WPF and WinForms are deliberately skipped** as legacy surfaces; the modern .NET desktop story runs through Avalonia + Uno + WinUI 3 + MAUI + Blazor Hybrid. We already ship MAUI and Blazor, so the missing piece is Avalonia (and after the shared interaction layer is in place, Uno + WinUI 3 drop in almost for free).
+With v1.2.0's bidirectional SignalR layer in place, the interaction vocabulary (`ZoomEvent` / `PanEvent` / `ResetEvent` / `LegendToggleEvent`) is stable and can be reused by every future native host. v1.3.0 fills in the UI package gap identified in v1.2.0's out-of-scope list: Avalonia, Uno Platform, and WinUI 3 all have **zero presence** in the repo today, and first-class `MplLiveChart` controls deserve a dedicated release. **WPF and WinForms are deliberately skipped** as legacy surfaces; the modern .NET desktop story runs through Avalonia + Uno + WinUI 3 + MAUI + Blazor Hybrid. MAUI and Blazor already ship; v1.3.0 adds the three missing hosts.
 
-- **`MatPlotLibNet.Avalonia`** (new package) — `MplChart : Control` that hosts a SkiaSharp-backed canvas via Avalonia's drawing context and renders through the existing `SkiaRenderContext`. `Bind(Figure)`, `IsInteractive`, lightweight.
-- **`MatPlotLibNet.Interactive.Controls`** (new package) — managed input layer shared across every future host. `IInteractionController` + `PanModifier`, `ZoomModifier` (wheel + rubberband), `CursorModifier` (data-aware crosshair with value tooltip), `RectangleSelectionModifier`. API names mirror matplotlib's `widgets.*` so Python devs recognise them. Avalonia is the first consumer; Uno / WinUI / MAUI / Blazor controls all reuse it later with zero duplication.
+- **`MatPlotLibNet.Avalonia`** (new package) — `MplChart : Control` hosting a SkiaSharp-backed canvas via Avalonia's drawing context through the existing `SkiaRenderContext`. `Bind(Figure)`, `IsInteractive`, lightweight. Reuses v1.2.0's `FigureInteractionEvent` + `FigureRegistry` unchanged.
+- **`MatPlotLibNet.Uno`** — thin XAML shell. Fills the WinUI XAML + WebAssembly + iOS + Android + macOS + Linux surface from a single codebase.
+- **`MatPlotLibNet.WinUI`** — modern native Windows XAML control. Lowest priority of the three because Avalonia already covers the bulk of Windows desktop users, but worth shipping for the sanctioned Microsoft desktop story.
+- **`MatPlotLibNet.Interactive.Controls`** (new package) — managed input layer shared across every native host. `IInteractionController` + `PanModifier`, `ZoomModifier` (wheel + rubberband), `CursorModifier` (data-aware crosshair with value tooltip), `RectangleSelectionModifier`. API names mirror matplotlib's `widgets.*` so Python devs recognise them.
 
-Estimated scope: ~3 focused sessions. Delivers the Avalonia control, sets up the shared interaction infrastructure, and unblocks every other native-host package that follows.
+Each host is ~100 LOC of XAML glue once `Interactive.Controls` exists, plus the v1.2.0 interaction vocabulary flowing through the native input layer instead of SignalR. WPF and WinForms are explicitly **not** planned — legacy surfaces; if someone needs them, open an issue and we'll discuss community contribution.
 
-### v1.2.1 / v1.2.2 — "Reach" 📅 follow-up to v1.2.0
+### v1.3.x / v1.4.0 — follow-ups on v1.2.0's deferred list
 
-- **`MatPlotLibNet.Uno`** — thin XAML shell consuming `Interactive.Controls`. Fills the WinUI XAML + WebAssembly + iOS + Android + macOS + Linux surface from a single codebase.
-- **`MatPlotLibNet.WinUI`** — modern native Windows XAML control. Lowest priority of the host packages because Avalonia already covers the bulk of Windows desktop users, but worth shipping for the sanctioned Microsoft desktop story.
+Small polish items deliberately deferred from v1.2.0's bidirectional SignalR pillar, to be picked up when demand materializes:
 
-Each host is ~100 LOC of XAML glue once `Interactive.Controls` exists. WPF and WinForms are explicitly **not** planned — legacy surfaces; if someone needs them, open an issue and we'll discuss community contribution.
+- **Brush-select round-trip** (`BrushSelectEvent`) — rectangular data selection from the browser lands as a server-side event payload.
+- **Hover round-trip** (`HoverEvent`) — server-computed rich tooltip content returned via a new `TooltipResponse` callback, for datasets where client-side tooltip text is inadequate.
+- **Pluggable `IFigureInteractionHandler`** — per-chart handler hook on `FigureRegistry.Register` so users can customise server-side behaviour beyond axis-limit and visibility mutation (LTTB downsampling on zoom, server-decided tooltip content, etc.).
+- **Multi-viewer sync as a designed feature** — today it's a side-effect of SignalR group fan-out with last-write-wins semantics. A real multi-viewer story needs per-viewer interaction cursors and conflict resolution.
 
-### v1.3.0 — "Realtime" 📅 after v1.2.x
+### v1.4.0 — "Streaming & Realtime" 📅
 
-Add first-class streaming / live-data support so dashboards and telemetry feeds can append points without rebuilding the figure each tick.
+Add first-class streaming / live-data support so dashboards and telemetry feeds can append points without rebuilding the figure each tick. Slots in after v1.3.0's UI coverage because the native hosts need the same streaming pipeline as the Blazor live chart.
 
 - **`IStreamingSeries.AppendPoint(x, y)`** contract on Line, Scatter, Signal, SignalXY, and the financial OHLC series. Backed by a ring buffer + dirty-region tracking in `DataTransform`.
 - **Incremental render paths** — SVG diff emission for the web / notebook surface, canvas invalidation for the native hosts. Design decision pending: throttled full re-render vs true incremental diff.
@@ -30,7 +34,20 @@ Add first-class streaming / live-data support so dashboards and telemetry feeds 
 
 Needs 1–2 design sessions before coding — the dirty-region semantics for shared-X subplots, legends, and sticky edges are non-trivial.
 
-### v1.4.0+ — "Polish" 📅
+### v1.5.0+ — "3-D round 2" 📅
+
+Parity work on top of the v1.1.4 `Axis3D` / `DepthQueue3D` / `PlanarBar3DSeries` foundation. The biggest latent correctness bug is that `Svg3DRotationScript` reprojects vertex positions live but never re-sorts the depth queue, so rotating ~180° breaks occlusion. Fix on the list alongside new 3-D series.
+
+- **`plot_trisurf`** — triangulated surface from unstructured `(x, y, z)` point clouds. Reuses `TricontourSeries`'s Delaunay triangulator.
+- **`quiver3d`** — 3-D vector field arrows.
+- **`contour3d` / `contourf3d`** — project 2-D contour paths onto one face of the 3-D bounding box.
+- **`text3d`** — world-space annotations at `(x, y, z)` positions.
+- **`voxels`** — filled cubic voxels on a 3-D mask grid with face culling.
+- **3-D colorbar alongside a 3-D axes** — `ColorBarRenderer` strip outside the bounding box.
+- **Pane styling API** — replace hard-coded `#F5F5F5` pane colours with `Pane3D` on `Axis3D`.
+- **JS depth re-sort on rotation** — port `DepthQueue3D` back-to-front sort into `Svg3DRotationScript` so rotations beyond ~180° render correctly.
+
+### v1.6.0+ — "Polish" 📅
 
 - Colormap designer + `LinearSegmentedColormap` equivalent
 - Financial indicator registry with fluent API: `.AddIndicator(IndicatorKind.Bollinger, n: 20)`
@@ -44,7 +61,24 @@ Needs 1–2 design sessions before coding — the dirty-region semantics for sha
 - Thumbnail / gallery preview rendering
 - `.mplnet` binary save for figure reproducibility
 
-Priority ordering: **native desktop first** (v1.2.x), **realtime second** (v1.3.0), **polish last** (v1.4.0+). The Avalonia control is what converts MatPlotLibNet's core strength — publication-grade headless rendering with matplotlib semantics — into an end-to-end developer story for modern cross-platform desktop. Realtime streaming unlocks the dashboards / telemetry / lab-instrument use cases. Polish items then fill in the remaining matplotlib-feature-parity gaps on a steady cadence.
+Priority ordering: **cross-platform UI coverage first** (v1.3.0 — Avalonia / Uno / WinUI 3 reusing v1.2.0's interaction vocabulary), **realtime streaming second** (v1.4.0), **3-D round 2 third** (v1.5.0), **polish last** (v1.6.0+). v1.2.0's bidirectional SignalR layer is the anchor that makes every subsequent release simpler — the event vocabulary, `FigureRegistry`, and channel-based pub/sub design flow straight into native host controls and streaming series without rework.
+
+---
+
+### v1.2.0 ✅ complete — 2026-04-15
+
+**v1.2.0 — Bidirectional SignalR interactive charts.** The one-way server→browser push pipeline from v1.1.x gains a return channel. Browser wheel-zoom, drag-pan, <kbd>Home</kbd>-reset, and legend-toggle events now flow through `ChartHub` to a new `FigureRegistry`, which mutates the authoritative `Figure` on a per-chart background reader task (one `System.Threading.Channels.Channel<T>` per chart, single reader — structurally serial mutation, no locks) and re-publishes the updated SVG through the existing `IChartPublisher.PublishSvgAsync` fan-out. A burst of 50 wheel events in one frame coalesces to one re-render. Deliberately a single-pillar release — brush-select, hover round-trip, multi-viewer sync, and cross-platform UI coverage are all deferred so the interaction vocabulary can be defined once and reused by everything that follows.
+
+**Highlights**
+
+- **`MatPlotLibNet.Interaction` namespace** — three-tier stacked-record event hierarchy (`FigureInteractionEvent` → `AxisRangeEvent` → `ZoomEvent` / `ResetEvent`, plus `PanEvent` and `LegendToggleEvent`). Self-applying: `evt.ApplyTo(figure)` mutates in place. Adding a new event type is a new subclass, no switch, no visitor, SOLID-OCP clean.
+- **`FigureRegistry` + `ChartSession` channel-based pub/sub** — `Register(chartId, figure)` installs a per-chart background reader task that drains events in order and coalesces bursts into a single re-render. `Publish(chartId, evt)` is the only external mutation path; the raw figure is not reachable through the public API.
+- **`ChartHub` gains four client→server methods** — `OnZoom(ZoomEvent)`, `OnPan(PanEvent)`, `OnReset(ResetEvent)`, `OnLegendToggle(LegendToggleEvent)`. Each is a one-line `_registry.Publish(evt.ChartId, evt)`; the hub method is `void` (not `async Task`) because the channel write is synchronous and rendering happens off the hub call stack.
+- **`FigureBuilder.WithServerInteraction`** — fluent opt-in: `.WithServerInteraction("live-1", i => i.All())`. Sets `Figure.ChartId` and `Figure.ServerInteraction = true`, makes `SvgTransform` emit the new `SvgSignalRInteractionScript` instead of the client-side `SvgInteractivityScript` + `SvgLegendToggleScript` (the two scripts are mutually exclusive — no double-handling).
+- **Two new samples** — `Samples/MatPlotLibNet.Samples.AspNetCore` (bare HTML + `@microsoft/signalr` from CDN, ~150 LOC user code) and `Samples/MatPlotLibNet.Samples.Blazor/Components/Pages/Interactive.razor` (route `/interactive`).
+- **Tests** — 3 445 core unit tests (+22), 26 `MatPlotLibNet.AspNetCore` tests (+11), 4 of which are real-SignalR end-to-end round-trip tests using `TestServer` + `HubConnectionBuilder` with zero mocks.
+
+Full architecture, event hierarchy, fluent builder reference, and browser-side dispatcher script docs in [[Bidirectional SignalR]].
 
 ---
 

@@ -2,7 +2,18 @@
 
 > **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 61 series types, fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
 
-**Current version: 1.1.4** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 1.2.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+
+> **v1.2.0 — Bidirectional SignalR interactive charts.** The one-way server→browser push pipeline from v1.1.x gains a return channel: browser wheel-zoom, drag-pan, <kbd>Home</kbd>-reset, and legend-toggle events flow through `ChartHub` to a new `FigureRegistry`, which mutates the authoritative `Figure` on a per-chart background reader task (one `System.Threading.Channels.Channel<T>` per chart, single reader — structurally serial mutation, no locks) and re-publishes the updated SVG through the existing `IChartPublisher.PublishSvgAsync` fan-out. A burst of 50 wheel events in one frame coalesces to one re-render. The interaction layer is a three-tier stacked-record hierarchy — adding a new event type is a new subclass, no switch, no visitor, SOLID-OCP clean.
+>
+> - **[`MatPlotLibNet.Interaction` namespace](Bidirectional-SignalR#event-hierarchy)** — `FigureInteractionEvent` → `AxisRangeEvent` → `ZoomEvent` / `ResetEvent`, plus `PanEvent` and `LegendToggleEvent`. Self-applying records: `evt.ApplyTo(figure)` mutates in place.
+> - **[`FigureRegistry` + `ChartSession` channel-based pub/sub](Bidirectional-SignalR#server-side)** — `Register(chartId, figure)` starts a per-chart reader task that drains the channel and coalesces bursts into a single re-render. `Publish(chartId, evt)` is the only external mutation path; the raw figure is not reachable through the public API.
+> - **[`ChartHub` gains four client→server methods](Bidirectional-SignalR#hub)** — `OnZoom` / `OnPan` / `OnReset` / `OnLegendToggle`, each a one-line `_registry.Publish(...)`. Hub method latency is microseconds — the render happens asynchronously on the reader task.
+> - **[`FigureBuilder.WithServerInteraction`](Bidirectional-SignalR#fluent-opt-in)** — one fluent entry point: `.WithServerInteraction("live-1", i => i.All())`. Sets `Figure.ChartId` and `Figure.ServerInteraction = true`, makes `SvgTransform` emit the new `SvgSignalRInteractionScript` instead of the client-side `SvgInteractivityScript` + `SvgLegendToggleScript` (the two scripts are mutually exclusive).
+> - **[Two new samples](Bidirectional-SignalR#samples)** — `Samples/MatPlotLibNet.Samples.AspNetCore` (bare HTML + `@microsoft/signalr` from CDN, ~150 LOC user code) and `Samples/MatPlotLibNet.Samples.Blazor/Components/Pages/Interactive.razor` (route `/interactive`).
+> - **Tests** — 3 445 core unit tests (was 3 423, +22) + 26 `MatPlotLibNet.AspNetCore` tests (was 15, +11), of which 4 are real-SignalR end-to-end round-trip tests using `TestServer` + `HubConnectionBuilder` with zero mocks.
+>
+> **Not in v1.2.0** — brush-select, hover round-trip, pluggable `IFigureInteractionHandler`, multi-viewer sync as a designed feature, 3-D round 2, mathtext completion (`\frac` / proper `\sqrt` / matrices), 2-D gaps (`fill_betweenx` / `matshow` / `spy`), Avalonia / Uno / WinUI 3 UI packages. See the [Roadmap](Roadmap) for what's planned where.
 
 > **v1.1.4 — wrap-up quality release.** No new shipping minor version to chase; instead a dedicated pass of **polish, consolidation, and bug-fixing** across the whole rendering / layout / fluent-API surface. Every Sankey renders correctly at multi-column cascades, every fidelity test is pixel-verified against matplotlib 3.10.8 (146/146, up from 144/146), every unit test is green (3353/3353, up from 3328/3329), and every documented feature has at least one sample and one dedicated test. Also removes the half-baked Geo/Map stub so the library only ships what it actually does well. Highlights:
 >
@@ -90,8 +101,9 @@ Plt.Create()
 | [[Chart Types]] | All 61 series types with code examples |
 | [[Styling]] | Themes, colors, colormaps, rcParams, PropCycler |
 | [[Advanced]] | Layouts, date axes, math text, animations, real-time charts |
+| [[Bidirectional SignalR]] | **New in v1.2.0** — server-authoritative interactive charts, event hierarchy, `FigureRegistry`, hub wiring |
 | [[Benchmarks]] | SVG rendering, SIMD transforms, indicators, JSON, PNG/PDF |
-| [[Roadmap]] | Version history; v1.1.4 complete |
+| [[Roadmap]] | Version history; v1.2.0 complete |
 | [[Contributing]] | How to build, test, and contribute |
 
 ---
