@@ -4,6 +4,50 @@
 
 ## Planned
 
+### v1.2.0 — "Modern Desktop" 🚧 next
+
+Close the single biggest gap versus the OSS competition — ScottPlot and LiveCharts2 both ship native desktop controls, MatPlotLibNet does not. **WPF and WinForms are deliberately skipped** as legacy surfaces; the modern .NET desktop story runs through Avalonia + Uno + WinUI 3 + MAUI + Blazor Hybrid. We already ship MAUI and Blazor, so the missing piece is Avalonia (and after the shared interaction layer is in place, Uno + WinUI 3 drop in almost for free).
+
+- **`MatPlotLibNet.Avalonia`** (new package) — `MplChart : Control` that hosts a SkiaSharp-backed canvas via Avalonia's drawing context and renders through the existing `SkiaRenderContext`. `Bind(Figure)`, `IsInteractive`, lightweight.
+- **`MatPlotLibNet.Interactive.Controls`** (new package) — managed input layer shared across every future host. `IInteractionController` + `PanModifier`, `ZoomModifier` (wheel + rubberband), `CursorModifier` (data-aware crosshair with value tooltip), `RectangleSelectionModifier`. API names mirror matplotlib's `widgets.*` so Python devs recognise them. Avalonia is the first consumer; Uno / WinUI / MAUI / Blazor controls all reuse it later with zero duplication.
+
+Estimated scope: ~3 focused sessions. Closes the Avalonia gap, sets up the shared interaction infrastructure, and unblocks every other native-host package that follows.
+
+### v1.2.1 / v1.2.2 — "Reach" 📅 follow-up to v1.2.0
+
+- **`MatPlotLibNet.Uno`** — thin XAML shell consuming `Interactive.Controls`. Fills the WinUI XAML + WebAssembly + iOS + Android + macOS + Linux surface from a single codebase.
+- **`MatPlotLibNet.WinUI`** — modern native Windows XAML control. Lowest priority of the host packages because Avalonia already covers the bulk of Windows desktop users, but worth shipping for the sanctioned Microsoft desktop story.
+
+Each host is ~100 LOC of XAML glue once `Interactive.Controls` exists. WPF and WinForms are explicitly **not** planned — legacy surfaces; if someone needs them, open an issue and we'll discuss community contribution.
+
+### v1.3.0 — "Realtime" 📅 after v1.2.x
+
+Tackle the second biggest gap versus the commercial leaders (SciChart, LightningChart) and ScottPlot 5's signal plots: streaming / live data.
+
+- **`IStreamingSeries.AppendPoint(x, y)`** contract on Line, Scatter, Signal, SignalXY, and the financial OHLC series. Backed by a ring buffer + dirty-region tracking in `DataTransform`.
+- **Incremental render paths** — SVG diff emission for the web / notebook surface, canvas invalidation for the native hosts. Design decision pending: throttled full re-render vs true incremental diff.
+- **`MplLiveChart` generalised** — the existing Blazor-only live chart component gets a shared core so Avalonia / MAUI / Uno can consume the same streaming pipeline.
+
+Needs 1–2 design sessions before coding — the dirty-region semantics for shared-X subplots, legends, and sticky edges are non-trivial.
+
+### v1.4.0+ — "Polish" 📅
+
+- Colormap designer + `LinearSegmentedColormap` equivalent
+- Financial indicator registry with fluent API: `.AddIndicator(IndicatorKind.Bollinger, n: 20)`
+- Data-aware crosshair tooltip (managed equivalent of matplotlib's `mplcursors`)
+- Multi-page PDF / report layout
+- Declarative animation API (`FuncAnimation` equivalent, beyond the existing GIF encoder)
+- Contour line labels (marching squares; deferred from v0.6.0)
+- Geographic projections — *redesigned from scratch* after the Geo subsystem removal in v1.1.4. Options: in-house Natural Earth + Albers / Lambert / Goode homolosine, or wrap Mapsui as an optional backend
+- `imshow` post-processing filters (gaussian blur, sharpen, convolution)
+- Symlog axis, unit-aware axis (matplotlib `axisartist` equivalent)
+- Thumbnail / gallery preview rendering
+- `.mplnet` binary save for figure reproducibility
+
+Strategic reasoning behind the priority ordering (native desktop over realtime over polish) and a full side-by-side comparison against the .NET charting ecosystem lives in the internal strategy plan [`quizzical-humming-hopper.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/internal/) (authored during v1.1.4 wrap-up). TL;DR: MatPlotLibNet's differentiated niche is *publication-grade headless rendering with matplotlib semantics served from Blazor / MAUI / notebooks / CI* — and the Avalonia control is what converts that niche into an end-to-end developer story for modern cross-platform desktop.
+
+---
+
 ### v1.1.4 ✅ complete — 2026-04-15
 
 **v1.1.4 is a wrap-up quality release** — no new shipping minor version to chase; instead a deliberate pass of polish, consolidation, and bug-fixing across the whole rendering / layout / fluent-API surface. The library only ships what it actually does well, every documented feature has at least one sample and one dedicated test, and the fidelity + unit-test matrices are both at **100 % green**: **3 353 unit tests + 146 fidelity tests** (up from 3 328/3 329 + 144/146 at session start — every failure resolved, no tolerances relaxed).
