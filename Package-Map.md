@@ -104,27 +104,37 @@ dotnet add package MatPlotLibNet.AspNetCore
 
 Server-side infrastructure for serving, pushing, **and receiving** chart interactions.
 
-- `IChartPublisher` — push SVG/JSON to connected clients
+- `IChartPublisher` — push SVG/JSON to connected clients (group broadcast)
+- **`ICallerPublisher`** (v1.2.2) — per-connection send pattern, used for hover tooltip responses
 - `IChartRenderer` — render figures on-demand
-- SignalR hub (`/charts-hub`) — `Subscribe` / `Unsubscribe` plus the four v1.2.0 client→server methods: `OnZoom` / `OnPan` / `OnReset` / `OnLegendToggle`
-- **`FigureRegistry`** (v1.2.0) — per-chart channel-based pub/sub pipeline. `Register(chartId, figure)` installs a background reader task that drains interaction events through `FigureInteractionEvent.ApplyTo` and re-publishes via `IChartPublisher.PublishSvgAsync`. Single-reader semantics = structurally serial mutation, no locks, no semaphores, natural burst coalescing.
+- SignalR hub (`/charts-hub`):
+  - v1.2.0 mutation events: `OnZoom` / `OnPan` / `OnReset` / `OnLegendToggle`
+  - **v1.2.2 notification events**: `OnBrushSelect` (fire-and-forget) / `OnHover` (caller-only response)
+- **`FigureRegistry`** (v1.2.0, extended in v1.2.2) — per-chart channel-based pub/sub pipeline. `Register(chartId, figure)` installs a background reader task that drains interaction events through `FigureInteractionEvent.ApplyTo` and re-publishes via `IChartPublisher.PublishSvgAsync`. Single-reader semantics = structurally serial mutation, no locks, no semaphores, natural burst coalescing.
+  - **`Register(chartId, figure, configure)`** (v1.2.2) — new overload for attaching brush-select and hover handlers per chart via `ChartSessionOptions`.
+- **`ChartSessionOptions`** (v1.2.2) — fluent handler bag: `.OnBrushSelect(evt => ...)` (fire-and-forget selection observation), `.OnHover(evt => ValueTask.FromResult<string?>(...))` (request-response tooltip HTML delivered to the originating client only).
 - REST endpoint: `GET /charts/{id}.svg`
-- DI registration — now also registers `FigureRegistry` as a singleton:
+- DI registration — registers `FigureRegistry`, `ICallerPublisher`, and `IChartPublisher` as singletons:
 
 ```csharp
 builder.Services.AddMatPlotLibNetSignalR();
 ```
 
-**Bidirectional interaction quick start:**
+**Bidirectional interaction quick start (v1.2.2):**
 
 ```csharp
 var figure = Plt.Create()
     .Plot(xs, ys)
-    .WithServerInteraction("live-1", i => i.All())
+    .WithServerInteraction("live-1", i => i.All())  // all six events: Zoom, Pan, Reset, LegendToggle, BrushSelect, Hover
     .Build();
 
 var registry = app.Services.GetRequiredService<FigureRegistry>();
-registry.Register("live-1", figure);
+registry.Register("live-1", figure, opts => opts
+    .OnBrushSelect(evt => {
+        Console.WriteLine($"Selected [{evt.X1}..{evt.X2}] × [{evt.Y1}..{evt.Y2}]");
+        return default;
+    })
+    .OnHover(async evt => $"<b>{await LookupValueAtAsync(evt.X, evt.Y):F2}</b>"));
 ```
 
 Full docs in [[Bidirectional SignalR]].
