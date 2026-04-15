@@ -4,6 +4,55 @@
 
 ## Planned
 
+### v1.1.4 ✅ complete — 2026-04-14
+
+Three matplotlib v2 fidelity issues spotted by SVG side-by-side diffing against matplotlib 3.10 references. **3 379 unit tests + 146 fidelity tests green.**
+
+#### Issue 1 — Bar gap ✅ done
+- `BarSeries` / `CountSeries` / `OhlcBarSeries` now register `StickyXMin` / `StickyXMax` on their `DataRangeContribution`, mirroring matplotlib's `BarContainer.sticky_edges.x`. The existing sticky-edge clamp loop in `CartesianAxesRenderer.ComputeDataRanges` already consumed these fields — they just weren't being populated. Result: no more ~28 px gap between the X spines and the first/last bar on MatplotlibV2-themed bar charts.
+
+#### Issue 2 — 3-D axis ticks ✅ done
+- **New `Axis3D : Axis`** — sealed subclass that inherits every `Axis` property (label, Min/Max, `MajorTicks` / `MinorTicks`, `TickFormatter`, `TickLocator`) and is ready to carry 3-D-specific extensions. `Axis` itself is no longer sealed.
+- **`Axes.ZAxis`** — new `Axis3D` property alongside `XAxis` / `YAxis`.
+- **`AxesBuilder.SetZLabel(string)` / `SetZLim(double, double)`** — fluent Z-axis configuration.
+- **`ThreeDAxesRenderer.Render3DAxisTicks`** — projects major + minor ticks along the three visible bounding-box edges (X on bottom-front, Y on bottom-right, Z on left-vertical). Every edge routes through a single DRY `RenderAxisEdgeTicks(axis, lo, hi, projectTick, edgeA, edgeB)` helper that honours every `TickConfig` field (`Visible`, `Length`, `Width`, `Color`, `LabelSize`, `LabelColor`, `Pad`) and the axis's `ITickFormatter` / `ITickLocator` — same nice-number algorithm as 2-D charts via the inherited `AxesRenderer.ComputeTickValues`. Previously 3-D charts drew the bounding box with zero tick marks.
+
+#### Issue 3 — Ghost 2-D grid under 3-D charts ✅ done
+- `FigureBuilder.WithCamera()` / `WithLighting()` call `EnsureDefaultAxes()` as a convenience side effect, which creates an empty 2-D `Axes` on the builder. When the user also called `.AddSubPlot(..., ax => ax.Surface(...))`, the empty default axes was *also* added to the figure at build time and rendered first — a full Cartesian grid with `[0, 1]` ticks and four spines appeared underneath the 3-D bounding box. Fix: only attach `_defaultAxes` to the figure when it carries at least one series **or** when no subplots were defined. A `_defaultAxes` created purely as a side effect of `WithCamera` / `WithLighting` is silently dropped.
+- The three 3-D samples (`threed_surface_sinc`, `threed_scatter3d_paraboloid`, `threed_bar3d_interactive`) were updated to move `WithCamera` / `WithLighting` inside the `AddSubPlot` lambda so the camera settings actually reach the 3-D subplot rather than an unused sibling axes.
+
+---
+
+#### Deep-dive round — layout, SVG/PNG parity, new chart type ✅ done
+
+A second pass on v1.1.4 tackled every remaining layout divergence between the SVG and PNG pipelines, introduced a new 3-D chart type from a user request, and removed several visible 3-D rendering regressions. Every symptom was traced back to a single root cause and fixed once at the right layer — no per-symptom patching.
+
+- **`PlanarBar3DSeries` (new chart type)** — matplotlib's `ax.bar(xs, heights, zs=y, zdir='y')` equivalent ("2D bars in different planes" / skyscraper plot). Each bar is a flat translucent rectangle in the XZ plane at a fixed Y (no cuboid, no face shading). Full `Color + Colors[]` per-bar colour API matching the `ScatterSeries` / `PieSeries` convention — handles the three user-requested colour modes (per-Y / per-X / combined) through a single property with no callbacks. Wired via `AxesBuilder.PlanarBar3D(xs, ys, zs, configure)` + `Axes.PlanarBar3D`. Three new samples: `threed_planar_bars`, `threed_planar_bars_x0_highlight`, and the multi-series `threed_bar3d_grouped` (solid cuboid version, lifted from the same depth-queue work).
+
+- **`DepthQueue3D` — cross-series 3-D depth composition** — new sink passed down to every 3-D series renderer via `SeriesRenderContext.DepthQueue`. Each renderer queues its drawable primitives as closures with a centroid depth; `ThreeDAxesRenderer.Render` flushes the queue once back-to-front after all series render. Lifts matplotlib's known limitation that repeated `ax.bar3d()` calls must be added in back-to-front insertion order — our output is now insertion-order-independent.
+
+- **`LightingHelper.ShadeColor` — matplotlib face shading formula** — Bar3D used Lambertian `max(0, n·L)` multiplied by the base colour, which dimmed away-facing faces to near-black on light hues like tomato. Replaced with matplotlib's exact `_shade_colors` formula: `k = 0.65 + 0.35 · dot(n̂, l̂)`, mapping raw `[−1, 1]` to `[0.3, 1.0]`. Hue preserved, 0.3× floor prevents near-black. `Bar3DSeriesRenderer` now renders all six cuboid faces with their own shade values; `SurfaceSeriesRenderer` migrated to the same path.
+
+- **`IFontMetrics` + `IGlyphPathProvider` — SVG/PNG byte-identical layout** — new pluggable services on `ChartServices`. Default implementations are pure-managed (`DefaultFontMetrics` uses per-character width table, glyph path provider defaults null). When `MatPlotLibNet.Skia` loads, its module initializer installs `SkiaFontMetrics` (bundled DejaVu Sans widths via `SKFont.MeasureText`) and `SkiaGlyphPathProvider` (real glyph outlines via `SKFont.GetGlyphPath` + `SKPath.ToSvgPathData`). Both `SvgRenderContext` and `SkiaRenderContext` delegate to these services, so layout and draw operations share the identical font source. **SVG text is now emitted as `<path>` elements with vector glyph outlines**, matching matplotlib's default `svg.fonttype='path'` behaviour — the SVG renders identically regardless of the viewer's installed fonts.
+
+- **`ChartRenderer.PrepareSpacing` — shared layout resolution** — `SvgTransform.Render` was calling `Renderer.RenderAxes(...)` directly in a `Parallel.For` loop, bypassing `ChartRenderer.Render`'s `ConstrainedLayoutEngine.Compute(figure, ctx)` call that resolves `TightLayout` / `ConstrainedLayout` spacing. Result: any figure with those flags enabled had broken margins in the SVG output (axis labels overlapping data, colorbars clipped) while the PNG was correct. Fix: extracted `PrepareSpacing(Figure, IRenderContext)` as a pure function from `ChartRenderer` and had both render paths call it before `RenderBackground` / `ComputeSubPlotLayout`. Eliminated the `figure.Spacing = ...` mutation side effect — consecutive renders of the same figure are now independent.
+
+- **`ChartRenderer.RenderAxes(figure, …)` — explicit figure parameter** — `RenderAxes` previously read `figSize` from a private `_figure` field set only in `ChartRenderer.Render`. `SvgTransform.Render` therefore got `figSize == null`, so the 3-D renderer's matplotlib-exact square-cube layout was bypassed for SVG output → different `cubeBounds` → different projection → different tick count than PNG. Fix: removed `_figure`, added `Figure figure` parameter to `RenderAxes`; also eliminates a latent race in the parallel subplot loop.
+
+- **Sticky-edge clamp guard — overlays no longer clip underlying data** — `AreaSeries` (used by `FillBetween`, which Bollinger / Keltner / confidence bands plot through) and 14 other series registered `StickyXMin` / `StickyXMax` at their own data extent. The clamp loop in `CartesianAxesRenderer.ComputeDataRanges` unconditionally raised `xMin` to the sticky value whenever the aggregated range was below it, so a Bollinger band overlay on x=[19..49] clipped the underlying candlestick's legitimate x=[0..49] range. Fix: guard the clamp with `unpaddedXMin >= stickyXMin` (resp. `<= sticky Max`) — sticky edges now only constrain **margin padding**, not other series' **data**, matching matplotlib semantics. Same guard applied to `ThreeDAxesRenderer.Compute3DDataRanges`. Fixes `financial_dashboard.png`: all 50 candles visible again, Bollinger band fills only its own [19..49] portion. Also eliminated the latent "Z-range 1.020 vs 0.979 across consecutive renders" non-determinism.
+
+- **`BuildUniformTickFormatter` — consistent decimal precision per axis** — fallback tick format used `G5`, which drops trailing zeros inconsistently: `0.5 / 1 / 1.5` instead of `0.5 / 1.0 / 1.5`. New `AxesRenderer.BuildUniformTickFormatter(double[] ticks)` helper computes the minimum decimal places needed from the tick step (e.g. step 0.5 → 1 decimal, step 2.5 → 1 decimal, step 1 → 0 decimals) and returns a closure that formats every tick with that exact precision. Matches matplotlib's `ScalarFormatter`. Applied across every render path: 2-D Cartesian X/Y, secondary X/Y, polar radial ticks, horizontal and vertical colorbar ticks, and 3-D axis edge ticks. User-supplied `axis.TickFormatter` still wins when set.
+
+- **3-D cube edges trimmed 12 → 9 — no more front-silhouette diagonals** — `ThreeDAxesRenderer.Render` drew all 12 bounding-box edges, including the three "front" edges that don't bound any back pane (front-top, top-right, front-right-vertical). Those projected as visible diagonal lines cutting across the data area. Matplotlib omits them — we now do too. The remaining 9 edges are exactly those that bound the floor, back-left, and back-right panes.
+
+- **Minor grid lines dropped from 3-D wall panes** — `Render3DGrid` was calling `DrawCubeFaceLines` twice (once for minor, once for major ticks), producing ~2× the expected gridline density on every wall ("tussen grid" clutter between major ticks). Matplotlib draws minor grid only when explicitly requested via `ax.grid(which='both')`; we now match. Minor tick MARKS on the axis edges are still drawn by `Render3DAxisTicks` — only the wall-pane minor grid lines are suppressed.
+
+- **`phase_f_indicators` sample uses `TightLayout()`** — the 2×2 indicator grid relied on the theme-default vertical gap, which is tuned for single-row layouts. Top-row X-labels were colliding with bottom-row subplot titles. One-line fix: `.TightLayout()` on the figure builder so `ConstrainedLayoutEngine` measures the actual text extents and sizes the gap correctly.
+
+All 27 sample figures regenerated with visually matching SVG + PNG output. No per-test migrations required — the layout changes flow through the existing fidelity harness automatically because text measurement and glyph rendering now go through the same Skia source in both backends.
+
+---
+
 ### v1.1.3 ✅ complete — 2026-04-13
 
 Dual-theme matplotlib fidelity sweep, three multi-subplot rendering fixes surfaced by the v1.1.2 `math_text` regression, **plus three latent rendering bugs caught by pixel-by-pixel inspection** of the bar chart sample. **3 378 unit tests + 146 fidelity tests green.**

@@ -189,6 +189,38 @@ The encoder writes GIF89a with a NETSCAPE2.0 loop extension, 252-color uniform q
 
 MatPlotLibNet renders 3-D charts as SVG using a perspective camera with depth-sorted polygons.
 
+### Cross-series depth composition
+
+Every 3-D axes runs a single **shared depth queue** (`DepthQueue3D`) across all 3-D series on that axes. Each series — `Bar3D`, `PlanarBar3D`, `Surface3D`, and the others — pushes its drawable primitives into the queue as closures with a centroid depth. After all series have rendered, the axes renderer sorts the queue back-to-front in one pass and invokes the closures in depth order.
+
+**Why this matters:** matplotlib's `ax.bar3d(...)` has a well-known limitation — adding rows in the wrong order (front-to-back instead of back-to-front) visibly breaks compositing because each call sorts only its own faces and draws immediately. MatPlotLibNet lifts that restriction: you can call `ax.Bar3D(...)` or `ax.PlanarBar3D(...)` any number of times in any order and the shared depth queue interleaves the faces from every series correctly before painting. Insertion order doesn't affect the output.
+
+```csharp
+// These two samples produce the SAME output regardless of loop order —
+// the shared depth queue handles cross-series sort.
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax =>
+    {
+        ax.PlanarBar3D(xs, ysRow0, zs0, s => s.Color = Colors.Red);     // front
+        ax.PlanarBar3D(xs, ysRow1, zs1, s => s.Color = Colors.Green);
+        ax.PlanarBar3D(xs, ysRow4, zs4, s => s.Color = Colors.Gold);    // back
+    })
+    .Save("planar_bars.svg");
+```
+
+### Matplotlib face shading
+
+3-D series with `WithLighting(...)` use matplotlib's **exact** `_shade_colors` formula: `k = 0.65 + 0.35 · dot(n̂, l̂)`, mapping the raw signed dot product from `[−1, 1]` to `[0.3, 1.0]`. No Lambertian `max(0, dot)` clamp — back-facing faces darken to 0.3× base brightness instead of going to zero, hue is preserved, and the full shade range matches matplotlib's `art3d._shade_colors` output pixel-for-pixel.
+
+### SVG vs PNG rendering parity
+
+A 3-D axes rendered to SVG is byte-identical in layout to the same axes rendered to PNG:
+
+- **Text measurement** is unified: both `SvgRenderContext` and `SkiaRenderContext` delegate to `ChartServices.FontMetrics` → `SkiaFontMetrics` (bundled DejaVu Sans glyph widths). No more font-fallback drift.
+- **Glyph rendering** in SVG: text elements are emitted as `<path>` with real glyph outlines from Skia (matches matplotlib's default `svg.fonttype='path'` behaviour). The SVG renders identically in any viewer regardless of installed fonts.
+- **Figure-level spacing** (`TightLayout` / `ConstrainedLayout`) runs once via a shared `ChartRenderer.PrepareSpacing` helper called by both the SVG and PNG transform paths. No state mutation on the figure.
+
+
 ### Camera
 
 ```csharp

@@ -1,6 +1,21 @@
 # Chart Types
 
-MatPlotLibNet includes **62 series types** across 10 categories.
+MatPlotLibNet includes **63 series types** across 10 categories (new in v1.1.4: `PlanarBar3DSeries` — flat translucent 3-D bars in Y planes).
+
+---
+
+## Gallery
+
+Each of these renders is produced by the MatPlotLibNet fidelity suite and diffed pixel-for-pixel against a matplotlib reference. Click any image in the raw folder to see the full-resolution version.
+
+| | | |
+|---|---|---|
+| ![Line chart — KDE](images/gallery_kde.png) **KDE** (Gaussian kernel density) | ![Violin plot](images/gallery_violin.png) **Violin** (3 groups) | ![Box plot](images/gallery_box.png) **Box** (4 groups) |
+| ![Hexbin density](images/gallery_hexbin.png) **Hexbin** (2-D binning) | ![Stem plot](images/gallery_stem.png) **Stem** (sampled signal) | ![Waterfall chart](images/gallery_waterfall.png) **Waterfall** (finance) |
+| ![Sankey diagram](images/gallery_sankey.png) **Sankey** (flow) | ![Radar chart](images/gallery_radar.png) **Radar** (5 axes) | ![Streamplot](images/gallery_streamplot.png) **Streamplot** (vector field) |
+| ![Polar scatter](images/gallery_polar_scatter.png) **Polar scatter** | ![Treemap](images/gallery_treemap.png) **Treemap** (squarified) | ![Pie chart](images/gallery_pie.png) **Pie** (with labels) |
+
+Every one of these chart types is available via a single fluent call — see the sections below for the builder signatures.
 
 ---
 
@@ -158,29 +173,120 @@ Plt.Create().Tripcolor(x, y, z).Save("tripcolor.svg");
 
 ## 3-D
 
-Five 3-D series with perspective camera, per-face lighting, and interactive SVG rotation.
+**Six 3-D series** with perspective camera, per-face lighting, numeric tick marks along the bounding-box edges, and interactive SVG rotation. 3-D axes now share a single cross-series depth queue — multiple 3-D series on the same axes composite correctly regardless of the order in which you add them.
 
 ```csharp
 Plt.Create().Surface3D(x, y, z).Save("surface.svg");
 Plt.Create().Wireframe3D(x, y, z).Save("wireframe.svg");
 Plt.Create().Scatter3D(x, y, z).Save("scatter3d.svg");
 Plt.Create().Bar3D(x, y, heights).Save("bar3d.svg");
+Plt.Create().PlanarBar3D(x, y, heights).Save("planar_bars.svg");
 Plt.Create().Stem3D(x, y, z).Save("stem3d.svg");
 ```
 
-Camera, lighting, and interactive rotation:
+### Bar3D — solid cuboid bars
+
+![Bar3D single series](images/threed_bar3d_interactive.png)
+
+Matplotlib's `ax.bar3d(...)` equivalent — rectangular prisms rising from the XY plane with matplotlib-exact per-face shading (`0.65 + 0.35·dot(n̂, l̂)`). Each bar has six shaded faces; the renderer depth-sorts all faces from all bars so occlusion is correct regardless of camera angle. **Add multiple `Bar3D` calls on one axes** for a stacked grid — the shared 3-D depth queue handles compositing:
+
+![Bar3D grouped — 5 rows](images/threed_bar3d_grouped.png)
+
+```csharp
+(double Y, Color Color)[] rows = [(0, Colors.Red), (1, Colors.Green),
+    (2, Colors.Blue), (3, Colors.Cyan), (4, Colors.Gold)];
+
+Plt.Create()
+    .WithTitle("3D Bar Chart — Grouped rows")
+    .WithSize(780, 620)
+    .AddSubPlot(1, 1, 1, ax =>
+    {
+        ax.WithCamera(elevation: 25, azimuth: -60)
+          .WithLighting(dx: -0.4, dy: -0.8, dz: 0.45);
+        foreach (var (y, color) in rows)
+        {
+            double[] ys = Enumerable.Repeat(y, 20).ToArray();
+            double[] zs = /* ... */;
+            ax.Bar3D(xs, ys, zs, s => { s.Color = color; s.BarWidth = 0.4; });
+        }
+    })
+    .Save("bar3d_grouped.svg");
+```
+
+### PlanarBar3D — flat translucent 3-D bars
+
+![PlanarBar3D skyscraper](images/threed_planar_bars.png)
+
+Matplotlib's `ax.bar(xs, heights, zs=y, zdir='y')` equivalent — also known as a **"skyscraper plot"** or *"2D bars in different planes"*. Each bar is a **single flat translucent rectangle** in the XZ plane at a fixed Y value (no cuboid, no shading), so you can read bars through the rear planes. Great for comparing many time-series or categorical distributions stacked on planes.
+
+```csharp
+Plt.Create()
+    .WithTitle("Planar 3D Bars")
+    .WithSize(780, 620)
+    .AddSubPlot(1, 1, 1, ax =>
+    {
+        ax.WithCamera(elevation: 25, azimuth: -60)
+          .SetXLabel("X").SetYLabel("Y").SetZLabel("Z");
+        foreach (var (y, color) in rows)
+        {
+            double[] ys = Enumerable.Repeat(y, 20).ToArray();
+            double[] zs = /* ... */;
+            ax.PlanarBar3D(xs, ys, zs, s =>
+            {
+                s.Color    = color;
+                s.BarWidth = 0.8;
+                s.Alpha    = 0.8;   // translucency
+            });
+        }
+    })
+    .Save("planar_bars.svg");
+```
+
+#### Per-bar colour override via `Colors[]`
+
+`PlanarBar3DSeries.Colors` is a parallel `Color[]?` array (same convention as `ScatterSeries.Colors` / `PieSeries.Colors`). When set, it overrides the per-series `Color` on a per-bar basis — enabling three colour lookup modes from one API:
+
+- **Per Y / per plane** — set `s.Color = planeColor` on each series
+- **Per X** — set `s.Colors = xs.Select(x => lookup(x)).ToArray()`
+- **Combined** — set both: `Colors[i]` wins where defined, `Color` is the fallback
+
+The sample below highlights every bar at `x = 0` in dark cyan, regardless of which plane it sits on:
+
+![PlanarBar3D x=0 highlight](images/threed_planar_bars_x0_highlight.png)
+
+```csharp
+var darkCyan = Color.FromHex("#008B8B");
+ax.PlanarBar3D(xs, ys, zs, s =>
+{
+    s.Color    = planeColor;
+    s.BarWidth = 0.8;
+    s.Alpha    = 0.8;
+    // Per-X override: every bar at x == 0 is dark cyan.
+    s.Colors = xs.Select(x => x == 0 ? darkCyan : planeColor).ToArray();
+});
+```
+
+No callbacks, no new API surface — one `Color[]?` array handles all three modes. See [[Advanced]] for the full multi-series depth-compositing story.
+
+### Camera, lighting, and rotation
+
+Camera, lighting, Z-axis label/range, and interactive rotation — applies to every 3-D series:
 
 ```csharp
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
         .Surface3D(x, y, z)
+        .SetXLabel("x").SetYLabel("y").SetZLabel("sin(r)/r")
+        .SetZLim(-0.3, 1.0)
         .WithCamera(elevation: 35, azimuth: -55, distance: 8)
         .WithLighting(ambient: 0.4, diffuse: 0.6, dirX: 1.0)
         .With3DRotation())
     .Save("surface3d.svg");
 ```
 
-`distance` controls perspective (orthographic when omitted). `With3DRotation()` embeds JS for mouse-drag and keyboard rotation (arrow keys + Home reset). See [[Advanced]] for more.
+`distance` controls perspective (orthographic when omitted). `SetZLabel` / `SetZLim` configure the Z-axis just like `SetXLabel` / `SetYLabel` do on 2-D charts — they write to the `Axes.ZAxis` (`Axis3D`) model property. `With3DRotation()` embeds JS for mouse-drag and keyboard rotation (arrow keys + Home reset). See [[Advanced]] for more.
+
+> **Note on builder placement (v1.1.4+)** — call `WithCamera` / `WithLighting` inside the `AddSubPlot(..., ax => ax...)` lambda so they apply to the actual 3-D subplot. Calling them at the `Plt.Create().WithCamera(...)` level only configures the (unused) figure-level default axes on multi-subplot figures.
 
 ---
 

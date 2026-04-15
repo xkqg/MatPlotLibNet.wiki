@@ -1,8 +1,10 @@
 # MatPlotLibNet Wiki
 
-> **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 62+ series types, fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
+> **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 63+ series types, fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
 
-**Current version: 1.1.3** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 1.1.4** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+
+> **v1.1.4** — Deep-dive layout + 3-D rendering round: new `PlanarBar3DSeries` chart type (matplotlib's *"2D bars in different planes"* / skyscraper plot) with full `Color + Colors[]` per-bar colour API; cross-series `DepthQueue3D` so multiple 3-D series composite correctly regardless of insertion order; matplotlib-exact Bar3D face shading via the new `LightingHelper.ShadeColor`; `IFontMetrics` + `IGlyphPathProvider` abstractions that make SVG and PNG output byte-identical in layout (SVG now emits text as `<path>` with real glyph outlines, matching matplotlib's default `svg.fonttype='path'`); sticky-edge clamp guard so overlay series like Bollinger bands no longer clip the underlying candlestick X range; `ChartRenderer.PrepareSpacing` shared between SVG and PNG render paths so `TightLayout` / `ConstrainedLayout` figures are identical in both outputs; `BuildUniformTickFormatter` across every axis renderer so ticks like `0.5 / 1.0 / 1.5` no longer collapse to `0.5 / 1 / 1.5`; 3-D cube edges trimmed from 12 → 9 to remove the front-silhouette diagonals; minor-tick grid lines dropped from 3-D wall panes (matplotlib behaviour). Plus the three v1.1.3 matplotlib fidelity fixes carried over: sticky x-edges on categorical series, `Axis3D` + `RenderAxisEdgeTicks` DRY tick helper, and the ghost 2-D axes no longer rendering under 3-D plots.
 
 > **v1.1.3** — Dual-theme matplotlib fidelity sweep: every chart now has **146 pixel-verified fidelity tests** running against pinned matplotlib 3.10.8 references under both `Theme.MatplotlibClassic` and `Theme.MatplotlibV2`. Three latent multi-subplot rendering bugs fixed (legend mathtext, interior y-label gutter, dynamic suptitle height) plus three pre-existing rendering bugs caught by pixel-by-pixel inspection (swapped y-tick mark coordinates, missing Skia text rotation, wrong layout reservation for rotated y-labels).
 
@@ -79,7 +81,7 @@ Plt.Create()
 | [[Advanced]] | Layouts, date axes, math text, animations, real-time charts |
 | [[Benchmarks]] | SVG rendering, SIMD transforms, indicators, JSON, PNG/PDF |
 | [[GeoProjections]] | Map projections, GeoJSON reader/writer, MapSeries, ChoroplethSeries |
-| [[Roadmap]] | Version history; v1.1.3 complete |
+| [[Roadmap]] | Version history; v1.1.5 complete |
 | [[Contributing]] | How to build, test, and contribute |
 
 ---

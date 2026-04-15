@@ -8,6 +8,7 @@ Pick the packages you need:
 |---|---|
 | Core (SVG + JSON) | `dotnet add package MatPlotLibNet` |
 | PNG & PDF export | `dotnet add package MatPlotLibNet.Skia` |
+| DataFrame integration | `dotnet add package MatPlotLibNet.DataFrame` |
 | Blazor components | `dotnet add package MatPlotLibNet.Blazor` |
 | ASP.NET Core / SignalR | `dotnet add package MatPlotLibNet.AspNetCore` |
 | Browser popup | `dotnet add package MatPlotLibNet.Interactive` |
