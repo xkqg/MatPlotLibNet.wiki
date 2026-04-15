@@ -90,6 +90,58 @@ Plt.Create()
 
 The engine measures Y-tick label widths, axis label sizes, and subplot title heights, then computes exact `SubPlotSpacing` margins clamped to sensible ranges. When neither flag is set, fixed defaults (`MarginLeft=60`, `MarginBottom=50`, …) are used.
 
+### Outside legends (v1.1.4) <a id="outside-legends"></a>
+
+![Outside legend — right margin reserved](images/legend_outside.png)
+
+Four new `LegendPosition` values place the legend box *outside* the plot area: `OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom`. The constrained-layout engine measures the legend box via the new shared `LegendMeasurer` (the same formulas the renderer uses for draw-time positioning) and widens the corresponding figure margin by the full box width + 16 px gap. The hard `[10, 140]` right-margin clamp is dynamic: it raises to at least `legendBoxWidth + 40` for any `OutsideRight` legend so a 200 px legend never gets clipped by the default ceiling.
+
+```csharp
+Plt.Create()
+    .WithSize(900, 500)
+    .TightLayout()
+    .AddSubPlot(1, 1, 1, ax =>
+    {
+        ax.Plot(x, sin, s => s.Label = "sin(x)");
+        ax.Plot(x, cos, s => s.Label = "cos(x)");
+        ax.Plot(x, decay, s => s.Label = "exp(-x/5)·cos(x)");
+        ax.WithLegend(l => l with { Position = LegendPosition.OutsideRight, Title = "Series" });
+    })
+    .Save("legend_outside.svg");
+```
+
+Without `TightLayout()` / `ConstrainedLayout()` the legend would clip at the figure edge — the reservation pass only runs when one of those flags is set.
+
+### Label collision avoidance (v1.1.4) <a id="label-layout"></a>
+
+Dense pies, sunbursts, Sankeys, and bar charts used to stack labels on top of each other for overlapping anchors. v1.1.4 introduces the [`LabelLayoutEngine`](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet/Rendering/Layout/LabelLayoutEngine.cs) — an iterative pair-wise repulsion solver that:
+
+- Computes the bounding rectangle of each label via `ChartServices.FontMetrics` (same provider the renderer uses, so layout and draw agree byte-identical).
+- For each overlapping pair, applies a **minimum-translation vector (MTV)** shift along the smaller-overlap axis, weighted by per-label priority.
+- Clamps every label rect back inside the plot bounds on each pass.
+- Terminates at convergence or 20 iterations (whichever comes first).
+- When a label moves more than `leaderThreshold` pixels from its original anchor, records a **leader-line anchor** so the caller can draw a connector back to the semantic position — `CalloutBoxRenderer.DrawLeaderLine(ctx, anchor, finalPoint, color)`.
+
+The engine is used automatically by `PieSeriesRenderer`, `SunburstSeriesRenderer`, `SankeySeriesRenderer`, and `BarSeriesRenderer`. `TreemapSeriesRenderer` uses a per-cell measured-fit check instead (each label is constrained to its own rect, so there's no cross-cell collision to resolve).
+
+You can use the engine directly for custom label layouts:
+
+```csharp
+var candidates = myAnchors.Select(a =>
+    new LabelCandidate(a.Point, a.Text, font)).ToList();
+var placements = LabelLayoutEngine.Place(
+    candidates,
+    plotBounds,
+    ChartServices.FontMetrics,
+    leaderThreshold: 6.0);
+foreach (var p in placements)
+{
+    if (p.LeaderLineStart is { } anchor)
+        CalloutBoxRenderer.DrawLeaderLine(ctx, anchor, p.FinalPoint, Colors.Black);
+    ctx.DrawText(p.Text, p.FinalPoint, p.Font, p.Alignment);
+}
+```
+
 ---
 
 ## Layouts
@@ -258,37 +310,26 @@ Embeds a small inline JS block (`Svg3DRotationScript`). Mouse drag re-computes e
 
 ---
 
-## Geo / Map Projections
+## Sankey hover emphasis (v1.1.4)
 
-See also [[GeoProjections]] for the full API reference.
+![Sankey with hover emphasis](images/sankey_process_distribution.png)
+
+`FigureBuilder.WithSankeyHover()` embeds an interactive script that dims every link not reachable upstream or downstream from the hovered node. Matches ECharts' `focus: adjacency` behaviour; keyboard-accessible via `tabindex="0"` + focus/blur events.
+
+Every Sankey node rect carries `data-sankey-node-id`, and every link path carries `data-sankey-link-source` / `data-sankey-link-target` — the script walks those attributes to do a BFS in both directions from the hovered node and applies a visual opacity reduction to every element NOT in the reachable set.
 
 ```csharp
-using MatPlotLibNet.Geo;
-
-var geoDoc = GeoJsonReader.FromFile("world.geojson");
-
-// Map with Mercator projection
 Plt.Create()
-    .AddSubPlot(1, 1, 1, ax =>
-    {
-        ax.Map(geoDoc, m => m.Projection = MapProjections.Mercator());
-        ax.SetXLabel("Longitude").SetYLabel("Latitude");
-    })
-    .Save("world.svg");
-
-// Choropleth — data value per feature via colormap
-double[] values = /* one per feature */;
-Plt.Create()
-    .AddSubPlot(1, 1, 1, ax =>
-    {
-        ax.Choropleth(geoDoc, values)
-          .WithColorMap("YlOrRd")
-          .WithColorBar(cb => cb with { Label = "Value" });
-    })
-    .Save("choropleth.svg");
+    .WithSankeyHover()                           // embeds the script
+    .AddSubPlot(1, 1, 1, ax => ax
+        .HideAllAxes()                           // bare canvas — no cartesian axes
+        .Sankey(nodes, links, s =>
+        {
+            s.Iterations = 20;                   // minimise link crossings
+            s.LinkColorMode = SankeyLinkColorMode.Gradient;
+        }))
+    .Save("sankey.svg");
 ```
-
-`GeoJsonReader.FromFile()` / `FromJson()` reads any valid GeoJSON `FeatureCollection`. `GeoJsonWriter.ToJson()` writes back. Both `MapSeries` and `ChoroplethSeries` support all geometry types (`Polygon`, `MultiPolygon`, `LineString`, `MultiLineString`, `GeometryCollection`).
 
 ---
 

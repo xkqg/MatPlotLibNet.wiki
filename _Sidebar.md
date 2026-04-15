@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[Getting Started]]
+- [[Fluent Cheatsheet]]
 - [[Package Map]]
 - [[Notebooks]]
 - [[Chart Types]]
@@ -9,7 +10,6 @@
   - [[MatplotlibThemes]]
 - [[Advanced]]
 - [[Benchmarks]]
-- [[GeoProjections]]
 - [[Accessibility]]
 - [[Roadmap]]
 - [[Contributing]]

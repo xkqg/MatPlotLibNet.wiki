@@ -1,6 +1,12 @@
 # Chart Types
 
-MatPlotLibNet includes **63 series types** across 10 categories (new in v1.1.4: `PlanarBar3DSeries` — flat translucent 3-D bars in Y planes).
+MatPlotLibNet includes **61 series types** across 10 categories. New in v1.1.4:
+- **`PlanarBar3DSeries`** — flat translucent 3-D bars in Y planes ("2D bars in different planes" / skyscraper plot)
+- **`NestedPie`** convenience wrapper — a two-level `TreeNode` renders as an inner pie + outer breakdown ring
+- **Sankey overhaul** — explicit-column cascades, iterative vertical relaxation, gradient links, sub-labels, inside-labels, vertical orientation, hover emphasis
+- **Treemap drilldown** — click a rect to zoom into its subtree
+- **`Stem3D` baseline** — matplotlib's `ax.stem()` now draws the connecting baseline polyline
+- **Removed**: `MapSeries` / `ChoroplethSeries` / `Geo/` subsystem — the earlier implementation only rendered coloured rectangles and misrepresented capability; real geographic support is deferred to a later milestone
 
 ---
 
@@ -290,36 +296,6 @@ Plt.Create()
 
 ---
 
-## Geo / Map
-
-```csharp
-using MatPlotLibNet.Geo;
-
-// Load GeoJSON from file or string
-var geoDoc = GeoJsonReader.FromFile("world.geojson");
-
-// Basic map — renders polygons using equirectangular projection
-Plt.Create()
-    .AddSubPlot(1, 1, 1, ax => ax
-        .Map(geoDoc)
-        .SetXLabel("Longitude").SetYLabel("Latitude"))
-    .Save("world.svg");
-
-// Choropleth — fill each feature by data value via colormap
-double[] gdp = /* one value per feature */;
-Plt.Create()
-    .AddSubPlot(1, 1, 1, ax => ax
-        .Choropleth(geoDoc, gdp)
-        .WithColorMap("YlOrRd")
-        .WithColorBar(cb => cb with { Label = "GDP (USD bn)" }))
-    .Save("choropleth.svg");
-```
-
-`IMapProjection` options: `MapProjections.Equirectangular()` (default), `MapProjections.Mercator()`.
-`GeoJsonReader` reads `FeatureCollection`, `Feature`, and all geometry types including `MultiPolygon`. See [[GeoProjections]] for full reference.
-
----
-
 ## Polar
 
 ```csharp
@@ -356,13 +332,91 @@ Plt.Create().Treemap(tree).Save("treemap.svg");
 Plt.Create().Sunburst(tree).Save("sunburst.svg");
 ```
 
-### Sankey
+### Treemap drilldown (v1.1.4) <a id="treemap-drilldown"></a>
+
+![Treemap drilldown](images/treemap_drilldown.png)
+
+Click a rectangle to zoom into its subtree; `Escape` unwinds the drill stack. The interactive script is embedded in the SVG output when `WithTreemapDrilldown()` is called on the `FigureBuilder`, and every rect is tagged with `data-treemap-node` / `-depth` / `-parent` so the script can navigate the hierarchy without re-parsing the structure. Keyboard-accessible via `tabindex="0"` and ARIA roles.
+
 ```csharp
-SankeyNode[] nodes = [new("Coal"), new("Gas"), new("Electricity"), new("Heat")];
+Plt.Create()
+    .WithTreemapDrilldown()
+    .AddSubPlot(1, 1, 1, ax => ax.Treemap(catalogue, s => s.ShowLabels = true))
+    .Save("treemap_drilldown.svg");
+```
+
+### Nested pie (v1.1.4) <a id="nested-pie"></a>
+
+![Nested pie](images/nested_pie.png)
+
+A two-level `TreeNode` rendered as an inner pie + outer breakdown ring. Convenience wrapper around `Sunburst(...)` with `InnerRadius = 0`.
+
+```csharp
+var departments = new TreeNode
+{
+    Label = "Revenue",
+    Children = [
+        new() { Label = "Electronics", Children = [
+            new() { Label = "Phones",  Value = 40 },
+            new() { Label = "Laptops", Value = 35 },
+            new() { Label = "Audio",   Value = 25 }] },
+        /* more departments... */
+    ]
+};
+Plt.Create()
+    .WithTitle("Revenue by department and product")
+    .AddSubPlot(1, 1, 1, ax => ax.NestedPie(departments))
+    .Save("nested_pie.svg");
+```
+
+### Sankey <a id="sankey"></a>
+
+![Process distribution Sankey](images/sankey_process_distribution.png)
+
+v1.1.4 rewrote the Sankey renderer around an 8-step pipeline: explicit column assignment, node alignment, iterative vertical relaxation, gradient link colour modes, sub-labels, inside-labels, hover emphasis, and a full vertical orientation. Five new samples ship in `images/sankey_*.png`:
+
+- **`sankey_process_distribution.svg`** — 5-column process-industry cascade with tonnage sub-labels, gradient links, hover emphasis enabled (hover a node to isolate its reachable flow chain)
+- **`sankey_income_statement.svg`** — J&J Q1 FY25 income statement with semantic green/red node colouring and "+2% Y/Y" sub-label deltas
+- **`sankey_customer_journey.svg`** — 4-timestep alluvial where `Home` legitimately reappears in multiple columns (uses explicit `SankeyNode.Column` override to pin each node to its semantic timestep regardless of link topology)
+- **`sankey_un_expenses.svg`** — 2-column baseline, outside labels, clean `HideAllAxes()` canvas
+- **`sankey_severity_cascade.svg`** — 4-column patient severity state transitions with 24 relaxation iterations minimising crossings in a dense many-to-many topology
+- **`sankey_vertical.svg`** — vertical orientation (top-to-bottom flow) conversion funnel
+
+Minimal example:
+
+```csharp
+SankeyNode[] nodes = [
+    new("Coal",        Color.FromHex("#6B8E23")),
+    new("Gas",         Color.FromHex("#4682B4")),
+    new("Electricity", Color.FromHex("#FFD700"), SubLabel: "80 TWh"),
+    new("Heat",        Color.FromHex("#D2691E"), SubLabel: "40 TWh")];
 SankeyLink[] links = [new(0, 2, 50), new(1, 2, 30), new(1, 3, 20)];
 
-Plt.Create().Sankey(nodes, links).Save("sankey.svg");
+Plt.Create()
+    .WithSankeyHover()                          // v1.1.4 hover emphasis script
+    .AddSubPlot(1, 1, 1, ax => ax
+        .HideAllAxes()
+        .Sankey(nodes, links, s =>
+        {
+            s.NodeWidth = 24;
+            s.Iterations = 20;                  // vertical relaxation passes
+            s.LinkColorMode = SankeyLinkColorMode.Gradient;
+            s.Orient = SankeyOrientation.Horizontal;  // or Vertical
+        }))
+    .Save("sankey.svg");
 ```
+
+**Key properties** (v1.1.4):
+
+| Property | Meaning |
+|---|---|
+| `SankeyNode.SubLabel` / `SubLabelColor` | Secondary label drawn one line below at 80 % font size; useful for "$13.9B +2%" metric/delta pairs |
+| `SankeyNode.Column` | Explicit column override; pins node to a semantic column regardless of BFS topology (alluvial / time-step Sankeys) |
+| `SankeySeries.NodeAlignment` | `Justify` (default) / `Left` / `Right` / `Center` — matches D3 `sankey*` modes |
+| `SankeySeries.Iterations` | Vertical relaxation passes (default 6); higher for denser topologies |
+| `SankeySeries.LinkColorMode` | `Source` / `Target` / `Gradient` (default). Gradient emits an SVG `<linearGradient>` per link. |
+| `SankeySeries.Orient` | `Horizontal` (default) / `Vertical` — top-to-bottom flow |
+| `SankeySeries.InsideLabels` | Draw labels centred inside the node rect (when `NodeWidth` is wide enough) |
 
 ---
 

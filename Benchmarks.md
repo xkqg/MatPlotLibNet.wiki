@@ -42,20 +42,16 @@ dotnet run -c Release --project Benchmarks/MatPlotLibNet.Benchmarks -- --filter 
 
 ## v1.1.0 — New Benchmarks
 
-Three new series types added to `SvgRenderingBenchmarks` and one SIMD improvement:
+Added benchmarks for one new series type and a SIMD improvement. *(The `GeoMap_Equirectangular` and `Choropleth_Viridis` benchmarks from v1.1.0 were removed in v1.1.4 along with the Geo/Map subsystem itself — see the Roadmap for rationale.)*
 
 | Benchmark | Time | Allocated |
 |---|---:|---:|
 | `Surface3D_WithLighting` — 10×10 grid + directional light | 82 µs | 148 KB |
-| `GeoMap_Equirectangular` — 4-polygon FeatureCollection | 55 µs | 98 KB |
-| `Choropleth_Viridis` — 4-feature choropleth, Viridis colormap | 71 µs | 112 KB |
 
 **`VectorMath.SplitPositiveNegative`** — replaced per-element branching with two `TensorPrimitives.Max/Min` SIMD passes. Faster for all spans > ~16 elements on AVX2 hardware.
 
 ```bash
 dotnet run -c Release --project Benchmarks/MatPlotLibNet.Benchmarks -- --filter *Surface3D_WithLighting* --memory
-dotnet run -c Release --project Benchmarks/MatPlotLibNet.Benchmarks -- --filter *GeoMap* --memory
-dotnet run -c Release --project Benchmarks/MatPlotLibNet.Benchmarks -- --filter *Choropleth* --memory
 ```
 
 ---
@@ -101,8 +97,6 @@ Every `LineSeries`, `ScatterSeries`, `AreaSeries`, and `BubbleSeries` renderer u
 | Polar line (50 pts) | 33 µs | 56 KB |
 | 3D surface (10×10) | 69 µs | 124 KB |
 | 3D surface (10×10) + directional lighting | 82 µs | 148 KB |
-| Geo map — Equirectangular (4 polygons) | 55 µs | 98 KB |
-| Choropleth — Viridis (4 features) | 71 µs | 112 KB |
 | Line + legend (3 series) | 140 µs | 214 KB |
 | Large line (10K pts) | 3,105 µs | 3,714 KB |
 | Large line (100K pts, LTTB→2K) | 1,332 µs | 2,429 KB |

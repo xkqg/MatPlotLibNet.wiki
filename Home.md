@@ -1,10 +1,20 @@
 # MatPlotLibNet Wiki
 
-> **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 63+ series types, fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
+> **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 61 series types, fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
 
 **Current version: 1.1.4** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
-> **v1.1.4** — Deep-dive layout + 3-D rendering round: new `PlanarBar3DSeries` chart type (matplotlib's *"2D bars in different planes"* / skyscraper plot) with full `Color + Colors[]` per-bar colour API; cross-series `DepthQueue3D` so multiple 3-D series composite correctly regardless of insertion order; matplotlib-exact Bar3D face shading via the new `LightingHelper.ShadeColor`; `IFontMetrics` + `IGlyphPathProvider` abstractions that make SVG and PNG output byte-identical in layout (SVG now emits text as `<path>` with real glyph outlines, matching matplotlib's default `svg.fonttype='path'`); sticky-edge clamp guard so overlay series like Bollinger bands no longer clip the underlying candlestick X range; `ChartRenderer.PrepareSpacing` shared between SVG and PNG render paths so `TightLayout` / `ConstrainedLayout` figures are identical in both outputs; `BuildUniformTickFormatter` across every axis renderer so ticks like `0.5 / 1.0 / 1.5` no longer collapse to `0.5 / 1 / 1.5`; 3-D cube edges trimmed from 12 → 9 to remove the front-silhouette diagonals; minor-tick grid lines dropped from 3-D wall panes (matplotlib behaviour). Plus the three v1.1.3 matplotlib fidelity fixes carried over: sticky x-edges on categorical series, `Axis3D` + `RenderAxisEdgeTicks` DRY tick helper, and the ghost 2-D axes no longer rendering under 3-D plots.
+> **v1.1.4 — wrap-up quality release.** No new shipping minor version to chase; instead a dedicated pass of **polish, consolidation, and bug-fixing** across the whole rendering / layout / fluent-API surface. Every Sankey renders correctly at multi-column cascades, every fidelity test is pixel-verified against matplotlib 3.10.8 (146/146, up from 144/146), every unit test is green (3353/3353, up from 3328/3329), and every documented feature has at least one sample and one dedicated test. Also removes the half-baked Geo/Map stub so the library only ships what it actually does well. Highlights:
+>
+> - **[Sankey overhaul](Chart-Types#sankey)** — explicit-column cascades, iterative vertical relaxation (minimises crossings), SVG `<linearGradient>` source→target link blends, sub-labels (e.g. "$13.9B +2%" in green/red), inside-labels, **vertical orientation** (top→bottom flow), and a new **hover emphasis** script that dims every link not reachable from the hovered node (ECharts `focus: adjacency`). Five new samples from 2-column baselines through 5-column process cascades and alluvial customer-journey diagrams.
+> - **[Interactive treemap drilldown](Advanced#treemap-drilldown)** — click a rect to zoom into its subtree; keyboard-navigable; Escape to unwind. `FigureBuilder.WithTreemapDrilldown()`.
+> - **[Nested pie](Chart-Types#nested-pie)** — `AxesBuilder.NestedPie(root)` wrapper: a two-level `TreeNode` renders as an inner pie + outer breakdown ring.
+> - **[Label collision avoidance](Advanced#label-layout)** — new `LabelLayoutEngine` resolves overlap between data labels on dense pies, sunbursts, Sankeys, and bar charts with iterative MTV repulsion + optional leader lines.
+> - **[Outside legend positions](Advanced#outside-legends)** — four new `LegendPosition.Outside*` values. Constrained layout reserves margin for the legend box via the new shared `LegendMeasurer`.
+> - **[PlanarBar3DSeries](Chart-Types#planarbar3d)** — matplotlib's "2-D bars in different planes" skyscraper plot with full per-bar colour API, cross-series `DepthQueue3D` for correct compositing, and matplotlib-exact face shading via `LightingHelper.ShadeColor`.
+> - **SVG/PNG byte-identical layout** — new `IFontMetrics` + `IGlyphPathProvider` abstractions so both backends share Skia's glyph metrics. SVG now emits text as `<path>` (matches matplotlib's `svg.fonttype='path'`).
+> - **Geo/Map subsystem removed** — the earlier implementation only rendered coloured rectangles without coastlines or interrupted projections; shipping it misrepresented capability. Real geographic support is deferred to a later milestone and will be designed from scratch.
+> - **Bug fixes** — `Projection3D` finally honours its `distance:` argument (was silently ignored); `Stem3DSeries` draws the matplotlib `ax.stem()` baseline polyline; `EventplotSeries` tick-line extent + auto-range; `AutoLocator.ExpandToNiceBounds` wired into `CartesianAxesRenderer`. **146/146 fidelity tests + 3353/3353 unit tests** all green (was 144/146 + 3328/3329 before v1.1.4).
 
 > **v1.1.3** — Dual-theme matplotlib fidelity sweep: every chart now has **146 pixel-verified fidelity tests** running against pinned matplotlib 3.10.8 references under both `Theme.MatplotlibClassic` and `Theme.MatplotlibV2`. Three latent multi-subplot rendering bugs fixed (legend mathtext, interior y-label gutter, dynamic suptitle height) plus three pre-existing rendering bugs caught by pixel-by-pixel inspection (swapped y-tick mark coordinates, missing Skia text rotation, wrong layout reservation for rotated y-labels).
 
@@ -43,7 +53,7 @@ Commercial libraries with per-developer or per-app licensing. MatPlotLibNet is *
 | Rendering | Server-side SVG — zero client cost |
 | Output | SVG, PNG, PDF, JSON, animated GIF |
 | Real-time | SignalR push to Blazor, Angular, React, Vue |
-| Series types | 62 — including 3D, polar, financial, hierarchical, geo/maps |
+| Series types | 61 — including 3D, polar, financial, hierarchical, Sankey |
 | Math text | LaTeX-like inline math in any label or title |
 | Performance | AVX SIMD coordinate transform, parallel subplot rendering |
 | License | MIT — no copyleft, free for any use |
@@ -74,14 +84,14 @@ Plt.Create()
 | Page | Contents |
 |---|---|
 | [[Getting Started]] | Installation, quick start, output formats (SVG/PNG/PDF/JSON/GIF) |
+| [[Fluent Cheatsheet]] | One-page reference for `Plt` / `FigureBuilder` / `AxesBuilder` — ships with v1.1.4 |
 | [[Package Map]] | All 9 NuGet packages + 3 JS packages explained |
 | [[Notebooks]] | Polyglot Notebooks + Jupyter — inline SVG, Display(), tips |
-| [[Chart Types]] | All 62 series types with code examples |
+| [[Chart Types]] | All 61 series types with code examples |
 | [[Styling]] | Themes, colors, colormaps, rcParams, PropCycler |
 | [[Advanced]] | Layouts, date axes, math text, animations, real-time charts |
 | [[Benchmarks]] | SVG rendering, SIMD transforms, indicators, JSON, PNG/PDF |
-| [[GeoProjections]] | Map projections, GeoJSON reader/writer, MapSeries, ChoroplethSeries |
-| [[Roadmap]] | Version history; v1.1.5 complete |
+| [[Roadmap]] | Version history; v1.1.4 complete |
 | [[Contributing]] | How to build, test, and contribute |
 
 ---
@@ -90,7 +100,7 @@ Plt.Create()
 
 | | |
 |---|---|
-| **Series types** | 62 — line, scatter, bar, financial, statistical, 3D, polar, hierarchical, geo/maps, vector |
+| **Series types** | 61 — line, scatter, bar, financial, statistical, 3D, polar, hierarchical, Sankey, vector |
 | **Output formats** | SVG (built-in), PNG, PDF, JSON, animated GIF |
 | **Platforms** | .NET 10 / .NET 8, Blazor, MAUI, ASP.NET Core, Angular, React, Vue, Jupyter |
 | **Real-time** | SignalR push to any connected client |
@@ -98,4 +108,4 @@ Plt.Create()
 | **Date axes** | Auto tick selection from years down to seconds |
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
-| **Tests** | 3,378 unit tests + **146 dual-theme matplotlib fidelity tests** (73 fixtures × `MatplotlibClassic` + `MatplotlibV2`) — every chart pixel-verified against matplotlib 3.10.8 |
+| **Tests** | **3,353 unit tests + 146 dual-theme matplotlib fidelity tests** (73 fixtures × `MatplotlibClassic` + `MatplotlibV2`) — every chart pixel-verified against matplotlib 3.10.8 |

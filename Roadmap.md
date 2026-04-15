@@ -4,9 +4,46 @@
 
 ## Planned
 
-### v1.1.4 ✅ complete — 2026-04-14
+### v1.1.4 ✅ complete — 2026-04-15
 
-Three matplotlib v2 fidelity issues spotted by SVG side-by-side diffing against matplotlib 3.10 references. **3 379 unit tests + 146 fidelity tests green.**
+**v1.1.4 is a wrap-up quality release** — no new shipping minor version to chase; instead a deliberate pass of polish, consolidation, and bug-fixing across the whole rendering / layout / fluent-API surface. The library only ships what it actually does well, every documented feature has at least one sample and one dedicated test, and the fidelity + unit-test matrices are both at **100 % green**: **3 353 unit tests + 146 fidelity tests** (up from 3 328/3 329 + 144/146 at session start — every failure resolved, no tolerances relaxed).
+
+#### Interactivity + Sankey overhaul ✅ done
+
+- **Sankey renderer rewritten around an 8-step pipeline**: explicit column assignment (honours `SankeyNode.Column` override, falls back to BFS distance-from-source), `SankeyNodeAlignment` post-processing (`Justify` / `Left` / `Right` / `Center` — matches D3 `sankey*`), value-weighted greedy packing, iterative vertical relaxation (`SankeySeries.Iterations`, default 6 passes that shift each node toward the value-weighted centroid of its upstream + downstream neighbours), link rendering with `SankeyLinkColorMode.Source` / `Target` / `Gradient`, and a final label-drawing pass routed through `LabelLayoutEngine` for outer-label collision avoidance.
+- **SVG `<linearGradient>` infrastructure** — new `SvgRenderContext.DefineLinearGradient` + `DrawPathWithGradientFill` helpers. `Gradient` is the new default `LinkColorMode`: each link gets its own `<defs><linearGradient gradientUnits="userSpaceOnUse">` block anchored to the link's bounding box. Non-SVG backends (Skia PNG) fall back to solid source colour.
+- **`SankeyNode.SubLabel` / `SubLabelColor`** — optional secondary label drawn one line below the primary label at 80 % font size. Enables financial / KPI Sankeys where each node carries a metric ("$13.9B", "+2 % Y/Y"), optionally coloured green for positive deltas and red for negative deltas.
+- **`SankeyNode.Column` explicit column override** — alluvial / time-step Sankeys where the same label reappears in multiple columns (`Home → Product → Home → Cart`). When null (default), BFS assigns columns from link topology; when set, the override pins the node to its declared column.
+- **`SankeySeries.InsideLabels`** — when set and `NodeWidth` is wide enough to host the measured label, labels are drawn centred inside the node rectangle in white instead of outside the rect.
+- **Vertical orientation** — `SankeyOrientation.Vertical` lays out the flow top-to-bottom instead of left-to-right. The layout pipeline was refactored around abstract "primary" / "cross" axis helpers (`CrossCentre`, `CrossStart`, `CrossSize`, `WithCrossStart`) so a single control-flow serves both orientations without duplicating the algorithm.
+- **Hover emphasis script** — new `Figure.EnableSankeyHover` flag + `FigureBuilder.WithSankeyHover()` embed `SvgSankeyHoverScript` in the SVG output. Every Sankey node rect carries `data-sankey-node-id`, every link path carries `data-sankey-link-source` / `data-sankey-link-target`; the script BFSes upstream + downstream from the hovered node and dims every unreachable link to 0.08 opacity (mirrors ECharts `focus: adjacency`). Keyboard-accessible via `tabindex="0"` + focus/blur.
+- **Six new samples**: `images/sankey_process_distribution.svg` (5-column process-industry cascade with tonnage sub-labels and gradient links), `images/sankey_income_statement.svg` (J&J Q1 FY25 income statement with semantic green/red colouring and Y/Y change sub-labels), `images/sankey_customer_journey.svg` (4-timestep alluvial with explicit column pinning), `images/sankey_un_expenses.svg` (2-column baseline), `images/sankey_severity_cascade.svg` (dense 4-column patient-state cascade), `images/sankey_vertical.svg` (vertical conversion funnel).
+
+#### Layout + label quality ✅ done
+
+- **`LabelLayoutEngine`** — new iterative pair-wise repulsion engine for resolving overlap between data labels on dense pies, sunbursts, Sankeys, and bar charts. Uses the minimum-translation vector (MTV) between overlapping rectangles, with priority weighting and plot-bounds clamping. When a label moves more than 6 px from its anchor, records a leader-line anchor for the caller to draw a connector. Integrated into `PieSeriesRenderer`, `SunburstSeriesRenderer`, `SankeySeriesRenderer`, and `BarSeriesRenderer`. `TreemapSeriesRenderer` uses a per-cell measured-fit check via `ChartServices.FontMetrics` (each label is constrained to its own rect).
+- **`AxesBuilder.NestedPie(TreeNode, configure?)`** — discoverability wrapper around `Sunburst(...)` with `InnerRadius = 0`. A two-level `TreeNode` renders as an inner pie + outer breakdown ring. New sample `images/nested_pie.svg`.
+- **Treemap drilldown** — `Figure.EnableTreemapDrilldown` flag + `FigureBuilder.WithTreemapDrilldown()` embed `SvgTreemapDrilldownScript` in the SVG output. Click a rect to zoom into its subtree (viewBox-based transition), Escape unwinds. `TreemapSeriesRenderer` emits `data-treemap-node` (path-based ID: `0`, `0.0`, `0.0.1`, …), `data-treemap-depth`, and `data-treemap-parent` on every rect, plus an invisible hit rect for interior nodes. Keyboard-navigable via `tabindex="0"` and ARIA roles. New sample `images/treemap_drilldown.svg`.
+- **Outside legend positions** — four new `LegendPosition.Outside*` values place the legend box *outside* the plot area. New shared `LegendMeasurer` computes byte-identical box dimensions for `ConstrainedLayoutEngine` (pre-layout margin reservation) and `AxesRenderer.RenderLegend` (draw-time positioning). The hard `[10, 140]` right-margin clamp is dynamic: it raises to at least `legendBoxWidth + 40` for any `OutsideRight` legend. `AxesBuilder.HideAllAxes()` helper turns the plot area into a bare canvas for Sankey / treemap / sunburst where cartesian decoration is meaningless. New sample `images/legend_outside.svg`.
+- **Nice-number view-limit expansion** — `AutoLocator.ExpandToNiceBounds` (existing helper that was dead code) is now wired into `CartesianAxesRenderer.ComputeDataRanges`. When an axis has no user-set min/max, no custom `TickLocator`, and no series registered sticky edges, the computed range is rounded *outward* to the nearest nice tick boundary (matches matplotlib's `MaxNLocator.view_limits`). Eventplot axis range `[-0.5, 3.5]` → `[-1, 4]` with clean integer ticks.
+
+#### Bug fixes ✅ done
+
+- **`Projection3D` `distance:` argument was silently ignored** — the constructor stored `_distance` and exposed it via a getter but the matrix-construction step hard-coded `dist = 10`. Fixed by threading `_distance ?? DefaultDist` into the view + perspective matrices. `CameraPropertiesTests.Projection3D_Perspective_ParallaxEffect` was the only signal and is now green. Production impact zero (no caller passed an explicit distance).
+- **`Stem3DSeries` was missing matplotlib's baseline polyline** — `ax.stem(x, y, z)` in matplotlib draws a `StemContainer.baseline` Line3D through every stem base; our renderer only drew the stems + markers. Fixed by collecting every projected base point and emitting `Ctx.DrawLines` at the end of the stem pass. New optional `Stem3DSeries.BaseLineColor` lets callers override the colour.
+- **`EventplotSeries` tick-line extent** — `LineLength` default bumped 0.8 → 1.0 (matches matplotlib's `linelengths` default), and `ComputeDataRange` now reports the enlarged Y-bbox `[-linelength/2, N-1+linelength/2]` instead of the bare row-index range. Combined with the new nice-bounds expansion, the 4-row eventplot reference now renders at the matplotlib `[-1, 4]` axis range.
+- **Geo/Map subsystem removed** — `MapSeries`, `ChoroplethSeries`, `Src/MatPlotLibNet/Geo/` (GeoJSON reader/writer + projection classes), 7 test files, and the two `geo_*` samples were deleted entirely (~1 200 LOC). The earlier implementation only rendered coloured rectangles; shipping it under the "Geo / Map Projections" banner misrepresented capability. Real geographic support (Natural Earth coastlines, Albers / Lambert / Goode homolosine, per-feature hit testing) is deferred to a later milestone and will be designed from scratch.
+
+#### Test matrix ✅ done
+
+- **3 353 unit tests** (up from 3 328; +9 `LabelLayoutEngineTests`, +16 `SankeySeriesRenderTests` covering gradient emission, source/target/gradient modes, sub-labels, explicit column override, relaxation iterations, hover wiring, and vertical orientation, +8 `OutsideLegendLayoutTests`) — zero failures.
+- **146/146 fidelity tests** — up from 144/146 at session start. The two latent failures (`classic/stem3d` and `classic/eventplot`) were real bugs, not tolerance drift: stem3d needed the baseline polyline, eventplot needed the nice-bounds round and the tick-line extent fix. No tolerances were relaxed to make them pass.
+
+---
+
+#### Earlier v1.1.4 work (pre-wrap-up) ✅ done
+
+Three matplotlib v2 fidelity issues spotted by SVG side-by-side diffing against matplotlib 3.10 references.
 
 #### Issue 1 — Bar gap ✅ done
 - `BarSeries` / `CountSeries` / `OhlcBarSeries` now register `StickyXMin` / `StickyXMax` on their `DataRangeContribution`, mirroring matplotlib's `BarContainer.sticky_edges.x`. The existing sticky-edge clamp loop in `CartesianAxesRenderer.ComputeDataRanges` already consumed these fields — they just weren't being populated. Result: no more ~28 px gap between the X spines and the first/last bar on MatplotlibV2-themed bar charts.
