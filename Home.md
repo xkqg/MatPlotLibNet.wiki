@@ -2,7 +2,17 @@
 
 > **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 61 series types, fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
 
-**Current version: 1.2.1** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 1.2.2** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+
+> **v1.2.2 — Brush-select + hover round-trip (deferred v1.2.0 items).** v1.2.0 shipped four mutation events (Zoom, Pan, Reset, LegendToggle) that rewrite the authoritative `Figure` and broadcast the updated SVG. v1.2.2 introduces the first two **notification events** — `BrushSelectEvent` and `HoverEvent` — that observe the user's gesture, route it to a per-chart handler in .NET code, and (for hover) return a caller-only response. Pure .NET round-trip, no mutation, no broadcast.
+>
+> **The architectural move:** every v1.2.0 event mutates. Notification events don't. v1.2.2 treats this as a subsystem extension — a new tier-2 abstract record `FigureNotificationEvent` that both new events stack under, mirroring how `AxisRangeEvent` stacks `ZoomEvent` / `ResetEvent` for mutations. The bug class "a notification event accidentally mutates the figure" is structurally impossible: `FigureNotificationEvent.ApplyTo` is `sealed override` and a no-op, so concrete subclasses cannot override it.
+>
+> - **Brush-select** (Shift+drag rubber-band) — fire-and-forget. Register a handler via `ChartSessionOptions.OnBrushSelect`; it receives the data-space `(X1, Y1) → (X2, Y2)` rectangle. Use it to log, filter, trigger downstream work. Figure never re-renders from a brush-select.
+> - **Hover** (cursor movement) — request-response. Handler returns an HTML fragment; server delivers it to the **originating client only** via `IChartHubClient.ReceiveTooltipContent` — the first per-caller mechanism in the library (v1.2.0 only had group broadcast). Enables rich server-computed tooltips with live state, async queries, authenticated lookups.
+> - **New fluent entry points**: `EnableBrushSelect()` and `EnableHover()` on `ServerInteractionBuilder`; `FigureRegistry.Register(chartId, figure, opts => opts.OnBrushSelect(...).OnHover(...))` overload. Backward compatible — v1.2.0/v1.2.1 code paths are untouched.
+> - **Two new IIFE branches** in `SvgSignalRInteractionScript` (marker tokens `mplBrushSelect`, `mplHoverRoundtrip`) appended inline only when the respective flags are set. Throttled hover via a `pending` flag to prevent hub saturation.
+> - **Test counts**: core `3 460 → 3 483` (+23 new tests, including 7 drift guards and 13 notification-event tests), AspNetCore `26 → 36` (+10 including 4 real-SignalR round-trip tests with TWO connected clients verifying caller-only responses). **3 519 passing** across 7 test projects. Every non-MAUI library builds **0 warnings / 0 errors**.
 
 > **v1.2.1 — Font-factory subsystem fix + CI warning sweep.** A short follow-up to v1.2.0 that closes the real cause of the outside-legend clipping bug and wipes every warning off every non-MAUI project. The legend bug was patched in v1.2.0 for the legend path specifically; the root cause was eight duplicate themed-font factories across `AxesRenderer`, `ChartRenderer`, `ConstrainedLayoutEngine`, and `LegendMeasurer` that had silently drifted. v1.2.1 consolidates them into one `ThemedFontProvider` — single source of truth for every themed font in the render pipeline. Drift cannot happen because the formula lives in exactly one place.
 >

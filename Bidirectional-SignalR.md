@@ -1,6 +1,6 @@
 # Bidirectional SignalR Interactive Charts
 
-> Introduced in **v1.2.0**. Refined in **v1.2.1** (legend clipping fix via `ThemedFontProvider` consolidation — the measurer was using a different tick-font size than the renderer). Turns MatPlotLibNet's one-way SignalR push pipeline into a full round-trip: browser interactions mutate the authoritative server-side `Figure`, which re-renders and streams the updated SVG back to every subscriber. Pure .NET, no JavaScript charting library, server stays the source of truth.
+> Introduced in **v1.2.0** (mutation events — zoom, pan, reset, legend-toggle). Refined in **v1.2.1** (legend clipping fix via `ThemedFontProvider` consolidation). **Extended in v1.2.2** (notification events — brush-select, hover — with the first per-caller response mechanism in the library). Turns MatPlotLibNet's one-way SignalR push pipeline into a full bidirectional system: browser interactions mutate the authoritative server-side `Figure` (mutation events), observe via user handlers (brush-select), or query the server for caller-specific responses (hover). Pure .NET, no JavaScript charting library, server stays the source of truth.
 
 ## Why
 
@@ -155,6 +155,79 @@ public sealed class ChartHub : Hub<IChartHubClient>
 ```
 
 The four new methods are `void`, not `async Task` — the channel write is synchronous and the hub method never awaits rendering. Subscribe/Unsubscribe are unchanged from v1.1.x. The existing group fan-out from `Subscribe` is what lets `PublishSvgAsync` reach every viewer of a chart id, so multi-viewer sync is a free side-effect rather than a designed feature.
+
+## Notification events (v1.2.2)
+
+v1.2.0 / v1.2.1 events all **mutate** the figure — they rewrite axis limits or series visibility and trigger a re-render + broadcast. v1.2.2 introduces the first two events that **don't**: `BrushSelectEvent` observes a Shift+drag rubber-band selection, `HoverEvent` queries the server for rich tooltip content at a cursor position. Both are routed to user-registered handlers on the `ChartSession`; the figure is never re-rendered by a notification event.
+
+### Stacked hierarchy — the tier-2 split
+
+The v1.2.0 events all stacked directly under `FigureInteractionEvent` with abstract `ApplyTo`. v1.2.2 adds a new tier-2 abstract record for non-mutating events, mirroring how `AxisRangeEvent` groups mutation events:
+
+```csharp
+public abstract record FigureNotificationEvent(string ChartId, int AxesIndex)
+    : FigureInteractionEvent(ChartId, AxesIndex)
+{
+    public sealed override void ApplyTo(Figure figure) { /* intentionally empty */ }
+}
+
+public sealed record BrushSelectEvent(
+    string ChartId, int AxesIndex,
+    double X1, double Y1, double X2, double Y2)
+    : FigureNotificationEvent(ChartId, AxesIndex);
+
+public sealed record HoverEvent(
+    string ChartId, int AxesIndex,
+    double X, double Y,
+    string? CallerConnectionId = null)
+    : FigureNotificationEvent(ChartId, AxesIndex);
+```
+
+The `sealed override` is load-bearing: concrete notification events **cannot** override `ApplyTo` to mutate the figure, because the tier-2 record has already sealed it. That's a structural guarantee, not a code-review convention.
+
+`ChartSession.DrainAsync` branches on event type via a single `is FigureNotificationEvent` test — mutation events apply and trigger a publish, notification events run their handler and skip the publish.
+
+### Handler registration
+
+v1.2.2 adds a `Register` overload that takes a `ChartSessionOptions` builder:
+
+```csharp
+var registry = app.Services.GetRequiredService<FigureRegistry>();
+registry.Register("live-1", figure, opts => opts
+    .OnBrushSelect(async evt =>
+    {
+        // Fire-and-forget observation — log, filter, trigger downstream work.
+        Console.WriteLine($"User selected [{evt.X1}..{evt.X2}] × [{evt.Y1}..{evt.Y2}]");
+    })
+    .OnHover(async evt =>
+    {
+        // Request-response — return HTML fragment, delivered to originating caller only.
+        var value = await LookupValueAtAsync(evt.X, evt.Y);
+        return $"<b>{value:F3}</b> at ({evt.X:F1}, {evt.Y:F1})";
+    }));
+```
+
+Both handlers run on the session's drain task — same single-reader guarantee as mutation events, no locking needed. Brush-select is `Func<BrushSelectEvent, ValueTask>` (no return value); hover is `Func<HoverEvent, ValueTask<string?>>` — return `null` for "no tooltip".
+
+### Caller-only response — `ICallerPublisher`
+
+Hover is the first hub method in the library that targets a single client. v1.2.0 / v1.2.1 broadcast everything via `Clients.Group(chartId)`; v1.2.2 introduces `ICallerPublisher.SendTooltipAsync(connectionId, chartId, html)` which uses `Clients.Client(connectionId).ReceiveTooltipContent(...)`. The abstraction keeps `ChartSession` independent of `IHubContext` and unit-testable with a recording double.
+
+`HoverEvent` carries a `CallerConnectionId` field that's **not** client-supplied — the hub stamps `Context.ConnectionId` into it server-side after receiving the client's `HoverEventPayload` DTO. Clients cannot spoof another user's connection.
+
+```csharp
+public void OnHover(HoverEventPayload payload)
+{
+    var evt = new HoverEvent(
+        payload.ChartId, payload.AxesIndex, payload.X, payload.Y,
+        CallerConnectionId: Context.ConnectionId);
+    _registry.Publish(evt.ChartId, evt);
+}
+```
+
+Verified end-to-end by `SignalRInteractionTestsV122.OnHover_ReturnsTooltip_ToCallerOnly_NotToOtherSubscribers` — a test with TWO connected clients asserting client A receives the `ReceiveTooltipContent` callback and client B does not.
+
+---
 
 ## Fluent opt-in
 

@@ -65,6 +65,12 @@ Priority ordering: **cross-platform UI coverage first** (v1.3.0 — Avalonia / U
 
 ---
 
+### v1.2.2 ✅ complete — 2026-04-15
+
+**v1.2.2 — Brush-select + hover round-trip (deferred v1.2.0 items).** v1.2.0 shipped four mutation events (Zoom, Pan, Reset, LegendToggle). v1.2.2 introduces the first two **notification events** — `BrushSelectEvent` and `HoverEvent` — that observe without mutating. New tier-2 abstract record `FigureNotificationEvent` sits alongside `AxisRangeEvent`; `sealed override ApplyTo` makes notification events structurally unable to mutate the figure. Brush-select routes to a fire-and-forget handler; hover routes to a request-response handler whose HTML output is delivered to the **originating client only** via the first `Clients.Caller` mechanism in the library. Test counts: core `3 460 → 3 483`, AspNetCore `26 → 36`, total **3 519 green**. Every non-MAUI library at 0 warnings / 0 errors. Full details in [[Bidirectional SignalR]].
+
+---
+
 ### v1.2.1 ✅ complete — 2026-04-15
 
 **v1.2.1 — Font-factory subsystem fix + CI warning sweep.** A small follow-up to v1.2.0 that closes the real root cause of the outside-legend clipping bug (eight duplicate themed-font factories across four files that had silently drifted) and wipes every warning off every non-MAUI project. Consolidates into one `ThemedFontProvider` — single source of truth for every themed font in the render pipeline. Covered by a seven-test drift regression battery. All 34 sample images regenerate byte-identically except `legend_outside` (the fix itself). Every non-MAUI library at **0 warnings / 0 errors**. 3 641 tests passing across 7 test projects.
