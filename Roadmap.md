@@ -6,12 +6,12 @@
 
 ### v1.2.0 — "Modern Desktop" 🚧 next
 
-Close the single biggest gap versus the OSS competition — ScottPlot and LiveCharts2 both ship native desktop controls, MatPlotLibNet does not. **WPF and WinForms are deliberately skipped** as legacy surfaces; the modern .NET desktop story runs through Avalonia + Uno + WinUI 3 + MAUI + Blazor Hybrid. We already ship MAUI and Blazor, so the missing piece is Avalonia (and after the shared interaction layer is in place, Uno + WinUI 3 drop in almost for free).
+Add a native desktop surface so MatPlotLibNet figures can be hosted directly in modern cross-platform .NET apps. **WPF and WinForms are deliberately skipped** as legacy surfaces; the modern .NET desktop story runs through Avalonia + Uno + WinUI 3 + MAUI + Blazor Hybrid. We already ship MAUI and Blazor, so the missing piece is Avalonia (and after the shared interaction layer is in place, Uno + WinUI 3 drop in almost for free).
 
 - **`MatPlotLibNet.Avalonia`** (new package) — `MplChart : Control` that hosts a SkiaSharp-backed canvas via Avalonia's drawing context and renders through the existing `SkiaRenderContext`. `Bind(Figure)`, `IsInteractive`, lightweight.
 - **`MatPlotLibNet.Interactive.Controls`** (new package) — managed input layer shared across every future host. `IInteractionController` + `PanModifier`, `ZoomModifier` (wheel + rubberband), `CursorModifier` (data-aware crosshair with value tooltip), `RectangleSelectionModifier`. API names mirror matplotlib's `widgets.*` so Python devs recognise them. Avalonia is the first consumer; Uno / WinUI / MAUI / Blazor controls all reuse it later with zero duplication.
 
-Estimated scope: ~3 focused sessions. Closes the Avalonia gap, sets up the shared interaction infrastructure, and unblocks every other native-host package that follows.
+Estimated scope: ~3 focused sessions. Delivers the Avalonia control, sets up the shared interaction infrastructure, and unblocks every other native-host package that follows.
 
 ### v1.2.1 / v1.2.2 — "Reach" 📅 follow-up to v1.2.0
 
@@ -22,7 +22,7 @@ Each host is ~100 LOC of XAML glue once `Interactive.Controls` exists. WPF and W
 
 ### v1.3.0 — "Realtime" 📅 after v1.2.x
 
-Tackle the second biggest gap versus the commercial leaders (SciChart, LightningChart) and ScottPlot 5's signal plots: streaming / live data.
+Add first-class streaming / live-data support so dashboards and telemetry feeds can append points without rebuilding the figure each tick.
 
 - **`IStreamingSeries.AppendPoint(x, y)`** contract on Line, Scatter, Signal, SignalXY, and the financial OHLC series. Backed by a ring buffer + dirty-region tracking in `DataTransform`.
 - **Incremental render paths** — SVG diff emission for the web / notebook surface, canvas invalidation for the native hosts. Design decision pending: throttled full re-render vs true incremental diff.
@@ -44,7 +44,7 @@ Needs 1–2 design sessions before coding — the dirty-region semantics for sha
 - Thumbnail / gallery preview rendering
 - `.mplnet` binary save for figure reproducibility
 
-Strategic reasoning behind the priority ordering (native desktop over realtime over polish) and a full side-by-side comparison against the .NET charting ecosystem lives in the internal strategy plan [`quizzical-humming-hopper.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/internal/) (authored during v1.1.4 wrap-up). TL;DR: MatPlotLibNet's differentiated niche is *publication-grade headless rendering with matplotlib semantics served from Blazor / MAUI / notebooks / CI* — and the Avalonia control is what converts that niche into an end-to-end developer story for modern cross-platform desktop.
+Priority ordering: **native desktop first** (v1.2.x), **realtime second** (v1.3.0), **polish last** (v1.4.0+). The Avalonia control is what converts MatPlotLibNet's core strength — publication-grade headless rendering with matplotlib semantics — into an end-to-end developer story for modern cross-platform desktop. Realtime streaming unlocks the dashboards / telemetry / lab-instrument use cases. Polish items then fill in the remaining matplotlib-feature-parity gaps on a steady cadence.
 
 ---
 
