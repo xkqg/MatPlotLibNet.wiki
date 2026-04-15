@@ -1,6 +1,6 @@
 # Bidirectional SignalR Interactive Charts
 
-> Introduced in **v1.2.0**. Turns MatPlotLibNet's one-way SignalR push pipeline into a full round-trip: browser interactions mutate the authoritative server-side `Figure`, which re-renders and streams the updated SVG back to every subscriber. Pure .NET, no JavaScript charting library, server stays the source of truth.
+> Introduced in **v1.2.0**. Refined in **v1.2.1** (legend clipping fix via `ThemedFontProvider` consolidation — the measurer was using a different tick-font size than the renderer). Turns MatPlotLibNet's one-way SignalR push pipeline into a full round-trip: browser interactions mutate the authoritative server-side `Figure`, which re-renders and streams the updated SVG back to every subscriber. Pure .NET, no JavaScript charting library, server stays the source of truth.
 
 ## Why
 
@@ -261,7 +261,7 @@ Blazor equivalent at route `/interactive`. Uses the same pattern (raw `<div>` + 
 - **`Tst/MatPlotLibNet/Rendering/Svg/SvgSignalRInteractionScriptTests.cs`** — 6 tests verifying the script emission toggle, `data-chart-id` attribute on the root, and that the local `SvgInteractivityScript` / `SvgLegendToggleScript` are suppressed when the dispatcher takes over.
 - **`Tst/MatPlotLibNet/Builders/FigureBuilderServerInteractionTests.cs`** — 9 tests for the fluent builder's flag routing, chaining, default off-state, and `ServerInteractionBuilder` return-this semantics.
 
-All 3 445 core tests + 26 AspNetCore tests (including the 4 real-SignalR tests) pass.
+All 3 460 core tests (updated in v1.2.1 after the `ThemedFontProvider` refactor added 6 drift regression tests) + 26 AspNetCore tests (including the 4 real-SignalR tests) pass.
 
 ## Not in v1.2.0
 
