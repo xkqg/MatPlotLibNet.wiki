@@ -6,14 +6,14 @@ MatPlotLibNet includes **63 series types** across 10 categories (new in v1.1.4: 
 
 ## Gallery
 
-Each of these renders is produced by the MatPlotLibNet fidelity suite and diffed pixel-for-pixel against a matplotlib reference. Click any image in the raw folder to see the full-resolution version.
+Each of these renders is produced by the MatPlotLibNet fidelity suite and diffed pixel-for-pixel against a matplotlib reference. Click any tile to open the full-resolution PNG.
 
 | | | |
 |---|---|---|
-| ![Line chart — KDE](images/gallery_kde.png) **KDE** (Gaussian kernel density) | ![Violin plot](images/gallery_violin.png) **Violin** (3 groups) | ![Box plot](images/gallery_box.png) **Box** (4 groups) |
-| ![Hexbin density](images/gallery_hexbin.png) **Hexbin** (2-D binning) | ![Stem plot](images/gallery_stem.png) **Stem** (sampled signal) | ![Waterfall chart](images/gallery_waterfall.png) **Waterfall** (finance) |
-| ![Sankey diagram](images/gallery_sankey.png) **Sankey** (flow) | ![Radar chart](images/gallery_radar.png) **Radar** (5 axes) | ![Streamplot](images/gallery_streamplot.png) **Streamplot** (vector field) |
-| ![Polar scatter](images/gallery_polar_scatter.png) **Polar scatter** | ![Treemap](images/gallery_treemap.png) **Treemap** (squarified) | ![Pie chart](images/gallery_pie.png) **Pie** (with labels) |
+| [![Line chart — KDE](images/gallery_kde.png)](images/gallery_kde.png) **KDE** (Gaussian kernel density) | [![Violin plot](images/gallery_violin.png)](images/gallery_violin.png) **Violin** (3 groups) | [![Box plot](images/gallery_box.png)](images/gallery_box.png) **Box** (4 groups) |
+| [![Hexbin density](images/gallery_hexbin.png)](images/gallery_hexbin.png) **Hexbin** (2-D binning) | [![Stem plot](images/gallery_stem.png)](images/gallery_stem.png) **Stem** (sampled signal) | [![Waterfall chart](images/gallery_waterfall.png)](images/gallery_waterfall.png) **Waterfall** (finance) |
+| [![Sankey diagram](images/gallery_sankey.png)](images/gallery_sankey.png) **Sankey** (flow) | [![Radar chart](images/gallery_radar.png)](images/gallery_radar.png) **Radar** (5 axes) | [![Streamplot](images/gallery_streamplot.png)](images/gallery_streamplot.png) **Streamplot** (vector field) |
+| [![Polar scatter](images/gallery_polar_scatter.png)](images/gallery_polar_scatter.png) **Polar scatter** | [![Treemap](images/gallery_treemap.png)](images/gallery_treemap.png) **Treemap** (squarified) | [![Pie chart](images/gallery_pie.png)](images/gallery_pie.png) **Pie** (with labels) |
 
 Every one of these chart types is available via a single fluent call — see the sections below for the builder signatures.
 
