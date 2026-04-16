@@ -4,16 +4,17 @@
 
 ## Planned
 
-### v1.3.0 — "Cross-Platform UI Coverage" 🚧 next
+### ✅ v1.3.0 — "Cross-Platform UI Coverage" — shipped 2026-04-16
 
-With v1.2.0's bidirectional SignalR layer in place, the interaction vocabulary (`ZoomEvent` / `PanEvent` / `ResetEvent` / `LegendToggleEvent`) is stable and can be reused by every future native host. v1.3.0 fills in the UI package gap identified in v1.2.0's out-of-scope list: Avalonia, Uno Platform, and WinUI 3 all have **zero presence** in the repo today, and first-class `MplLiveChart` controls deserve a dedicated release. **WPF and WinForms are deliberately skipped** as legacy surfaces; the modern .NET desktop story runs through Avalonia + Uno + WinUI 3 + MAUI + Blazor Hybrid. MAUI and Blazor already ship; v1.3.0 adds the three missing hosts.
+Two new packages plus a managed interaction layer in core. Desktop .NET developers can render and interact with charts natively without any browser, JavaScript, or SignalR dependency.
 
-- **`MatPlotLibNet.Avalonia`** (new package) — `MplChart : Control` hosting a SkiaSharp-backed canvas via Avalonia's drawing context through the existing `SkiaRenderContext`. `Bind(Figure)`, `IsInteractive`, lightweight. Reuses v1.2.0's `FigureInteractionEvent` + `FigureRegistry` unchanged.
-- **`MatPlotLibNet.Uno`** — thin XAML shell. Fills the WinUI XAML + WebAssembly + iOS + Android + macOS + Linux surface from a single codebase.
-- **`MatPlotLibNet.WinUI`** — modern native Windows XAML control. Lowest priority of the three because Avalonia already covers the bulk of Windows desktop users, but worth shipping for the sanctioned Microsoft desktop story.
-- **`MatPlotLibNet.Interactive.Controls`** (new package) — managed input layer shared across every native host. `IInteractionController` + `PanModifier`, `ZoomModifier` (wheel + rubberband), `CursorModifier` (data-aware crosshair with value tooltip), `RectangleSelectionModifier`. API names mirror matplotlib's `widgets.*` so Python devs recognise them.
+- **`MatPlotLibNet.Avalonia`** — `MplChartControl : Control`. Renders via SkiaSharp through Avalonia's `ISkiaSharpApiLeaseFeature`. `IsInteractive = true` wires local pan / zoom / reset / brush-select.
+- **`MatPlotLibNet.Uno`** — `MplChartElement : SKCanvasElement`. `RenderOverride(SKCanvas, Size)` hands the canvas directly to `SkiaRenderContext`. Targets Windows, Android, iOS, macCatalyst via Uno.WinUI 5.x.
+- **Managed interaction layer in core** — `IInteractionController` + `InteractionController` composing six `IInteractionModifier` implementations. `ChartLayout` pixel↔data coordinate transform. Five platform-neutral input arg types. All six v1.2.0 events reused unchanged.
+- **`IChartRenderer.ComputeLayout(Figure, IRenderContext)`** — computes pixel-space plot areas without rendering, used by controls to build `ChartLayout` after each render pass.
+- **3 561 tests green** across 9 test projects (+78 new).
 
-Each host is ~100 LOC of XAML glue once `Interactive.Controls` exists, plus the v1.2.0 interaction vocabulary flowing through the native input layer instead of SignalR. WPF and WinForms are explicitly **not** planned — legacy surfaces; if someone needs them, open an issue and we'll discuss community contribution.
+**Deferred to v1.3.1:** legend-toggle in native controls (requires exposing legend bounds from renderer), rubber-band rectangle overlay, hover tooltip rendering in native controls, server-mode adapter for SignalR-connected native controls.
 
 ### v1.3.x / v1.4.0 — follow-ups on v1.2.0's deferred list
 

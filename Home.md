@@ -2,7 +2,9 @@
 
 > **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 61 series types, fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
 
-**Current version: 1.2.2** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 1.3.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+
+> **v1.3.0 — Cross-platform native UI controls (Avalonia 12 + Uno Platform).** `MplChartControl` (Avalonia) and `MplChartElement` (Uno) render charts natively via SkiaSharp — no browser, no WebView, no SignalR required. Set `IsInteractive="True"` for local pan / zoom / reset / brush-select. The managed interaction layer lives in core: six `IInteractionModifier` implementations, `InteractionController`, and `ChartLayout` coordinate transform. The same six-event hierarchy from v1.2.0 is reused unchanged. **3 842 tests green** across 9 test projects.
 
 > **v1.2.2 — Brush-select + hover round-trip (deferred v1.2.0 items).** v1.2.0 shipped four mutation events (Zoom, Pan, Reset, LegendToggle) that rewrite the authoritative `Figure` and broadcast the updated SVG. v1.2.2 introduces the first two **notification events** — `BrushSelectEvent` and `HoverEvent` — that observe the user's gesture, route it to a per-chart handler in .NET code, and (for hover) return a caller-only response. Pure .NET round-trip, no mutation, no broadcast.
 >

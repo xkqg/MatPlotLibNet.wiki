@@ -82,6 +82,58 @@ FigureExtensions.RegisterTransform(".pdf", new PdfTransform());
 
 ---
 
+## MatPlotLibNet.Avalonia
+
+```bash
+dotnet add package MatPlotLibNet.Avalonia
+```
+
+Native Avalonia 12 chart control backed by **SkiaSharp**.
+
+- `MplChartControl : Control` — `Figure` and `IsInteractive` styled properties
+- Renders via `SkiaRenderContext` through Avalonia's `ISkiaSharpApiLeaseFeature`
+- `IsInteractive = true` wires the managed interaction layer (pan / zoom / reset / brush-select)
+- `InvalidateVisual()` fired automatically after each mutation event
+- Targets .NET 10 + .NET 8; Avalonia 12 with Skia backend (the default on all platforms)
+
+```xml
+<local:MplChartControl Figure="{Binding MyFigure}" IsInteractive="True" />
+```
+
+| Gesture | Action |
+|---|---|
+| Left-drag | Pan |
+| Scroll wheel | Zoom (cursor-centred) |
+| Double-click | Reset |
+| Home / Escape | Reset |
+| Shift + left-drag | Brush-select |
+
+See the [Avalonia package README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Avalonia/README.md) for full examples.
+
+---
+
+## MatPlotLibNet.Uno
+
+```bash
+dotnet add package MatPlotLibNet.Uno
+```
+
+Uno Platform (WinUI 3) chart element backed by **SkiaSharp**. Runs on Windows, Android, iOS, and macCatalyst from one codebase.
+
+- `MplChartElement : SKCanvasElement` — `Figure` and `IsInteractive` dependency properties
+- `RenderOverride(SKCanvas, Size)` hands the canvas directly to `SkiaRenderContext`
+- `IsInteractive = true` wires the same managed interaction layer as the Avalonia control
+- Targets `net10.0-windows10.0.19041.0`, `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`
+- Requires Uno.WinUI 5.2+ and SkiaSharp.Views.Uno.WinUI
+
+```xml
+<local:MplChartElement Figure="{x:Bind MyFigure, Mode=OneWay}" IsInteractive="True" />
+```
+
+See the [Uno package README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Uno/README.md) for full examples.
+
+---
+
 ## MatPlotLibNet.Blazor
 
 ```bash
