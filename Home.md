@@ -80,6 +80,13 @@ Plt.Create()
 
 ---
 
+## Documentation
+
+| Resource | Contents |
+|---|---|
+| [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) | **Runnable code examples with rendered images** — copy, paste, chart |
+| [API Reference](https://xkqg.github.io/MatPlotLibNet/api/) | Full API documentation generated from XML doc comments |
+
 ## Wiki Pages
 
 | Page | Contents |

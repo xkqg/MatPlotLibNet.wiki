@@ -26,6 +26,8 @@ npm install @matplotlibnet/react     # React
 npm install @matplotlibnet/vue       # Vue 3
 ```
 
+> **Looking for more examples?** Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) — runnable code with rendered images for every chart type.
+
 ---
 
 ## Your First Chart
