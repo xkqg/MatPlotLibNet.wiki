@@ -1,6 +1,6 @@
 # Chart Types
 
-MatPlotLibNet includes **61 series types** across 10 categories. New in v1.1.4:
+MatPlotLibNet includes **67 series types** across 10 categories. New in v1.1.4:
 - **`PlanarBar3DSeries`** — flat translucent 3-D bars in Y planes ("2D bars in different planes" / skyscraper plot)
 - **`NestedPie`** convenience wrapper — a two-level `TreeNode` renders as an inner pie + outer breakdown ring
 - **Sankey overhaul** — explicit-column cascades, iterative vertical relaxation, gradient links, sub-labels, inside-labels, vertical orientation, hover emphasis
@@ -179,15 +179,24 @@ Plt.Create().Tripcolor(x, y, z).Save("tripcolor.svg");
 
 ## 3-D
 
-**Six 3-D series** with perspective camera, per-face lighting, numeric tick marks along the bounding-box edges, and interactive SVG rotation. 3-D axes now share a single cross-series depth queue — multiple 3-D series on the same axes composite correctly regardless of the order in which you add them.
+**Twelve 3-D series** with perspective camera, per-face lighting, numeric tick marks along the bounding-box edges, and interactive SVG rotation. 3-D axes share a single cross-series depth queue — multiple 3-D series on the same axes composite correctly regardless of the order in which you add them.
 
 ```csharp
+// Original 6
 Plt.Create().Surface3D(x, y, z).Save("surface.svg");
 Plt.Create().Wireframe3D(x, y, z).Save("wireframe.svg");
 Plt.Create().Scatter3D(x, y, z).Save("scatter3d.svg");
 Plt.Create().Bar3D(x, y, heights).Save("bar3d.svg");
 Plt.Create().PlanarBar3D(x, y, heights).Save("planar_bars.svg");
 Plt.Create().Stem3D(x, y, z).Save("stem3d.svg");
+
+// v1.3.0 — 6 new series
+Plt.Create().Plot3D(x, y, z).Save("line3d.svg");            // projected polyline
+Plt.Create().Trisurf(x, y, z).Save("trisurf.svg");          // Delaunay triangulated surface
+Plt.Create().Contour3D(x, y, z).Save("contour3d.svg");      // marching-squares contour lines
+Plt.Create().Quiver3D(x, y, z, u, v, w).Save("quiver3d.svg"); // 3D vector field
+Plt.Create().Voxels(filled).Save("voxels.svg");              // face-culled cubes
+Plt.Create().Text3D(x, y, z, "label").Save("text3d.svg");   // 3D annotation
 ```
 
 ### Bar3D — solid cuboid bars
@@ -293,6 +302,107 @@ Plt.Create()
 `distance` controls perspective (orthographic when omitted). `SetZLabel` / `SetZLim` configure the Z-axis just like `SetXLabel` / `SetYLabel` do on 2-D charts — they write to the `Axes.ZAxis` (`Axis3D`) model property. `With3DRotation()` embeds JS for mouse-drag and keyboard rotation (arrow keys + Home reset). See [[Advanced]] for more.
 
 > **Note on builder placement (v1.1.4+)** — call `WithCamera` / `WithLighting` inside the `AddSubPlot(..., ax => ax...)` lambda so they apply to the actual 3-D subplot. Calling them at the `Plt.Create().WithCamera(...)` level only configures the (unused) figure-level default axes on multi-subplot figures.
+
+### Line3D — projected polyline (v1.3.0)
+
+![Line3D helix](images/threed_line3d_helix.png)
+
+3-D polyline through arbitrary `(x, y, z)` points. Segments are depth-sorted and projected through the `Projection3D` pipeline.
+
+```csharp
+double[] t = Enumerable.Range(0, 200).Select(i => i * 0.1).ToArray();
+double[] x = t.Select(v => Math.Cos(v)).ToArray();
+double[] y = t.Select(v => Math.Sin(v)).ToArray();
+double[] z = t;
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot3D(x, y, z, s => { s.Color = Colors.Blue; s.Label = "Helix"; })
+        .WithCamera(elevation: 25, azimuth: -60)
+        .With3DRotation())
+    .Save("line3d.svg");
+```
+
+### Trisurf3D — Delaunay triangulated surface (v1.3.0)
+
+![Trisurf3D](images/threed_trisurf.png)
+
+Takes unstructured `(x, y, z)` point clouds and generates a triangulated surface mesh via Delaunay triangulation. Each triangle face is depth-sorted and shaded via `LightingHelper`.
+
+```csharp
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Trisurf(x, y, z, s => { s.Color = Colors.Teal; s.Alpha = 0.8; })
+        .WithCamera(elevation: 30, azimuth: -45)
+        .With3DRotation())
+    .Save("trisurf.svg");
+```
+
+### Contour3D — 3-D contour lines (v1.3.0)
+
+![Contour3D](images/threed_contour3d.png)
+
+Computes contour lines on a grid using marching squares, then projects them into 3-D space. Each contour sits at its corresponding Z level.
+
+```csharp
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Contour3D(x, y, z, s => { s.Levels = 10; })
+        .WithCamera(elevation: 35, azimuth: -55)
+        .With3DRotation())
+    .Save("contour3d.svg");
+```
+
+### Quiver3D — 3-D vector field (v1.3.0)
+
+![Quiver3D](images/threed_quiver3d.png)
+
+Draws arrows in 3-D space. Each arrow has a shaft (line segment) and a cone head. Useful for visualising electromagnetic fields, fluid flow, or gradient vectors.
+
+```csharp
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Quiver3D(x, y, z, u, v, w, s => { s.Color = Colors.Red; s.ArrowLength = 0.3; })
+        .WithCamera(elevation: 25, azimuth: -60)
+        .With3DRotation())
+    .Save("quiver3d.svg");
+```
+
+### Voxels — volumetric cubes (v1.3.0)
+
+![Voxels](images/threed_voxels.png)
+
+Renders a `bool[,,]` voxel grid as face-culled cubes. Adjacent filled voxels suppress shared faces, reducing draw count. All visible faces are depth-sorted through `DepthQueue3D`.
+
+```csharp
+var filled = new bool[5, 5, 5];
+// fill some voxels...
+filled[2, 2, 2] = true;
+filled[2, 2, 3] = true;
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Voxels(filled, s => { s.Color = Colors.Orange; s.Alpha = 0.8; })
+        .WithCamera(elevation: 30, azimuth: -50)
+        .With3DRotation())
+    .Save("voxels.svg");
+```
+
+### Text3D — 3-D annotations (v1.3.0)
+
+![Text3D](images/threed_text3d.png)
+
+Places text labels at arbitrary `(x, y, z)` positions. The 3-D coordinate is projected to 2-D pixel space and the text is drawn at the projected position.
+
+```csharp
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Surface3D(x, y, z)
+        .Text3D(0, 0, 1.0, "Peak", s => { s.Color = Colors.Red; })
+        .WithCamera(elevation: 35, azimuth: -55)
+        .With3DRotation())
+    .Save("text3d.svg");
+```
 
 ---
 

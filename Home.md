@@ -1,10 +1,16 @@
 # MatPlotLibNet Wiki
 
-> **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 61 series types, fluent API, and first-class support for Blazor, MAUI, ASP.NET Core, and JS frameworks.
+> **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 67 series types, fluent API, and first-class support for Blazor, MAUI, Avalonia, Uno Platform, ASP.NET Core, and JS frameworks.
 
 **Current version: 1.3.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
-> **v1.3.0 — Cross-platform native UI controls (Avalonia 12 + Uno Platform).** `MplChartControl` (Avalonia) and `MplChartElement` (Uno) render charts natively via SkiaSharp — no browser, no WebView, no SignalR required. Set `IsInteractive="True"` for local pan / zoom / reset / brush-select. The managed interaction layer lives in core: six `IInteractionModifier` implementations, `InteractionController`, and `ChartLayout` coordinate transform. The same six-event hierarchy from v1.2.0 is reused unchanged. **3 842 tests green** across 9 test projects.
+> **v1.3.0 — Cross-platform native UI controls + MathText completion + 3-D round 2.**
+>
+> - **Native controls** — [`MplChartControl`](Interactive-Controls) (Avalonia 12) and [`MplChartElement`](Interactive-Controls) (Uno Platform) render charts natively via SkiaSharp — no browser, no WebView, no SignalR required. `IsInteractive="True"` enables local pan / zoom / reset / brush-select with rubber-band overlay, legend-toggle hit-testing, and hover tooltips. `.WithServerInteraction(hubConnection)` bridges native controls to a SignalR hub. Two new NuGet packages: `MatPlotLibNet.Avalonia` and `MatPlotLibNet.Uno`.
+> - **MathText completion** — `\frac{a}{b}`, `\sqrt{x}`, `\sqrt[n]{x}`, accents (`\hat`, `\bar`, `\vec`, `\tilde`, `\dot`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing, scaling delimiters, and 45+ new symbol mappings.
+> - **3-D round 2** — six new series: `Line3D`, `Trisurf3D` (Delaunay), `Contour3D` (marching squares), `Quiver3D` (vector field), `Voxels` (face-culled cubes), `Text3D` (3D annotations). Series count: 61 → 67.
+>
+> **3 842 tests green** across 9 test projects.
 
 > **v1.2.2 — Brush-select + hover round-trip (deferred v1.2.0 items).** v1.2.0 shipped four mutation events (Zoom, Pan, Reset, LegendToggle) that rewrite the authoritative `Figure` and broadcast the updated SVG. v1.2.2 introduces the first two **notification events** — `BrushSelectEvent` and `HoverEvent` — that observe the user's gesture, route it to a per-chart handler in .NET code, and (for hover) return a caller-only response. Pure .NET round-trip, no mutation, no broadcast.
 >
@@ -73,7 +79,7 @@ Commercial libraries with per-developer or per-app licensing. MatPlotLibNet is *
 | Rendering | Server-side SVG — zero client cost |
 | Output | SVG, PNG, PDF, JSON, animated GIF |
 | Real-time | SignalR push to Blazor, Angular, React, Vue |
-| Series types | 61 — including 3D, polar, financial, hierarchical, Sankey |
+| Series types | 67 — including 3D, polar, financial, hierarchical, Sankey |
 | Math text | LaTeX-like inline math in any label or title |
 | Performance | AVX SIMD coordinate transform, parallel subplot rendering |
 | License | MIT — no copyleft, free for any use |
@@ -105,14 +111,15 @@ Plt.Create()
 |---|---|
 | [[Getting Started]] | Installation, quick start, output formats (SVG/PNG/PDF/JSON/GIF) |
 | [[Fluent Cheatsheet]] | One-page reference for `Plt` / `FigureBuilder` / `AxesBuilder` — ships with v1.1.4 |
-| [[Package Map]] | All 9 NuGet packages + 3 JS packages explained |
+| [[Package Map]] | All 12 NuGet packages + 3 JS packages explained |
 | [[Notebooks]] | Polyglot Notebooks + Jupyter — inline SVG, Display(), tips |
-| [[Chart Types]] | All 61 series types with code examples |
+| [[Chart Types]] | All 67 series types with code examples |
 | [[Styling]] | Themes, colors, colormaps, rcParams, PropCycler |
 | [[Advanced]] | Layouts, date axes, math text, animations, real-time charts |
+| [[Interactive Controls]] | **New in v1.3.0** — Avalonia + Uno native controls, managed interaction layer, server mode |
 | [[Bidirectional SignalR]] | **New in v1.2.0** — server-authoritative interactive charts, event hierarchy, `FigureRegistry`, hub wiring |
 | [[Benchmarks]] | SVG rendering, SIMD transforms, indicators, JSON, PNG/PDF |
-| [[Roadmap]] | Version history; v1.2.0 complete |
+| [[Roadmap]] | Version history; v1.3.0 complete |
 | [[Contributing]] | How to build, test, and contribute |
 
 ---
@@ -121,7 +128,7 @@ Plt.Create()
 
 | | |
 |---|---|
-| **Series types** | 61 — line, scatter, bar, financial, statistical, 3D, polar, hierarchical, Sankey, vector |
+| **Series types** | 67 — line, scatter, bar, financial, statistical, 3D, polar, hierarchical, Sankey, vector |
 | **Output formats** | SVG (built-in), PNG, PDF, JSON, animated GIF |
 | **Platforms** | .NET 10 / .NET 8, Blazor, MAUI, ASP.NET Core, Angular, React, Vue, Jupyter |
 | **Real-time** | SignalR push to any connected client |

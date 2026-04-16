@@ -14,6 +14,8 @@ Pick the packages you need:
 | Browser popup | `dotnet add package MatPlotLibNet.Interactive` |
 | GraphQL | `dotnet add package MatPlotLibNet.GraphQL` |
 | MAUI control | `dotnet add package MatPlotLibNet.Maui` |
+| Avalonia 12 control | `dotnet add package MatPlotLibNet.Avalonia` |
+| Uno Platform control | `dotnet add package MatPlotLibNet.Uno` |
 | Polyglot / Jupyter | `#r "nuget: MatPlotLibNet.Notebooks"` |
 
 JavaScript (TypeScript + SignalR clients):

@@ -70,8 +70,25 @@ Plt.Create()
 | `$\infty$` | ∞ |
 | `$\leq$` | ≤ |
 | `$\degree$C` | °C |
+| `$\frac{a}{b}$` | fraction a/b (stacked) |
+| `$\sqrt{x}$` | √x with overline bar |
+| `$\sqrt[3]{x}$` | cube root of x |
+| `$\hat{x}$` | x̂ (circumflex accent) |
+| `$\bar{y}$` | ȳ (overline accent) |
+| `$\vec{v}$` | v⃗ (arrow accent) |
+| `$\mathrm{sin}$` | sin (roman/upright font) |
+| `$\mathbf{F}$` | **F** (bold font) |
+| `$\mathcal{L}$` | ℒ (calligraphic font) |
+| `$\mathbb{R}$` | ℝ (blackboard bold) |
+| `$\text{ if }$` | " if " (roman text inside math) |
+| `$a\quad b$` | a   b (em space) |
+| `$\left(...\right)$` | scaling delimiters |
 
-Text outside `$...$` renders as-is. SVG backends emit `<tspan baseline-shift="super/sub">`. Non-SVG backends (Skia, MAUI) use plain-text Unicode substitution as fallback.
+Text outside `$...$` renders as-is. SVG backends emit `<tspan baseline-shift="super/sub">` for super/subscripts and stacked `<tspan dy="...">` for fractions. Non-SVG backends (Skia, MAUI) use plain-text Unicode substitution as fallback.
+
+> **v1.3.0 additions:** fractions (`\frac`), square roots (`\sqrt`), accents (`\hat`, `\bar`, `\tilde`, `\dot`, `\vec`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing (`\,`, `\:`, `\;`, `\quad`, `\qquad`), scaling delimiters (`\left`/`\right`), and 45+ new symbol mappings including blackboard bold (ℝ, ℂ, ℤ, ℕ, ℚ), arrows (→, ⇒, ←, ↔), and set/logic operators (∀, ∃, ∈, ∉, ∪, ∩).
+
+![MathText v1.3.0 — fractions, sqrt, accents, font variants](images/math_text_v130.png)
 
 ---
 
