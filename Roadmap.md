@@ -13,7 +13,7 @@ Two new packages plus a managed interaction layer in core. Desktop .NET develope
 - **Managed interaction layer in core** — `IInteractionController` + `InteractionController` composing six `IInteractionModifier` implementations. `ChartLayout` pixel↔data coordinate transform. Five platform-neutral input arg types. All six v1.2.0 events reused unchanged.
 - **`IChartRenderer.ComputeLayout(Figure, IRenderContext)`** — computes pixel-space plot areas without rendering, used by controls to build `ChartLayout` after each render pass.
 - **Full interaction polish** — legend-toggle hit-testing via `LayoutResult` + `LegendItemBounds`, rubber-band selection overlay (`BrushSelectState`), hover tooltips via `NearestPointFinder`, server-mode adapter (`.WithServerInteraction(hubConnection)` for Avalonia and Uno).
-- **MathText completion** — `\frac`, `\sqrt`, `\sqrt[n]{}`, accents (`\hat`, `\bar`, `\vec`, `\tilde`, `\dot`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing, scaling delimiters, 45+ new symbol mappings.
+- **MathText completion** — `\frac`, `\sqrt`, `\sqrt[n]{}`, accents (`\hat`, `\bar`, `\vec`, `\tilde`, `\dot`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing, scaling delimiters, 96 symbol mappings total.
 - **3-D round 2** — six new series: `Line3D`, `Trisurf3D` (Delaunay), `Contour3D` (marching squares), `Quiver3D` (vector field), `Voxels` (face-culled cubes), `Text3D` (3D annotations). Series count: 61 → 67.
 - **4 028 tests green** across 11 test projects.
 

@@ -7,10 +7,10 @@
 > **v1.3.0 — Cross-platform native UI controls + MathText completion + 3-D round 2.**
 >
 > - **Native controls** — [`MplChartControl`](Interactive-Controls) (Avalonia 12) and [`MplChartElement`](Interactive-Controls) (Uno Platform) render charts natively via SkiaSharp — no browser, no WebView, no SignalR required. `IsInteractive="True"` enables local pan / zoom / reset / brush-select with rubber-band overlay, legend-toggle hit-testing, and hover tooltips. `.WithServerInteraction(hubConnection)` bridges native controls to a SignalR hub. Two new NuGet packages: `MatPlotLibNet.Avalonia` and `MatPlotLibNet.Uno`.
-> - **MathText completion** — `\frac{a}{b}`, `\sqrt{x}`, `\sqrt[n]{x}`, accents (`\hat`, `\bar`, `\vec`, `\tilde`, `\dot`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing, scaling delimiters, and 45+ new symbol mappings.
+> - **MathText completion** — `\frac{a}{b}`, `\sqrt{x}`, `\sqrt[n]{x}`, accents (`\hat`, `\bar`, `\vec`, `\tilde`, `\dot`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing, scaling delimiters, and 96 symbol mappings total (Greek, math operators, arrows, set/logic, blackboard bold).
 > - **3-D round 2** — six new series: `Line3D`, `Trisurf3D` (Delaunay), `Contour3D` (marching squares), `Quiver3D` (vector field), `Voxels` (face-culled cubes), `Text3D` (3D annotations). Series count: 61 → 67.
 >
-> **Two new NuGet packages** — [`MatPlotLibNet.Avalonia`](https://www.nuget.org/packages/MatPlotLibNet.Avalonia) and [`MatPlotLibNet.Uno`](https://www.nuget.org/packages/MatPlotLibNet.Uno) bring the total to 12 NuGet + 3 npm packages. This is the primary deliverable of v1.3.0: desktop .NET developers can now render and interact with charts natively without any browser, JavaScript, or SignalR dependency.
+> **Two new NuGet packages** — [`MatPlotLibNet.Avalonia`](https://www.nuget.org/packages/MatPlotLibNet.Avalonia) and [`MatPlotLibNet.Uno`](https://www.nuget.org/packages/MatPlotLibNet.Uno) bring the total to 11 NuGet + 3 npm packages. This is the primary deliverable of v1.3.0: desktop .NET developers can now render and interact with charts natively without any browser, JavaScript, or SignalR dependency.
 >
 > **4 028 tests green** across 11 test projects.
 
@@ -25,6 +25,8 @@ MatPlotLibNet is built for **.NET developers** who need charting that fits natur
 | You are… | MatPlotLibNet gives you… |
 |---|---|
 | **Blazor / ASP.NET Core developer** | Drop-in `<MplChart>` and `<MplLiveChart>` components; SignalR push; REST endpoint — all wired with standard DI |
+| **Avalonia developer** | Native `MplChartControl` via SkiaSharp — `IsInteractive="True"` for pan / zoom / reset / brush-select, no WebView |
+| **Uno Platform developer** | Native `MplChartElement` via SkiaSharp — Windows, Android, iOS, macCatalyst from one codebase |
 | **MAUI developer** | Native `MplChartView` control via Microsoft.Maui.Graphics — no WebView |
 | **Data scientist / analyst** | Inline SVG in Polyglot Notebooks or Jupyter; 67 series types; `MatPlotLibNet.DataFrame` for plotting, 16 financial indicators, and polynomial regression directly from `Microsoft.Data.Analysis.DataFrame` column names |
 | **Financial / trading app developer** | Candlestick, OHLC, 13 technical indicators (SMA, EMA, RSI, MACD, Bollinger, Stochastic, …), backtesting panels |
@@ -50,12 +52,13 @@ Commercial libraries with per-developer or per-app licensing. MatPlotLibNet is *
 |---|---|
 | Rendering | Server-side SVG — zero client cost |
 | Output | SVG, PNG, PDF, JSON, animated GIF |
-| Real-time | SignalR push to Blazor, Angular, React, Vue |
-| Series types | 67 — including 3D, polar, financial, hierarchical, Sankey |
-| Math text | LaTeX-like inline math in any label or title |
+| Native controls | `MplChartControl` (Avalonia 12), `MplChartElement` (Uno Platform) — SkiaSharp, no WebView |
+| Real-time | SignalR push to Blazor, Angular, React, Vue; bidirectional interaction |
+| Series types | 67 — including 12 3D, polar, financial, hierarchical, Sankey, vector |
+| Math text | `$\frac{a}{b}$`, `$\sqrt{x}$`, `$\hat{y}$`, `$\mathbb{R}$` — 96 symbol mappings |
 | Performance | AVX SIMD coordinate transform, parallel subplot rendering |
 | License | MIT — no copyleft, free for any use |
-| Dependencies | Zero for SVG; SkiaSharp opt-in for PNG/PDF/GIF |
+| Dependencies | Zero for SVG; SkiaSharp opt-in for PNG/PDF/GIF/native controls |
 
 ---
 
@@ -83,7 +86,7 @@ Plt.Create()
 |---|---|
 | [[Getting Started]] | Installation, quick start, output formats (SVG/PNG/PDF/JSON/GIF) |
 | [[Fluent Cheatsheet]] | One-page reference for `Plt` / `FigureBuilder` / `AxesBuilder` — ships with v1.1.4 |
-| [[Package Map]] | All 12 NuGet packages + 3 JS packages explained |
+| [[Package Map]] | All 11 NuGet packages + 3 JS packages explained |
 | [[Notebooks]] | Polyglot Notebooks + Jupyter — inline SVG, Display(), tips |
 | [[Chart Types]] | All 67 series types with code examples |
 | [[Styling]] | Themes, colors, colormaps, rcParams, PropCycler |
@@ -100,12 +103,14 @@ Plt.Create()
 
 | | |
 |---|---|
-| **Series types** | 67 — line, scatter, bar, financial, statistical, 3D, polar, hierarchical, Sankey, vector |
+| **Series types** | 67 — line, scatter, bar, financial, statistical, 12 3D, polar, hierarchical, Sankey, vector |
 | **Output formats** | SVG (built-in), PNG, PDF, JSON, animated GIF |
-| **Platforms** | .NET 10 / .NET 8, Blazor, MAUI, ASP.NET Core, Angular, React, Vue, Jupyter |
-| **Real-time** | SignalR push to any connected client |
-| **Math text** | LaTeX-like inline math: `$\alpha$`, `x^{2}`, `H_{2}O` |
+| **Platforms** | .NET 10 / .NET 8, Blazor, Avalonia, Uno Platform, MAUI, ASP.NET Core, Angular, React, Vue, Jupyter |
+| **Native controls** | `MplChartControl` (Avalonia 12), `MplChartElement` (Uno/WinUI 3) — SkiaSharp, no WebView |
+| **Real-time** | SignalR push + bidirectional interaction (zoom, pan, reset, legend toggle, brush-select, hover) |
+| **Math text** | LaTeX-like inline math: `$\frac{a}{b}$`, `$\sqrt{x}$`, `$\hat{y}$`, `$\mathbb{R}$`, `$\alpha^{2}$` — 96 symbol mappings |
 | **Date axes** | Auto tick selection from years down to seconds |
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
-| **Tests** | **3,353 unit tests + 146 dual-theme matplotlib fidelity tests** (73 fixtures × `MatplotlibClassic` + `MatplotlibV2`) — every chart pixel-verified against matplotlib 3.10.8 |
+| **Packages** | 11 NuGet + 3 npm — core, Skia, Blazor, AspNetCore, Avalonia, Uno, MAUI, DataFrame, Interactive, GraphQL, Notebooks |
+| **Tests** | **4,028 tests across 11 test projects** — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
