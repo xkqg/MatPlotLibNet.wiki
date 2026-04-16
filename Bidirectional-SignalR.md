@@ -334,16 +334,26 @@ Blazor equivalent at route `/interactive`. Uses the same pattern (raw `<div>` + 
 - **`Tst/MatPlotLibNet/Rendering/Svg/SvgSignalRInteractionScriptTests.cs`** — 6 tests verifying the script emission toggle, `data-chart-id` attribute on the root, and that the local `SvgInteractivityScript` / `SvgLegendToggleScript` are suppressed when the dispatcher takes over.
 - **`Tst/MatPlotLibNet/Builders/FigureBuilderServerInteractionTests.cs`** — 9 tests for the fluent builder's flag routing, chaining, default off-state, and `ServerInteractionBuilder` return-this semantics.
 
-All 3 460 core tests (updated in v1.2.1 after the `ThemedFontProvider` refactor added 6 drift regression tests) + 26 AspNetCore tests (including the 4 real-SignalR tests) pass.
+**Test totals as of v1.3.0:** 4 028 green across 11 test projects — core 3 647, Fidelity 146, Skia 40, Avalonia 8, Uno 8, MAUI 27, Blazor 22, AspNetCore 36, Interactive 28, GraphQL 12, DataFrame 54.
 
-## Not in v1.2.0
+## What shipped after v1.2.0
 
-Deliberately deferred to keep v1.2.0 a single-pillar release:
+Items originally deferred from v1.2.0 and their landing versions:
 
-- **Brush-select**, hover round-trip, server-rendered rich tooltips.
-- **Pluggable `IFigureInteractionHandler`** — if users need custom server-side behaviour beyond axis-limit + visibility mutation (e.g. LTTB downsampling on zoom, server-computed tooltips), it will land in v1.3.0 as a per-chart handler hook on `FigureRegistry.Register`.
-- **Multi-viewer sync as a designed feature** — it works today as a side-effect of SignalR group fan-out, but there is no per-viewer state, no per-viewer interaction cursor, no conflict resolution beyond "last writer wins". v1.3.0 if real multi-viewer scenarios emerge.
-- **Avalonia / Uno Platform / WinUI 3 UI packages** — v1.3.0 "Cross-Platform UI Coverage", three new packages reusing v1.2.0's hub vocabulary unchanged.
-- **3-D round 2** (voxels, trisurf, quiver3d, contour3d, text3d, colorbar3d, JS depth re-sort on rotation) and **mathtext completion** (`\frac`, proper `\sqrt` with overline, matrices, accents) — v1.4.0 or later.
+| Item | Status | Version |
+|---|---|---|
+| Brush-select + hover round-trip | Done | v1.2.2 — see [Notification events](#notification-events-v122) above |
+| Native controls (Avalonia 12 + Uno) | Done | v1.3.0 — see [[Interactive Controls]] |
+| 3-D round 2 (6 new series) | Done | v1.3.0 — see [[Chart Types]] |
+| MathText completion | Done | v1.3.0 — see [[Advanced]] |
+| Server-mode adapter for native controls | Done | v1.3.0 — `.WithServerInteraction(hubConnection)` |
+| Legend toggle in native controls | Done | v1.3.0 — `LegendToggleModifier` hit-testing |
+| Rubber-band selection visual | Done | v1.3.0 — `BrushSelectState` overlay |
+| Hover tooltip in native controls | Done | v1.3.0 — `NearestPointFinder` local lookup |
 
-See [[Roadmap]] for the full deferred list.
+### Still deferred
+
+- **Pluggable `IFigureInteractionHandler`** — per-chart handler interface for advanced customisation beyond the built-in six `IInteractionModifier` implementations. v1.2.2 introduced per-chart callbacks via `ChartSessionOptions`, but not a pluggable interface.
+- **Multi-viewer sync as a designed feature** — works today as a side-effect of SignalR group fan-out with last-writer-wins semantics. A real multi-viewer story needs per-viewer interaction cursors and conflict resolution.
+
+See [[Roadmap]] for the full list.

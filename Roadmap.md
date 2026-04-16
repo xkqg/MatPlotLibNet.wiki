@@ -12,18 +12,10 @@ Two new packages plus a managed interaction layer in core. Desktop .NET develope
 - **`MatPlotLibNet.Uno`** — `MplChartElement : SKCanvasElement`. `RenderOverride(SKCanvas, Size)` hands the canvas directly to `SkiaRenderContext`. Targets Windows, Android, iOS, macCatalyst via Uno.WinUI 5.x.
 - **Managed interaction layer in core** — `IInteractionController` + `InteractionController` composing six `IInteractionModifier` implementations. `ChartLayout` pixel↔data coordinate transform. Five platform-neutral input arg types. All six v1.2.0 events reused unchanged.
 - **`IChartRenderer.ComputeLayout(Figure, IRenderContext)`** — computes pixel-space plot areas without rendering, used by controls to build `ChartLayout` after each render pass.
-- **3 561 tests green** across 9 test projects (+78 new).
-
-**Deferred to v1.3.1:** legend-toggle in native controls (requires exposing legend bounds from renderer), rubber-band rectangle overlay, hover tooltip rendering in native controls, server-mode adapter for SignalR-connected native controls.
-
-### v1.3.x / v1.4.0 — follow-ups on v1.2.0's deferred list
-
-Small polish items deliberately deferred from v1.2.0's bidirectional SignalR pillar, to be picked up when demand materializes:
-
-- **Brush-select round-trip** (`BrushSelectEvent`) — rectangular data selection from the browser lands as a server-side event payload.
-- **Hover round-trip** (`HoverEvent`) — server-computed rich tooltip content returned via a new `TooltipResponse` callback, for datasets where client-side tooltip text is inadequate.
-- **Pluggable `IFigureInteractionHandler`** — per-chart handler hook on `FigureRegistry.Register` so users can customise server-side behaviour beyond axis-limit and visibility mutation (LTTB downsampling on zoom, server-decided tooltip content, etc.).
-- **Multi-viewer sync as a designed feature** — today it's a side-effect of SignalR group fan-out with last-write-wins semantics. A real multi-viewer story needs per-viewer interaction cursors and conflict resolution.
+- **Full interaction polish** — legend-toggle hit-testing via `LayoutResult` + `LegendItemBounds`, rubber-band selection overlay (`BrushSelectState`), hover tooltips via `NearestPointFinder`, server-mode adapter (`.WithServerInteraction(hubConnection)` for Avalonia and Uno).
+- **MathText completion** — `\frac`, `\sqrt`, `\sqrt[n]{}`, accents (`\hat`, `\bar`, `\vec`, `\tilde`, `\dot`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing, scaling delimiters, 45+ new symbol mappings.
+- **3-D round 2** — six new series: `Line3D`, `Trisurf3D` (Delaunay), `Contour3D` (marching squares), `Quiver3D` (vector field), `Voxels` (face-culled cubes), `Text3D` (3D annotations). Series count: 61 → 67.
+- **4 028 tests green** across 11 test projects.
 
 ### v1.4.0 — "Streaming & Realtime" 📅
 
@@ -35,18 +27,13 @@ Add first-class streaming / live-data support so dashboards and telemetry feeds 
 
 Needs 1–2 design sessions before coding — the dirty-region semantics for shared-X subplots, legends, and sticky edges are non-trivial.
 
-### v1.5.0+ — "3-D round 2" 📅
+### v1.5.0+ — "3-D enhancements" 📅
 
-Parity work on top of the v1.1.4 `Axis3D` / `DepthQueue3D` / `PlanarBar3DSeries` foundation. The biggest latent correctness bug is that `Svg3DRotationScript` reprojects vertex positions live but never re-sorts the depth queue, so rotating ~180° breaks occlusion. Fix on the list alongside new 3-D series.
+Polish and advanced features building on v1.3.0's complete 3-D round 2 (all 6 new series shipped):
 
-- **`plot_trisurf`** — triangulated surface from unstructured `(x, y, z)` point clouds. Reuses `TricontourSeries`'s Delaunay triangulator.
-- **`quiver3d`** — 3-D vector field arrows.
-- **`contour3d` / `contourf3d`** — project 2-D contour paths onto one face of the 3-D bounding box.
-- **`text3d`** — world-space annotations at `(x, y, z)` positions.
-- **`voxels`** — filled cubic voxels on a 3-D mask grid with face culling.
-- **3-D colorbar alongside a 3-D axes** — `ColorBarRenderer` strip outside the bounding box.
-- **Pane styling API** — replace hard-coded `#F5F5F5` pane colours with `Pane3D` on `Axis3D`.
-- **JS depth re-sort on rotation** — port `DepthQueue3D` back-to-front sort into `Svg3DRotationScript` so rotations beyond ~180° render correctly.
+- **3-D colorbar alongside a 3-D axes** — `ColorBarRenderer` strip outside the bounding box (currently colorbars are 2-D only).
+- **Pane styling API** — replace hard-coded `#F5F5F5` pane colours with a `Pane3D` configuration on `Axis3D`.
+- **JS depth re-sort on rotation** — port `DepthQueue3D` back-to-front sort into `Svg3DRotationScript` so rotations beyond ~180° render correctly (currently interactive rotation can temporarily break occlusion order).
 
 ### v1.6.0+ — "Polish" 📅
 
@@ -62,7 +49,7 @@ Parity work on top of the v1.1.4 `Axis3D` / `DepthQueue3D` / `PlanarBar3DSeries`
 - Thumbnail / gallery preview rendering
 - `.mplnet` binary save for figure reproducibility
 
-Priority ordering: **cross-platform UI coverage first** (v1.3.0 — Avalonia / Uno / WinUI 3 reusing v1.2.0's interaction vocabulary), **realtime streaming second** (v1.4.0), **3-D round 2 third** (v1.5.0), **polish last** (v1.6.0+). v1.2.0's bidirectional SignalR layer is the anchor that makes every subsequent release simpler — the event vocabulary, `FigureRegistry`, and channel-based pub/sub design flow straight into native host controls and streaming series without rework.
+Priority ordering: **realtime streaming next** (v1.4.0), **3-D enhancements** (v1.5.0+), **polish last** (v1.6.0+). v1.2.0's bidirectional SignalR layer and v1.3.0's managed interaction layer are the anchors — the event vocabulary, `FigureRegistry`, `InteractionController`, and channel-based pub/sub design flow straight into streaming series and future UI hosts without rework.
 
 ---
 
