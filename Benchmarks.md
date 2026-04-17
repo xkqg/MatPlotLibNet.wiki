@@ -16,6 +16,28 @@ Measured on **AMD Ryzen 9 3950X (16C/32T)**, .NET 10, X64 RyuJIT AVX2, Release m
 | **26 theme presets loaded** | **370µs** | All 26 themes instantiated from static properties |
 | **SVG render (1K-point line chart)** | **1.12ms** | Full pipeline: data range → ticks → axes → series → SVG string |
 | **SVG render (3D surface + rotation script)** | **1.22ms** | Includes Projection3D, depth sort, JS injection |
+| **Natural Earth 110m coastlines loaded** | **5ms** | 134 features parsed from embedded GeoJSON |
+| **Natural Earth 110m countries loaded** | **48ms** | 177 features (cached after first load) |
+
+### Geographic projection throughput (100K forward projections)
+
+| Projection | ops/sec | Notes |
+|---|---|---|
+| Sinusoidal | **83M/sec** | Simplest — single cosine |
+| NaturalEarth | **77M/sec** | Polynomial — no trig |
+| Robinson | **33M/sec** | Table interpolation |
+| AlbersEqualArea | **29M/sec** | Conic |
+| Mercator | **25M/sec** | Log tangent |
+| Stereographic | **24M/sec** | Azimuthal |
+| EqualEarth | **19M/sec** | Modern polynomial |
+| Orthographic | **17M/sec** | Globe view |
+| PlateCarree | **16M/sec** | Identity (overhead is the method call) |
+| LambertConformal | **16M/sec** | Conic |
+| TransverseMercator | **14M/sec** | Rotated cylindrical |
+| AzimuthalEquidistant | **13M/sec** | Acos + trig |
+| Mollweide | **6M/sec** | Newton iteration (slowest) |
+
+All projections exceed **5M projections/sec** — projecting all 177 countries takes < 1ms even with Mollweide.
 
 ### Streaming performance targets
 
