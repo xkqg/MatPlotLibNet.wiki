@@ -1,5 +1,7 @@
 # Chart Types
 
+> **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (25 pages) for copy-paste code examples with rendered output.
+
 MatPlotLibNet includes **74 series types** across 10 categories. New in v1.1.4:
 - **`PlanarBar3DSeries`** — flat translucent 3-D bars in Y planes ("2D bars in different planes" / skyscraper plot)
 - **`NestedPie`** convenience wrapper — a two-level `TreeNode` renders as an inner pie + outer breakdown ring
