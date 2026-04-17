@@ -2,13 +2,7 @@
 
 > **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (25 pages) for copy-paste code examples with rendered output.
 
-MatPlotLibNet includes **74 series types** across 10 categories. New in v1.1.4:
-- **`PlanarBar3DSeries`** — flat translucent 3-D bars in Y planes ("2D bars in different planes" / skyscraper plot)
-- **`NestedPie`** convenience wrapper — a two-level `TreeNode` renders as an inner pie + outer breakdown ring
-- **Sankey overhaul** — explicit-column cascades, iterative vertical relaxation, gradient links, sub-labels, inside-labels, vertical orientation, hover emphasis
-- **Treemap drilldown** — click a rect to zoom into its subtree
-- **`Stem3D` baseline** — matplotlib's `ax.stem()` now draws the connecting baseline polyline
-- **Removed**: `MapSeries` / `ChoroplethSeries` / `Geo/` subsystem — the earlier implementation only rendered coloured rectangles and misrepresented capability; real geographic support is deferred to a later milestone
+MatPlotLibNet v1.7.0 includes **74 series types** across 13 categories, plus 4 streaming series, 13 map projections, and geographic polygon rendering via `MatPlotLibNet.Geo`.
 
 ---
 
