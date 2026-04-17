@@ -61,7 +61,20 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 - **Data-aware crosshair** — `CrosshairState.SnappedPoint` snaps to nearest data point.
 - **4 246 tests green** across 12 NuGet packages.
 
-### v1.7.0+ — "Remaining Polish" 📅
+### ✅ v1.7.0 — "MathText + Geo Parity + Themes + WPF + Browser" — shipped 2026-04-17
+
+- **MathText operator limits** — `\int_a^b`, `\sum_{i=0}^n`, `\lim`, matrices (`\begin{pmatrix}`). `\iint`, `\iiint`, `\oint`.
+- **13 map projections** (was 5) — Mollweide, Sinusoidal, AlbersEqualArea, AzimuthalEquidistant, Stereographic, TransverseMercator, NaturalEarth, EqualEarth.
+- **Natural Earth 110m embedded** — coastlines (134 features), countries (177), lakes. Edge handling (dateline, NaN, clipping).
+- **26 theme presets** (was 10) — Cyberpunk, Nord, Dracula, Monokai, Catppuccin, Gruvbox, OneDark, GitHub, +8 more.
+- **MatPlotLibNet.Wpf** — 13th NuGet. Native WPF control with all 9 interaction modifiers.
+- **Browser-interactive SVG** — `.WithBrowserInteraction()` embeds pan/zoom/tooltip/legend-toggle JS.
+- **25 cookbook pages** (was 15) — geographic, themes, interactive SVG, pie/donut, distribution, polar, error bars, broken axes, animation, symlog.
+- **v1.7.0 benchmarks** — RingBuffer 40M/sec, MathText 473K/sec, 13 projections 6-83M/sec, SVG 1.12ms.
+- **3D origin tick fix** — z=0 tick now visible on all bar charts.
+- **4 276 tests green** across 13 NuGet packages.
+
+### v1.8.0+ — "Remaining Polish" 📅
 
 - Colormap designer + `LinearSegmentedColormap` equivalent
 - Financial indicator registry with fluent API

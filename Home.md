@@ -2,17 +2,18 @@
 
 > **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 74 series types, fluent API, streaming & realtime, and first-class support for Blazor, MAUI, Avalonia, Uno Platform, ASP.NET Core, and JS frameworks.
 
-**Current version: 1.6.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 1.7.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
-> **v1.6.0 — Polish + Geographic Projections.**
+> **v1.7.0 — MathText + Geographic Parity + Themes + WPF + Browser Interactivity.**
 >
-> - **MatPlotLibNet.Geo** — 12th NuGet package: 5 map projections (PlateCarree, Mercator, Robinson, Orthographic, Lambert), GeoJSON parser, Natural Earth 110m data, `GeoPolygonSeries`.
-> - **Multi-page PDF** — `TransformMultiPage(figures, path)` renders multiple figures as pages.
-> - **FuncAnimation** — declarative animation: frame generator → animated GIF or PNG sequence.
-> - **Symlog axis** — symmetric logarithmic scale for data spanning positive and negative ranges.
-> - **Data-aware crosshair** — snaps to nearest data point with value callout.
+> - **MathText extended** — `\int_a^b`, `\sum_{i=0}^n`, `\lim`, `\begin{pmatrix}` matrices with 4 styles.
+> - **13 map projections** — Mollweide, Sinusoidal, Albers, +8 more. Natural Earth 110m embedded. Edge handling.
+> - **26 themes** — Nord, Dracula, Cyberpunk, Monokai, Catppuccin, Gruvbox, +20 more.
+> - **MatPlotLibNet.Wpf** — 13th NuGet. Native WPF control with all 9 interaction modifiers.
+> - **Browser-interactive SVG** — `.WithBrowserInteraction()` embeds pan/zoom/tooltip/legend JS.
+> - **25 cookbook pages** + **v1.7.0 benchmarks** (40M ring buffer ops/sec, 13 projections 6-83M/sec).
 >
-> **4 246 tests green** across 12 NuGet packages.
+> **4 276 tests green** across 13 NuGet packages.
 
 For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
 
@@ -94,7 +95,7 @@ Plt.Create()
 |---|---|
 | [[Getting Started]] | Installation, quick start, output formats (SVG/PNG/PDF/JSON/GIF) |
 | [[Fluent Cheatsheet]] | One-page reference for `Plt` / `FigureBuilder` / `AxesBuilder` —  |
-| [[Package Map]] | All 12 NuGet packages + 3 JS packages explained |
+| [[Package Map]] | All 13 NuGet packages + 3 JS packages explained |
 | [[Notebooks]] | Polyglot Notebooks + Jupyter — inline SVG, Display(), tips |
 | [[Chart Types]] | All 74 series types with code examples |
 | [[Styling]] | Themes, colors, colormaps, rcParams, PropCycler |
@@ -121,5 +122,5 @@ Plt.Create()
 | **Date axes** | Auto tick selection from years down to seconds |
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
-| **Packages** | 12 NuGet + 3 npm — core, Skia, Blazor, AspNetCore, Avalonia, Uno, MAUI, DataFrame, Interactive, GraphQL, Notebooks |
-| **Tests** | **4,246 tests across 11 test projects** — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
+| **Packages** | 13 NuGet + 3 npm — core, Skia, Blazor, AspNetCore, Avalonia, Uno, MAUI, DataFrame, Interactive, GraphQL, Notebooks |
+| **Tests** | **4,276 tests across 11 test projects** — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
