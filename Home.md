@@ -1,18 +1,18 @@
 # MatPlotLibNet Wiki
 
-> **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 67 series types, fluent API, and first-class support for Blazor, MAUI, Avalonia, Uno Platform, ASP.NET Core, and JS frameworks.
+> **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 74 series types, fluent API, streaming & realtime, and first-class support for Blazor, MAUI, Avalonia, Uno Platform, ASP.NET Core, and JS frameworks.
 
-**Current version: 1.3.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 1.4.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
-> **v1.3.0 — Cross-platform native UI controls + MathText completion + 3-D round 2.**
+> **v1.4.0 — Streaming & Realtime.** First-class live data support for dashboards and telemetry feeds.
 >
-> - **Native controls** — [`MplChartControl`](Interactive-Controls) (Avalonia 12) and [`MplChartElement`](Interactive-Controls) (Uno Platform) render charts natively via SkiaSharp — no browser, no WebView, no SignalR required. `IsInteractive="True"` enables local pan / zoom / reset / brush-select with rubber-band overlay, legend-toggle hit-testing, and hover tooltips. `.WithServerInteraction(hubConnection)` bridges native controls to a SignalR hub. Two new NuGet packages: `MatPlotLibNet.Avalonia` and `MatPlotLibNet.Uno`.
-> - **MathText completion** — `\frac{a}{b}`, `\sqrt{x}`, `\sqrt[n]{x}`, accents (`\hat`, `\bar`, `\vec`, `\tilde`, `\dot`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing, scaling delimiters, and 96 symbol mappings total (Greek, math operators, arrows, set/logic, blackboard bold).
-> - **3-D round 2** — six new series: `Line3D`, `Trisurf3D` (Delaunay), `Contour3D` (marching squares), `Quiver3D` (vector field), `Voxels` (face-culled cubes), `Text3D` (3D annotations). Series count: 61 → 67.
+> - **Streaming series** — four new types (`StreamingLineSeries`, `StreamingScatterSeries`, `StreamingSignalSeries`, `StreamingCandlestickSeries`) backed by `DoubleRingBuffer` with `AppendPoint(x, y)`. Thread-safe snapshot pattern for render isolation. Series count: 70 → 74.
+> - **StreamingFigure** — wraps `Figure` with render throttling (configurable), data version tracking, and auto-scaling axes via `AxisScaleMode` (`Fixed`, `AutoScale`, `SlidingWindow`, `StickyRight`).
+> - **11 streaming indicators** — SMA, EMA, RSI, Bollinger, MACD, OBV, ATR, Stochastic, WilliamsR, CCI, VWAP. All O(1) per append, auto-attach to `StreamingCandlestickSeries` via `BarAppended` event.
+> - **5 platform streaming controls** — Avalonia, Uno, MAUI, Blazor, ASP.NET Core (server push).
+> - **SVG diff engine** + **Rx `IObservable<T>` adapter** for bandwidth optimization and reactive pipelines.
 >
-> **Two new NuGet packages** — [`MatPlotLibNet.Avalonia`](https://www.nuget.org/packages/MatPlotLibNet.Avalonia) and [`MatPlotLibNet.Uno`](https://www.nuget.org/packages/MatPlotLibNet.Uno) bring the total to 11 NuGet + 3 npm packages. This is the primary deliverable of v1.3.0: desktop .NET developers can now render and interact with charts natively without any browser, JavaScript, or SignalR dependency.
->
-> **4 028 tests green** across 11 test projects.
+> **4 183 tests green** across 11 test projects.
 
 For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
 
@@ -28,7 +28,7 @@ MatPlotLibNet is built for **.NET developers** who need charting that fits natur
 | **Avalonia developer** | Native `MplChartControl` via SkiaSharp — `IsInteractive="True"` for pan / zoom / reset / brush-select, no WebView |
 | **Uno Platform developer** | Native `MplChartElement` via SkiaSharp — Windows, Android, iOS, macCatalyst from one codebase |
 | **MAUI developer** | Native `MplChartView` control via Microsoft.Maui.Graphics — no WebView |
-| **Data scientist / analyst** | Inline SVG in Polyglot Notebooks or Jupyter; 67 series types; `MatPlotLibNet.DataFrame` for plotting, 16 financial indicators, and polynomial regression directly from `Microsoft.Data.Analysis.DataFrame` column names |
+| **Data scientist / analyst** | Inline SVG in Polyglot Notebooks or Jupyter; 74 series types; `MatPlotLibNet.DataFrame` for plotting, 16 financial indicators, and polynomial regression directly from `Microsoft.Data.Analysis.DataFrame` column names |
 | **Financial / trading app developer** | Candlestick, OHLC, 13 technical indicators (SMA, EMA, RSI, MACD, Bollinger, Stochastic, …), backtesting panels |
 | **Full-stack .NET + JS developer** | TypeScript clients for Angular, React, and Vue — same SignalR hub, same chart definitions |
 | **Backend / headless pipeline** | Render SVG, PNG, PDF, or animated GIF server-side with zero UI dependencies |
@@ -53,8 +53,8 @@ Commercial libraries with per-developer or per-app licensing. MatPlotLibNet is *
 | Rendering | Server-side SVG — zero client cost |
 | Output | SVG, PNG, PDF, JSON, animated GIF |
 | Native controls | `MplChartControl` (Avalonia 12), `MplChartElement` (Uno Platform) — SkiaSharp, no WebView |
-| Real-time | SignalR push to Blazor, Angular, React, Vue; bidirectional interaction |
-| Series types | 67 — including 12 3D, polar, financial, hierarchical, Sankey, vector |
+| Real-time | SignalR push + streaming series with ring buffers, 11 incremental indicators, throttled re-rendering |
+| Series types | 74 — including 12 3D, 4 streaming, polar, financial, hierarchical, Sankey, vector |
 | Math text | `$\frac{a}{b}$`, `$\sqrt{x}$`, `$\hat{y}$`, `$\mathbb{R}$` — 96 symbol mappings |
 | Performance | AVX SIMD coordinate transform, parallel subplot rendering |
 | License | MIT — no copyleft, free for any use |
@@ -96,10 +96,11 @@ Plt.Create()
 | [[Fluent Cheatsheet]] | One-page reference for `Plt` / `FigureBuilder` / `AxesBuilder` — ships with v1.1.4 |
 | [[Package Map]] | All 11 NuGet packages + 3 JS packages explained |
 | [[Notebooks]] | Polyglot Notebooks + Jupyter — inline SVG, Display(), tips |
-| [[Chart Types]] | All 67 series types with code examples |
+| [[Chart Types]] | All 74 series types with code examples |
 | [[Styling]] | Themes, colors, colormaps, rcParams, PropCycler |
 | [[Advanced]] | Layouts, date axes, math text, animations, real-time charts |
-| [[Interactive Controls]] | **New in v1.3.0** — Avalonia + Uno native controls, managed interaction layer, server mode |
+| [[Streaming]] | **New in v1.4.0** — ring buffers, StreamingFigure, axis scaling, 11 streaming indicators, platform controls |
+| [[Interactive Controls]] | Avalonia + Uno native controls, managed interaction layer, server mode |
 | [[Bidirectional SignalR]] | **New in v1.2.0** — server-authoritative interactive charts, event hierarchy, `FigureRegistry`, hub wiring |
 | [[Benchmarks]] | SVG rendering, SIMD transforms, indicators, JSON, PNG/PDF |
 | [[Roadmap]] | Version history; v1.3.0 complete |
@@ -111,7 +112,7 @@ Plt.Create()
 
 | | |
 |---|---|
-| **Series types** | 67 — line, scatter, bar, financial, statistical, 12 3D, polar, hierarchical, Sankey, vector |
+| **Series types** | 74 — line, scatter, bar, financial, statistical, 12 3D, 4 streaming, polar, hierarchical, Sankey, vector |
 | **Output formats** | SVG (built-in), PNG, PDF, JSON, animated GIF |
 | **Platforms** | .NET 10 / .NET 8, Blazor, Avalonia, Uno Platform, MAUI, ASP.NET Core, Angular, React, Vue, Jupyter |
 | **Native controls** | `MplChartControl` (Avalonia 12), `MplChartElement` (Uno/WinUI 3) — SkiaSharp, no WebView |
@@ -121,4 +122,4 @@ Plt.Create()
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
 | **Packages** | 11 NuGet + 3 npm — core, Skia, Blazor, AspNetCore, Avalonia, Uno, MAUI, DataFrame, Interactive, GraphQL, Notebooks |
-| **Tests** | **4,028 tests across 11 test projects** — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
+| **Tests** | **4,183 tests across 11 test projects** — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |

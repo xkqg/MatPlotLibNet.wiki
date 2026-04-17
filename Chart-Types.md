@@ -1,6 +1,6 @@
 # Chart Types
 
-MatPlotLibNet includes **67 series types** across 10 categories. New in v1.1.4:
+MatPlotLibNet includes **74 series types** across 10 categories. New in v1.1.4:
 - **`PlanarBar3DSeries`** — flat translucent 3-D bars in Y planes ("2D bars in different planes" / skyscraper plot)
 - **`NestedPie`** convenience wrapper — a two-level `TreeNode` renders as an inner pie + outer breakdown ring
 - **Sankey overhaul** — explicit-column cascades, iterative vertical relaxation, gradient links, sub-labels, inside-labels, vertical orientation, hover emphasis

@@ -17,15 +17,18 @@ Two new packages plus a managed interaction layer in core. Desktop .NET develope
 - **3-D round 2** — six new series: `Line3D`, `Trisurf3D` (Delaunay), `Contour3D` (marching squares), `Quiver3D` (vector field), `Voxels` (face-culled cubes), `Text3D` (3D annotations). Series count: 61 → 67.
 - **4 028 tests green** across 11 test projects.
 
-### v1.4.0 — "Streaming & Realtime" 📅
+### ✅ v1.4.0 — "Streaming & Realtime" — shipped 2026-04-17
 
-Add first-class streaming / live-data support so dashboards and telemetry feeds can append points without rebuilding the figure each tick. Slots in after v1.3.0's UI coverage because the native hosts need the same streaming pipeline as the Blazor live chart.
+First-class live data support. Dashboards and telemetry feeds can append data points without rebuilding the figure.
 
-- **`IStreamingSeries.AppendPoint(x, y)`** contract on Line, Scatter, Signal, SignalXY, and the financial OHLC series. Backed by a ring buffer + dirty-region tracking in `DataTransform`.
-- **Incremental render paths** — SVG diff emission for the web / notebook surface, canvas invalidation for the native hosts. Design decision pending: throttled full re-render vs true incremental diff.
-- **`MplLiveChart` generalised** — the existing Blazor-only live chart component gets a shared core so Avalonia / MAUI / Uno can consume the same streaming pipeline.
-
-Needs 1–2 design sessions before coding — the dirty-region semantics for shared-X subplots, legends, and sticky edges are non-trivial.
+- **4 streaming series types** — `StreamingLineSeries`, `StreamingScatterSeries`, `StreamingSignalSeries`, `StreamingCandlestickSeries`, backed by `DoubleRingBuffer` with thread-safe snapshot pattern. Series count: 70 → 74.
+- **`StreamingFigure`** — wraps `Figure` with render throttling (configurable 16ms–1000ms), data version tracking, and auto-scaling axes via `AxisScaleMode` (`Fixed`, `AutoScale`, `SlidingWindow`, `StickyRight`).
+- **11 streaming indicators** — SMA, EMA, RSI, Bollinger, MACD, OBV, ATR, Stochastic, WilliamsR, CCI, VWAP. All O(1) per append, auto-attach to `StreamingCandlestickSeries` via `BarAppended` event.
+- **5 platform streaming controls** — `MplStreamingChartControl` (Avalonia), `MplStreamingChartElement` (Uno), `MplStreamingChartView` (MAUI), `MplStreamingChart` (Blazor), `StreamingChartSession` (ASP.NET Core).
+- **SVG diff engine** — compares previous/current SVG, produces minimal patch (~10x smaller).
+- **Rx `IObservable<T>` adapter** — `SubscribeTo()` extension methods for reactive pipelines.
+- **Builder API** — `StreamingPlot()`, `StreamingScatter()`, `StreamingSignal()`, `StreamingCandlestick()`, `BuildStreaming()`.
+- **4 183 tests green** across 11 test projects.
 
 ### v1.5.0+ — "3-D enhancements" 📅
 
