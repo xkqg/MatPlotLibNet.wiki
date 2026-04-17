@@ -58,7 +58,7 @@ dotnet build
 Tests use **xUnit v3** compiled as .NET 10 executables. Use `dotnet run`, **not** `dotnet test`:
 
 ```bash
-# Core unit tests (3,802 tests as of v1.4.0)
+# Core unit tests (3,853 tests as of v1.4.1)
 dotnet run --project Tst/MatPlotLibNet/MatPlotLibNet.Tests.csproj
 
 # Skia backend tests (PNG/PDF/GIF rendering)

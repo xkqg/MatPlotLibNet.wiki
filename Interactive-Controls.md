@@ -1,6 +1,24 @@
 # Interactive Controls
 
-Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with local pan / zoom / reset / brush-select interaction — no browser, no WebView, no SignalR required.
+Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 9 interaction modifiers — no browser, no WebView, no SignalR required.
+
+## Interaction Gestures (v1.4.1)
+
+| Gesture | Modifier | What it does |
+|---|---|---|
+| Left drag | (none) | Pan axes |
+| Scroll wheel | (none) | Zoom in/out |
+| Right drag | (on 3D axes) | Rotate 3D camera |
+| Ctrl + left drag | | Rectangle zoom — draw box, release zooms |
+| Shift + left drag | | Brush select — draw rectangle, fires event |
+| Alt + left drag | | Span select — horizontal X-range selection |
+| Double-click | | Reset axes to auto-scale |
+| Arrow keys | (on 3D axes) | Rotate ±5° azimuth/elevation |
+| Home | (on 3D axes) | Reset camera to default (30°, -60°) |
+| Home / Escape | (on 2D axes) | Reset axes |
+| Click legend item | | Toggle series visibility |
+| Hover | | Show nearest-point tooltip |
+| Mouse move | (passive) | Crosshair lines at data coordinates |
 
 ## Quick start
 

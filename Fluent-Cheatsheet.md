@@ -95,6 +95,9 @@ ax.SetXTickLocator(new MaxNLocator(5))
   .SetYTickLocator(new AutoLocator())
   .SetXTickFormatter(new PercentTickFormatter())
   .WithMinorTicks()
+  .WithYTicksMirrored()        // ticks on both left AND right (v1.4.1)
+  .WithXTicksMirrored()        // ticks on both top AND bottom (v1.4.1)
+  .WithTightMargins()          // SetXMargin(0).SetYMargin(0) — data touches spines (v1.4.1)
   .SetXDateAxis()              // interprets X as DateTime
   .SetXDateFormat("yyyy-MM")
 ```

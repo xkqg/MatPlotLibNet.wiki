@@ -2,17 +2,16 @@
 
 > **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 74 series types, fluent API, streaming & realtime, and first-class support for Blazor, MAUI, Avalonia, Uno Platform, ASP.NET Core, and JS frameworks.
 
-**Current version: 1.4.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 1.4.1** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
-> **v1.4.0 — Streaming & Realtime.** First-class live data support for dashboards and telemetry feeds.
+> **v1.4.1 — Interactive Polish.** Closes the interactivity gap with matplotlib:
 >
-> - **Streaming series** — four new types (`StreamingLineSeries`, `StreamingScatterSeries`, `StreamingSignalSeries`, `StreamingCandlestickSeries`) backed by `DoubleRingBuffer` with `AppendPoint(x, y)`. Thread-safe snapshot pattern for render isolation. Series count: 70 → 74.
-> - **StreamingFigure** — wraps `Figure` with render throttling (configurable), data version tracking, and auto-scaling axes via `AxisScaleMode` (`Fixed`, `AutoScale`, `SlidingWindow`, `StickyRight`).
-> - **11 streaming indicators** — SMA, EMA, RSI, Bollinger, MACD, OBV, ATR, Stochastic, WilliamsR, CCI, VWAP. All O(1) per append, auto-attach to `StreamingCandlestickSeries` via `BarAppended` event.
-> - **5 platform streaming controls** — Avalonia, Uno, MAUI, Blazor, ASP.NET Core (server push).
-> - **SVG diff engine** + **Rx `IObservable<T>` adapter** for bandwidth optimization and reactive pipelines.
->
-> **4 183 tests green** across 11 test projects.
+> - **Native 3D rotation** — right-drag on 3D axes rotates the camera (azimuth/elevation). Arrow keys ±5°, Home resets. Works on all native controls.
+> - **Rectangle zoom** — Ctrl+drag draws a zoom box. **Crosshair** — vertical + horizontal lines at mouse position. **Span select** — Alt+drag selects X-range.
+> - **View history** — back/forward through zoom/pan snapshots (50-entry stack). **Data cursor** — click to pin annotation callout.
+> - **Toolbar state model** — `InteractionToolbar` with Pan/Zoom/Rotate3D/Home/DataCursor buttons. Platform-agnostic.
+> - **Axis polish** — `.WithYTicksMirrored()` ticks on both sides. `.WithTightMargins()` data touches spines.
+> - 9 interaction modifiers (was 6). **4 234 tests green** across 11 test projects.
 
 For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
 
@@ -122,4 +121,4 @@ Plt.Create()
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
 | **Packages** | 11 NuGet + 3 npm — core, Skia, Blazor, AspNetCore, Avalonia, Uno, MAUI, DataFrame, Interactive, GraphQL, Notebooks |
-| **Tests** | **4,183 tests across 11 test projects** — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
+| **Tests** | **4,234 tests across 11 test projects** — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |

@@ -30,6 +30,21 @@ First-class live data support. Dashboards and telemetry feeds can append data po
 - **Builder API** — `StreamingPlot()`, `StreamingScatter()`, `StreamingSignal()`, `StreamingCandlestick()`, `BuildStreaming()`.
 - **4 183 tests green** across 11 test projects.
 
+### ✅ v1.4.1 — "Interactive Polish" — shipped 2026-04-17
+
+Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
+
+- **`Rotate3DModifier`** — right-drag on 3D axes rotates camera. Arrow keys ±5°. Home resets. `Rotate3DEvent` mutates azimuth/elevation.
+- **`RectangleZoomModifier`** — Ctrl+drag zoom box. `RectangleZoomEvent : AxisRangeEvent`.
+- **`CrosshairModifier`** — passive vertical + horizontal lines at mouse position.
+- **`SpanSelectModifier`** — Alt+drag selects X-range. `SpanSelectEvent : FigureNotificationEvent`.
+- **`ViewHistoryManager`** — back/forward through zoom/pan snapshots (50-entry stack per axes).
+- **`DataCursorEvent`** + **`PinnedAnnotation`** — click-to-pin data point callout.
+- **`InteractionToolbar`** — platform-agnostic toolbar state: Pan/Zoom/Rotate3D/Home/DataCursor buttons.
+- **`TickConfig.Mirror`** — ticks on both sides (Y left+right or X top+bottom). `.WithYTicksMirrored()`.
+- **`WithTightMargins()`** — data touches axis spines (margin = 0).
+- **4 234 tests green** across 11 test projects.
+
 ### v1.5.0+ — "3-D enhancements" 📅
 
 Polish and advanced features building on v1.3.0's complete 3-D round 2 (all 6 new series shipped):
