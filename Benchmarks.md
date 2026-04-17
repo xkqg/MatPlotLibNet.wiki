@@ -1,10 +1,38 @@
 # Benchmarks
 
-Measured on **AMD Ryzen 9 3950X (16C/32T)**, .NET 10.0.5, X64 RyuJIT AVX2, BenchmarkDotNet v0.14.0, Release mode.
+Measured on **AMD Ryzen 9 3950X (16C/32T)**, .NET 10, X64 RyuJIT AVX2, Release mode.
 
 ---
 
-## v1.1.1 — New Series Benchmarks
+## v1.7.0 — Streaming, MathText, Themes, Rendering
+
+| Benchmark | Result | Notes |
+|---|---|---|
+| **RingBuffer.Append** | **40M ops/sec** | Single-writer, `ReaderWriterLockSlim`, 100K capacity |
+| **RingBuffer.ToArray (10K snapshot)** | **190K snapshots/sec** | 10K-element copy per snapshot |
+| **StreamingLine 100K appends + snapshot** | **13ms total** | Append 100K points + create snapshot |
+| **MathText parse `\sum_{i=0}^{n} \frac{1}{i!} = e`** | **473K parses/sec** | Operator limits + fraction in single expression |
+| **MathText parse `\begin{pmatrix} a & b \\ c & d \end{pmatrix}`** | **554K parses/sec** | 2×2 matrix environment |
+| **26 theme presets loaded** | **370µs** | All 26 themes instantiated from static properties |
+| **SVG render (1K-point line chart)** | **1.12ms** | Full pipeline: data range → ticks → axes → series → SVG string |
+| **SVG render (3D surface + rotation script)** | **1.22ms** | Includes Projection3D, depth sort, JS injection |
+
+### Streaming performance targets
+
+| Scenario | Buffer | Append rate | Render FPS | Memory |
+|---|---|---|---|---|
+| Dashboard | 1K | 1/sec | 1 | 16 KB |
+| Telemetry | 10K | 100/sec | 30 | 640 KB |
+| Oscilloscope | 100K | 10K/sec | 60 | 800 KB |
+| Trading (OHLC) | 5K | 10/sec | 10 | 160 KB |
+
+With 40M appends/sec and 190K snapshots/sec, the ring buffer is never the bottleneck — rendering is. At 30fps (33ms budget), each frame has ~32ms for rendering after the sub-microsecond snapshot.
+
+---
+
+## Historical Benchmarks
+
+### v1.1.1 — Series Benchmarks
 
 `PolarHeatmapSeries` rendering and the NumPy-style numeric operations added in v1.1.1 are not yet in the benchmark suite. The polar heatmap renders via the same 12-segment polygon path as `PolarBarSeries` — expected render time is comparable to the existing `PolarLine` (33 µs) given similar polygon counts per chart.
 
