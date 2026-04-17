@@ -2,16 +2,15 @@
 
 > **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 74 series types, fluent API, streaming & realtime, and first-class support for Blazor, MAUI, Avalonia, Uno Platform, ASP.NET Core, and JS frameworks.
 
-**Current version: 1.4.1** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 1.5.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
-> **v1.4.1 — Interactive Polish.** Closes the interactivity gap with matplotlib:
+> **v1.5.0 — 3-D Enhancements.** Three polish items completing the 3D pipeline:
 >
-> - **Native 3D rotation** — right-drag on 3D axes rotates the camera (azimuth/elevation). Arrow keys ±5°, Home resets. Works on all native controls.
-> - **Rectangle zoom** — Ctrl+drag draws a zoom box. **Crosshair** — vertical + horizontal lines at mouse position. **Span select** — Alt+drag selects X-range.
-> - **View history** — back/forward through zoom/pan snapshots (50-entry stack). **Data cursor** — click to pin annotation callout.
-> - **Toolbar state model** — `InteractionToolbar` with Pan/Zoom/Rotate3D/Home/DataCursor buttons. Platform-agnostic.
-> - **Axis polish** — `.WithYTicksMirrored()` ticks on both sides. `.WithTightMargins()` data touches spines.
-> - 9 interaction modifiers (was 6). **4 234 tests green** across 11 test projects.
+> - **Pane3D styling** — configurable colors for floor, left wall, right wall via `Pane3DConfig`. Builder: `.WithPane3D()`. Theme-level `Pane3DColor` for dark-mode 3D.
+> - **3D colorbar** — colormapped 3D series now render a gradient legend strip with `.WithColorBar()`.
+> - **JS depth re-sort** — interactive SVG rotation re-sorts polygon DOM order for correct occlusion at all angles.
+>
+> **4 246 tests green** across 11 test projects.
 
 For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
 
@@ -121,4 +120,4 @@ Plt.Create()
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
 | **Packages** | 11 NuGet + 3 npm — core, Skia, Blazor, AspNetCore, Avalonia, Uno, MAUI, DataFrame, Interactive, GraphQL, Notebooks |
-| **Tests** | **4,234 tests across 11 test projects** — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
+| **Tests** | **4,246 tests across 11 test projects** — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |

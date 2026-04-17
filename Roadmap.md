@@ -45,13 +45,12 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 - **`WithTightMargins()`** — data touches axis spines (margin = 0).
 - **4 234 tests green** across 11 test projects.
 
-### v1.5.0+ — "3-D enhancements" 📅
+### ✅ v1.5.0 — "3-D Enhancements" — shipped 2026-04-17
 
-Polish and advanced features building on v1.3.0's complete 3-D round 2 (all 6 new series shipped):
-
-- **3-D colorbar alongside a 3-D axes** — `ColorBarRenderer` strip outside the bounding box (currently colorbars are 2-D only).
-- **Pane styling API** — replace hard-coded `#F5F5F5` pane colours with a `Pane3D` configuration on `Axis3D`.
-- **JS depth re-sort on rotation** — port `DepthQueue3D` back-to-front sort into `Svg3DRotationScript` so rotations beyond ~180° render correctly (currently interactive rotation can temporarily break occlusion order).
+- **`Pane3DConfig`** — configurable floor/left-wall/right-wall colors + alpha + visibility. Builder: `.WithPane3D()`. Theme: `Pane3DColor`.
+- **3D colorbar** — `ThreeDAxesRenderer` now calls `RenderColorBar()`. Colormapped 3D series display gradient legend strip.
+- **JS depth re-sort** — `resortDepth()` + `avgViewZ()` in `Svg3DRotationScript`. Correct painter's algorithm occlusion at all rotation angles.
+- **4 246 tests green** across 11 test projects.
 
 ### v1.6.0+ — "Polish" 📅
 
