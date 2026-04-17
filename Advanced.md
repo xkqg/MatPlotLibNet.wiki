@@ -86,9 +86,9 @@ Plt.Create()
 
 Text outside `$...$` renders as-is. SVG backends emit `<tspan baseline-shift="super/sub">` for super/subscripts and stacked `<tspan dy="...">` for fractions. Non-SVG backends (Skia, MAUI) use plain-text Unicode substitution as fallback.
 
-> **v1.3.0 additions:** fractions (`\frac`), square roots (`\sqrt`), accents (`\hat`, `\bar`, `\tilde`, `\dot`, `\vec`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing (`\,`, `\:`, `\;`, `\quad`, `\qquad`), scaling delimiters (`\left`/`\right`), and 96 symbol mappings (Greek + math operators + arrows + set/logic + blackboard bold) including blackboard bold (ℝ, ℂ, ℤ, ℕ, ℚ), arrows (→, ⇒, ←, ↔), and set/logic operators (∀, ∃, ∈, ∉, ∪, ∩).
+> **MathText features:** fractions (`\frac`), square roots (`\sqrt`), accents (`\hat`, `\bar`, `\tilde`, `\dot`, `\vec`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing (`\,`, `\:`, `\;`, `\quad`, `\qquad`), scaling delimiters (`\left`/`\right`), and 96 symbol mappings (Greek + math operators + arrows + set/logic + blackboard bold) including blackboard bold (ℝ, ℂ, ℤ, ℕ, ℚ), arrows (→, ⇒, ←, ↔), and set/logic operators (∀, ∃, ∈, ∉, ∪, ∩).
 
-![MathText v1.3.0 — fractions, sqrt, accents, font variants](images/math_text_v130.png)
+![MathText — fractions, sqrt, accents, font variants](images/math_text_v130.png)
 
 ---
 
@@ -107,7 +107,7 @@ Plt.Create()
 
 The engine measures Y-tick label widths, axis label sizes, and subplot title heights, then computes exact `SubPlotSpacing` margins clamped to sensible ranges. When neither flag is set, fixed defaults (`MarginLeft=60`, `MarginBottom=50`, …) are used.
 
-### Outside legends (v1.1.4) <a id="outside-legends"></a>
+### Outside legends <a id="outside-legends"></a>
 
 ![Outside legend — right margin reserved](images/legend_outside.png)
 
@@ -129,7 +129,7 @@ Plt.Create()
 
 Without `TightLayout()` / `ConstrainedLayout()` the legend would clip at the figure edge — the reservation pass only runs when one of those flags is set.
 
-### Label collision avoidance (v1.1.4) <a id="label-layout"></a>
+### Label collision avoidance <a id="label-layout"></a>
 
 Dense pies, sunbursts, Sankeys, and bar charts used to stack labels on top of each other for overlapping anchors. v1.1.4 introduces the [`LabelLayoutEngine`](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet/Rendering/Layout/LabelLayoutEngine.cs) — an iterative pair-wise repulsion solver that:
 
@@ -327,7 +327,7 @@ Embeds a small inline JS block (`Svg3DRotationScript`). Mouse drag re-computes e
 
 ---
 
-## Sankey hover emphasis (v1.1.4)
+## Sankey hover emphasis
 
 ![Sankey with hover emphasis](images/sankey_process_distribution.png)
 

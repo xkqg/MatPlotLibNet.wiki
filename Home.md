@@ -93,15 +93,15 @@ Plt.Create()
 | Page | Contents |
 |---|---|
 | [[Getting Started]] | Installation, quick start, output formats (SVG/PNG/PDF/JSON/GIF) |
-| [[Fluent Cheatsheet]] | One-page reference for `Plt` / `FigureBuilder` / `AxesBuilder` — ships with v1.1.4 |
+| [[Fluent Cheatsheet]] | One-page reference for `Plt` / `FigureBuilder` / `AxesBuilder` —  |
 | [[Package Map]] | All 12 NuGet packages + 3 JS packages explained |
 | [[Notebooks]] | Polyglot Notebooks + Jupyter — inline SVG, Display(), tips |
 | [[Chart Types]] | All 74 series types with code examples |
 | [[Styling]] | Themes, colors, colormaps, rcParams, PropCycler |
 | [[Advanced]] | Layouts, date axes, math text, animations, real-time charts |
-| [[Streaming]] | **New in v1.4.0** — ring buffers, StreamingFigure, axis scaling, 11 streaming indicators, platform controls |
+| [[Streaming]] | ring buffers, StreamingFigure, axis scaling, 11 streaming indicators, platform controls |
 | [[Interactive Controls]] | Avalonia + Uno native controls, managed interaction layer, server mode |
-| [[Bidirectional SignalR]] | **New in v1.2.0** — server-authoritative interactive charts, event hierarchy, `FigureRegistry`, hub wiring |
+| [[Bidirectional SignalR]] | server-authoritative interactive charts, event hierarchy, `FigureRegistry`, hub wiring |
 | [[Benchmarks]] | SVG rendering, SIMD transforms, indicators, JSON, PNG/PDF |
 | [[Roadmap]] | Version history; v1.3.0 complete |
 | [[Contributing]] | How to build, test, and contribute |
