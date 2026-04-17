@@ -52,21 +52,24 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 - **JS depth re-sort** — `resortDepth()` + `avgViewZ()` in `Svg3DRotationScript`. Correct painter's algorithm occlusion at all rotation angles.
 - **4 246 tests green** across 11 test projects.
 
-### v1.6.0+ — "Polish" 📅
+### ✅ v1.6.0 — "Polish + Geographic Projections" — shipped 2026-04-17
+
+- **`MatPlotLibNet.Geo`** — 12th NuGet package: 5 map projections (PlateCarree, Mercator, Robinson, Orthographic, LambertConformal), GeoJSON parser, Natural Earth 110m data, `GeoPolygonSeries`, cartopy-like extension API.
+- **Multi-page PDF** — `PdfTransform.TransformMultiPage()` renders multiple figures as pages.
+- **FuncAnimation** — declarative animation wrapper around existing GIF encoder.
+- **Symlog axis** — `SymlogTransform` + `SymlogLocator` + `.WithSymlogYScale()` builder.
+- **Data-aware crosshair** — `CrosshairState.SnappedPoint` snaps to nearest data point.
+- **4 246 tests green** across 12 NuGet packages.
+
+### v1.7.0+ — "Remaining Polish" 📅
 
 - Colormap designer + `LinearSegmentedColormap` equivalent
-- Financial indicator registry with fluent API: `.AddIndicator(IndicatorKind.Bollinger, n: 20)`
-- Data-aware crosshair tooltip (managed equivalent of matplotlib's `mplcursors`)
-- Multi-page PDF / report layout
-- Declarative animation API (`FuncAnimation` equivalent, beyond the existing GIF encoder)
-- Contour line labels (marching squares; deferred from v0.6.0)
-- Geographic projections — *redesigned from scratch* after the Geo subsystem removal in v1.1.4. Options: in-house Natural Earth + Albers / Lambert / Goode homolosine, or wrap Mapsui as an optional backend
-- `imshow` post-processing filters (gaussian blur, sharpen, convolution)
-- Symlog axis, unit-aware axis (matplotlib `axisartist` equivalent)
+- Financial indicator registry with fluent API
+- Contour line labels (marching squares)
+- `imshow` post-processing filters
+- Unit-aware axis
 - Thumbnail / gallery preview rendering
 - `.mplnet` binary save for figure reproducibility
-
-Priority ordering: **realtime streaming next** (v1.4.0), **3-D enhancements** (v1.5.0+), **polish last** (v1.6.0+). v1.2.0's bidirectional SignalR layer and v1.3.0's managed interaction layer are the anchors — the event vocabulary, `FigureRegistry`, `InteractionController`, and channel-based pub/sub design flow straight into streaming series and future UI hosts without rework.
 
 ---
 
