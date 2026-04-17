@@ -59,7 +59,7 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 - **FuncAnimation** — declarative animation wrapper around existing GIF encoder.
 - **Symlog axis** — `SymlogTransform` + `SymlogLocator` + `.WithSymlogYScale()` builder.
 - **Data-aware crosshair** — `CrosshairState.SnappedPoint` snaps to nearest data point.
-- **4 246 tests green** across 12 NuGet packages.
+- **4 246 tests green** across 13 NuGet packages.
 
 ### ✅ v1.7.0 — "MathText + Geo Parity + Themes + WPF + Browser" — shipped 2026-04-17
 

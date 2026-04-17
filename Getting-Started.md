@@ -16,6 +16,8 @@ Pick the packages you need:
 | MAUI control | `dotnet add package MatPlotLibNet.Maui` |
 | Avalonia 12 control | `dotnet add package MatPlotLibNet.Avalonia` |
 | Uno Platform control | `dotnet add package MatPlotLibNet.Uno` |
+| WPF control | `dotnet add package MatPlotLibNet.Wpf` |
+| Geographic maps | `dotnet add package MatPlotLibNet.Geo` |
 | Polyglot / Jupyter | `#r "nuget: MatPlotLibNet.Notebooks"` |
 
 JavaScript (TypeScript + SignalR clients):

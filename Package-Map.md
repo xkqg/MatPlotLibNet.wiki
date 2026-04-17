@@ -252,6 +252,26 @@ Plt.Create().Plot(x, y).Display();   // renders inline in the notebook cell
 
 ---
 
+## MatPlotLibNet.Wpf
+
+```bash
+dotnet add package MatPlotLibNet.Wpf
+```
+
+Native WPF chart control via SkiaSharp. `MplChartControl : SKElement` with `Figure` and `IsInteractive` dependency properties. All 9 interaction modifiers work: pan, zoom, 3D rotation, rectangle zoom, brush select, span select, legend toggle, crosshair, hover. Targets `net8.0-windows`.
+
+---
+
+## MatPlotLibNet.Geo
+
+```bash
+dotnet add package MatPlotLibNet.Geo
+```
+
+Geographic map projections and rendering. 13 projections (PlateCarree, Mercator, Robinson, Orthographic, LambertConformal, Mollweide, Sinusoidal, AlbersEqualArea, AzimuthalEquidistant, Stereographic, TransverseMercator, NaturalEarth, EqualEarth). Embeds Natural Earth 110m coastlines (134 features), countries (177 features), and lakes. GeoJSON parser, edge handling (dateline, NaN, clipping), `GeoPolygonSeries` for self-rendering projected polygons.
+
+---
+
 ## JavaScript Clients
 
 All three packages provide a **TypeScript SignalR client** that connects to `MatPlotLibNet.AspNetCore` and renders received SVG.
