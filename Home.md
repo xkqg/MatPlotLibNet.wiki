@@ -84,7 +84,8 @@ Plt.Create()
 
 | Resource | Contents |
 |---|---|
-| [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) | **Runnable code examples with rendered images** — copy, paste, chart |
+| [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) | **Try charts live in your browser** — pick an example, change theme/size, see the SVG update instantly |
+| [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) | Code examples with rendered images — copy, paste, chart |
 | [API Reference](https://xkqg.github.io/MatPlotLibNet/api/) | Full API documentation generated from XML doc comments |
 
 ## Wiki Pages
