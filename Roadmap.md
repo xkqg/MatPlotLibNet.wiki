@@ -65,7 +65,7 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 
 Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
 
-**Matplotlib-parity follow-on (Phases A–C + F, post-13-phase) — samenvatting:**
+**Matplotlib-parity follow-on (Phases A–C + F, post-13-phase) — summary:**
 
 Phase F added three-tier subgroup structure (`mpl-3d-back` / `mpl-3d-data` / `mpl-3d-front`) inside the 3D scene group. JS depth-resort is now scoped to `mpl-3d-data` only — back panes and axis infrastructure can never paint over back-corner surface quads regardless of camera angle. Mirrors matplotlib's fixed tier draw order (axes3d.py:458-470). New `ThreeDPaneOcclusionTests.cs` stacked Theory over 5 camera angles asserts the DOM invariant.
 

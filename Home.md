@@ -6,7 +6,7 @@
 
 > **v1.7.2 — Browser-interaction subsystem hardened end-to-end (13-phase TDD plan + matplotlib-parity follow-on) + bug fixes + coverage uplift + CI hardening.** Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
 >
-> **Matplotlib-parity follow-on (Phases A–C + F) — samenvatting:**
+> **Matplotlib-parity follow-on (Phases A–C + F) — summary:**
 >
 > - **Phase F (depth-sort tier isolation, 2026-04-18):** After Phases A–C shipped, the playground's 3D Surface STILL showed back panes painting over back-corner surface quads on any drag. Root cause was one line in `Svg3DRotationScript.resortDepth` — it sorted ALL `[data-v3d]` children together (panes + grid + labels + ticks + series). At many camera angles (including matplotlib default az=-60, el=30, and playground default az=-50, el=35) back-corner surface quads have more negative viewZ than panes → sorted earlier in DOM → drawn first → opaque panes covered them. Matplotlib never depth-sorts axis infrastructure with data (axes3d.py:458-470); we now mirror that via three explicit subgroups inside the scene group: `<g class="mpl-3d-back">` (panes / edges / grid / axis labels), `<g class="mpl-3d-data">` (series quads — JS sorts in place here), `<g class="mpl-3d-front">` (tick marks + labels). Back and front tiers stay in server render order regardless of camera angle — guaranteed no-occlusion painter's order.
 
