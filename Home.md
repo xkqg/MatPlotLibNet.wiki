@@ -4,16 +4,16 @@
 
 **Current version: 1.7.1** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
-> **v1.7.1 — Bug fixes + coverage gate + playground polish + 8-phase coverage uplift.**
+> **v1.7.1 — Bug fixes + coverage gate + playground polish + 8-phase coverage uplift + post-tag uplift wave + Phase-9 dedup.**
 >
 > - **9 silent-failure bugs fixed** — geo extensions silently dropped series, broken-axis didn't compress data, symlog didn't transform data, playground grid toggle was inverted, `SymlogTransform.Forward/Inverse` threw on NaN, `Robinson.Forward` threw on NaN, `AreaSeries`/`BarSeries`/`XYSeries.ComputeDataRange` threw on empty input.
 > - **`WithBrowserInteraction()` now actually exists** — was documented in v1.7.0 but never implemented.
-> - **Coverage gate** — ≥90% line + ≥90% branch enforced via CI per class with baseline regression protection. See [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md).
+> - **Coverage gate** — ≥90% line + ≥90% branch enforced via CI per class with baseline regression protection. See [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md). Sub-90/90 class count went from 241 → **154** after the 6-batch post-tag uplift wave; default-mode regression check stays green.
 > - **Playground SOLID refactor** — `PlaygroundOptions` + `PlaygroundExamples` registry. Save SVG / PNG / Code buttons, "Open in new tab", browser-interactive toggle, all 26 themes, 15 examples.
 > - **Cookbook enriched** — every page (25 of 25) gained full fluent API options sections + property tables. 13 new rendered images.
-> - **Coverage uplift** (Phases 2-8): math primitives, all 13 geo projections, renderers, series models, animation/interaction, builders, indicators.
+> - **Coverage uplift** (Phases 2-8 at the v1.7.1 tag, then post-tag Batches A-F + Phase-9 dedup): math primitives, all 13 geo projections, renderers, series models, animation/interaction, builders, indicators, 5 streaming indicators, 22 SeriesRenderers via direct invocation, 16 series added to the central `AllSeriesTests` Theory pool, 78 per-series duplicate `[Fact]`s removed and folded into the Theory pattern. Two real bugs surfaced for follow-up (`BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` empty-input crash; `SymLogNormalizer.Normalize(NaN)` throws).
 >
-> **4 275 tests green** across 13 NuGet packages (was 3 967 in v1.7.0).
+> **5 468 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at the v1.7.1 tag, 3 967 in v1.7.0).
 
 For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
 
@@ -26,7 +26,7 @@ After eleven feature releases (v1.0 → v1.7.1) MatPlotLibNet now covers the **p
 **v1.7.1 marks the start of a stabilisation period.** The focus shifts from "ship more features" to:
 
 - 🐛 **Bug fixes only** (no new public API), driven by community use and the `≥90/90` coverage gate
-- 🧪 **Test coverage uplift** (the eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)) — current baseline 85.2% line / 68.4% branch, target 94% / 90%
+- 🧪 **Test coverage uplift** (the eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md), now in its post-tag wave) — coverage moved from 85.2% / 68.4% (v1.7.0 baseline) to **≈90.9% line / 76.5% branch** with **5 468 tests** across 9 test projects. 154 classes still below absolute 90/90 (was 241); strict-mode flip is the next coverage milestone.
 - 📚 **Documentation polish** — cookbook examples, API XML doc completeness
 - 🌱 **Listening** — what should v2 be? Open a [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or [Issue](https://github.com/xkqg/MatPlotLibNet/issues) with what's missing for your use case. The next major direction will be guided by what real users need, not by a feature checklist.
 
@@ -138,4 +138,4 @@ Plt.Create()
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
 | **Packages** | 13 NuGet + 3 npm — core, Skia, Blazor, AspNetCore, Avalonia, Uno, MAUI, DataFrame, Interactive, GraphQL, Notebooks |
-| **Tests** | **4,276 tests across 11 test projects** — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
+| **Tests** | **5 468 tests across 9 test projects** (post-1.7.1 uplift wave + Phase-9 dedup) — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |

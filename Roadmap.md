@@ -61,16 +61,18 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 - **Data-aware crosshair** — `CrosshairState.SnappedPoint` snaps to nearest data point.
 - **4 246 tests green** across 13 NuGet packages.
 
-### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish" — shipped 2026-04-18
+### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish + Coverage Uplift + Phase-9 Dedup" — shipped 2026-04-18
 
 - **9 silent-failure bugs fixed** — geo extensions silently dropped series, broken-axis didn't compress data, symlog didn't transform data, playground grid toggle was inverted, `SymlogTransform.Forward/Inverse` threw on NaN, `Robinson.Forward` threw on NaN, `AreaSeries`/`BarSeries`/`XYSeries.ComputeDataRange` threw on empty input.
 - **`WithBrowserInteraction()` now actually exists** — was documented in v1.7.0 but never implemented.
-- **Coverage gate** — ≥90% line + ≥90% branch enforced via CI per class with baseline regression protection. See [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md).
+- **Coverage gate** — ≥90% line + ≥90% branch enforced via CI per class with baseline regression protection. See [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md). Sub-90/90 class count went from 241 → **154** after the 6-batch post-tag uplift wave + Phase-9 dedup; default-mode regression check stays green.
 - **Playground SOLID refactor** — `PlaygroundOptions` + `PlaygroundExamples` registry. Save SVG / PNG / Code buttons, "Open in new tab", browser-interactive toggle, all 26 themes, 15 examples.
 - **Cookbook enriched** — every page (25 of 25) gained full fluent API options sections + property tables. 13 new rendered images.
-- **8-phase coverage uplift** — math primitives, all 13 geo projections, renderers, series models, animation/interaction, builders, indicators.
+- **8-phase coverage uplift (at the v1.7.1 tag)** — math primitives, all 13 geo projections, renderers, series models, animation/interaction, builders, indicators.
+- **6-batch post-tag uplift wave (Phases A-F)** — NEAR-bucket polish, direct-invocation tests for 22 SeriesRenderers (17 graduated to 100/100), 16 series added to the central `AllSeriesTests` Theory pool with 5 new cross-cutting Theory methods, 5 streaming indicators graduated, 8 ColorMap normalizer + 3 TickFormatter + 7 Geo edge-case test files, 11 misc long-tail classes graduated. **+1 192 tests** (4 276 → 5 569 in this wave). 13 documented exemptions for sample / interface / JS-template code added to `tools/coverage/thresholds.json`. Two real bugs surfaced for follow-up (`BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` empty-input crash; `SymLogNormalizer.Normalize(NaN)` throws).
+- **Phase-9 deduplication** — 78 per-series default-property tests (`DefaultColor_IsNull`, `Accept_DispatchesToVisitor`, `Implements_<Interface>`, etc.) folded into the central `AllSeriesTests` Theory pattern. Net delta: 5 569 → **5 468 tests**, zero coverage regression. Result: a single `[Theory] [MemberData(nameof(AllSeriesInstances))]` method now covers what was previously ~50-100 separate per-class `[Fact]`s. Adding a new series only requires one line in `AllSeriesInstances` plus its corresponding `Visit` overload — and that single addition runs ~12 conformance tests automatically.
 - **`MatPlotLibNet.Geo.Tests`** — dedicated test project (was empty dir).
-- **4 275 tests green** across 13 NuGet packages (was 3 967).
+- **5 468 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at the v1.7.1 tag, 3 967 in v1.7.0).
 
 ### ✅ v1.7.0 — "MathText + Geo Parity + Themes + WPF + Browser" — shipped 2026-04-17
 
