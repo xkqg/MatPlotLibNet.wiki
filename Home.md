@@ -19,6 +19,21 @@ For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLi
 
 ---
 
+## 🧭 Stabilisation phase
+
+After eleven feature releases (v1.0 → v1.7.1) MatPlotLibNet now covers the **practical 90% of matplotlib's surface**: 74 series types, 13 map projections with embedded Natural Earth data, 26 themes, MathText with operator limits and matrices, streaming with O(1) indicators, native UI controls for Blazor / Avalonia / Uno / WPF / MAUI, fidelity tests against a pinned matplotlib reference, and 13 NuGet packages.
+
+**v1.7.1 marks the start of a stabilisation period.** The focus shifts from "ship more features" to:
+
+- 🐛 **Bug fixes only** (no new public API), driven by community use and the `≥90/90` coverage gate
+- 🧪 **Test coverage uplift** (the eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)) — current baseline 85.2% line / 68.4% branch, target 94% / 90%
+- 📚 **Documentation polish** — cookbook examples, API XML doc completeness
+- 🌱 **Listening** — what should v2 be? Open a [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or [Issue](https://github.com/xkqg/MatPlotLibNet/issues) with what's missing for your use case. The next major direction will be guided by what real users need, not by a feature checklist.
+
+No timeline for v1.8.0 yet — when it ships, it will be community-driven.
+
+---
+
 ## Who Should Use This?
 
 MatPlotLibNet is built for **.NET developers** who need charting that fits naturally into their existing stack — no JavaScript framework, no third-party SaaS, no extra runtime.

@@ -85,6 +85,23 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 - **3D origin tick fix** — z=0 tick now visible on all bar charts.
 - **4 276 tests green** across 13 NuGet packages.
 
+---
+
+### 🧭 Stabilisation phase — starting with v1.7.1
+
+After eleven feature releases (v1.0 → v1.7.1) MatPlotLibNet now covers the **practical 90% of matplotlib's surface**: 74 series types, 13 map projections with embedded Natural Earth data, 26 themes, MathText with operator limits and matrices, streaming with O(1) indicators, native UI controls for Blazor / Avalonia / Uno / WPF / MAUI, fidelity tests against a pinned matplotlib reference, and 13 NuGet packages.
+
+**The focus shifts from "ship more features" to:**
+
+- 🐛 **Bug fixes only** — no new public API. Driven by community use and the `≥90/90` coverage gate.
+- 🧪 **Test coverage uplift** — eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md). Current baseline 85.2% line / 68.4% branch, target 94% / 90%.
+- 📚 **Documentation polish** — cookbook examples, API XML doc completeness.
+- 🌱 **Listening** — what should v2 be? Open a [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or [Issue](https://github.com/xkqg/MatPlotLibNet/issues) with what's missing for your use case.
+
+The list under **v1.8.0+** below is no longer a commitment — it's a parking lot of ideas that may or may not happen depending on community input. The next major direction will be guided by what real users need, not by a feature checklist.
+
+---
+
 ### v1.8.0+ — "Remaining Polish" 📅
 
 - Colormap designer + `LinearSegmentedColormap` equivalent
