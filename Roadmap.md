@@ -61,9 +61,22 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 - **Data-aware crosshair** — `CrosshairState.SnappedPoint` snaps to nearest data point.
 - **4 246 tests green** across 13 NuGet packages.
 
-### ✅ v1.7.2 — "Two bug fixes + Coverage Uplift + Phase-9 Dedup + CI Hardening" — shipped 2026-04-18
+### ✅ v1.7.2 — "Interaction subsystem hardened (13-phase TDD plan) + Coverage Uplift + Phase-9 Dedup + CI Hardening" — shipped 2026-04-18
 
 Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
+
+**Browser-interaction headline fixes:**
+- 2D scroll-wheel actually zooms (was passive-listener silently scrolling page).
+- 3D rotation moves the entire scene — axes, grid, panes, ticks, labels — not just data polygons.
+- 3D scroll-wheel zoom + Home-key full reset.
+- Pointer Events + pinch-to-zoom across every script (touch parity).
+- Per-chart isolation across 8 scripts (no more multi-chart cross-talk).
+- Themable opacity / transition tokens via `WithInteractionTheme`.
+- URL-hash state persistence (opt-in) — refresh keeps zoom/pan.
+- 3D lighting recomputation hooks under rotation.
+- Original-opacity preservation across hover cycles.
+- Treemap "Press Esc to zoom out" hint; tooltip focus position fix.
+- New Jint-backed behavioural test harness — replaces static-emission tests with real event simulation.
 
 - **`FigureBuilder.WithBrowserInteraction()` now also enables 3D rotation, treemap drilldown, and sankey hover** — was documented as "ALL browser-side interactions" but only enabled the 2D-flavoured set (ZoomPan / RichTooltips / LegendToggle / Highlight / Selection). The playground 3D Surface example with Browser Interaction toggled on now responds to drag-to-rotate.
 - **`Theme Comparison` cookbook image now actually shows six different themes** (was six identical Default-theme renders). Themes are figure-scoped (matplotlib parity) so the new image renders six small figures and composites them into a 2×3 grid via SkiaSharp (PNG) and nested `<svg><g transform>` (SVG).
@@ -73,7 +86,7 @@ Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
 - **Coverage gate** — sub-90/90 class count went 241 → **154**; default-mode regression check stays green; 14 documented exemptions added for sample / interface / JS-template code. Baseline regenerated.
 - **Two real bugs surfaced for follow-up** (tracked in CHANGELOG): `BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` throw on empty input; `SymLogNormalizer.Normalize(NaN)` throws.
 - **All 13 csproj `<Version>` bumped 1.7.1 → 1.7.2.**
-- **5 468 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
+- **5 510 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
 
 ### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish + 8-phase Coverage Uplift" — shipped 2026-04-18
 

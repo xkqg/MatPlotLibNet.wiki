@@ -4,7 +4,19 @@
 
 **Current version: 1.7.2** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
-> **v1.7.2 — Two bug fixes + 6-batch coverage uplift + Phase-9 dedup + CI hardening.** Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
+> **v1.7.2 — Browser-interaction subsystem hardened end-to-end (13-phase TDD plan) + bug fixes + coverage uplift + CI hardening.** Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
+>
+> **Headline interaction fixes:**
+> - 2D scroll-wheel **actually zooms** now (was passive-listener silently scrolling page).
+> - 3D rotation moves the **entire scene** — axes, grid, panes, ticks, tick labels — not just data polygons.
+> - 3D scroll-wheel zoom + Home-key full reset added.
+> - **Pointer Events + pinch-to-zoom** for touch parity across every interaction script.
+> - **Per-chart isolation** — eight scripts that previously cross-talked between charts on one page now self-locate via `currentScript.parentNode`.
+> - **Themable opacity + transition tokens** via `WithInteractionTheme(InteractionTheme theme)`.
+> - **URL-hash state persistence** (opt-in) — refresh keeps zoom/pan state.
+> - **3D lighting recomputation hooks** — face normals + light direction emitted under rotation for camera-anchored re-shading.
+> - Treemap "Press Esc to zoom out" hint when drilled; tooltip focus position uses element bounds.
+> - **Behavioural test harness** (Jint-backed DOM stub) — replaces static-emission-only pattern with real event-simulation + DOM-mutation assertions.
 >
 > - **`FigureBuilder.WithBrowserInteraction()` now also enables 3D rotation, treemap drilldown, and sankey hover** in addition to the 2D scripts. The playground 3D Surface example with Browser Interaction toggled on now responds to drag-to-rotate. Each chart-type-specific script is inert when its element isn't in the SVG, so 2D charts pay no runtime cost.
 > - **`Theme Comparison` cookbook image now actually shows six different themes** instead of six identical Default-theme renders. Themes are figure-scoped (matplotlib parity), so the new image renders six small figures and composites them into a 2×3 grid via SkiaSharp (PNG) and nested `<svg><g transform>` (SVG).
@@ -14,7 +26,7 @@
 > - **Coverage gate** — sub-90/90 class count went 241 → **154**; default-mode regression check stays green; 14 documented exemptions for sample / interface / JS-template code. Baseline regenerated.
 > - **Two real bugs surfaced for follow-up** (tracked in CHANGELOG): `BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` throw on empty input; `SymLogNormalizer.Normalize(NaN)` throws.
 >
-> **5 468 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
+> **5 510 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
 
 For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
 
@@ -27,7 +39,7 @@ After eleven feature releases (v1.0 → v1.7.2) MatPlotLibNet now covers the **p
 **v1.7.1 started the stabilisation period; v1.7.2 continues it.** The focus shifts from "ship more features" to:
 
 - 🐛 **Bug fixes only** (no new public API), driven by community use and the `≥90/90` coverage gate
-- 🧪 **Test coverage uplift** (the eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)) — coverage moved from 85.2% / 68.4% (v1.7.0 baseline) to **≈90.9% line / 76.5% branch** with **5 468 tests** across 9 test projects. 154 classes still below absolute 90/90 (was 241); strict-mode flip is the next coverage milestone.
+- 🧪 **Test coverage uplift** (the eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)) — coverage moved from 85.2% / 68.4% (v1.7.0 baseline) to **≈90.9% line / 76.5% branch** with **5 510 tests** across 9 test projects. 154 classes still below absolute 90/90 (was 241); strict-mode flip is the next coverage milestone.
 - 📚 **Documentation polish** — cookbook examples, API XML doc completeness
 - 🌱 **Listening** — what should v2 be? Open a [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or [Issue](https://github.com/xkqg/MatPlotLibNet/issues) with what's missing for your use case. The next major direction will be guided by what real users need, not by a feature checklist.
 
@@ -139,4 +151,4 @@ Plt.Create()
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
 | **Packages** | 13 NuGet + 3 npm — core, Skia, Blazor, AspNetCore, Avalonia, Uno, MAUI, DataFrame, Interactive, GraphQL, Notebooks |
-| **Tests** | **5 468 tests across 9 test projects** (post-1.7.1 uplift wave + Phase-9 dedup) — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
+| **Tests** | **5 510 tests across 9 test projects** (post-1.7.1 uplift wave + Phase-9 dedup + 13-phase interaction-hardening behavioural harness) — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
