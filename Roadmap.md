@@ -119,6 +119,27 @@ The 13-phase work fixed the wiring; this follow-on fixes the two end-to-end beha
 
 - **5 714 tests green** across 9 test projects covering 13 NuGet packages (was 5 693 pre-Phase M).
 
+**Phase N follow-on (root-cause response to the Phase L/M bug-hunting marathon):**
+
+- **N.1 — Magic-string elimination (playground).** User repeatedly said "never use magic strings in C#, use enums / typed names" and the Phase L/M bug-hunting loop kept tripping over exactly that anti-pattern (string `MarkerStyle` + resolver switch; `Dictionary<string, Func>` keyed by free-form example names; `SupportsLineControls(string) => name is "Line Chart" or …`). Phase N.1 replaces all of it: new `PlaygroundExample` enum (16 values with `[Description]` for display names) backs the example dispatcher; `PlaygroundOptions` carries typed `Theme` / `LineStyle` / `MarkerStyle` / `IColorMap` properties (no more `ResolvedMarker` / `ResolvedLineStyle` / `ResolvedTheme` switches); Razor page binds typed enum fields and iterates `Enum.GetValues<T>()` so a typo in the playground is now a compiler error. 7 new tests in `PlaygroundExampleEnumTests.cs`.
+- **N.2 — Enum contract test harness.** Phase M.2 discovered 11 of 13 `MarkerStyle` values silently collapsed to Circle; no existing test caught it because tests asserted "property was set" not "output honoured the value." New internal `EnumOutputContract.EveryValueRendersDistinctOutput<TEnum>(...)` helper applies "every enum value must produce byte-distinct SVG" as a Theory. Six high-risk enums covered: `TickDirection` (3), `HistType` (3), `BoxStyle` (5), `ConnectionStyle` (4), `ArrowStyle` (10), `AxisScale` (5). **First-run hit surfaced 3 more silent-collapse bugs** in `ArrowHeadBuilder` + `CartesianAxesRenderer`:
+  - `ArrowStyle.CurveA` and `CurveB` render identical SVG (renderer doesn't distinguish source-end vs target-end curved arrowheads).
+  - `ArrowStyle.BracketA` and `BracketB` render identical SVG (same pattern for bracket arrowheads).
+  - `AxisScale.Logit` collapses to `AxisScale.Linear` (logit transform not implemented).
+
+  Each is documented as a `[Fact(Skip = …)]` bug-fix canary test — un-skip when the underlying renderer is patched.
+
+- **5 730 tests green** (3 known-bug skips documenting the silent-collapses above) across 9 test projects covering 13 NuGet packages (was 5 714 pre-Phase N).
+
+**Phase O follow-on (enum binary-compatibility hardening — user flagged the risk the moment Phase N landed):**
+
+- **Every public enum now has explicit ordinals.** User raised the real-world risk: reordering / inserting / deleting enum values shifts ordinals, silently breaking cross-assembly IL and any persisted integer form. "The fix isn't to go back to magic strings — it's to use enums with discipline." Phase O applies that discipline across all 45 public enums in `Src/MatPlotLibNet/` + `Samples/MatPlotLibNet.Playground/`: every member now carries an explicit `= N`. Source reordering can no longer shift binary ordinals.
+- **`EnumOrdinalContractTests` — CI gate.** New internal `EnumOrdinalSnapshot.Pinned` dictionary pins every public enum's `(name → ordinal)` mapping. A Theory test asserts the live reflection state matches. A discovery Fact uses reflection over the public assemblies to ensure any new public enum must be registered in the snapshot (preventing a silent "unpinned enum" regression). 46 new tests total.
+- **Append-only rule documented** in every enum's XML `<remarks>` — developers see the contract at the point of edit.
+- **Defensive `JsonStringEnumConverter`** registered in `ChartSerializer`. Current DTOs already string-convert enums manually, so output is byte-identical; the converter catches any future DTO that wires an enum-typed property directly, so no integer ordinal can ever leak into persisted JSON.
+
+- **5 776 tests green** (3 known-bug skips) across 9 test projects covering 13 NuGet packages (was 5 730 pre-Phase O).
+
 ### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish + 8-phase Coverage Uplift" — shipped 2026-04-18
 
 - **9 silent-failure bugs fixed** — geo extensions silently dropped series, broken-axis didn't compress data, symlog didn't transform data, playground grid toggle was inverted, `SymlogTransform.Forward/Inverse` threw on NaN, `Robinson.Forward` threw on NaN, `AreaSeries`/`BarSeries`/`XYSeries.ComputeDataRange` threw on empty input.
