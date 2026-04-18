@@ -4,6 +4,21 @@
 
 **Current version: 1.7.2** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
+## 🧭 Stabilisation phase
+
+After eleven feature releases (v1.0 → v1.7.2) MatPlotLibNet now covers the **practical 90% of matplotlib's surface**: 74 series types, 13 map projections with embedded Natural Earth data, 26 themes, MathText with operator limits and matrices, streaming with O(1) indicators, native UI controls for Blazor / Avalonia / Uno / WPF / MAUI, fidelity tests against a pinned matplotlib reference, and 13 NuGet packages.
+
+**v1.7.1 started the stabilisation period; v1.7.2 continues it.** The focus shifts from "ship more features" to:
+
+- 🐛 **Bug fixes only** (no new public API), driven by community use and the `≥90/90` coverage gate
+- 🧪 **Test coverage uplift** (the eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)) — coverage moved from 85.2% / 68.4% (v1.7.0 baseline) to **≈90.9% line / 76.5% branch** with **5 776 tests** across 9 test projects. 153 classes still below absolute 90/90 (was 241); strict-mode flip is the next coverage milestone.
+- 📚 **Documentation polish** — cookbook examples, API XML doc completeness
+- 🌱 **Listening** — what should v2 be? Open a [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or [Issue](https://github.com/xkqg/MatPlotLibNet/issues) with what's missing for your use case. The next major direction will be guided by what real users need, not by a feature checklist.
+
+No timeline for v1.8.0 yet — when it ships, it will be community-driven.
+
+---
+
 > **v1.7.2 — Browser-interaction subsystem hardened end-to-end (13-phase TDD plan + matplotlib-parity follow-on) + bug fixes + coverage uplift + CI hardening.** Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
 >
 > **Matplotlib-parity follow-on (Phases A–C + F) — summary:**
@@ -63,21 +78,6 @@
 > **5 776 tests green (3 known-bug skips)** across 9 test projects covering 13 NuGet packages (was 5 730 pre-Phase O, 5 714 pre-Phase N, 5 693 pre-Phase M, 5 594 pre-Phase L, 4 275 at v1.7.1, 3 967 in v1.7.0).
 
 For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
-
----
-
-## 🧭 Stabilisation phase
-
-After eleven feature releases (v1.0 → v1.7.2) MatPlotLibNet now covers the **practical 90% of matplotlib's surface**: 74 series types, 13 map projections with embedded Natural Earth data, 26 themes, MathText with operator limits and matrices, streaming with O(1) indicators, native UI controls for Blazor / Avalonia / Uno / WPF / MAUI, fidelity tests against a pinned matplotlib reference, and 13 NuGet packages.
-
-**v1.7.1 started the stabilisation period; v1.7.2 continues it.** The focus shifts from "ship more features" to:
-
-- 🐛 **Bug fixes only** (no new public API), driven by community use and the `≥90/90` coverage gate
-- 🧪 **Test coverage uplift** (the eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)) — coverage moved from 85.2% / 68.4% (v1.7.0 baseline) to **≈90.9% line / 76.5% branch** with **5 510 tests** across 9 test projects. 154 classes still below absolute 90/90 (was 241); strict-mode flip is the next coverage milestone.
-- 📚 **Documentation polish** — cookbook examples, API XML doc completeness
-- 🌱 **Listening** — what should v2 be? Open a [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or [Issue](https://github.com/xkqg/MatPlotLibNet/issues) with what's missing for your use case. The next major direction will be guided by what real users need, not by a feature checklist.
-
-No timeline for v1.8.0 yet — when it ships, it will be community-driven.
 
 ---
 
