@@ -6,7 +6,10 @@
 
 > **v1.7.2 — Browser-interaction subsystem hardened end-to-end (13-phase TDD plan + matplotlib-parity follow-on) + bug fixes + coverage uplift + CI hardening.** Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
 >
-> **Matplotlib-parity follow-on (Phases A-C) — samenvatting:**
+> **Matplotlib-parity follow-on (Phases A–C + F) — samenvatting:**
+>
+> - **Phase F (depth-sort tier isolation, 2026-04-18):** After Phases A–C shipped, the playground's 3D Surface STILL showed back panes painting over back-corner surface quads on any drag. Root cause was one line in `Svg3DRotationScript.resortDepth` — it sorted ALL `[data-v3d]` children together (panes + grid + labels + ticks + series). At many camera angles (including matplotlib default az=-60, el=30, and playground default az=-50, el=35) back-corner surface quads have more negative viewZ than panes → sorted earlier in DOM → drawn first → opaque panes covered them. Matplotlib never depth-sorts axis infrastructure with data (axes3d.py:458-470); we now mirror that via three explicit subgroups inside the scene group: `<g class="mpl-3d-back">` (panes / edges / grid / axis labels), `<g class="mpl-3d-data">` (series quads — JS sorts in place here), `<g class="mpl-3d-front">` (tick marks + labels). Back and front tiers stay in server render order regardless of camera angle — guaranteed no-occlusion painter's order.
+
 >
 > The 13-phase interaction-hardening shipped earlier in v1.7.2 fixed the wiring (one-call `WithBrowserInteraction()`, per-chart isolation, pointer events, 3D scene-group axes), but two end-to-end behaviours remained broken: (1) on a 3D chart, drag was captured by the 2D pan handler instead of the 3D rotation handler, so the user could only translate the chart; (2) even when 3D rotation fired, the JS reproject used a simplified projection that disagreed with server-side `Projection3D`, so on the first drag the cube would visually jump. This follow-on fixes both root-causes (defence-in-depth), ports matplotlib's full view+persp+fit projection pipeline to JS, and aligns drag math + 2D wheel-zoom rate with matplotlib's canonical formulas.
 >
@@ -36,7 +39,7 @@
 > - **Coverage gate** — sub-90/90 class count went 241 → **154**; default-mode regression check stays green; 14 documented exemptions for sample / interface / JS-template code. Baseline regenerated.
 > - **Two real bugs surfaced for follow-up** (tracked in CHANGELOG): `BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` throw on empty input; `SymLogNormalizer.Normalize(NaN)` throws.
 >
-> **5 538 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
+> **5 543 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
 
 For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
 
@@ -161,4 +164,4 @@ Plt.Create()
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
 | **Packages** | 13 NuGet + 3 npm — core, Skia, Blazor, AspNetCore, Avalonia, Uno, MAUI, DataFrame, Interactive, GraphQL, Notebooks |
-| **Tests** | **5 538 tests across 9 test projects** (post-1.7.1 uplift wave + Phase-9 dedup + 13-phase interaction-hardening behavioural harness + matplotlib-parity follow-on) — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
+| **Tests** | **5 543 tests across 9 test projects** (post-1.7.1 uplift wave + Phase-9 dedup + 13-phase interaction-hardening behavioural harness + matplotlib-parity follow-on) — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |

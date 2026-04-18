@@ -65,7 +65,10 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 
 Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
 
-**Matplotlib-parity follow-on (Phases A–C, post-13-phase) — samenvatting:**
+**Matplotlib-parity follow-on (Phases A–C + F, post-13-phase) — samenvatting:**
+
+Phase F added three-tier subgroup structure (`mpl-3d-back` / `mpl-3d-data` / `mpl-3d-front`) inside the 3D scene group. JS depth-resort is now scoped to `mpl-3d-data` only — back panes and axis infrastructure can never paint over back-corner surface quads regardless of camera angle. Mirrors matplotlib's fixed tier draw order (axes3d.py:458-470). New `ThreeDPaneOcclusionTests.cs` stacked Theory over 5 camera angles asserts the DOM invariant.
+
 
 The 13-phase work fixed the wiring; this follow-on fixes the two end-to-end behaviours that still weren't right: (1) 3D drag was captured by the 2D pan handler instead of rotating the camera; (2) the JS reproject used a simplified projection that disagreed with server-side `Projection3D`, causing a visible cube jump on first drag. Root-cause fixes (no bandaids), full matplotlib pipeline ported to JS, drag math + 2D wheel-zoom rate now match matplotlib's formulas exactly.
 
@@ -96,7 +99,7 @@ The 13-phase work fixed the wiring; this follow-on fixes the two end-to-end beha
 - **Coverage gate** — sub-90/90 class count went 241 → **154**; default-mode regression check stays green; 14 documented exemptions added for sample / interface / JS-template code. Baseline regenerated.
 - **Two real bugs surfaced for follow-up** (tracked in CHANGELOG): `BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` throw on empty input; `SymLogNormalizer.Normalize(NaN)` throws.
 - **All 13 csproj `<Version>` bumped 1.7.1 → 1.7.2.**
-- **5 538 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
+- **5 543 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
 
 ### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish + 8-phase Coverage Uplift" — shipped 2026-04-18
 
