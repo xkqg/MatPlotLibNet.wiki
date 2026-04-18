@@ -65,9 +65,12 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 
 Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
 
-**Matplotlib-parity follow-on (Phases A-C, post-13-phase):**
+**Matplotlib-parity follow-on (Phases A–C, post-13-phase) — samenvatting:**
+
+The 13-phase work fixed the wiring; this follow-on fixes the two end-to-end behaviours that still weren't right: (1) 3D drag was captured by the 2D pan handler instead of rotating the camera; (2) the JS reproject used a simplified projection that disagreed with server-side `Projection3D`, causing a visible cube jump on first drag. Root-cause fixes (no bandaids), full matplotlib pipeline ported to JS, drag math + 2D wheel-zoom rate now match matplotlib's formulas exactly.
+
 - **3D drag now ROTATES the camera, not pans the chart.** Root cause was a 2D/3D event collision: the SVG-root `setPointerCapture` overrode the scene's, stealing the drag for 2D pan. Fixed via `e.stopPropagation()` on the 3D handler + the 2D handler bailing when an `.mpl-3d-scene` is present (matches matplotlib's `NavigationToolbar2` disabling Pan/Zoom on 3D axes).
-- **Full matplotlib `Projection3D` ported to JS** — first-drag visual continuity (no cube jump). Server and client agree to within 1 px (verified by 360° round-trip Theory).
+- **Full matplotlib `Projection3D` ported to JS** — first-drag visual continuity (no cube jump). Server and client agree to within 1 px at every camera angle (verified against the playground's actual 20×20 sinc surface on `[-3, 3]²`, not just synthetic [0, 1]³ cubes).
 - **Drag math = matplotlib `_on_move`** — `dazim = -(dx/w)·180`, `delev = -(dy/h)·180`. Full-axes drag = 180° (was: fixed `0.5°/pixel` + inverted azimuth sign). ±90° elev clamp removed.
 - **2D wheel-zoom rate = `0.85^step`** (matplotlib `NavigationToolbar2.scroll_handler`).
 - **`x` / `y` modifier keys** lock pan to one axis (matplotlib `_base.py:format_deltas`).
@@ -93,7 +96,7 @@ Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
 - **Coverage gate** — sub-90/90 class count went 241 → **154**; default-mode regression check stays green; 14 documented exemptions added for sample / interface / JS-template code. Baseline regenerated.
 - **Two real bugs surfaced for follow-up** (tracked in CHANGELOG): `BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` throw on empty input; `SymLogNormalizer.Normalize(NaN)` throws.
 - **All 13 csproj `<Version>` bumped 1.7.1 → 1.7.2.**
-- **5 536 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
+- **5 538 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
 
 ### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish + 8-phase Coverage Uplift" — shipped 2026-04-18
 
