@@ -4,9 +4,16 @@
 
 **Current version: 1.7.2** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
-> **v1.7.2 — Browser-interaction subsystem hardened end-to-end (13-phase TDD plan) + bug fixes + coverage uplift + CI hardening.** Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
+> **v1.7.2 — Browser-interaction subsystem hardened end-to-end (13-phase TDD plan + matplotlib-parity follow-on) + bug fixes + coverage uplift + CI hardening.** Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
 >
-> **Headline interaction fixes:**
+> **Matplotlib-parity follow-on (Phases A-C):**
+> - **3D drag now ROTATES the camera, not pans the chart.** Root cause was a 2D/3D event collision: `WithBrowserInteraction()` enabled both pan/zoom and 3D rotate handlers; the SVG-root `setPointerCapture` overrode the scene's, stealing the drag for 2D pan. Fixed via `e.stopPropagation()` on the 3D handler + the 2D handler bailing out when an `.mpl-3d-scene` is present (mirrors matplotlib's `NavigationToolbar2` disabling Pan/Zoom on 3D axes).
+> - **Full matplotlib `Projection3D` ported to JS** — first-drag visual continuity (no more cube jumping to a different position before rotating). Server and client agree to within 1 px (verified by 360° round-trip Theory).
+> - **Drag math = matplotlib `_on_move`** — `dazim = -(dx/w)·180`, `delev = -(dy/h)·180`. A full-axes drag rotates 180° (was: fixed `0.5°/pixel` + inverted azimuth sign). ±90° elev clamp removed (matplotlib doesn't clamp; the V-vector flips at the pole naturally).
+> - **2D wheel-zoom rate = `0.85^step`** (matplotlib `NavigationToolbar2.scroll_handler`); previously `1.10/0.90`.
+> - **`x` / `y` modifier keys** lock pan to one axis (matplotlib `_base.py:format_deltas` convention).
+>
+> **Headline interaction fixes (13-phase TDD plan):**
 > - 2D scroll-wheel **actually zooms** now (was passive-listener silently scrolling page).
 > - 3D rotation moves the **entire scene** — axes, grid, panes, ticks, tick labels — not just data polygons.
 > - 3D scroll-wheel zoom + Home-key full reset added.
@@ -26,7 +33,7 @@
 > - **Coverage gate** — sub-90/90 class count went 241 → **154**; default-mode regression check stays green; 14 documented exemptions for sample / interface / JS-template code. Baseline regenerated.
 > - **Two real bugs surfaced for follow-up** (tracked in CHANGELOG): `BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` throw on empty input; `SymLogNormalizer.Normalize(NaN)` throws.
 >
-> **5 510 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
+> **5 536 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
 
 For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
 
@@ -151,4 +158,4 @@ Plt.Create()
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
 | **Packages** | 13 NuGet + 3 npm — core, Skia, Blazor, AspNetCore, Avalonia, Uno, MAUI, DataFrame, Interactive, GraphQL, Notebooks |
-| **Tests** | **5 510 tests across 9 test projects** (post-1.7.1 uplift wave + Phase-9 dedup + 13-phase interaction-hardening behavioural harness) — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
+| **Tests** | **5 536 tests across 9 test projects** (post-1.7.1 uplift wave + Phase-9 dedup + 13-phase interaction-hardening behavioural harness + matplotlib-parity follow-on) — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
