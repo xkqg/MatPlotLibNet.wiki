@@ -2,7 +2,7 @@
 
 > **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (25 pages) for copy-paste code examples with rendered output.
 
-MatPlotLibNet v1.7.0 includes **74 series types** across 13 categories, plus 4 streaming series, 13 map projections, and geographic polygon rendering via `MatPlotLibNet.Geo`.
+MatPlotLibNet v1.7.1 includes **74 series types** across 13 categories, plus 4 streaming series, 13 map projections, and geographic polygon rendering via `MatPlotLibNet.Geo`.
 
 ---
 

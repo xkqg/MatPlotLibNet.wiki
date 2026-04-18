@@ -2,18 +2,18 @@
 
 > **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 74 series types, fluent API, streaming & realtime, and first-class support for Blazor, MAUI, Avalonia, Uno Platform, ASP.NET Core, and JS frameworks.
 
-**Current version: 1.7.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 1.7.1** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
-> **v1.7.0 — MathText + Geographic Parity + Themes + WPF + Browser Interactivity.**
+> **v1.7.1 — Bug fixes + coverage gate + playground polish + 8-phase coverage uplift.**
 >
-> - **MathText extended** — `\int_a^b`, `\sum_{i=0}^n`, `\lim`, `\begin{pmatrix}` matrices with 4 styles.
-> - **13 map projections** — Mollweide, Sinusoidal, Albers, +8 more. Natural Earth 110m embedded. Edge handling.
-> - **26 themes** — Nord, Dracula, Cyberpunk, Monokai, Catppuccin, Gruvbox, +20 more.
-> - **MatPlotLibNet.Wpf** — 13th NuGet. Native WPF control with all 9 interaction modifiers.
-> - **Browser-interactive SVG** — `.WithBrowserInteraction()` embeds pan/zoom/tooltip/legend JS.
-> - **25 cookbook pages** + **v1.7.0 benchmarks** (40M ring buffer ops/sec, 13 projections 6-83M/sec).
+> - **9 silent-failure bugs fixed** — geo extensions silently dropped series, broken-axis didn't compress data, symlog didn't transform data, playground grid toggle was inverted, `SymlogTransform.Forward/Inverse` threw on NaN, `Robinson.Forward` threw on NaN, `AreaSeries`/`BarSeries`/`XYSeries.ComputeDataRange` threw on empty input.
+> - **`WithBrowserInteraction()` now actually exists** — was documented in v1.7.0 but never implemented.
+> - **Coverage gate** — ≥90% line + ≥90% branch enforced via CI per class with baseline regression protection. See [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md).
+> - **Playground SOLID refactor** — `PlaygroundOptions` + `PlaygroundExamples` registry. Save SVG / PNG / Code buttons, "Open in new tab", browser-interactive toggle, all 26 themes, 15 examples.
+> - **Cookbook enriched** — every page (25 of 25) gained full fluent API options sections + property tables. 13 new rendered images.
+> - **Coverage uplift** (Phases 2-8): math primitives, all 13 geo projections, renderers, series models, animation/interaction, builders, indicators.
 >
-> **4 276 tests green** across 13 NuGet packages.
+> **4 275 tests green** across 13 NuGet packages (was 3 967 in v1.7.0).
 
 For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
 

@@ -61,6 +61,17 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 - **Data-aware crosshair** — `CrosshairState.SnappedPoint` snaps to nearest data point.
 - **4 246 tests green** across 13 NuGet packages.
 
+### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish" — shipped 2026-04-18
+
+- **9 silent-failure bugs fixed** — geo extensions silently dropped series, broken-axis didn't compress data, symlog didn't transform data, playground grid toggle was inverted, `SymlogTransform.Forward/Inverse` threw on NaN, `Robinson.Forward` threw on NaN, `AreaSeries`/`BarSeries`/`XYSeries.ComputeDataRange` threw on empty input.
+- **`WithBrowserInteraction()` now actually exists** — was documented in v1.7.0 but never implemented.
+- **Coverage gate** — ≥90% line + ≥90% branch enforced via CI per class with baseline regression protection. See [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md).
+- **Playground SOLID refactor** — `PlaygroundOptions` + `PlaygroundExamples` registry. Save SVG / PNG / Code buttons, "Open in new tab", browser-interactive toggle, all 26 themes, 15 examples.
+- **Cookbook enriched** — every page (25 of 25) gained full fluent API options sections + property tables. 13 new rendered images.
+- **8-phase coverage uplift** — math primitives, all 13 geo projections, renderers, series models, animation/interaction, builders, indicators.
+- **`MatPlotLibNet.Geo.Tests`** — dedicated test project (was empty dir).
+- **4 275 tests green** across 13 NuGet packages (was 3 967).
+
 ### ✅ v1.7.0 — "MathText + Geo Parity + Themes + WPF + Browser" — shipped 2026-04-17
 
 - **MathText operator limits** — `\int_a^b`, `\sum_{i=0}^n`, `\lim`, matrices (`\begin{pmatrix}`). `\iint`, `\iiint`, `\oint`.
@@ -68,7 +79,7 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 - **Natural Earth 110m embedded** — coastlines (134 features), countries (177), lakes. Edge handling (dateline, NaN, clipping).
 - **26 theme presets** (was 10) — Cyberpunk, Nord, Dracula, Monokai, Catppuccin, Gruvbox, OneDark, GitHub, +8 more.
 - **MatPlotLibNet.Wpf** — 13th NuGet. Native WPF control with all 9 interaction modifiers.
-- **Browser-interactive SVG** — `.WithBrowserInteraction()` embeds pan/zoom/tooltip/legend-toggle JS.
+- **Browser-interactive SVG** — `.WithBrowserInteraction()` embeds pan/zoom/tooltip/legend-toggle JS (the API itself was added in v1.7.1; v1.7.0 docs documented it as forthcoming).
 - **25 cookbook pages** (was 15) — geographic, themes, interactive SVG, pie/donut, distribution, polar, error bars, broken axes, animation, symlog.
 - **v1.7.0 benchmarks** — RingBuffer 40M/sec, MathText 473K/sec, 13 projections 6-83M/sec, SVG 1.12ms.
 - **3D origin tick fix** — z=0 tick now visible on all bar charts.
