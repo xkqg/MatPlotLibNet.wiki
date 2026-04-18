@@ -39,7 +39,16 @@
 > - **Coverage gate** — sub-90/90 class count went 241 → **154**; default-mode regression check stays green; 14 documented exemptions for sample / interface / JS-template code. Baseline regenerated.
 > - **Two real bugs surfaced for follow-up** (tracked in CHANGELOG): `BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` throw on empty input; `SymLogNormalizer.Normalize(NaN)` throws.
 >
-> **5 543 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
+> **Phase L follow-on — 7 user-reported defects closed:**
+> - **L.1 / L.2 — Responsive SVG by default** (`style="max-width:100%;height:auto"` on the SVG root; opt-out with `WithResponsiveSvg(false)`).
+> - **L.5 — Playground width/height sliders removed** (redundant with responsive default; intrinsic aspect 800×450, 16:9).
+> - **L.6 — Scatter marker dropdown + size slider now actually change the dots**.
+> - **L.7 — Playground `<iframe srcdoc>` regression** fixed: bare SVG in `srcdoc` stopped embedded scripts from running; new `SvgIframeWrapper.WrapForIframe` wraps in a proper HTML document so pan/zoom/tooltips/3D-rotate work again in the preview.
+> - **L.8 — Tick-label rotation** (`WithXTickLabelRotation` / `WithYTickLabelRotation` + auto-rotate to 30° on overlap — matplotlib `Figure.autofmt_xdate` parity; fixes Candlestick's garbled X-axis).
+> - **L.9 — Contour colormap routing** fixed + `AxesBuilder.WithColorMap(string)` now **throws** on unknown names (was silent fallback to Viridis).
+> - **L.11 — `WithTightMargins()`** now actually makes data touch the spines (pre-fix nice-bounds expansion widened the axis anyway).
+>
+> **5 693 tests green** across 9 test projects covering 13 NuGet packages (was 5 594 pre-Phase L, 4 275 at v1.7.1, 3 967 in v1.7.0).
 
 For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
 
@@ -164,4 +173,4 @@ Plt.Create()
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
 | **Packages** | 13 NuGet + 3 npm — core, Skia, Blazor, AspNetCore, Avalonia, Uno, MAUI, DataFrame, Interactive, GraphQL, Notebooks |
-| **Tests** | **5 543 tests across 9 test projects** (post-1.7.1 uplift wave + Phase-9 dedup + 13-phase interaction-hardening behavioural harness + matplotlib-parity follow-on) — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
+| **Tests** | **5 693 tests across 9 test projects** (post-1.7.1 uplift wave + Phase-9 dedup + 13-phase interaction-hardening behavioural harness + matplotlib-parity follow-on + Phase L defect closure) — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |

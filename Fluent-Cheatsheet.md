@@ -21,12 +21,13 @@ One-page reference for `MatPlotLibNet`'s fluent builder API. Every chart starts 
 ### Sizing, title, theme
 ```csharp
 Plt.Create()
-   .WithSize(900, 600)                       // px
+   .WithSize(900, 600)                       // px — intrinsic / viewBox size
    .WithDpi(150)                              // raster export resolution
    .WithTitle("Q1 Report")
    .WithTheme(Theme.MatplotlibV2)             // or MatplotlibClassic, HighContrast, ColorBlindSafe
    .WithBackground(Colors.White)
    .WithAltText("Accessible description")
+   .WithResponsiveSvg(false)                  // opt out of v1.7.2 Phase L default (max-width:100%;height:auto)
 ```
 
 ### Subplots
@@ -97,7 +98,9 @@ ax.SetXTickLocator(new MaxNLocator(5))
   .WithMinorTicks()
   .WithYTicksMirrored()        // ticks on both left AND right (v1.4.1)
   .WithXTicksMirrored()        // ticks on both top AND bottom (v1.4.1)
-  .WithTightMargins()          // SetXMargin(0).SetYMargin(0) — data touches spines (v1.4.1)
+  .WithTightMargins()          // SetXMargin(0).SetYMargin(0) — data touches spines (v1.4.1, v1.7.2 Phase L.11 also skips nice-bounds expansion)
+  .WithXTickLabelRotation(30)  // rotate X-tick labels (v1.7.2 Phase L.8); auto-30° when labels would overlap
+  .WithYTickLabelRotation(45)  // rotate Y-tick labels (v1.7.2 Phase L.8)
   .SetXDateAxis()              // interprets X as DateTime
   .SetXDateFormat("yyyy-MM")
 ```

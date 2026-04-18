@@ -99,7 +99,18 @@ The 13-phase work fixed the wiring; this follow-on fixes the two end-to-end beha
 - **Coverage gate** — sub-90/90 class count went 241 → **154**; default-mode regression check stays green; 14 documented exemptions added for sample / interface / JS-template code. Baseline regenerated.
 - **Two real bugs surfaced for follow-up** (tracked in CHANGELOG): `BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` throw on empty input; `SymLogNormalizer.Normalize(NaN)` throws.
 - **All 13 csproj `<Version>` bumped 1.7.1 → 1.7.2.**
-- **5 543 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
+
+**Phase L follow-on (post-F.2–K work, closes 7 user-reported defects + 1 long-standing tight-margins bug):**
+
+- **L.1 / L.2 — Responsive SVG by default.** SVG root now emits `style="max-width:100%;height:auto"` so charts scale fluidly with their container while `viewBox` preserves aspect. Pixel `width` / `height` attributes stay on the element so `naturalWidth` (client-side PNG export) keeps working. Opt out with `FigureBuilder.WithResponsiveSvg(false)` for byte-identical pre-v1.7.2 SVG. 7 new tests in `ResponsiveSvgTests.cs`.
+- **L.5 — Playground Width / Height sliders removed.** Now redundant with responsive default — the chart fills its pane automatically. Intrinsic aspect changed to 800 × 450 (16:9 widescreen) for viewBox + `.WithSize(...)` code snippet.
+- **L.6 — Scatter Plot marker controls now work.** Pre-fix `BuildScatter` resolved `opts.ResolvedMarker` but never assigned it to the series, and the Line-style / Line-width controls were shown even though scatter has no line. Split `SupportsLineControls` → `SupportsLineControls` (excludes Scatter) + `SupportsMarkerControls` (Line / Scatter / Multi-Series). 4 new tests.
+- **L.7 — Playground `<iframe srcdoc>` HTML wrap.** Bare SVG in `srcdoc` landed in SVG-in-HTML parse context where inline `<script>` elements don't execute reliably, breaking all pan/zoom/tooltip/rotate/selection interactions. New `SvgIframeWrapper.WrapForIframe` wraps the SVG in a self-contained HTML document. 5 new tests in `SvgIframeWrapperTests.cs`.
+- **L.8 — Tick-label rotation.** New `TickConfig.LabelRotation` + `AxesBuilder.WithXTickLabelRotation(double)` / `WithYTickLabelRotation(double)`. When no manual rotation is set AND adjacent X-tick labels would overlap (measured via `Ctx.MeasureText`), the renderer auto-rotates to 30° (matplotlib `Figure.autofmt_xdate` parity). Fixes the Candlestick playground's garbled X-axis. 9 new tests in `TickLabelRotationTests.cs`.
+- **L.9 — Contour colormap routing + registry strict-mode.** `AxesBuilder.WithColorMap(string)` now **throws** `ArgumentException` listing registered names when passed an unknown name (was silent no-op → renderer fell back to Viridis, masking typos). Playground `BuildContour` sets `s.ColorMap` directly inside the series lambda. 13 new tests verifying all nine playground colormaps produce distinct contour SVG + strict-mode throws.
+- **L.11 — `WithTightMargins()` now actually makes data touch the spines.** Pre-fix `Range1D.ExpandedToNiceBoundsIfAuto` still widened the axis to the next "nice" tick boundary even when `Margin == 0`, contradicting the playground checkbox label "Tight margins (data touches spines)". Added `axis.Margin == 0` to the guard clause. 3 new tests.
+
+- **5 693 tests green** across 9 test projects covering 13 NuGet packages (was 5 594 pre-Phase L, 5 543 at tag, 4 275 at v1.7.1, 3 967 in v1.7.0).
 
 ### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish + 8-phase Coverage Uplift" — shipped 2026-04-18
 
