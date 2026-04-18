@@ -2,7 +2,9 @@
 
 Reference table for every keyboard shortcut exposed by MatPlotLibNet's browser-side interaction scripts. Each row lists the key, the interaction it drives, the script that handles it, and the matplotlib equivalent (where one exists).
 
-Enable the relevant script via `FigureBuilder.WithZoomPan()`, `.WithBrowserInteraction()`, `.WithLegendToggle()`, `.WithTreemapDrilldown()`, etc. See [Home](Home) for the one-call convenience.
+Enable the relevant script via `FigureBuilder.WithZoomPan()`, `.WithBrowserInteraction()`, `.WithLegendToggle()`, etc. See [Home](Home) for the one-call convenience.
+
+> **Treemap interaction is click-only.** Since v1.7.2 Phase P the treemap script expands/collapses a parent's direct children on click (multiple parents can be expanded at once); there is no keyboard shortcut and no `Escape` to "pop". Leaves are not clickable.
 
 ## 2D charts — `SvgInteractivityScript`
 
@@ -55,16 +57,6 @@ Focus positioning honours `getBoundingClientRect()` (Phase 12 of v1.7.2 plan) �
 |---|---|
 | `Shift + pointerdown`→`pointermove`→`pointerup` | Create selection rectangle, emit `mpl:selection` `CustomEvent` with `{x1, y1, x2, y2}` payload |
 | `Escape` (during drag) | Cancel selection — rectangle removed, **no event dispatched** |
-
-## Treemap drilldown — `SvgTreemapDrilldownScript`
-
-| Key | Action |
-|---|---|
-| `Enter` / `Space` (on focused tile) | Drill in — animate `viewBox` to tile bounds; push onto drill stack |
-| `Escape` | Pop drill stack one level; animate back to parent bounds |
-| (Hint) "Press Esc to zoom out" text appears inside SVG whenever the stack is non-empty |
-
-Transition duration is themable via `WithInteractionTheme(new InteractionTheme(TreemapTransitionMs: 600))` — the script reads `data-mpl-treemap-transition-ms` attribute on the SVG and honours it (Phase G.6 fix).
 
 ## Sankey hover — `SvgSankeyHoverScript`
 

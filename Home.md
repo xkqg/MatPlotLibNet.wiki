@@ -11,7 +11,7 @@ After eleven feature releases (v1.0 → v1.7.2) MatPlotLibNet now covers the **p
 **v1.7.1 started the stabilisation period; v1.7.2 continues it.** The focus shifts from "ship more features" to:
 
 - 🐛 **Bug fixes only** (no new public API), driven by community use and the `≥90/90` coverage gate
-- 🧪 **Test coverage uplift** (the eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)) — coverage moved from 85.2% / 68.4% (v1.7.0 baseline) to **≈90.9% line / 76.5% branch** with **5 776 tests** across 9 test projects. 153 classes still below absolute 90/90 (was 241); strict-mode flip is the next coverage milestone.
+- 🧪 **Test coverage uplift** (the eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)) — coverage moved from 85.2% / 68.4% (v1.7.0 baseline) to **≈90.9% line / 76.5% branch** with **5 385 tests** across 9 test projects. 153 classes still below absolute 90/90 (was 241); strict-mode flip is the next coverage milestone.
 - 📚 **Documentation polish** — cookbook examples, API XML doc completeness
 - 🌱 **Listening** — what should v2 be? Open a [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or [Issue](https://github.com/xkqg/MatPlotLibNet/issues) with what's missing for your use case. The next major direction will be guided by what real users need, not by a feature checklist.
 
@@ -43,10 +43,11 @@ No timeline for v1.8.0 yet — when it ships, it will be community-driven.
 > - **Themable opacity + transition tokens** via `WithInteractionTheme(InteractionTheme theme)`.
 > - **URL-hash state persistence** (opt-in) — refresh keeps zoom/pan state.
 > - **3D lighting recomputation hooks** — face normals + light direction emitted under rotation for camera-anchored re-shading.
-> - Treemap "Press Esc to zoom out" hint when drilled; tooltip focus position uses element bounds.
+> - Treemap interaction rewritten as **expand/collapse per parent** — click a parent rect to toggle its direct children, multiple parents can be expanded at once, leaves are not clickable; tooltip focus position uses element bounds.
 > - **Behavioural test harness** (Jint-backed DOM stub) — replaces static-emission-only pattern with real event-simulation + DOM-mutation assertions.
 >
-> - **`FigureBuilder.WithBrowserInteraction()` now also enables 3D rotation, treemap drilldown, and sankey hover** in addition to the 2D scripts. The playground 3D Surface example with Browser Interaction toggled on now responds to drag-to-rotate. Each chart-type-specific script is inert when its element isn't in the SVG, so 2D charts pay no runtime cost.
+> - **`FigureBuilder.WithBrowserInteraction()` now also enables 3D rotation, treemap expand/collapse, and sankey hover** in addition to the 2D scripts. The playground 3D Surface example with Browser Interaction toggled on now responds to drag-to-rotate. Each chart-type-specific script is inert when its element isn't in the SVG, so 2D charts pay no runtime cost.
+> - **Phase P — six community themes now visually distinct.** Grayscale (no hues), Paper (serif, 11pt, no grid), Presentation (bold, 16pt), Poster (bold, 20pt, 1.5-linewidth grid), GitHub (brand palette + `#E1E4E8` grid), and Minimal (no grid, 11pt) were previously near-identical to `Theme.Default`; each now carries its own palette, font, and grid defaults. See [[MatplotlibThemes]] for the full table.
 > - **`Theme Comparison` cookbook image now actually shows six different themes** instead of six identical Default-theme renders. Themes are figure-scoped (matplotlib parity), so the new image renders six small figures and composites them into a 2×3 grid via SkiaSharp (PNG) and nested `<svg><g transform>` (SVG).
 > - **6-batch coverage uplift (Phases A-F)** — NEAR-bucket polish, direct-invocation tests for 22 SeriesRenderers (17 graduated to 100/100); 16 series added to `AllSeriesInstances` with 5 new cross-cutting Theory methods; 5 streaming indicators graduated (Cci, Obv, Vwap, WilliamsR, Atr); 8 ColorMap normalizer + 3 TickFormatter + 3 Geo edge-case test files; 11 misc long-tail classes graduated. **+1 192 tests** (4 276 → 5 569).
 > - **Phase-9 deduplication** — 78 per-series default-property tests folded into the central `AllSeriesTests` Theory pattern. Net: 5 569 → **5 468 tests**, zero coverage regression. Adding a new series only requires one line in `AllSeriesInstances` plus its `Visit` overload — that single addition runs ~12 conformance tests automatically.
@@ -75,7 +76,7 @@ No timeline for v1.8.0 yet — when it ships, it will be community-driven.
 > - **L.9 — Contour colormap routing** fixed + `AxesBuilder.WithColorMap(string)` now **throws** on unknown names (was silent fallback to Viridis).
 > - **L.11 — `WithTightMargins()`** now actually makes data touch the spines (pre-fix nice-bounds expansion widened the axis anyway).
 >
-> **5 776 tests green (3 known-bug skips)** across 9 test projects covering 13 NuGet packages (was 5 730 pre-Phase O, 5 714 pre-Phase N, 5 693 pre-Phase M, 5 594 pre-Phase L, 4 275 at v1.7.1, 3 967 in v1.7.0).
+> **5 385 tests green (3 known-bug skips)** across 9 test projects covering 13 NuGet packages (was 5 776 pre-Phase P — Phase P consolidated the treemap test set, 5 730 pre-Phase O, 5 714 pre-Phase N, 5 693 pre-Phase M, 5 594 pre-Phase L, 4 275 at v1.7.1, 3 967 in v1.7.0).
 
 For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
 
@@ -185,4 +186,4 @@ Plt.Create()
 | **Layout** | Constrained layout engine — auto-computes margins from text extents |
 | **Transform** | AVX SIMD single-pass coordinate transform — up to 11.8× faster than naive |
 | **Packages** | 13 NuGet + 3 npm — core, Skia, Blazor, AspNetCore, Avalonia, Uno, MAUI, DataFrame, Interactive, GraphQL, Notebooks |
-| **Tests** | **5 776 tests across 9 test projects** (post-1.7.1 uplift wave + Phase-9 dedup + 13-phase interaction-hardening behavioural harness + matplotlib-parity follow-on + Phase L defect closure + Phase M marker-renderer & new-tab wrap + Phase N magic-string elimination + enum contract tests + Phase O enum ordinal hardening) — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |
+| **Tests** | **5 385 tests across 9 test projects** (post-1.7.1 uplift wave + Phase-9 dedup + 13-phase interaction-hardening behavioural harness + matplotlib-parity follow-on + Phase L defect closure + Phase M marker-renderer & new-tab wrap + Phase N magic-string elimination + enum contract tests + Phase O enum ordinal hardening + Phase P treemap expand/collapse + theme-distinctness consolidation) — including 146 dual-theme matplotlib fidelity tests pixel-verified against matplotlib 3.10.8 |

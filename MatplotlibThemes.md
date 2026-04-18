@@ -142,6 +142,23 @@ var v2WithGrid = Theme.CreateFrom(Theme.MatplotlibV2)
 
 ---
 
+## Community Themes (Phase P — visually distinct since v1.7.2)
+
+> **Phase P made the six community themes first-class.** Before Phase P they rendered near-identically to `Theme.Default`; each now carries its own palette, font, size, and grid defaults, so dropping one in visibly changes the chart without any other API calls.
+
+| Theme | Palette | Font | Size | Grid |
+|---|---|---|---|---|
+| `Theme.Grayscale` | grayscale cycle (no hues) | default | default | default |
+| `Theme.Paper` | default | serif | 11pt | **off** |
+| `Theme.Presentation` | default | bold | 16pt | default |
+| `Theme.Poster` | default | bold | 20pt | on, **1.5 linewidth** |
+| `Theme.GitHub` | GitHub brand palette | default | default | `#E1E4E8` |
+| `Theme.Minimal` | default | default | 11pt | **off** |
+
+Use them the same way as the matplotlib themes — `Plt.Create().WithTheme(Theme.Paper)…`. The Phase P rework is covered by byte-distinct-output contract tests so a future regression (a theme collapsing back to `Default`) turns CI red.
+
+---
+
 ## Pixel-verified against matplotlib (v1.1.3)
 
 Since v1.1.3 every chart that has a matplotlib equivalent is verified against a pinned matplotlib (3.10.8) reference PNG **under both themes**. The fidelity test suite runs **146 tests** = 73 fixtures × 2 themes:

@@ -438,11 +438,11 @@ Plt.Create().Treemap(tree).Save("treemap.svg");
 Plt.Create().Sunburst(tree).Save("sunburst.svg");
 ```
 
-### Treemap drilldown (v1.1.4) <a id="treemap-drilldown"></a>
+### Treemap drilldown (v1.1.4, rewritten in v1.7.2 Phase P) <a id="treemap-drilldown"></a>
 
 ![Treemap drilldown](images/treemap_drilldown.png)
 
-Click a rectangle to zoom into its subtree; `Escape` unwinds the drill stack. The interactive script is embedded in the SVG output when `WithTreemapDrilldown()` is called on the `FigureBuilder`, and every rect is tagged with `data-treemap-node` / `-depth` / `-parent` so the script can navigate the hierarchy without re-parsing the structure. Keyboard-accessible via `tabindex="0"` and ARIA roles.
+Click a **parent** rectangle to toggle its direct children — expanded parents stay expanded, multiple parents can be open at once, and leaves are not clickable. Click an already-expanded parent to collapse back to that parent. (Before Phase P this was a drill-zoom stack with `Escape` to pop; the new behaviour keeps siblings in view so the user never loses the surrounding context.) The interactive script is embedded in the SVG output when `WithTreemapDrilldown()` is called on the `FigureBuilder`, and every rect is tagged with `data-treemap-node` / `-depth` / `-parent` so the script can navigate the hierarchy without re-parsing the structure. Keyboard-accessible via `tabindex="0"` and ARIA roles.
 
 ```csharp
 Plt.Create()
