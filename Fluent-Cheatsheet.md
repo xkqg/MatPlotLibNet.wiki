@@ -176,7 +176,9 @@ ax.Plot(x, y, s =>
     s.Color = Colors.DodgerBlue;
     s.LineWidth = 2.0;
     s.LineStyle = LineStyle.Dashed;
-    s.Marker = MarkerStyle.Circle;
+    s.Marker = MarkerStyle.Circle;   // all 13 shapes supported (v1.7.2 Phase M):
+                                      // Circle, Square, Triangle, TriangleDown/Left/Right,
+                                      // Diamond, Pentagon, Hexagon, Star, Cross, Plus, None
     s.MarkerSize = 6;
     s.Smooth = true;                // cubic-spline smoothing
     s.Label = "Revenue";            // for legend

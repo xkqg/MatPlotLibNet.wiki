@@ -112,6 +112,13 @@ The 13-phase work fixed the wiring; this follow-on fixes the two end-to-end beha
 
 - **5 693 tests green** across 9 test projects covering 13 NuGet packages (was 5 594 pre-Phase L, 5 543 at tag, 4 275 at v1.7.1, 3 967 in v1.7.0).
 
+**Phase M follow-on (post-Phase-L user-reported regressions, 2 defects + 1 deeper bug):**
+
+- **M.1 — Playground "Open in new tab" HTML wrap.** Pre-fix: the toolbar button's JS created a blob with `type: 'image/svg+xml'`, opening the chart as a standalone SVG document — `style="max-width:100%;height:auto"` (Phase L.2) didn't force viewport-fill in that context, AND embedded pan/zoom/tooltip scripts didn't execute reliably. `OpenInNewTab` now reuses `SvgIframeWrapper.WrapForIframe` (same wrapper as the L.7 iframe preview); JS blob MIME flipped to `text/html`. Both interactions and viewport-fill now work. 2 new regression tests.
+- **M.2 — Shared `MarkerRenderer` fixes 11 silently-broken marker shapes.** `MarkerStyle` has 13 members (Circle / Square / Triangle / TriangleDown / TriangleLeft / TriangleRight / Diamond / Cross / Plus / Star / Pentagon / Hexagon / None) but pre-fix `LineSeriesRenderer` drew every marker as a circle (single unconditional `DrawCircle`) and `ScatterSeriesRenderer` honoured only Square vs a catch-all circle. **10 shapes on scatter and 11 on line charts silently collapsed to circles.** Phase L.6's scatter wiring fix was correct but insufficient — the renderers never had the shape code. New `Src/MatPlotLibNet/Rendering/MarkerRenderer.cs`: internal static helper with 13-way dispatch over `DrawCircle` / `DrawRectangle` / `DrawPolygon` / `DrawLine`. Both renderers delegate via one call each (SRP + DRY — no shape duplication). 19 Theory cases pin the SVG primitive per shape.
+
+- **5 714 tests green** across 9 test projects covering 13 NuGet packages (was 5 693 pre-Phase M).
+
 ### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish + 8-phase Coverage Uplift" — shipped 2026-04-18
 
 - **9 silent-failure bugs fixed** — geo extensions silently dropped series, broken-axis didn't compress data, symlog didn't transform data, playground grid toggle was inverted, `SymlogTransform.Forward/Inverse` threw on NaN, `Robinson.Forward` threw on NaN, `AreaSeries`/`BarSeries`/`XYSeries.ComputeDataRange` threw on empty input.
