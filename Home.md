@@ -2,18 +2,19 @@
 
 > **Matplotlib-inspired charting for .NET** — SVG/PNG/PDF output, 74 series types, fluent API, streaming & realtime, and first-class support for Blazor, MAUI, Avalonia, Uno Platform, ASP.NET Core, and JS frameworks.
 
-**Current version: 1.7.1** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 1.7.2** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
-> **v1.7.1 — Bug fixes + coverage gate + playground polish + 8-phase coverage uplift + post-tag uplift wave + Phase-9 dedup.**
+> **v1.7.2 — Two bug fixes + 6-batch coverage uplift + Phase-9 dedup + CI hardening.** Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
 >
-> - **9 silent-failure bugs fixed** — geo extensions silently dropped series, broken-axis didn't compress data, symlog didn't transform data, playground grid toggle was inverted, `SymlogTransform.Forward/Inverse` threw on NaN, `Robinson.Forward` threw on NaN, `AreaSeries`/`BarSeries`/`XYSeries.ComputeDataRange` threw on empty input.
-> - **`WithBrowserInteraction()` now actually exists** — was documented in v1.7.0 but never implemented.
-> - **Coverage gate** — ≥90% line + ≥90% branch enforced via CI per class with baseline regression protection. See [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md). Sub-90/90 class count went from 241 → **154** after the 6-batch post-tag uplift wave; default-mode regression check stays green.
-> - **Playground SOLID refactor** — `PlaygroundOptions` + `PlaygroundExamples` registry. Save SVG / PNG / Code buttons, "Open in new tab", browser-interactive toggle, all 26 themes, 15 examples.
-> - **Cookbook enriched** — every page (25 of 25) gained full fluent API options sections + property tables. 13 new rendered images.
-> - **Coverage uplift** (Phases 2-8 at the v1.7.1 tag, then post-tag Batches A-F + Phase-9 dedup): math primitives, all 13 geo projections, renderers, series models, animation/interaction, builders, indicators, 5 streaming indicators, 22 SeriesRenderers via direct invocation, 16 series added to the central `AllSeriesTests` Theory pool, 78 per-series duplicate `[Fact]`s removed and folded into the Theory pattern. Two real bugs surfaced for follow-up (`BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` empty-input crash; `SymLogNormalizer.Normalize(NaN)` throws).
+> - **`FigureBuilder.WithBrowserInteraction()` now also enables 3D rotation, treemap drilldown, and sankey hover** in addition to the 2D scripts. The playground 3D Surface example with Browser Interaction toggled on now responds to drag-to-rotate. Each chart-type-specific script is inert when its element isn't in the SVG, so 2D charts pay no runtime cost.
+> - **`Theme Comparison` cookbook image now actually shows six different themes** instead of six identical Default-theme renders. Themes are figure-scoped (matplotlib parity), so the new image renders six small figures and composites them into a 2×3 grid via SkiaSharp (PNG) and nested `<svg><g transform>` (SVG).
+> - **6-batch coverage uplift (Phases A-F)** — NEAR-bucket polish, direct-invocation tests for 22 SeriesRenderers (17 graduated to 100/100); 16 series added to `AllSeriesInstances` with 5 new cross-cutting Theory methods; 5 streaming indicators graduated (Cci, Obv, Vwap, WilliamsR, Atr); 8 ColorMap normalizer + 3 TickFormatter + 3 Geo edge-case test files; 11 misc long-tail classes graduated. **+1 192 tests** (4 276 → 5 569).
+> - **Phase-9 deduplication** — 78 per-series default-property tests folded into the central `AllSeriesTests` Theory pattern. Net: 5 569 → **5 468 tests**, zero coverage regression. Adding a new series only requires one line in `AllSeriesInstances` plus its `Visit` overload — that single addition runs ~12 conformance tests automatically.
+> - **CI hardening** — Skia tests now ship `SkiaSharp.NativeAssets.{Linux.NoDependencies, Win32, macOS}` so `libSkiaSharp.so` actually loads on Linux runners. SkiaSharp 3.x split native libs into per-OS packages; the v1.7.1 hotfix installed `libfontconfig1`/`libfreetype6` (font deps) but not the binary itself.
+> - **Coverage gate** — sub-90/90 class count went 241 → **154**; default-mode regression check stays green; 14 documented exemptions for sample / interface / JS-template code. Baseline regenerated.
+> - **Two real bugs surfaced for follow-up** (tracked in CHANGELOG): `BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` throw on empty input; `SymLogNormalizer.Normalize(NaN)` throws.
 >
-> **5 468 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at the v1.7.1 tag, 3 967 in v1.7.0).
+> **5 468 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
 
 For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
 
@@ -21,12 +22,12 @@ For earlier releases, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLi
 
 ## 🧭 Stabilisation phase
 
-After eleven feature releases (v1.0 → v1.7.1) MatPlotLibNet now covers the **practical 90% of matplotlib's surface**: 74 series types, 13 map projections with embedded Natural Earth data, 26 themes, MathText with operator limits and matrices, streaming with O(1) indicators, native UI controls for Blazor / Avalonia / Uno / WPF / MAUI, fidelity tests against a pinned matplotlib reference, and 13 NuGet packages.
+After eleven feature releases (v1.0 → v1.7.2) MatPlotLibNet now covers the **practical 90% of matplotlib's surface**: 74 series types, 13 map projections with embedded Natural Earth data, 26 themes, MathText with operator limits and matrices, streaming with O(1) indicators, native UI controls for Blazor / Avalonia / Uno / WPF / MAUI, fidelity tests against a pinned matplotlib reference, and 13 NuGet packages.
 
-**v1.7.1 marks the start of a stabilisation period.** The focus shifts from "ship more features" to:
+**v1.7.1 started the stabilisation period; v1.7.2 continues it.** The focus shifts from "ship more features" to:
 
 - 🐛 **Bug fixes only** (no new public API), driven by community use and the `≥90/90` coverage gate
-- 🧪 **Test coverage uplift** (the eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md), now in its post-tag wave) — coverage moved from 85.2% / 68.4% (v1.7.0 baseline) to **≈90.9% line / 76.5% branch** with **5 468 tests** across 9 test projects. 154 classes still below absolute 90/90 (was 241); strict-mode flip is the next coverage milestone.
+- 🧪 **Test coverage uplift** (the eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)) — coverage moved from 85.2% / 68.4% (v1.7.0 baseline) to **≈90.9% line / 76.5% branch** with **5 468 tests** across 9 test projects. 154 classes still below absolute 90/90 (was 241); strict-mode flip is the next coverage milestone.
 - 📚 **Documentation polish** — cookbook examples, API XML doc completeness
 - 🌱 **Listening** — what should v2 be? Open a [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or [Issue](https://github.com/xkqg/MatPlotLibNet/issues) with what's missing for your use case. The next major direction will be guided by what real users need, not by a feature checklist.
 

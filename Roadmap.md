@@ -61,18 +61,30 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 - **Data-aware crosshair** — `CrosshairState.SnappedPoint` snaps to nearest data point.
 - **4 246 tests green** across 13 NuGet packages.
 
-### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish + Coverage Uplift + Phase-9 Dedup" — shipped 2026-04-18
+### ✅ v1.7.2 — "Two bug fixes + Coverage Uplift + Phase-9 Dedup + CI Hardening" — shipped 2026-04-18
+
+Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
+
+- **`FigureBuilder.WithBrowserInteraction()` now also enables 3D rotation, treemap drilldown, and sankey hover** — was documented as "ALL browser-side interactions" but only enabled the 2D-flavoured set (ZoomPan / RichTooltips / LegendToggle / Highlight / Selection). The playground 3D Surface example with Browser Interaction toggled on now responds to drag-to-rotate.
+- **`Theme Comparison` cookbook image now actually shows six different themes** (was six identical Default-theme renders). Themes are figure-scoped (matplotlib parity) so the new image renders six small figures and composites them into a 2×3 grid via SkiaSharp (PNG) and nested `<svg><g transform>` (SVG).
+- **6-batch post-tag uplift wave (Phases A-F)** — NEAR-bucket polish, direct-invocation tests for 22 SeriesRenderers (17 graduated to 100/100), 16 series added to the central `AllSeriesTests` Theory pool with 5 new cross-cutting Theory methods, 5 streaming indicators graduated, 8 ColorMap normalizer + 3 TickFormatter + 3 Geo edge-case test files, 11 misc long-tail classes graduated. **+1 192 tests** (4 276 → 5 569).
+- **Phase-9 deduplication** — 78 per-series default-property tests (`DefaultColor_IsNull`, `Accept_DispatchesToVisitor`, `Implements_<Interface>`, etc.) folded into the central `AllSeriesTests` Theory pattern. Net delta: 5 569 → **5 468 tests**, zero coverage regression. Adding a new series only requires one line in `AllSeriesInstances` plus its corresponding `Visit` overload — that single addition runs ~12 conformance tests automatically.
+- **CI hardening** — `Tst/MatPlotLibNet.Skia/MatPlotLibNet.Skia.Tests.csproj` adds `SkiaSharp.NativeAssets.{Linux.NoDependencies, Win32, macOS}`. SkiaSharp 3.x split native libs into per-OS packages; the v1.7.1 hotfix installed `libfontconfig1`/`libfreetype6` (font deps) but not the binary itself. CI was passing intermittently from cached transitive pulls.
+- **Coverage gate** — sub-90/90 class count went 241 → **154**; default-mode regression check stays green; 14 documented exemptions added for sample / interface / JS-template code. Baseline regenerated.
+- **Two real bugs surfaced for follow-up** (tracked in CHANGELOG): `BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` throw on empty input; `SymLogNormalizer.Normalize(NaN)` throws.
+- **All 13 csproj `<Version>` bumped 1.7.1 → 1.7.2.**
+- **5 468 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at v1.7.1, 3 967 in v1.7.0).
+
+### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish + 8-phase Coverage Uplift" — shipped 2026-04-18
 
 - **9 silent-failure bugs fixed** — geo extensions silently dropped series, broken-axis didn't compress data, symlog didn't transform data, playground grid toggle was inverted, `SymlogTransform.Forward/Inverse` threw on NaN, `Robinson.Forward` threw on NaN, `AreaSeries`/`BarSeries`/`XYSeries.ComputeDataRange` threw on empty input.
 - **`WithBrowserInteraction()` now actually exists** — was documented in v1.7.0 but never implemented.
-- **Coverage gate** — ≥90% line + ≥90% branch enforced via CI per class with baseline regression protection. See [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md). Sub-90/90 class count went from 241 → **154** after the 6-batch post-tag uplift wave + Phase-9 dedup; default-mode regression check stays green.
+- **Coverage gate** — ≥90% line + ≥90% branch enforced via CI per class with baseline regression protection. See [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md).
 - **Playground SOLID refactor** — `PlaygroundOptions` + `PlaygroundExamples` registry. Save SVG / PNG / Code buttons, "Open in new tab", browser-interactive toggle, all 26 themes, 15 examples.
 - **Cookbook enriched** — every page (25 of 25) gained full fluent API options sections + property tables. 13 new rendered images.
-- **8-phase coverage uplift (at the v1.7.1 tag)** — math primitives, all 13 geo projections, renderers, series models, animation/interaction, builders, indicators.
-- **6-batch post-tag uplift wave (Phases A-F)** — NEAR-bucket polish, direct-invocation tests for 22 SeriesRenderers (17 graduated to 100/100), 16 series added to the central `AllSeriesTests` Theory pool with 5 new cross-cutting Theory methods, 5 streaming indicators graduated, 8 ColorMap normalizer + 3 TickFormatter + 7 Geo edge-case test files, 11 misc long-tail classes graduated. **+1 192 tests** (4 276 → 5 569 in this wave). 13 documented exemptions for sample / interface / JS-template code added to `tools/coverage/thresholds.json`. Two real bugs surfaced for follow-up (`BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` empty-input crash; `SymLogNormalizer.Normalize(NaN)` throws).
-- **Phase-9 deduplication** — 78 per-series default-property tests (`DefaultColor_IsNull`, `Accept_DispatchesToVisitor`, `Implements_<Interface>`, etc.) folded into the central `AllSeriesTests` Theory pattern. Net delta: 5 569 → **5 468 tests**, zero coverage regression. Result: a single `[Theory] [MemberData(nameof(AllSeriesInstances))]` method now covers what was previously ~50-100 separate per-class `[Fact]`s. Adding a new series only requires one line in `AllSeriesInstances` plus its corresponding `Visit` overload — and that single addition runs ~12 conformance tests automatically.
+- **8-phase coverage uplift** — math primitives, all 13 geo projections, renderers, series models, animation/interaction, builders, indicators.
 - **`MatPlotLibNet.Geo.Tests`** — dedicated test project (was empty dir).
-- **5 468 tests green** across 9 test projects covering 13 NuGet packages (was 4 275 at the v1.7.1 tag, 3 967 in v1.7.0).
+- **4 275 tests green** across 13 NuGet packages (was 3 967).
 
 ### ✅ v1.7.0 — "MathText + Geo Parity + Themes + WPF + Browser" — shipped 2026-04-17
 
@@ -89,9 +101,9 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 
 ---
 
-### 🧭 Stabilisation phase — starting with v1.7.1
+### 🧭 Stabilisation phase — started with v1.7.1, continued in v1.7.2
 
-After eleven feature releases (v1.0 → v1.7.1) MatPlotLibNet now covers the **practical 90% of matplotlib's surface**: 74 series types, 13 map projections with embedded Natural Earth data, 26 themes, MathText with operator limits and matrices, streaming with O(1) indicators, native UI controls for Blazor / Avalonia / Uno / WPF / MAUI, fidelity tests against a pinned matplotlib reference, and 13 NuGet packages.
+After eleven feature releases (v1.0 → v1.7.2) MatPlotLibNet now covers the **practical 90% of matplotlib's surface**: 74 series types, 13 map projections with embedded Natural Earth data, 26 themes, MathText with operator limits and matrices, streaming with O(1) indicators, native UI controls for Blazor / Avalonia / Uno / WPF / MAUI, fidelity tests against a pinned matplotlib reference, and 13 NuGet packages.
 
 **The focus shifts from "ship more features" to:**
 
