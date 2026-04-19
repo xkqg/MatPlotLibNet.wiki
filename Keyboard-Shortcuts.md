@@ -32,14 +32,16 @@ Wheel, pinch, pan and reset are all detailed in [Interactive Controls](Interacti
 | Drag (pointer) | Rotate camera; full-axes drag = 180° | matplotlib axes3d `_on_move` (Phase B.2) |
 | Wheel | Change camera distance (always works — Phase F.3) | — (matplotlib 3D) |
 
-## Legend items — `SvgLegendToggleScript`
+## Legend items — `SvgLegendToggleScript` + `SvgLegendDragScript`
 
-| Key | Action | WCAG |
+| Key / pointer | Action | WCAG / version |
 |---|---|---|
 | `Enter` | Toggle series visibility (same as click) | 2.1.1 Level A |
 | `Space` | Toggle series visibility (same as click) | 2.1.1 Level A |
+| Click (no drag) | Toggle series visibility | v0.8.8 — fired on `pointerdown` until v1.7.2 Phase S, now fires on `click` only so press-and-hold doesn't toggle prematurely |
+| Press-and-hold a legend item, drag, release | Reposition the entire `<g class="legend">` group (translation is client-only — lost on full server re-render) | v1.7.2 Phase S |
 
-Each legend badge also carries `role="button"`, `tabindex="0"`, and toggles `aria-pressed` so assistive tech announces state changes.
+Each legend badge also carries `role="button"`, `tabindex="0"`, and toggles `aria-pressed` so assistive tech announces state changes. The drag listener uses capture-phase `stopPropagation` to keep pan/zoom from racing for `setPointerCapture`, and a one-shot capture-phase click swallower after a real drag (>5 px²) suppresses the synthetic click that would otherwise fire toggle on drop.
 
 ## Rich tooltips — `SvgCustomTooltipScript`
 

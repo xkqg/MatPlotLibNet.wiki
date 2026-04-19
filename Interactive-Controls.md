@@ -1,8 +1,13 @@
 # Interactive Controls
 
-Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 9 interaction modifiers — no browser, no WebView, no SignalR required.
+Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 10 interaction modifiers — no browser, no WebView, no SignalR required.
 
-## Interaction Gestures (v1.4.1)
+> **All listed interactions are enabled in one switch** (`FigureBuilder.WithBrowserInteraction()`
+> in browser hosts; the Avalonia / Uno / WPF controls' `IsInteractive` property in native hosts).
+> The library decides which scripts/handlers to wire per chart and which to omit. There is no
+> per-feature toggle for the user to manage.
+
+## Interaction Gestures (v1.4.1, legend drag added v1.7.2 Phase S)
 
 | Gesture | Modifier | What it does |
 |---|---|---|
@@ -16,7 +21,8 @@ Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 9 
 | Arrow keys | (on 3D axes) | Rotate ±5° azimuth/elevation |
 | Home | (on 3D axes) | Reset camera to default (30°, -60°) |
 | Home / Escape | (on 2D axes) | Reset axes |
-| Click legend item | | Toggle series visibility |
+| Click legend item | | Toggle series visibility (or `Enter` / `Space` for keyboard) |
+| **Press-and-hold legend item, drag, release** | | **Reposition the legend group** (v1.7.2 Phase S; client-only, lost on server re-render) |
 | Hover | | Show nearest-point tooltip |
 | Mouse move | (passive) | Crosshair lines at data coordinates |
 

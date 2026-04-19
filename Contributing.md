@@ -58,7 +58,7 @@ dotnet build
 Tests use **xUnit v3** compiled as .NET 10 executables. Use `dotnet run`, **not** `dotnet test`:
 
 ```bash
-# Core unit tests (4,099 tests as of v1.7.1)
+# Core unit tests (6,203 tests as of v1.7.2 Phase T; 3 known-bug skips)
 dotnet run --project Tst/MatPlotLibNet/MatPlotLibNet.Tests.csproj
 
 # Geo tests (136 tests as of v1.7.1 — dedicated project added in v1.7.1)
@@ -69,6 +69,36 @@ dotnet run --project Tst/MatPlotLibNet.Skia/MatPlotLibNet.Skia.Tests.csproj
 
 # Matplotlib fidelity tests (146 tests, dual-theme — 73 fixtures × classic + v2)
 dotnet run --project Tst/MatPlotLibNet.Fidelity/MatPlotLibNet.Fidelity.Tests.csproj
+```
+
+Coverage gate: **110 sub-90/90 classes** as of v1.7.2 Phase Q close-out (was 169 pre-uplift). See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown and the strict-mode flip plan.
+
+### Behavioural test harness (Jint DOM stub)
+
+SVG interaction scripts (legend drag, treemap drilldown, pan/zoom, etc.) are pinned by a Jint-backed DOM stub in [`Tst/MatPlotLibNet/Rendering/Svg/Interaction/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Tst/MatPlotLibNet/Rendering/Svg/Interaction). Use `InteractionScriptHarness.FromBuilder(b => …)` to build a figure + run its embedded scripts, then dispatch synthetic events to elements and assert DOM mutations.
+
+What the harness DOES simulate:
+- Capture-phase ordering on `addEventListener` (`true` / `{ capture: true }`); capture listeners fire before bubble, in registration order (Phase T, v1.7.2)
+- `stopPropagation()` actually halts the in-flight dispatch in both phases (Phase T)
+- `document.elementFromPoint(x, y)` via the test-injectable `DomDocument.StubElementFromPoint` (Phase R)
+- `document.currentScript` so multi-chart pages route their scripts correctly
+
+What the harness does NOT simulate:
+- Cross-element event bubbling — `Fire` walks listeners on the literal target only; tests needing delegation must fire directly at the element that owns the listener
+- `setPointerCapture` target redirection — the stub is a no-op (use `StubElementFromPoint` to model the redirected click)
+- A real layout engine (no `getBBox` / `getBoundingClientRect` math beyond a synthetic constant)
+
+Sample drag-test pattern (mirrors `LegendDragTests.Drag_LegendItem_TranslatesLegendGroup_BeyondThreshold`):
+```csharp
+using var h = InteractionScriptHarness.FromBuilder(b => b
+    .WithLegendToggle()
+    .Plot(xs, ys, s => s.Label = "A"));
+var item = h.Document.querySelector("[data-legend-index='0']")!;
+item.Fire(new DomEvent("pointerdown") { clientX = 50, clientY = 50 });
+item.Fire(new DomEvent("pointermove") { clientX = 110, clientY = 70 });
+item.Fire(new DomEvent("pointerup")   { clientX = 110, clientY = 70 });
+var legend = h.Document.querySelector("g.legend")!;
+Assert.Contains("translate(60,20)", legend.getAttribute("transform") ?? "");
 ```
 
 ### Regenerating matplotlib reference fixtures
