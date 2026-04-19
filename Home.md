@@ -11,7 +11,7 @@ After eleven feature releases (v1.0 → v1.7.2) MatPlotLibNet now covers the **p
 **v1.7.1 started the stabilisation period; v1.7.2 continues it.** The focus shifts from "ship more features" to:
 
 - 🐛 **Bug fixes only** (no new public API), driven by community use and the `≥90/90` coverage gate
-- 🧪 **Test coverage uplift** (the eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)) — coverage moved from 85.2% / 68.4% (v1.7.0 baseline) to **≈90.9% line / 76.5% branch** with **5 385 tests** across 9 test projects. 153 classes still below absolute 90/90 (was 241); strict-mode flip is the next coverage milestone.
+- 🧪 **Test coverage uplift** (the eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)) — coverage moved from 85.2% / 68.4% (v1.7.0 baseline) to **94.8% line / 84.3% branch** with **7 072 tests** across 9 test projects. **64 classes still below absolute 90/90** (was 241 at v1.7.0, 110 mid-Phase-W); the Phase X uplift wave (X.6 → X.11) graduated 46 classes through stacked-OO test bases + 6 documented exemptions for provably-unreachable defensive arms. Strict-mode flip remains the next coverage milestone.
 - 📚 **Documentation polish** — cookbook examples, API XML doc completeness
 - 🌱 **Listening** — what should v2 be? Open a [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or [Issue](https://github.com/xkqg/MatPlotLibNet/issues) with what's missing for your use case. The next major direction will be guided by what real users need, not by a feature checklist.
 
