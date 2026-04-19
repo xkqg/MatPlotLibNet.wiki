@@ -58,30 +58,30 @@ dotnet build
 Tests use **xUnit v3** compiled as .NET 10 executables. Use `dotnet run`, **not** `dotnet test`:
 
 ```bash
-# Core unit tests (6 631 tests as of v1.7.2 Phase X; 3 known-bug skips)
+# Core unit tests (6 727 tests as of v1.7.2 Phase Y; 3 known-bug skips)
 dotnet run --project Tst/MatPlotLibNet/MatPlotLibNet.Tests.csproj
 
 # Geo tests (178 tests as of v1.7.2)
 dotnet run --project Tst/MatPlotLibNet.Geo/MatPlotLibNet.Geo.Tests.csproj
 
-# Skia backend tests (PNG/PDF/GIF rendering, 44 tests as of v1.7.2)
+# Skia backend tests (PNG/PDF/GIF rendering, 67 tests as of v1.7.2 Phase Y)
 dotnet run --project Tst/MatPlotLibNet.Skia/MatPlotLibNet.Skia.Tests.csproj
 
 # Matplotlib fidelity tests (146 tests, dual-theme — 73 fixtures × classic + v2)
 dotnet run --project Tst/MatPlotLibNet.Fidelity/MatPlotLibNet.Fidelity.Tests.csproj
 
-# Other CI test projects added through Phases X.10/X.11:
-dotnet run --project Tst/MatPlotLibNet.Blazor/MatPlotLibNet.Blazor.Tests.csproj          # 46 tests
+# Other CI test projects added through Phases X.10/X.11/Y.7:
+dotnet run --project Tst/MatPlotLibNet.Blazor/MatPlotLibNet.Blazor.Tests.csproj          # 51 tests
 dotnet run --project Tst/MatPlotLibNet.AspNetCore/MatPlotLibNet.AspNetCore.Tests.csproj  # 46 tests
-dotnet run --project Tst/MatPlotLibNet.Interactive/MatPlotLibNet.Interactive.Tests.csproj # 34 (1 skip)
+dotnet run --project Tst/MatPlotLibNet.Interactive/MatPlotLibNet.Interactive.Tests.csproj # 41 (1 skip)
 dotnet run --project Tst/MatPlotLibNet.GraphQL/MatPlotLibNet.GraphQL.Tests.csproj        # 21 tests
 dotnet run --project Tst/MatPlotLibNet.DataFrame/MatPlotLibNet.DataFrame.Tests.csproj    # 54 tests
 dotnet run --project Tst/MatPlotLibNet.Avalonia/MatPlotLibNet.Avalonia.Tests.csproj      # 18 tests
 ```
 
-**Total CI test surface: 7 072 tests / 0 fail / 4 known skips across 9 projects** (v1.7.2 Phase X).
+**Total CI test surface: 7 203 tests / 0 fail / 4 known skips across 9 projects** (v1.7.2 Phase Y).
 
-Coverage gate: **64 sub-90/90 classes** as of v1.7.2 Phase X close-out (was 169 pre-uplift, 110 mid-Phase-W). Total project coverage **94.8% line / 84.3% branch**. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown, the Phase X uplift summary, and the strict-mode flip plan.
+Coverage gate: sub-90 substantive classes pushed close to single digits (was 169 pre-uplift, 110 mid-Phase-W, 64 post-Phase-X). Total project coverage **~95% line / ~86% branch**. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown, the Phase X+Y uplift summary, and the strict-mode flip plan.
 
 ### Behavioural test harness (Jint DOM stub)
 

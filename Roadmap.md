@@ -2,33 +2,77 @@
 
 ---
 
-## Planned
+## 🧭 Current focus — v1.7.2 stabilisation track (2026-04-19)
 
-### ✅ v1.3.0 — "Cross-Platform UI Coverage" — shipped 2026-04-16
+**Phase Y just shipped** — sub-90/90 coverage close-out wave (~131 new tests, 9 new test files,
+2 new exemptions). Total: **7 203 tests / 0 fail / 4 skips** across 9 test projects;
+~**95% line / ~86% branch**. Sub-90 substantive classes pushed close to single digits
+(was 169 at v1.7.2 release, 110 mid-Phase-W, 64 post-Phase-X). Phase Y graduated the
+previously-deferred big-axes set (`AxesRenderer`, `CartesianAxesRenderer`,
+`AxesBuilder`) and the Skia bucket via dedicated coverage test files. See
+[`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)
+for the full Phase X + Y uplift table and exemption list.
 
-Two new packages plus a managed interaction layer in core. Desktop .NET developers can render and interact with charts natively without any browser, JavaScript, or SignalR dependency.
+**What's next:** evaluate the strict-mode flip (gate fails on absolute < 90/90, not
+just regressions vs baseline). Decision pending now that sub-90 substantive count is
+near zero.
 
-- **`MatPlotLibNet.Avalonia`** — `MplChartControl : Control`. Renders via SkiaSharp through Avalonia's `ISkiaSharpApiLeaseFeature`. `IsInteractive = true` wires local pan / zoom / reset / brush-select.
-- **`MatPlotLibNet.Uno`** — `MplChartElement : SKCanvasElement`. `RenderOverride(SKCanvas, Size)` hands the canvas directly to `SkiaRenderContext`. Targets Windows, Android, iOS, macCatalyst via Uno.WinUI 5.x.
-- **Managed interaction layer in core** — `IInteractionController` + `InteractionController` composing six `IInteractionModifier` implementations. `ChartLayout` pixel↔data coordinate transform. Five platform-neutral input arg types. All six v1.2.0 events reused unchanged.
-- **`IChartRenderer.ComputeLayout(Figure, IRenderContext)`** — computes pixel-space plot areas without rendering, used by controls to build `ChartLayout` after each render pass.
-- **Full interaction polish** — legend-toggle hit-testing via `LayoutResult` + `LegendItemBounds`, rubber-band selection overlay (`BrushSelectState`), hover tooltips via `NearestPointFinder`, server-mode adapter (`.WithServerInteraction(hubConnection)` for Avalonia and Uno).
-- **MathText completion** — `\frac`, `\sqrt`, `\sqrt[n]{}`, accents (`\hat`, `\bar`, `\vec`, `\tilde`, `\dot`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing, scaling delimiters, 96 symbol mappings total.
-- **3-D round 2** — six new series: `Line3D`, `Trisurf3D` (Delaunay), `Contour3D` (marching squares), `Quiver3D` (vector field), `Voxels` (face-culled cubes), `Text3D` (3D annotations). Series count: 61 → 67.
-- **4 028 tests green** across 11 test projects.
+---
 
-### ✅ v1.4.0 — "Streaming & Realtime" — shipped 2026-04-17
+## 📋 Deferred / Roadmap (v1.8.0+)
 
-First-class live data support. Dashboards and telemetry feeds can append data points without rebuilding the figure.
+> **No timeline for v1.8.0** — the stabilisation track is community-driven. Open a
+> [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or
+> [Issue](https://github.com/xkqg/MatPlotLibNet/issues) to influence direction.
 
-- **4 streaming series types** — `StreamingLineSeries`, `StreamingScatterSeries`, `StreamingSignalSeries`, `StreamingCandlestickSeries`, backed by `DoubleRingBuffer` with thread-safe snapshot pattern. Series count: 70 → 74.
-- **`StreamingFigure`** — wraps `Figure` with render throttling (configurable 16ms–1000ms), data version tracking, and auto-scaling axes via `AxisScaleMode` (`Fixed`, `AutoScale`, `SlidingWindow`, `StickyRight`).
-- **11 streaming indicators** — SMA, EMA, RSI, Bollinger, MACD, OBV, ATR, Stochastic, WilliamsR, CCI, VWAP. All O(1) per append, auto-attach to `StreamingCandlestickSeries` via `BarAppended` event.
-- **5 platform streaming controls** — `MplStreamingChartControl` (Avalonia), `MplStreamingChartElement` (Uno), `MplStreamingChartView` (MAUI), `MplStreamingChart` (Blazor), `StreamingChartSession` (ASP.NET Core).
-- **SVG diff engine** — compares previous/current SVG, produces minimal patch (~10x smaller).
-- **Rx `IObservable<T>` adapter** — `SubscribeTo()` extension methods for reactive pipelines.
-- **Builder API** — `StreamingPlot()`, `StreamingScatter()`, `StreamingSignal()`, `StreamingCandlestick()`, `BuildStreaming()`.
-- **4 183 tests green** across 11 test projects.
+- **Strict-mode coverage gate** — flip CI to `-Strict` once 0–5 substantive sub-90/90 classes confirmed (pending Phase Y CI verification).
+- **Live cookbook website** — one runnable example per chart type.
+- **Skia glyph-path provider for SvgRenderContext** — already wired through `ChartServices.GlyphPathProvider`; needs a Skia.Tests fixture to drive the EmitGlyphPath arms (currently exempted).
+- **WPF API reference** — restored in v1.7.2 Phase X close-out (see commit `7355c03`); future polish: re-enable WPF in CI matrix once Linux runner has the Windows targeting pack pre-installed (currently relies on `EnableWindowsTargeting=true`).
+
+### Not Planned
+
+- **TeX / full LaTeX rendering** — the math text parser covers common cases; full TeX would require a bundled engine and is out of scope.
+- **GPU acceleration** — the SVG renderer is CPU-bound by design; SkiaSharp handles raster workloads.
+
+---
+
+## ✅ Released — newest first
+
+> Versions in descending order. Phase-level detail for the active stabilisation
+> track (v1.7.x) lives in [`CHANGELOG.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md);
+> this page captures the per-release "what shipped + why" narrative.
+
+### ✅ v1.7.2 — "Interaction subsystem hardened (13-phase TDD plan + matplotlib-parity follow-on) + Coverage Uplift (Phases X+Y) + Phase-9 Dedup + CI Hardening" — shipped 2026-04-18 (still being polished as the stable release)
+
+Continuation of the v1.7.1 stabilisation track. Phases A–T shipped in the original v1.7.2 NuGet; Phases W (depth-3 treemap), X (sub-90/90 wave 1, ~770 tests), and Y (sub-90/90 close-out, ~131 tests) shipped on `main` after the NuGet packages — pull `main` for these.
+
+See the full per-phase table in [`CHANGELOG.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md). Headline outcomes:
+
+- **3D drag now ROTATES the camera, not pans the chart** — root-cause fix for the 2D/3D event collision (`setPointerCapture` overrode the scene's). Full matplotlib `Projection3D` ported to JS for first-drag visual continuity. Drag math and 2D wheel-zoom rate match matplotlib's formulas exactly.
+- **`FigureBuilder.WithBrowserInteraction()` enables ALL browser interactions** — was documented as such but only enabled the 2D set. Now correctly wires 3D rotation, treemap drilldown, and sankey hover.
+- **Theme Comparison cookbook image actually shows six different themes** (was six identical Default-theme renders).
+- **Coverage uplift (Phases X+Y combined)** — sub-90/90 substantive classes pushed from 169 → near zero (advisory only; gate stays in baseline-comparison mode). Total project coverage: 85.2/68.4 (v1.7.0 baseline) → ~95/86. Test count: 3 967 → **7 203** across 9 test projects.
+
+### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish + 8-phase Coverage Uplift" — shipped 2026-04-18
+
+### ✅ v1.7.0 — "MathText + Geo Parity + Themes + WPF + Browser" — shipped 2026-04-17
+
+### ✅ v1.6.0 — "Polish + Geographic Projections" — shipped 2026-04-17
+
+- **`MatPlotLibNet.Geo`** — 12th NuGet package: 5 map projections (PlateCarree, Mercator, Robinson, Orthographic, LambertConformal), GeoJSON parser, Natural Earth 110m data, `GeoPolygonSeries`, cartopy-like extension API.
+- **Multi-page PDF** — `PdfTransform.TransformMultiPage()` renders multiple figures as pages.
+- **FuncAnimation** — declarative animation wrapper around existing GIF encoder.
+- **Symlog axis** — `SymlogTransform` + `SymlogLocator` + `.WithSymlogYScale()` builder.
+- **Data-aware crosshair** — `CrosshairState.SnappedPoint` snaps to nearest data point.
+- **4 246 tests green** across 13 NuGet packages.
+
+### ✅ v1.5.0 — "3-D Enhancements" — shipped 2026-04-17
+
+- **`Pane3DConfig`** — configurable floor/left-wall/right-wall colors + alpha + visibility. Builder: `.WithPane3D()`. Theme: `Pane3DColor`.
+- **3D colorbar** — `ThreeDAxesRenderer` now calls `RenderColorBar()`. Colormapped 3D series display gradient legend strip.
+- **JS depth re-sort** — `resortDepth()` + `avgViewZ()` in `Svg3DRotationScript`. Correct painter's algorithm occlusion at all rotation angles.
+- **4 246 tests green** across 11 test projects.
 
 ### ✅ v1.4.1 — "Interactive Polish" — shipped 2026-04-17
 
@@ -45,153 +89,32 @@ Closes the interactivity gap with matplotlib. 9 interaction modifiers (was 6).
 - **`WithTightMargins()`** — data touches axis spines (margin = 0).
 - **4 234 tests green** across 11 test projects.
 
-### ✅ v1.5.0 — "3-D Enhancements" — shipped 2026-04-17
+### ✅ v1.4.0 — "Streaming & Realtime" — shipped 2026-04-17
 
-- **`Pane3DConfig`** — configurable floor/left-wall/right-wall colors + alpha + visibility. Builder: `.WithPane3D()`. Theme: `Pane3DColor`.
-- **3D colorbar** — `ThreeDAxesRenderer` now calls `RenderColorBar()`. Colormapped 3D series display gradient legend strip.
-- **JS depth re-sort** — `resortDepth()` + `avgViewZ()` in `Svg3DRotationScript`. Correct painter's algorithm occlusion at all rotation angles.
-- **4 246 tests green** across 11 test projects.
+First-class live data support. Dashboards and telemetry feeds can append data points without rebuilding the figure.
 
-### ✅ v1.6.0 — "Polish + Geographic Projections" — shipped 2026-04-17
+- **4 streaming series types** — `StreamingLineSeries`, `StreamingScatterSeries`, `StreamingSignalSeries`, `StreamingCandlestickSeries`, backed by `DoubleRingBuffer` with thread-safe snapshot pattern. Series count: 70 → 74.
+- **`StreamingFigure`** — wraps `Figure` with render throttling (configurable 16ms–1000ms), data version tracking, and auto-scaling axes via `AxisScaleMode` (`Fixed`, `AutoScale`, `SlidingWindow`, `StickyRight`).
+- **11 streaming indicators** — SMA, EMA, RSI, Bollinger, MACD, OBV, ATR, Stochastic, WilliamsR, CCI, VWAP. All O(1) per append, auto-attach to `StreamingCandlestickSeries` via `BarAppended` event.
+- **5 platform streaming controls** — `MplStreamingChartControl` (Avalonia), `MplStreamingChartElement` (Uno), `MplStreamingChartView` (MAUI), `MplStreamingChart` (Blazor), `StreamingChartSession` (ASP.NET Core).
+- **SVG diff engine** — compares previous/current SVG, produces minimal patch (~10x smaller).
+- **Rx `IObservable<T>` adapter** — `SubscribeTo()` extension methods for reactive pipelines.
+- **Builder API** — `StreamingPlot()`, `StreamingScatter()`, `StreamingSignal()`, `StreamingCandlestick()`, `BuildStreaming()`.
+- **4 183 tests green** across 11 test projects.
 
-- **`MatPlotLibNet.Geo`** — 12th NuGet package: 5 map projections (PlateCarree, Mercator, Robinson, Orthographic, LambertConformal), GeoJSON parser, Natural Earth 110m data, `GeoPolygonSeries`, cartopy-like extension API.
-- **Multi-page PDF** — `PdfTransform.TransformMultiPage()` renders multiple figures as pages.
-- **FuncAnimation** — declarative animation wrapper around existing GIF encoder.
-- **Symlog axis** — `SymlogTransform` + `SymlogLocator` + `.WithSymlogYScale()` builder.
-- **Data-aware crosshair** — `CrosshairState.SnappedPoint` snaps to nearest data point.
-- **4 246 tests green** across 13 NuGet packages.
+### ✅ v1.3.0 — "Cross-Platform UI Coverage" — shipped 2026-04-16
 
-### ✅ v1.7.2 — "Interaction subsystem hardened (13-phase TDD plan + matplotlib-parity follow-on) + Coverage Uplift + Phase-9 Dedup + CI Hardening" — shipped 2026-04-18
+Two new packages plus a managed interaction layer in core. Desktop .NET developers can render and interact with charts natively without any browser, JavaScript, or SignalR dependency.
 
-Continuation of the v1.7.1 stabilisation track. **Now the stable release.**
+- **`MatPlotLibNet.Avalonia`** — `MplChartControl : Control`. Renders via SkiaSharp through Avalonia's `ISkiaSharpApiLeaseFeature`. `IsInteractive = true` wires local pan / zoom / reset / brush-select.
+- **`MatPlotLibNet.Uno`** — `MplChartElement : SKCanvasElement`. `RenderOverride(SKCanvas, Size)` hands the canvas directly to `SkiaRenderContext`. Targets Windows, Android, iOS, macCatalyst via Uno.WinUI 5.x.
+- **Managed interaction layer in core** — `IInteractionController` + `InteractionController` composing six `IInteractionModifier` implementations. `ChartLayout` pixel↔data coordinate transform. Five platform-neutral input arg types. All six v1.2.0 events reused unchanged.
+- **`IChartRenderer.ComputeLayout(Figure, IRenderContext)`** — computes pixel-space plot areas without rendering, used by controls to build `ChartLayout` after each render pass.
+- **Full interaction polish** — legend-toggle hit-testing via `LayoutResult` + `LegendItemBounds`, rubber-band selection overlay (`BrushSelectState`), hover tooltips via `NearestPointFinder`, server-mode adapter (`.WithServerInteraction(hubConnection)` for Avalonia and Uno).
+- **MathText completion** — `\frac`, `\sqrt`, `\sqrt[n]{}`, accents (`\hat`, `\bar`, `\vec`, `\tilde`, `\dot`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing, scaling delimiters, 96 symbol mappings total.
+- **3-D round 2** — six new series: `Line3D`, `Trisurf3D` (Delaunay), `Contour3D` (marching squares), `Quiver3D` (vector field), `Voxels` (face-culled cubes), `Text3D` (3D annotations). Series count: 61 → 67.
+- **4 028 tests green** across 11 test projects.
 
-**Matplotlib-parity follow-on (Phases A–C + F, post-13-phase) — summary:**
-
-Phase F added three-tier subgroup structure (`mpl-3d-back` / `mpl-3d-data` / `mpl-3d-front`) inside the 3D scene group. JS depth-resort is now scoped to `mpl-3d-data` only — back panes and axis infrastructure can never paint over back-corner surface quads regardless of camera angle. Mirrors matplotlib's fixed tier draw order (axes3d.py:458-470). New `ThreeDPaneOcclusionTests.cs` stacked Theory over 5 camera angles asserts the DOM invariant.
-
-
-The 13-phase work fixed the wiring; this follow-on fixes the two end-to-end behaviours that still weren't right: (1) 3D drag was captured by the 2D pan handler instead of rotating the camera; (2) the JS reproject used a simplified projection that disagreed with server-side `Projection3D`, causing a visible cube jump on first drag. Root-cause fixes (no bandaids), full matplotlib pipeline ported to JS, drag math + 2D wheel-zoom rate now match matplotlib's formulas exactly.
-
-- **3D drag now ROTATES the camera, not pans the chart.** Root cause was a 2D/3D event collision: the SVG-root `setPointerCapture` overrode the scene's, stealing the drag for 2D pan. Fixed via `e.stopPropagation()` on the 3D handler + the 2D handler bailing when an `.mpl-3d-scene` is present (matches matplotlib's `NavigationToolbar2` disabling Pan/Zoom on 3D axes).
-- **Full matplotlib `Projection3D` ported to JS** — first-drag visual continuity (no cube jump). Server and client agree to within 1 px at every camera angle (verified against the playground's actual 20×20 sinc surface on `[-3, 3]²`, not just synthetic [0, 1]³ cubes).
-- **Drag math = matplotlib `_on_move`** — `dazim = -(dx/w)·180`, `delev = -(dy/h)·180`. Full-axes drag = 180° (was: fixed `0.5°/pixel` + inverted azimuth sign). ±90° elev clamp removed.
-- **2D wheel-zoom rate = `0.85^step`** (matplotlib `NavigationToolbar2.scroll_handler`).
-- **`x` / `y` modifier keys** lock pan to one axis (matplotlib `_base.py:format_deltas`).
-
-**Browser-interaction headline fixes:**
-- 2D scroll-wheel actually zooms (was passive-listener silently scrolling page).
-- 3D rotation moves the entire scene — axes, grid, panes, ticks, labels — not just data polygons.
-- 3D scroll-wheel zoom + Home-key full reset.
-- Pointer Events + pinch-to-zoom across every script (touch parity).
-- Per-chart isolation across 8 scripts (no more multi-chart cross-talk).
-- Themable opacity / transition tokens via `WithInteractionTheme`.
-- URL-hash state persistence (opt-in) — refresh keeps zoom/pan.
-- 3D lighting recomputation hooks under rotation.
-- Original-opacity preservation across hover cycles.
-- Treemap "Press Esc to zoom out" hint; tooltip focus position fix.
-- New Jint-backed behavioural test harness — replaces static-emission tests with real event simulation.
-
-- **`FigureBuilder.WithBrowserInteraction()` now also enables 3D rotation, treemap drilldown, and sankey hover** — was documented as "ALL browser-side interactions" but only enabled the 2D-flavoured set (ZoomPan / RichTooltips / LegendToggle / Highlight / Selection). The playground 3D Surface example with Browser Interaction toggled on now responds to drag-to-rotate.
-- **`Theme Comparison` cookbook image now actually shows six different themes** (was six identical Default-theme renders). Themes are figure-scoped (matplotlib parity) so the new image renders six small figures and composites them into a 2×3 grid via SkiaSharp (PNG) and nested `<svg><g transform>` (SVG).
-- **6-batch post-tag uplift wave (Phases A-F)** — NEAR-bucket polish, direct-invocation tests for 22 SeriesRenderers (17 graduated to 100/100), 16 series added to the central `AllSeriesTests` Theory pool with 5 new cross-cutting Theory methods, 5 streaming indicators graduated, 8 ColorMap normalizer + 3 TickFormatter + 3 Geo edge-case test files, 11 misc long-tail classes graduated. **+1 192 tests** (4 276 → 5 569).
-- **Phase-9 deduplication** — 78 per-series default-property tests (`DefaultColor_IsNull`, `Accept_DispatchesToVisitor`, `Implements_<Interface>`, etc.) folded into the central `AllSeriesTests` Theory pattern. Net delta: 5 569 → **5 468 tests**, zero coverage regression. Adding a new series only requires one line in `AllSeriesInstances` plus its corresponding `Visit` overload — that single addition runs ~12 conformance tests automatically.
-- **CI hardening** — `Tst/MatPlotLibNet.Skia/MatPlotLibNet.Skia.Tests.csproj` adds `SkiaSharp.NativeAssets.{Linux.NoDependencies, Win32, macOS}`. SkiaSharp 3.x split native libs into per-OS packages; the v1.7.1 hotfix installed `libfontconfig1`/`libfreetype6` (font deps) but not the binary itself. CI was passing intermittently from cached transitive pulls.
-- **Coverage gate** — sub-90/90 class count went 241 → **154**; default-mode regression check stays green; 14 documented exemptions added for sample / interface / JS-template code. Baseline regenerated.
-- **Two real bugs surfaced for follow-up** (tracked in CHANGELOG): `BaselineHelper.ComputeWiggle/ComputeWeightedWiggle` throw on empty input; `SymLogNormalizer.Normalize(NaN)` throws.
-- **All 13 csproj `<Version>` bumped 1.7.1 → 1.7.2.**
-
-**Phase L follow-on (post-F.2–K work, closes 7 user-reported defects + 1 long-standing tight-margins bug):**
-
-- **L.1 / L.2 — Responsive SVG by default.** SVG root now emits `style="max-width:100%;height:auto"` so charts scale fluidly with their container while `viewBox` preserves aspect. Pixel `width` / `height` attributes stay on the element so `naturalWidth` (client-side PNG export) keeps working. Opt out with `FigureBuilder.WithResponsiveSvg(false)` for byte-identical pre-v1.7.2 SVG. 7 new tests in `ResponsiveSvgTests.cs`.
-- **L.5 — Playground Width / Height sliders removed.** Now redundant with responsive default — the chart fills its pane automatically. Intrinsic aspect changed to 800 × 450 (16:9 widescreen) for viewBox + `.WithSize(...)` code snippet.
-- **L.6 — Scatter Plot marker controls now work.** Pre-fix `BuildScatter` resolved `opts.ResolvedMarker` but never assigned it to the series, and the Line-style / Line-width controls were shown even though scatter has no line. Split `SupportsLineControls` → `SupportsLineControls` (excludes Scatter) + `SupportsMarkerControls` (Line / Scatter / Multi-Series). 4 new tests.
-- **L.7 — Playground `<iframe srcdoc>` HTML wrap.** Bare SVG in `srcdoc` landed in SVG-in-HTML parse context where inline `<script>` elements don't execute reliably, breaking all pan/zoom/tooltip/rotate/selection interactions. New `SvgIframeWrapper.WrapForIframe` wraps the SVG in a self-contained HTML document. 5 new tests in `SvgIframeWrapperTests.cs`.
-- **L.8 — Tick-label rotation.** New `TickConfig.LabelRotation` + `AxesBuilder.WithXTickLabelRotation(double)` / `WithYTickLabelRotation(double)`. When no manual rotation is set AND adjacent X-tick labels would overlap (measured via `Ctx.MeasureText`), the renderer auto-rotates to 30° (matplotlib `Figure.autofmt_xdate` parity). Fixes the Candlestick playground's garbled X-axis. 9 new tests in `TickLabelRotationTests.cs`.
-- **L.9 — Contour colormap routing + registry strict-mode.** `AxesBuilder.WithColorMap(string)` now **throws** `ArgumentException` listing registered names when passed an unknown name (was silent no-op → renderer fell back to Viridis, masking typos). Playground `BuildContour` sets `s.ColorMap` directly inside the series lambda. 13 new tests verifying all nine playground colormaps produce distinct contour SVG + strict-mode throws.
-- **L.11 — `WithTightMargins()` now actually makes data touch the spines.** Pre-fix `Range1D.ExpandedToNiceBoundsIfAuto` still widened the axis to the next "nice" tick boundary even when `Margin == 0`, contradicting the playground checkbox label "Tight margins (data touches spines)". Added `axis.Margin == 0` to the guard clause. 3 new tests.
-
-- **5 693 tests green** across 9 test projects covering 13 NuGet packages (was 5 594 pre-Phase L, 5 543 at tag, 4 275 at v1.7.1, 3 967 in v1.7.0).
-
-**Phase M follow-on (post-Phase-L user-reported regressions, 2 defects + 1 deeper bug):**
-
-- **M.1 — Playground "Open in new tab" HTML wrap.** Pre-fix: the toolbar button's JS created a blob with `type: 'image/svg+xml'`, opening the chart as a standalone SVG document — `style="max-width:100%;height:auto"` (Phase L.2) didn't force viewport-fill in that context, AND embedded pan/zoom/tooltip scripts didn't execute reliably. `OpenInNewTab` now reuses `SvgIframeWrapper.WrapForIframe` (same wrapper as the L.7 iframe preview); JS blob MIME flipped to `text/html`. Both interactions and viewport-fill now work. 2 new regression tests.
-- **M.2 — Shared `MarkerRenderer` fixes 11 silently-broken marker shapes.** `MarkerStyle` has 13 members (Circle / Square / Triangle / TriangleDown / TriangleLeft / TriangleRight / Diamond / Cross / Plus / Star / Pentagon / Hexagon / None) but pre-fix `LineSeriesRenderer` drew every marker as a circle (single unconditional `DrawCircle`) and `ScatterSeriesRenderer` honoured only Square vs a catch-all circle. **10 shapes on scatter and 11 on line charts silently collapsed to circles.** Phase L.6's scatter wiring fix was correct but insufficient — the renderers never had the shape code. New `Src/MatPlotLibNet/Rendering/MarkerRenderer.cs`: internal static helper with 13-way dispatch over `DrawCircle` / `DrawRectangle` / `DrawPolygon` / `DrawLine`. Both renderers delegate via one call each (SRP + DRY — no shape duplication). 19 Theory cases pin the SVG primitive per shape.
-
-- **5 714 tests green** across 9 test projects covering 13 NuGet packages (was 5 693 pre-Phase M).
-
-**Phase N follow-on (root-cause response to the Phase L/M bug-hunting marathon):**
-
-- **N.1 — Magic-string elimination (playground).** User repeatedly said "never use magic strings in C#, use enums / typed names" and the Phase L/M bug-hunting loop kept tripping over exactly that anti-pattern (string `MarkerStyle` + resolver switch; `Dictionary<string, Func>` keyed by free-form example names; `SupportsLineControls(string) => name is "Line Chart" or …`). Phase N.1 replaces all of it: new `PlaygroundExample` enum (16 values with `[Description]` for display names) backs the example dispatcher; `PlaygroundOptions` carries typed `Theme` / `LineStyle` / `MarkerStyle` / `IColorMap` properties (no more `ResolvedMarker` / `ResolvedLineStyle` / `ResolvedTheme` switches); Razor page binds typed enum fields and iterates `Enum.GetValues<T>()` so a typo in the playground is now a compiler error. 7 new tests in `PlaygroundExampleEnumTests.cs`.
-- **N.2 — Enum contract test harness.** Phase M.2 discovered 11 of 13 `MarkerStyle` values silently collapsed to Circle; no existing test caught it because tests asserted "property was set" not "output honoured the value." New internal `EnumOutputContract.EveryValueRendersDistinctOutput<TEnum>(...)` helper applies "every enum value must produce byte-distinct SVG" as a Theory. Six high-risk enums covered: `TickDirection` (3), `HistType` (3), `BoxStyle` (5), `ConnectionStyle` (4), `ArrowStyle` (10), `AxisScale` (5). **First-run hit surfaced 3 more silent-collapse bugs** in `ArrowHeadBuilder` + `CartesianAxesRenderer`:
-  - `ArrowStyle.CurveA` and `CurveB` render identical SVG (renderer doesn't distinguish source-end vs target-end curved arrowheads).
-  - `ArrowStyle.BracketA` and `BracketB` render identical SVG (same pattern for bracket arrowheads).
-  - `AxisScale.Logit` collapses to `AxisScale.Linear` (logit transform not implemented).
-
-  Each is documented as a `[Fact(Skip = …)]` bug-fix canary test — un-skip when the underlying renderer is patched.
-
-- **5 730 tests green** (3 known-bug skips documenting the silent-collapses above) across 9 test projects covering 13 NuGet packages (was 5 714 pre-Phase N).
-
-**Phase O follow-on (enum binary-compatibility hardening — user flagged the risk the moment Phase N landed):**
-
-- **Every public enum now has explicit ordinals.** User raised the real-world risk: reordering / inserting / deleting enum values shifts ordinals, silently breaking cross-assembly IL and any persisted integer form. "The fix isn't to go back to magic strings — it's to use enums with discipline." Phase O applies that discipline across all 45 public enums in `Src/MatPlotLibNet/` + `Samples/MatPlotLibNet.Playground/`: every member now carries an explicit `= N`. Source reordering can no longer shift binary ordinals.
-- **`EnumOrdinalContractTests` — CI gate.** New internal `EnumOrdinalSnapshot.Pinned` dictionary pins every public enum's `(name → ordinal)` mapping. A Theory test asserts the live reflection state matches. A discovery Fact uses reflection over the public assemblies to ensure any new public enum must be registered in the snapshot (preventing a silent "unpinned enum" regression). 46 new tests total.
-- **Append-only rule documented** in every enum's XML `<remarks>` — developers see the contract at the point of edit.
-- **Defensive `JsonStringEnumConverter`** registered in `ChartSerializer`. Current DTOs already string-convert enums manually, so output is byte-identical; the converter catches any future DTO that wires an enum-typed property directly, so no integer ordinal can ever leak into persisted JSON.
-
-- **5 776 tests green** (3 known-bug skips) across 9 test projects covering 13 NuGet packages (was 5 730 pre-Phase O).
-
-### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish + 8-phase Coverage Uplift" — shipped 2026-04-18
-
-- **9 silent-failure bugs fixed** — geo extensions silently dropped series, broken-axis didn't compress data, symlog didn't transform data, playground grid toggle was inverted, `SymlogTransform.Forward/Inverse` threw on NaN, `Robinson.Forward` threw on NaN, `AreaSeries`/`BarSeries`/`XYSeries.ComputeDataRange` threw on empty input.
-- **`WithBrowserInteraction()` now actually exists** — was documented in v1.7.0 but never implemented.
-- **Coverage gate** — ≥90% line + ≥90% branch enforced via CI per class with baseline regression protection. See [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md).
-- **Playground SOLID refactor** — `PlaygroundOptions` + `PlaygroundExamples` registry. Save SVG / PNG / Code buttons, "Open in new tab", browser-interactive toggle, all 26 themes, 15 examples.
-- **Cookbook enriched** — every page (25 of 25) gained full fluent API options sections + property tables. 13 new rendered images.
-- **8-phase coverage uplift** — math primitives, all 13 geo projections, renderers, series models, animation/interaction, builders, indicators.
-- **`MatPlotLibNet.Geo.Tests`** — dedicated test project (was empty dir).
-- **4 275 tests green** across 13 NuGet packages (was 3 967).
-
-### ✅ v1.7.0 — "MathText + Geo Parity + Themes + WPF + Browser" — shipped 2026-04-17
-
-- **MathText operator limits** — `\int_a^b`, `\sum_{i=0}^n`, `\lim`, matrices (`\begin{pmatrix}`). `\iint`, `\iiint`, `\oint`.
-- **13 map projections** (was 5) — Mollweide, Sinusoidal, AlbersEqualArea, AzimuthalEquidistant, Stereographic, TransverseMercator, NaturalEarth, EqualEarth.
-- **Natural Earth 110m embedded** — coastlines (134 features), countries (177), lakes. Edge handling (dateline, NaN, clipping).
-- **26 theme presets** (was 10) — Cyberpunk, Nord, Dracula, Monokai, Catppuccin, Gruvbox, OneDark, GitHub, +8 more.
-- **MatPlotLibNet.Wpf** — 13th NuGet. Native WPF control with all 9 interaction modifiers.
-- **Browser-interactive SVG** — `.WithBrowserInteraction()` embeds pan/zoom/tooltip/legend-toggle JS (the API itself was added in v1.7.1; v1.7.0 docs documented it as forthcoming).
-- **25 cookbook pages** (was 15) — geographic, themes, interactive SVG, pie/donut, distribution, polar, error bars, broken axes, animation, symlog.
-- **v1.7.0 benchmarks** — RingBuffer 40M/sec, MathText 473K/sec, 13 projections 6-83M/sec, SVG 1.12ms.
-- **3D origin tick fix** — z=0 tick now visible on all bar charts.
-- **4 276 tests green** across 13 NuGet packages.
-
----
-
-### 🧭 Stabilisation phase — started with v1.7.1, continued in v1.7.2
-
-After eleven feature releases (v1.0 → v1.7.2) MatPlotLibNet now covers the **practical 90% of matplotlib's surface**: 74 series types, 13 map projections with embedded Natural Earth data, 26 themes, MathText with operator limits and matrices, streaming with O(1) indicators, native UI controls for Blazor / Avalonia / Uno / WPF / MAUI, fidelity tests against a pinned matplotlib reference, and 13 NuGet packages.
-
-**The focus shifts from "ship more features" to:**
-
-- 🐛 **Bug fixes only** — no new public API. Driven by community use and the `≥90/90` coverage gate.
-- 🧪 **Test coverage uplift** — eight-phase plan in [`COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md). Current baseline 85.2% line / 68.4% branch, target 94% / 90%.
-- 📚 **Documentation polish** — cookbook examples, API XML doc completeness.
-- 🌱 **Listening** — what should v2 be? Open a [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or [Issue](https://github.com/xkqg/MatPlotLibNet/issues) with what's missing for your use case.
-
-The list under **v1.8.0+** below is no longer a commitment — it's a parking lot of ideas that may or may not happen depending on community input. The next major direction will be guided by what real users need, not by a feature checklist.
-
----
-
-### v1.8.0+ — "Remaining Polish" 📅
-
-- Colormap designer + `LinearSegmentedColormap` equivalent
-- Financial indicator registry with fluent API
-- Contour line labels (marching squares)
-- `imshow` post-processing filters
-- Unit-aware axis
-- Thumbnail / gallery preview rendering
-- `.mplnet` binary save for figure reproducibility
-
----
 
 ### v1.2.2 ✅ complete — 2026-04-15
 
@@ -576,7 +499,11 @@ No behaviour changes — all tests green throughout. Seven sub-phases:
 
 ---
 
-## Changelog
+### Earlier — v1.1.x and v1.0.x changelog (2026-04-12)
+
+> Compact changelog summaries for the v1.1.x and v1.0.x line; for the deeper
+> planning-narrative for the same versions see the
+> ["v1.1.1 ✅ complete"](https://github.com/xkqg/MatPlotLibNet/wiki/Roadmap#v111--complete--2026-04-12) etc. sections above.
 
 ### v1.1.1 — 2026-04-12
 
@@ -659,7 +586,7 @@ Dependency update release — all NuGet packages bumped to latest stable version
 
 ---
 
-## Released
+### Pre-v1.0 history — v0.9.x and v0.8.x
 
 ### v0.9.1 — 2026-04-12
 
@@ -849,15 +776,3 @@ Dependency update release — all NuGet packages bumped to latest stable version
 - MAUI native control
 - GraphQL subscriptions
 
----
-
-## Planned
-
-_(No phases currently planned — all roadmap items through Phase G are complete.)_
-
----
-
-## Not Planned
-
-- **TeX / full LaTeX rendering** — the math text parser covers common cases; full TeX would require a bundled engine and is out of scope
-- **GPU acceleration** — the SVG renderer is CPU-bound by design; SkiaSharp handles raster workloads

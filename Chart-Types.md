@@ -2,7 +2,7 @@
 
 > **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (25 pages) for copy-paste code examples with rendered output.
 
-MatPlotLibNet v1.7.1 includes **74 series types** across 13 categories, plus 4 streaming series, 13 map projections, and geographic polygon rendering via `MatPlotLibNet.Geo`.
+MatPlotLibNet v1.7.2 includes **74 series types** across 13 categories, plus 4 streaming series, 13 map projections, and geographic polygon rendering via `MatPlotLibNet.Geo`. See the [Geographic / Maps](#geographic--maps--matplotlibnetgeo) section near the bottom for the full geo surface.
 
 ---
 
@@ -555,3 +555,82 @@ Plt.Create().Table(headers, rows).Save("table.svg");
 Plt.Create().Spectrogram(signal, sampleRate: 44100).Save("spec.svg");
 Plt.Create().BrokenBar(yranges, xranges).Save("brokenbar.svg");
 ```
+
+---
+
+## Geographic / Maps — `MatPlotLibNet.Geo`
+
+The `MatPlotLibNet.Geo` package adds **13 map projections**, the **`GeoPolygonSeries`** (renders any closed ring as a styled polygon — choropleth, ocean fill, land fill, custom shapes), and **embedded Natural Earth 110m data** (coastlines + countries, no external download required).
+
+```csharp
+using MatPlotLibNet.Geo.Projections;
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithProjection(new Mercator())
+        .Ocean(new Mercator(), new Color(180, 220, 255))
+        .Land(new Mercator(), new Color(240, 230, 200))
+        .Coastlines(new Mercator(), Colors.Black, lineWidth: 0.5)
+        .Borders(new Mercator(), Colors.Gray, lineWidth: 0.3))
+    .Save("worldmap.svg");
+```
+
+### Projections (13)
+
+| Family | Projection | Notes |
+|---|---|---|
+| Cylindrical | `PlateCarree` | Equirectangular — the simplest 1:1 lat/lon mapping |
+| Cylindrical | `Mercator` | Conformal — preserves angles (web maps) |
+| Cylindrical | `TransverseMercator` | Mercator rotated 90° — UTM zones |
+| Pseudo-cylindrical | `Mollweide` | Equal-area; world maps |
+| Pseudo-cylindrical | `Robinson` | Compromise; common in atlases |
+| Pseudo-cylindrical | `Sinusoidal` | Equal-area; meridian-true |
+| Pseudo-cylindrical | `EqualEarth` | Modern equal-area (Šavrič et al. 2018) |
+| Pseudo-cylindrical | `NaturalEarthProjection` | Compromise; aesthetic for global view |
+| Conic | `AlbersEqualArea` | Equal-area conic — ideal for mid-latitude regions (US, Europe) |
+| Conic | `LambertConformal` | Conformal conic — aviation charts |
+| Azimuthal | `Orthographic` | "View from space" — globe rendering |
+| Azimuthal | `Stereographic` | Conformal azimuthal — polar regions |
+| Azimuthal | `AzimuthalEquidistant` | Distances from centre preserved |
+
+All projections implement `IGeoProjection` and round-trip through `Forward(lon, lat)` → `(x, y)` and `Inverse(x, y)` → `(lon, lat)?`.
+
+### `GeoPolygonSeries` — render any closed ring
+
+```csharp
+// Choropleth: colour countries by a metric.
+var ax = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.WithProjection(new Robinson()));
+
+foreach (var (country, value) in countryData)
+{
+    var poly = NaturalEarth110m.Countries.First(c => c.Properties["NAME"] == country);
+    ax.AddSeries(new GeoPolygonSeries(poly, new Robinson())
+    {
+        FillColor = ColorMaps.Viridis.GetColor(value / maxValue),
+        EdgeColor = Colors.White,
+        EdgeWidth = 0.3,
+    });
+}
+```
+
+### `NaturalEarth110m` — embedded reference data
+
+Bundled GeoJSON for the [Natural Earth 110m](https://www.naturalearthdata.com/) cultural and physical datasets. No HTTP fetch, no download step, no external dependencies.
+
+| Property | Contents |
+|---|---|
+| `NaturalEarth110m.Coastlines` | World coastline rings (134 features) |
+| `NaturalEarth110m.Countries` | World countries with `Properties["NAME"]`, `["ISO_A2"]`, etc. (177 features) |
+
+### Convenience extensions
+
+```csharp
+.WithProjection(IGeoProjection)            // Sets axes coordinate transform
+.Coastlines(projection, color, lineWidth)  // Adds Natural Earth 110m coastlines
+.Borders(projection, color, lineWidth)     // Adds Natural Earth 110m country borders
+.Ocean(projection, color)                  // Fills entire map background
+.Land(projection, color)                   // Fills land masses
+```
+
+Each extension method is built on `GeoPolygonSeries` — the lowest-level primitive — so you can mix the convenience helpers with hand-rolled `GeoPolygonSeries` for choropleth or custom-shape rendering in the same axes.
