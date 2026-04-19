@@ -438,11 +438,15 @@ Plt.Create().Treemap(tree).Save("treemap.svg");
 Plt.Create().Sunburst(tree).Save("sunburst.svg");
 ```
 
-### Treemap drilldown (v1.1.4, rewritten in v1.7.2 Phase P) <a id="treemap-drilldown"></a>
+### Treemap drilldown (v1.1.4, rewritten in v1.7.2 Phase P, default flipped in v1.7.2 Phase W) <a id="treemap-drilldown"></a>
 
 ![Treemap drilldown](images/treemap_drilldown.png)
 
-Click a **parent** rectangle to toggle its direct children — expanded parents stay expanded, multiple parents can be open at once, and leaves are not clickable. Click an already-expanded parent to collapse back to that parent. (Before Phase P this was a drill-zoom stack with `Escape` to pop; the new behaviour keeps siblings in view so the user never loses the surrounding context.) The interactive script is embedded in the SVG output when `WithTreemapDrilldown()` is called on the `FigureBuilder`, and every rect is tagged with `data-treemap-node` / `-depth` / `-parent` so the script can navigate the hierarchy without re-parsing the structure. Keyboard-accessible via `tabindex="0"` and ARIA roles.
+**Steady-pictures UX (v1.7.2 Phase W).** The initial interactive view is pixel-identical to the static SVG — every node at every depth (incl. depth-3 and beyond) is visible on first paint. Z-order means children paint OVER parents, so the deepest visible label is what the user reads in any overlapping region. Clicking a parent rectangle now *collapses* its entire subtree (transitively, via an ancestry-walk visibility model — descendants' own collapse state is preserved); click again to restore. Multiple subtrees can be collapsed independently. Leaves are not clickable.
+
+> **Why default-expanded?** Earlier (Phase P) the script started with only depth-1 visible and required clicks to expand — but that meant entering interactive mode visually shifted the chart (the root header strip went blank), and the user had to click to discover content. Phase W flipped this: the user sees everything by default ("when no browserInteraction he sees all" applies in both modes), and clicks become an opt-in focus gesture instead of a discovery requirement.
+
+Keyboard-accessible via `tabindex="0"` and ARIA roles. The interactive script is embedded in the SVG output when `WithTreemapDrilldown()` is called on the `FigureBuilder`, and every rect is tagged with `data-treemap-node` / `-depth` / `-parent` so the script can navigate the hierarchy without re-parsing the structure. For static SVG output with deep trees, call `.WithAutoSize(root)` so the canvas is big enough to fit every label cleanly without overflow.
 
 ```csharp
 Plt.Create()

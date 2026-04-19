@@ -52,7 +52,7 @@ Plt.Create()
 .WithHighlight()             // hover a series → dim others
 .WithSelection()             // click to select points
 .With3DRotation()            // drag a 3D plot to rotate
-.WithTreemapDrilldown()      // click a treemap parent rect to expand/collapse its direct children (v1.7.2 Phase P — was drill-zoom)
+.WithTreemapDrilldown()      // every depth visible by default; click a parent rect to collapse its entire subtree, click again to restore (v1.7.2 Phase W "steady pictures")
 .WithSankeyHover()           // hover a Sankey node → isolate reachable flow chain
 ```
 

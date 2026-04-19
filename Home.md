@@ -43,7 +43,7 @@ No timeline for v1.8.0 yet — when it ships, it will be community-driven.
 > - **Themable opacity + transition tokens** via `WithInteractionTheme(InteractionTheme theme)`.
 > - **URL-hash state persistence** (opt-in) — refresh keeps zoom/pan state.
 > - **3D lighting recomputation hooks** — face normals + light direction emitted under rotation for camera-anchored re-shading.
-> - Treemap interaction rewritten as **expand/collapse per parent** — click a parent rect to toggle its direct children, multiple parents can be expanded at once, leaves are not clickable; tooltip focus position uses element bounds.
+> - Treemap interaction now **steady-pictures, collapse-first** (v1.7.2 Phase W) — initial view shows every node at every depth (interactive view = static SVG, no jump on first paint); z-order means the deepest visible label wins in any overlapping region. Click a parent rect to *collapse* its entire subtree (transitive); click again to restore. Multiple subtrees can be collapsed independently. Leaves are not clickable.
 > - **Behavioural test harness** (Jint-backed DOM stub) — replaces static-emission-only pattern with real event-simulation + DOM-mutation assertions.
 >
 > - **`FigureBuilder.WithBrowserInteraction()` now also enables 3D rotation, treemap expand/collapse, and sankey hover** in addition to the 2D scripts. The playground 3D Surface example with Browser Interaction toggled on now responds to drag-to-rotate. Each chart-type-specific script is inert when its element isn't in the SVG, so 2D charts pay no runtime cost.
