@@ -79,9 +79,9 @@ dotnet run --project Tst/MatPlotLibNet.DataFrame/MatPlotLibNet.DataFrame.Tests.c
 dotnet run --project Tst/MatPlotLibNet.Avalonia/MatPlotLibNet.Avalonia.Tests.csproj      # 18 tests
 ```
 
-**Total CI test surface: 7 510 tests / 0 fail / 4 known skips across 9 projects** (v1.7.2 Phase Ω).
+**Total CI test surface: 7 325 main-project tests / 0 fail / 3 known skips across 9 projects** (v1.7.2 strict-90 refactor, 2026-04-20).
 
-Coverage gate: sub-90 substantive classes pushed close to single digits (was 169 pre-uplift, 110 mid-Phase-W, 64 post-Phase-X, 50 post-Phase-Y, ~40 post-Phase-Z, ~67 post-Phase-Ω merged-cobertura — most residual are compiler-generated lambda closures + Geo namespace merge artifacts). Total project coverage **~96% line / ~88% branch**. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown, the Phase X+Y+Z+Ω uplift summary, and the strict-mode flip blockers.
+Coverage gate: total project coverage **97.26 % line / 90.50 % branch** — branch rate above the 90 % aggregate floor for the first time. Sub-90 substantive classes: ~40 residual (unchanged count from Phase Z). The strict-90 refactor (2026-04-20) decomposed three god-classes into 32 extracted subclasses, each at 100L/100B via direct TDD. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown and strict-mode flip status.
 
 ### Behavioural test harness (Jint DOM stub)
 

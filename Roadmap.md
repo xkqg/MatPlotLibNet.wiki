@@ -53,6 +53,7 @@ See the full per-phase table in [`CHANGELOG.md`](https://github.com/xkqg/MatPlot
 - **`FigureBuilder.WithBrowserInteraction()` enables ALL browser interactions** — was documented as such but only enabled the 2D set. Now correctly wires 3D rotation, treemap drilldown, and sankey hover.
 - **Theme Comparison cookbook image actually shows six different themes** (was six identical Default-theme renders).
 - **Coverage uplift (Phases X+Y combined)** — sub-90/90 substantive classes pushed from 169 → near zero (advisory only; gate stays in baseline-comparison mode). Total project coverage: 85.2/68.4 (v1.7.0 baseline) → ~95/86. Test count: 3 967 → **7 203** across 9 test projects.
+- **Strict-90 refactor (2026-04-20, post-NuGet main-only polish)** — three god-classes (AxesRenderer.RenderColorBar, CartesianAxesRenderer.Render, SankeySeriesRenderer) decomposed into 32 SOLID subclasses, each at 100L/100B via direct TDD. `SvgRenderContext` tightened: gradient-defs emission moved to a dedicated `SvgGradientRegistry` collaborator; invariant-culture formatting + fill/stroke/dash-array writers exposed as extension methods. Dead internal helpers removed (`HatchRenderer`, `SvgTooltipScript`). Total project coverage 94.94L/85.30B → **97.26L/90.50B**. Test count 7 203 → **7 325**. No behavioural change — SVG output bytes identical to the shipped v1.7.2 NuGet (proved by 10 033-case equivalence fuzz).
 
 ### ✅ v1.7.1 — "Bug fixes + Coverage Gate + Playground Polish + 8-phase Coverage Uplift" — shipped 2026-04-18
 
