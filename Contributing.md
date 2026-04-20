@@ -58,7 +58,7 @@ dotnet build
 Tests use **xUnit v3** compiled as .NET 10 executables. Use `dotnet run`, **not** `dotnet test`:
 
 ```bash
-# Core unit tests (6 850 tests as of v1.7.2 Phase Z; 3 known-bug skips)
+# Core unit tests (7 015 tests as of v1.7.2 Phase Ω; 3 known-bug skips)
 dotnet run --project Tst/MatPlotLibNet/MatPlotLibNet.Tests.csproj
 
 # Geo tests (178 tests as of v1.7.2)
@@ -79,9 +79,9 @@ dotnet run --project Tst/MatPlotLibNet.DataFrame/MatPlotLibNet.DataFrame.Tests.c
 dotnet run --project Tst/MatPlotLibNet.Avalonia/MatPlotLibNet.Avalonia.Tests.csproj      # 18 tests
 ```
 
-**Total CI test surface: 7 345 tests / 0 fail / 4 known skips across 9 projects** (v1.7.2 Phase Z).
+**Total CI test surface: 7 510 tests / 0 fail / 4 known skips across 9 projects** (v1.7.2 Phase Ω).
 
-Coverage gate: sub-90 substantive classes down to **~40** (was 169 pre-uplift, 110 mid-Phase-W, 64 post-Phase-X, 50 post-Phase-Y). Total project coverage **~96% line / ~88% branch**. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown, the Phase X+Y+Z uplift summary, and the strict-mode flip plan.
+Coverage gate: sub-90 substantive classes pushed close to single digits (was 169 pre-uplift, 110 mid-Phase-W, 64 post-Phase-X, 50 post-Phase-Y, ~40 post-Phase-Z, ~67 post-Phase-Ω merged-cobertura — most residual are compiler-generated lambda closures + Geo namespace merge artifacts). Total project coverage **~96% line / ~88% branch**. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown, the Phase X+Y+Z+Ω uplift summary, and the strict-mode flip blockers.
 
 ### Behavioural test harness (Jint DOM stub)
 
