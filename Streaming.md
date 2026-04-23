@@ -209,7 +209,7 @@ Connect `IObservable<T>` sources to streaming series without System.Reactive dep
 ```csharp
 using MatPlotLibNet.Data;
 
-IObservable<(double x, double y)> sensorStream = ...;
+IObservable<StreamingPoint> sensorStream = ...;  // StreamingPoint(double X, double Y)
 using var subscription = series.SubscribeTo(sensorStream);
 
 IObservable<OhlcBar> priceStream = ...;

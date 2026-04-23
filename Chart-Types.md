@@ -2,7 +2,7 @@
 
 > **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (25 pages) for copy-paste code examples with rendered output.
 
-MatPlotLibNet v1.7.2 includes **74 series types** across 13 categories, plus 4 streaming series, 13 map projections, and geographic polygon rendering via `MatPlotLibNet.Geo`. See the [Geographic / Maps](#geographic--maps--matplotlibnetgeo) section near the bottom for the full geo surface.
+MatPlotLibNet v1.9.0 includes **74 series types** across 13 categories, plus 4 streaming series, 13 map projections, and geographic polygon rendering via `MatPlotLibNet.Geo`. See the [Geographic / Maps](#geographic--maps--matplotlibnetgeo) section near the bottom for the full geo surface.
 
 ---
 
@@ -204,8 +204,9 @@ Matplotlib's `ax.bar3d(...)` equivalent — rectangular prisms rising from the X
 ![Bar3D grouped — 5 rows](images/threed_bar3d_grouped.png)
 
 ```csharp
-(double Y, Color Color)[] rows = [(0, Colors.Red), (1, Colors.Green),
-    (2, Colors.Blue), (3, Colors.Cyan), (4, Colors.Gold)];
+record Row(double Y, Color Color);
+Row[] rows = [new(0, Colors.Red), new(1, Colors.Green),
+    new(2, Colors.Blue), new(3, Colors.Cyan), new(4, Colors.Gold)];
 
 Plt.Create()
     .WithTitle("3D Bar Chart — Grouped rows")
@@ -323,7 +324,7 @@ Plt.Create()
 
 ![Trisurf3D](images/threed_trisurf.png)
 
-Takes unstructured `(x, y, z)` point clouds and generates a triangulated surface mesh via Delaunay triangulation. Each triangle face is depth-sorted and shaded via `LightingHelper`.
+Takes unstructured `(x, y, z)` point clouds and generates a triangulated surface mesh via Delaunay triangulation. Each triangle face is depth-sorted and shaded via `Vec3.FaceNormal` + `Color.Shade()` extensions.
 
 ```csharp
 Plt.Create()

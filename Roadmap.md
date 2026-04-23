@@ -2,33 +2,50 @@
 
 ---
 
-## 🧭 Current focus — v1.7.2 stabilisation track (2026-04-19)
+## 🧭 Current focus — v1.9.0 indicator expansion (2026-04-23)
 
-**Phase Y just shipped** — sub-90/90 coverage close-out wave (~131 new tests, 9 new test files,
-2 new exemptions). Total: **7 203 tests / 0 fail / 4 skips** across 9 test projects;
-~**95% line / ~86% branch**. Sub-90 substantive classes pushed close to single digits
-(was 169 at v1.7.2 release, 110 mid-Phase-W, 64 post-Phase-X). Phase Y graduated the
-previously-deferred big-axes set (`AxesRenderer`, `CartesianAxesRenderer`,
-`AxesBuilder`) and the Skia bucket via dedicated coverage test files. See
-[`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)
-for the full Phase X + Y uplift table and exemption list.
+**v1.9.0 just shipped** — pure indicator-expansion release: **12 new indicators** across three
+tiers, bringing the quant-finance library to **52 production-grade indicators**. Zero
+framework churn — no API refactors, no new packages, no rendering changes.
 
-**What's next:** evaluate the strict-mode flip (gate fails on absolute < 90/90, not
-just regressions vs baseline). Decision pending now that sub-90 substantive count is
-near zero.
+- **Tier 3a Volume / Money Flow** (4): `KlingerVolumeOscillator` + `KlingerResult`,
+  `TwiggsMoneyFlow`, `EaseOfMovement`, `VwapZScore`
+- **Tier 3b Trend / Transform** (4): `Supertrend` + `SupertrendResult` (reuses `Atr`),
+  `CgOscillator`, `InverseFisherTransform`, `YangZhangVolRatio` (reuses `YangZhang`)
+- **Tier 3c Advanced / Cross-asset** (4): `EhlersITrend` (reuses `HilbertDiscriminator`),
+  `Decycler` (reuses `HighPassFilter`), `EhlersSuperSmoother` (public exposure of Tier 2c
+  helper), `TransferEntropy` (Schreiber 2000; histogram-based directional info flow)
+
+All 8 592 core tests pass and the strict 90/90-per-class coverage gate remains active —
+**622 classes, all at ≥90/90 line/branch**; total 98.7 % line / 95.7 % branch. Byte-identical
+SVG output vs shipped v1.8.0 NuGet.
+
+**What's next:** community-driven cadence. Future releases guided by real user needs via
+[Discussions](https://github.com/xkqg/MatPlotLibNet/discussions) and
+[Issues](https://github.com/xkqg/MatPlotLibNet/issues). Bug fixes, documentation polish, and
+listening remain the ongoing cadence; no fixed feature roadmap beyond that.
 
 ---
 
-## 📋 Deferred / Roadmap (v1.8.0+)
+## 📋 Deferred / Roadmap (post-v1.9.0)
 
-> **No timeline for v1.8.0** — the stabilisation track is community-driven. Open a
-> [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or
-> [Issue](https://github.com/xkqg/MatPlotLibNet/issues) to influence direction.
+**Future releases are community-driven.** Open a
+[Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or
+[Issue](https://github.com/xkqg/MatPlotLibNet/issues) to influence direction.
 
-- **Strict-mode coverage gate** — flip CI to `-Strict` once 0–5 substantive sub-90/90 classes confirmed (pending Phase Y CI verification).
+- **Streaming variants of v1.8.0 + v1.9.0 indicators** — all 36 non-classical indicators
+  are streaming-capable; deferred to a future streaming tier.
+- **Rolling-window Transfer Entropy** — time-series version of the v1.9.0 scalar TE.
+- **Kraskov-Stögbauer-Grassberger Transfer Entropy** — continuous-variable TE estimator,
+  more accurate than binning. Heavy implementation.
+- **Conditional Transfer Entropy** — controlling for a third variable. Academic extension.
 - **Live cookbook website** — one runnable example per chart type.
-- **Skia glyph-path provider for SvgRenderContext** — already wired through `ChartServices.GlyphPathProvider`; needs a Skia.Tests fixture to drive the EmitGlyphPath arms (currently exempted).
-- **WPF API reference** — restored in v1.7.2 Phase X close-out (see commit `7355c03`); future polish: re-enable WPF in CI matrix once Linux runner has the Windows targeting pack pre-installed (currently relies on `EnableWindowsTargeting=true`).
+- **Skia glyph-path provider for SvgRenderContext** — already wired through
+  `ChartServices.GlyphPathProvider`; needs a Skia.Tests fixture to drive the
+  EmitGlyphPath arms (currently exempted).
+- **WPF API reference** — restored in v1.7.2 Phase X close-out; future polish: re-enable
+  WPF in CI matrix once Linux runner has the Windows targeting pack pre-installed
+  (currently relies on `EnableWindowsTargeting=true`).
 
 ### Not Planned
 
@@ -319,7 +336,7 @@ Feature release (Tier 2 subset): perceptual colormaps, user-defined gradients, s
 Five new `LinearColorMap` instances from Seaborn's perceptually-uniform palette: `rocket`, `mako`, `crest`, `flare`, `icefire`. Each auto-registers its `_r` reversed variant (10 new names total). Registered alongside existing `viridis`, `plasma`, `inferno`, `magma`, `cividis`.
 
 #### 2-B — `LinearColorMap.FromList` ✅ done
-Factory for user-defined gradients from `(double Position, Color Color)` pairs. Validates at least 2 stops, auto-normalizes positions to [0,1], and auto-registers under the given name plus `name_r`.
+Factory for user-defined gradients from a list of position/colour stops (shape in v1.1.2 was anonymous tuples; replaced with the named `ColorStop` record struct in v1.8.0). Validates at least 2 stops, auto-normalizes positions to [0,1], and auto-registers under the given name plus `name_r`.
 
 #### 2-C — Spline smoothing (`LineSeries` / `AreaSeries`) ✅ done
 `Smooth = true` + `SmoothResolution` (default 10) properties on both series types. Renderer applies **Fritsch-Carlson monotone-cubic interpolation** — no overshoot, monotonicity preserved. Properties round-trip via JSON.

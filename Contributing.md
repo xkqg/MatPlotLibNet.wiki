@@ -58,13 +58,13 @@ dotnet build
 Tests use **xUnit v3** compiled as .NET 10 executables. Use `dotnet run`, **not** `dotnet test`:
 
 ```bash
-# Core unit tests (7 015 tests as of v1.7.2 Phase Ω; 3 known-bug skips)
+# Core unit tests (8 592 tests as of v1.9.0; 3 known-bug skips)
 dotnet run --project Tst/MatPlotLibNet/MatPlotLibNet.Tests.csproj
 
-# Geo tests (178 tests as of v1.7.2)
+# Geo tests (178 tests as of v1.9.0)
 dotnet run --project Tst/MatPlotLibNet.Geo/MatPlotLibNet.Geo.Tests.csproj
 
-# Skia backend tests (PNG/PDF/GIF rendering, 81 tests as of v1.7.2 Phase Z)
+# Skia backend tests (PNG/PDF/GIF rendering, 81 tests as of v1.9.0)
 dotnet run --project Tst/MatPlotLibNet.Skia/MatPlotLibNet.Skia.Tests.csproj
 
 # Matplotlib fidelity tests (146 tests, dual-theme — 73 fixtures × classic + v2)
@@ -79,9 +79,9 @@ dotnet run --project Tst/MatPlotLibNet.DataFrame/MatPlotLibNet.DataFrame.Tests.c
 dotnet run --project Tst/MatPlotLibNet.Avalonia/MatPlotLibNet.Avalonia.Tests.csproj      # 18 tests
 ```
 
-**Total CI test surface: 7 325 main-project tests / 0 fail / 3 known skips across 9 projects** (v1.7.2 strict-90 refactor, 2026-04-20).
+**Total CI test surface: 8 880+ main-project tests / 0 fail / 3 known skips across 9 projects** (v1.9.0 indicator expansion, 2026-04-23).
 
-Coverage gate: total project coverage **97.26 % line / 90.50 % branch** — branch rate above the 90 % aggregate floor for the first time. Sub-90 substantive classes: ~40 residual (unchanged count from Phase Z). The strict-90 refactor (2026-04-20) decomposed three god-classes into 32 extracted subclasses, each at 100L/100B via direct TDD. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown and strict-mode flip status.
+Coverage gate: total project coverage **98.7 % line / 95.7 % branch** — all 622 classes at ≥90/90 under the strict per-class gate. v1.9.0 adds 12 new indicators (Tier 3a Volume / Tier 3b Trend+Transform / Tier 3c Advanced+Cross-asset) with ≥90/90 coverage per class; no framework refactors this release; SVG output byte-identical vs v1.8.0. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown.
 
 ### Behavioural test harness (Jint DOM stub)
 
