@@ -1,6 +1,28 @@
 # Benchmarks
 
-Measured on **AMD Ryzen 9 3950X (16C/32T)**, .NET 10, X64 RyuJIT AVX2, Release mode.
+Measured on **AMD Ryzen 9 3950X (16C/32T, 3.49 GHz base)**, Windows 11 24H2, .NET 10.0.6, X64 RyuJIT AVX2 / x86-64-v3, BenchmarkDotNet 0.14 / 0.15, Release mode. The authoritative report with full per-suite tables lives at [`BENCHMARKS.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/BENCHMARKS.md) in the repo root.
+
+---
+
+## v1.9.0 — Indicator expansion (no hot-path change)
+
+v1.9.0 adds 12 indicators across Tier 3a/b/c (52 total) and **does not touch any rendering path** — every SVG/indicator/numerics number published at v1.7 / v1.8 is still current. A dedicated `Tier3IndicatorBenchmarks` suite will land post-v1.9.0.
+
+Headline numbers (Ryzen 9 3950X, 100 000-point series unless noted):
+
+| Scenario | Time | Allocation |
+|---|---:|---:|
+| SVG render a 1 000-point line | **66 µs** | 127 KB |
+| SVG render with LTTB downsample (100 000 pts) | **1.78 ms** | 2.4 MB |
+| SIMD `Vec.Sum` / `Vec.Mean` on 100 000 pts | **19 µs** | **0 B** |
+| SMA(20) on 100 000 pts | 196 µs | 781 KB |
+| VWAP on 100 000 pts | 204 µs | 781 KB |
+| EquityCurve on 100 000 pts | 189 µs | 781 KB |
+| JSON round-trip (Figure ⇄ JSON) | 40 µs | 19.6 KB |
+| PNG export via SkiaSharp | 27 ms | 88 KB |
+| `TransformBatch` (AVX) on 100 000 pts | 208 µs | 1.5 MB |
+
+See [`BENCHMARKS.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/BENCHMARKS.md) for full per-suite tables, allocation breakdowns, and historical v0.5 → v1.1 comparisons.
 
 ---
 
