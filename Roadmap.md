@@ -2,9 +2,74 @@
 
 ---
 
-## 🧭 Current focus — v1.9.0 indicator expansion (2026-04-23)
+## 🧭 Current focus — v1.10 Pair-Selection Visualisation Pack
 
-**v1.9.0 just shipped** — pure indicator-expansion release: **12 new indicators** across three
+**v1.10.0 (2026-05-04)** ships the full **5-phase Pair-Selection Visualisation Pack** —
+the chart-type machinery any practitioner doing correlation-based asset clustering,
+dimensional EDA, or hierarchical risk parity will reach for. Five slices in one release:
+
+**Phase 1 ✅** annotated & triangular-mask heatmaps via four new properties on `HeatmapSeries`
+(`ShowLabels`, `LabelFormat`, `MaskMode`, `CellValueColor`) plus the `HeatmapMaskMode` enum.
+No new series type — `HeatmapSeries` gains property-level extensions that unblock every
+realistic correlation-matrix figure.
+
+**Phase 2 ✅** `DendrogramSeries`: hierarchical-clustering tree rendered as canonical
+"U"-shape segments. Four orientations (`Top`, `Bottom`, `Left`, `Right`), optional `CutHeight`
+with cluster-coloured leaves below the cut, full visitor + serialization round-trip. The
+convergence sweep introduces `IColormappable.GetColorMapOrDefault(fallback)` and
+`int.ColormapFraction(count)` extensions, collapsing 17 + 3 inline duplications across
+renderers into one place.
+
+**Phase 3 ✅** `ClustermapSeries`: composite heatmap with optional row and column dendrograms
+— the seaborn `clustermap` idiom. Automatic data-matrix reordering to align cells visually
+with the dendrogram leaf order. Sub-pixel panel suppression via shared
+`HierarchicalLayout.MinPanelPx`. Full visitor + serialization round-trip.
+
+**Phase 4 ✅** `PairGridSeries`: multi-panel scatter matrix — the seaborn `pairplot` idiom.
+N×N grid from N variables: histogram or KDE on the diagonal, scatter on the off-diagonal,
+optional hue groups with category labels. `PairGridDiagonalKind`, `PairGridOffDiagonalKind`,
+`PairGridTriangle` enums. DataFrame extension `df.PairGrid(columns, hue:)` auto-builds hue
+group IDs and labels from a string column.
+
+**Phase 5 ✅** PairGrid Hexbin off-diagonal: activates the `PairGridOffDiagonalKind.Hexbin = 2`
+ordinal so pair-grid cells can render flat-top hexagonal density grids when scatter
+overplotting becomes useless (~1000+ samples per cell). `HexbinGridSize` +
+`OffDiagonalColorMap` properties added; `IPairGridOffDiagonalPainter` strategy refactor
+extracted for OCP-friendly future kinds. Hue is ignored when Hexbin is active (seaborn
+convention). New `PairGridBenchmarks` documents the Scatter-vs-Hexbin cliff-point.
+
+---
+
+**Phase 6 ✅ (PR 1 of 2)** `NetworkGraphSeries` — deterministic layouts: nodes-and-edges-in-2D
+for correlation networks (Pearson edge weights), lead-lag flow (TransferEntropy directed
+edges), Louvain community visualisation. Three deterministic layouts ship:
+`GraphLayout.Manual` (pass-through), `GraphLayout.Circular` (unit-circle), `GraphLayout.Hierarchical`
+(BFS top-down with cycle handling). DataFrame extension `df.NetworkGraph(edgeFromCol,
+edgeToCol, weightCol:, directedCol:)` derives nodes from the union of source/target columns.
+Directed edges emit arrowheads via `ArrowHeadBuilder`.
+
+**Phase 6 ✅ (PR 2 of 2)** `GraphLayout.ForceDirected = 1` activated. Fruchterman–Reingold
+spring-embedder with seeded RNG (`NpRandom(LayoutSeed)`) for bit-identical reproducibility,
+optional `ConvergenceThreshold` for early-stop on energy convergence, configurable
+`LayoutIterations` (default 50). Per-iteration displacement arrays are reused so steady-state
+GC pressure is zero. New `NetworkGraphBenchmarks.cs` documents the O(N²) cliff and supplies
+the "DO NOT EXCEED N≈500" cookbook rule. Defensive guards: self-loops filtered, coincident
+positions get an epsilon perturbation, N=0/N=1 short-circuit.
+
+---
+
+## 🚧 Next focus — community-driven
+
+v1.10 ships the complete Pair-Selection Visualisation Pack + NetworkGraphSeries. Future
+direction is community-driven; open a [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions)
+or [Issue](https://github.com/xkqg/MatPlotLibNet/issues) with what's missing for your use
+case.
+
+---
+
+## 📜 Previous focus — v1.9.0 indicator expansion (2026-04-23)
+
+**v1.9.0** — pure indicator-expansion release: **12 new indicators** across three
 tiers, bringing the quant-finance library to **52 production-grade indicators**. Zero
 framework churn — no API refactors, no new packages, no rendering changes.
 

@@ -1,19 +1,20 @@
 # MatPlotLibNet Wiki
 
-**Matplotlib-inspired charting for .NET** — server-rendered SVG / PNG / PDF / animated-GIF output across 74 series types (line, scatter, bar, 3D, streaming, polar, financial, statistical, hierarchical, Sankey, vector), 13 map projections with embedded Natural Earth data, 26 themes, LaTeX-style MathText, O(1) streaming with **52 technical indicators** (classical + volatility / momentum / trend / cycle / microstructure / entropy / change-point / cross-asset), financial drawing tools (trendlines, Fibonacci retracements, horizontal levels), frame-based animation with 6 easing curves + Pause/Resume playback, native UI controls for **Blazor / WPF / MAUI / Avalonia / Uno Platform / ASP.NET Core**, and TypeScript clients for **Angular / React / Vue**. Fluent API, DI-friendly, zero JavaScript framework, zero WebView, zero SaaS.
+**Matplotlib-inspired charting for .NET** — server-rendered SVG / PNG / PDF / animated-GIF output across 78 series types (line, scatter, bar, 3D, streaming, polar, financial, statistical, hierarchical, Sankey, vector), 13 map projections with embedded Natural Earth data, 26 themes, LaTeX-style MathText, O(1) streaming with **52 technical indicators** (classical + volatility / momentum / trend / cycle / microstructure / entropy / change-point / cross-asset), financial drawing tools (trendlines, Fibonacci retracements, horizontal levels), frame-based animation with 6 easing curves + Pause/Resume playback, native UI controls for **Blazor / WPF / MAUI / Avalonia / Uno Platform / ASP.NET Core**, and TypeScript clients for **Angular / React / Vue**. Fluent API, DI-friendly, zero JavaScript framework, zero WebView, zero SaaS.
 
-**Current version: 1.9.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
+**Current version: 1.10.0** · [NuGet](https://www.nuget.org/profiles/xkqg) · [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) · [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
 ## 🧭 What's next
 
-**v1.9.0 is a pure indicator-expansion release** — 12 new indicators across three tiers, bringing the library total to 52. Future releases are **community-driven**:
+**v1.10.0 is the Pair-Selection Visualisation Pack + NetworkGraphSeries** — six chart-type slices in one release, the full machinery for correlation-based asset clustering, dimensional EDA, hierarchical risk parity, and lead-lag network analysis. Future releases are **community-driven**:
 
-- 🧮 **v1.9.0 indicators (12)**:
-  - **Volume / Money Flow** (4) — `KlingerVolumeOscillator`, `TwiggsMoneyFlow`, `EaseOfMovement`, `VwapZScore`
-  - **Trend / Transform** (4) — `Supertrend`, `CgOscillator`, `InverseFisherTransform`, `YangZhangVolRatio`
-  - **Advanced / Cross-asset** (4) — `EhlersITrend`, `Decycler`, `EhlersSuperSmoother` (public), `TransferEntropy`
-- 🐛 **Bug fixes** — driven by community use and the strict `≥90/90` per-class coverage gate (622 classes, all pass; total 98.7 % line / 95.7 % branch).
-- 📚 **Documentation polish** — cookbook examples, API XML doc completeness.
+- 🗺️ **Phase 1 — Annotated & triangular-mask heatmaps**: four new `HeatmapSeries` properties (`ShowLabels`, `LabelFormat`, `MaskMode`, `CellValueColor`) + `HeatmapMaskMode` enum; unblocks every realistic correlation-matrix figure.
+- 🌲 **Phase 2 — `DendrogramSeries`**: hierarchical-clustering tree as canonical "U"-shape segments. Four `DendrogramOrientation` values; optional `CutHeight` draws a dashed reference line and recolours each cluster below the cut from a qualitative `IColorMap` (default `Tab10`).
+- 🔥 **Phase 3 — `ClustermapSeries`**: composite heatmap with optional row/column dendrograms (the seaborn `clustermap` idiom). Automatic data-matrix reordering to align cells visually with the leaf order.
+- 📊 **Phase 4 — `PairGridSeries`**: multi-panel scatter matrix (the seaborn `pairplot` idiom). N×N grid: histogram or KDE on the diagonal, scatter or hexbin on the off-diagonal, optional hue groups + `string[]?` `HueLabels` for category-aware EDA.
+- 🔷 **Phase 5 — Hexbin off-diagonal**: activates `PairGridOffDiagonalKind.Hexbin = 2` for high-cardinality EDA where scatter overplots (~1000+ samples per cell).
+- 🕸️ **Phase 6 — `NetworkGraphSeries`**: nodes-and-edges-in-2D for correlation networks (Pearson edge weights), lead-lag flow (TransferEntropy directed edges), Louvain community visualisation. Four `GraphLayout` values: `Manual`, `Circular`, `Hierarchical` (BFS top-down with cycle handling), `ForceDirected` (Fruchterman–Reingold spring-embedder with seeded RNG + optional convergence-mode early-stop). DataFrame extension `df.NetworkGraph(edgeFromCol, edgeToCol, weightCol:, directedCol:)` derives nodes from the union of source/target columns.
+- 🐛 **Bug fixes & coverage** — driven by community use and the strict `≥90/90` per-class coverage gate.
 - 🌱 **Listening** — Open a [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or [Issue](https://github.com/xkqg/MatPlotLibNet/issues) with what's missing for your use case. The next direction will be guided by what real users need, not by a feature checklist.
 
 For release history, see the [full CHANGELOG](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) or the [Roadmap](Roadmap).
@@ -30,7 +31,7 @@ MatPlotLibNet is built for **.NET developers** who need charting that fits natur
 | **Avalonia developer** | Native `MplChartControl` via SkiaSharp — `IsInteractive="True"` for pan / zoom / reset / brush-select, no WebView |
 | **Uno Platform developer** | Native `MplChartElement` via SkiaSharp — Windows, Android, iOS, macCatalyst from one codebase |
 | **MAUI developer** | Native `MplChartView` control via Microsoft.Maui.Graphics — no WebView |
-| **Data scientist / analyst** | Inline SVG in Polyglot Notebooks or Jupyter; 74 series types; `MatPlotLibNet.DataFrame` for plotting, **52 technical indicators** (classical MAs + volatility / momentum / trend / cycle / microstructure / entropy / change-point / cross-asset families), and polynomial regression directly from `Microsoft.Data.Analysis.DataFrame` column names |
+| **Data scientist / analyst** | Inline SVG in Polyglot Notebooks or Jupyter; 78 series types; `MatPlotLibNet.DataFrame` for plotting, **52 technical indicators** (classical MAs + volatility / momentum / trend / cycle / microstructure / entropy / change-point / cross-asset families), and polynomial regression directly from `Microsoft.Data.Analysis.DataFrame` column names |
 | **Financial / trading app developer** | Candlestick, OHLC, **52 technical indicators** (SMA, EMA, RSI, MACD, Bollinger, Stochastic, ADX, Ichimoku — plus v1.8.0: Garman-Klass, Yang-Zhang, VPIN, BOCPD, Ehlers MAMA/FAMA, Laguerre RSI, Squeeze Momentum, wavelet entropy — plus v1.9.0: Supertrend, Klinger, Twiggs MF, Ease of Movement, VWAP Z-Score, CG Oscillator, Inverse Fisher, Ehlers iTrend, Decycler, SuperSmoother, Transfer Entropy), backtesting panels |
 | **Full-stack .NET + JS developer** | TypeScript clients for Angular, React, and Vue — same SignalR hub, same chart definitions |
 | **Backend / headless pipeline** | Render SVG, PNG, PDF, or animated GIF server-side with zero UI dependencies |
@@ -56,7 +57,7 @@ Commercial libraries with per-developer or per-app licensing. MatPlotLibNet is *
 | Output | SVG, PNG, PDF, JSON, animated GIF |
 | Native controls | `MplChartControl` (Avalonia 12), `MplChartElement` (Uno Platform) — SkiaSharp, no WebView |
 | Real-time | SignalR push + streaming series with ring buffers, 11 incremental indicators, throttled re-rendering |
-| Series types | 74 — including 12 3D, 4 streaming, polar, financial, hierarchical, Sankey, vector |
+| Series types | 78 — including 12 3D, 4 streaming, polar, financial, hierarchical, Sankey, vector, network graph |
 | Math text | `$\frac{a}{b}$`, `$\sqrt{x}$`, `$\hat{y}$`, `$\mathbb{R}$` — 96 symbol mappings |
 | Performance | AVX SIMD coordinate transform, parallel subplot rendering |
 | License | MIT — no copyleft, free for any use |
@@ -98,14 +99,14 @@ Plt.Create()
 | [[Fluent Cheatsheet]] | One-page reference for `Plt` / `FigureBuilder` / `AxesBuilder` —  |
 | [[Package Map]] | All 13 NuGet packages + 3 JS packages explained |
 | [[Notebooks]] | Polyglot Notebooks + Jupyter — inline SVG, Display(), tips |
-| [[Chart Types]] | All 74 series types with code examples |
+| [[Chart Types]] | All 78 series types with code examples |
 | [[Styling]] | Themes, colors, colormaps, rcParams, PropCycler |
 | [[Advanced]] | Layouts, date axes, math text, animations, real-time charts |
 | [[Streaming]] | ring buffers, StreamingFigure, axis scaling, 11 streaming indicators, platform controls |
 | [[Interactive Controls]] | Avalonia + Uno native controls, managed interaction layer, server mode |
 | [[Bidirectional SignalR]] | server-authoritative interactive charts, event hierarchy, `FigureRegistry`, hub wiring |
 | [[Benchmarks]] | SVG rendering, SIMD transforms, indicators, JSON, PNG/PDF |
-| [[Roadmap]] | Version history; v1.3.0 complete |
+| [[Roadmap]] | Version history; v1.10.0 complete |
 | [[Contributing]] | How to build, test, and contribute |
 
 ---

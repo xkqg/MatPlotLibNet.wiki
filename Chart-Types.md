@@ -2,7 +2,7 @@
 
 > **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (25 pages) for copy-paste code examples with rendered output.
 
-MatPlotLibNet v1.9.0 includes **74 series types** across 13 categories, plus 4 streaming series, 13 map projections, and geographic polygon rendering via `MatPlotLibNet.Geo`. See the [Geographic / Maps](#geographic--maps--matplotlibnetgeo) section near the bottom for the full geo surface.
+MatPlotLibNet v1.10 includes **78 series types** across 13 categories, plus 4 streaming series, 13 map projections, and geographic polygon rendering via `MatPlotLibNet.Geo`. See the [Geographic / Maps](#geographic--maps--matplotlibnetgeo) section near the bottom for the full geo surface.
 
 ---
 
@@ -439,6 +439,77 @@ Plt.Create().Treemap(tree).Save("treemap.svg");
 Plt.Create().Sunburst(tree).Save("sunburst.svg");
 ```
 
+### Dendrogram <a id="dendrogram"></a>
+
+Hierarchical-clustering visualisation rendered as the canonical "U"-shape segments — every internal node is a *merge* whose vertical position equals the merge distance (carried in `TreeNode.Value`). Matches SciPy's `scipy.cluster.hierarchy.dendrogram` rendering convention.
+
+```csharp
+Plt.Create()
+    .Dendrogram(tree, s =>
+    {
+        s.Orientation = DendrogramOrientation.Top;   // Top, Bottom, Left, Right
+        s.CutHeight = 1.5;                           // dashed reference line + cluster colours
+        s.CutLineColor = Colors.Red;
+        s.ColorByCluster = true;                     // qualitative IColorMap (default Tab10)
+    })
+    .Save("dendrogram.svg");
+```
+
+`CutHeight` uses **strict less-than** (`node.Value < cut`), matching SciPy's `dendrogram(color_threshold=…)` visual convention. Single-leaf trees render the lone label at the plot centre; all-zero merge distances collapse the U-shapes to the leaf baseline (a unit `maxMerge` fallback avoids division by zero). See the [cookbook entry](../docs/cookbook/dendrograms.md) for a full walkthrough.
+
+### Clustermap <a id="clustermap"></a>
+
+Composites a heatmap with optional row and column dendrograms into a single subplot — the seaborn `sns.clustermap` idiom. When trees are provided, rows and/or columns are automatically reordered to match the dendrogram leaf traversal order so cells align visually with the tree structure.
+
+```csharp
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.Clustermap(data, s =>
+    {
+        s.RowTree = rowTree;           // leaf Value = original row index
+        s.ColumnTree = colTree;        // leaf Value = original column index
+        s.RowDendrogramWidth = 0.15;   // fraction of width, default 0.15, clamped [0, 0.9]
+        s.ColumnDendrogramHeight = 0.15;
+        s.ColorMap = ColorMaps.RdBu;
+        s.ShowLabels = true;
+        s.LabelFormat = "F2";
+    }))
+    .ToSvg();
+```
+
+Leaf `TreeNode.Value` must be the zero-based original index of the row or column. Internal nodes carry the merge distance. Malformed trees (out-of-range indices, duplicates, wrong count) fall back to identity order silently. See the [cookbook entry](../docs/cookbook/clustermap.md) for a full walkthrough.
+
+### Pair Grid <a id="pair-grid"></a>
+
+N×N matrix of subplots from N variables — the seaborn `pairplot` idiom. Diagonal cells show
+univariate distributions (histogram or KDE); off-diagonal cells show bivariate scatters of
+`(i, j)`. Optional hue groups colour the off-diagonal scatters by category — the killer
+feature for cluster validation and category-aware EDA.
+
+```csharp
+double[][] vars = [petalLength, petalWidth, sepalLength, sepalWidth];
+int[]      hue  = species.Select(s => (int)s).ToArray();
+string[]   hLab = ["Setosa", "Versicolor", "Virginica"];
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.PairGrid(vars, s =>
+    {
+        s.Labels       = ["Petal L", "Petal W", "Sepal L", "Sepal W"];
+        s.HueGroups    = hue;
+        s.HueLabels    = hLab;
+        s.DiagonalKind = PairGridDiagonalKind.Kde;     // Histogram (default), Kde, None
+        s.Triangular   = PairGridTriangle.LowerOnly;   // Both (default), LowerOnly, UpperOnly
+    }))
+    .ToSvg();
+```
+
+Diagonal histograms are stacked-overlapping per hue group with `Alpha = 0.6`; KDE renders
+one curve per group. Off-diagonal scatter dot radius is controlled by `MarkerSize`.
+`OffDiagonalKind = None` produces a diagonal-only "marginals" view; `OffDiagonalKind = Hexbin`
+renders flat-top hexagonal density grids for high-cardinality EDA where scatter overplots
+(activated in v1.10; hue is ignored when Hexbin is active). Cell gutters (`CellSpacing`,
+default `0.02`) are clamped to `[0, 0.2]`.
+See the [cookbook entry](../docs/cookbook/pairplot.md) for a full walkthrough.
+
 ### Treemap drilldown (v1.1.4, rewritten in v1.7.2 Phase P, default flipped in v1.7.2 Phase W) <a id="treemap-drilldown"></a>
 
 ![Treemap drilldown](images/treemap_drilldown.png)
@@ -479,6 +550,45 @@ Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax.NestedPie(departments))
     .Save("nested_pie.svg");
 ```
+
+### Network Graph <a id="network-graph"></a>
+
+Nodes-and-edges-in-2D for correlation networks (Pearson edge weights), lead-lag flow
+(TransferEntropy directed edges), Louvain community visualisation (node colour = community
+ID), and minimum spanning trees. Three deterministic layouts ship in v1.10 PR 1
+(`Manual` / `Circular` / `Hierarchical`); `ForceDirected` (Fruchterman–Reingold) follows in
+PR 2.
+
+```csharp
+GraphNode[] nodes =
+[
+    new("AAPL", ColorScalar: 0.2),
+    new("MSFT", ColorScalar: 0.2),
+    new("GOOG", ColorScalar: 0.7),
+];
+GraphEdge[] edges =
+[
+    new("AAPL", "MSFT", Weight: 0.85),
+    new("AAPL", "GOOG", Weight: 0.42, IsDirected: true),
+    new("MSFT", "GOOG", Weight: 0.55, IsDirected: true),
+];
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.NetworkGraph(nodes, edges, s =>
+    {
+        s.Layout = GraphLayout.Circular;     // Manual / Circular / Hierarchical
+        s.ColorMap = ColorMaps.Viridis;
+        s.ShowNodeLabels = true;
+        s.NodeRadiusScale = 8.0;
+    }))
+    .ToSvg();
+```
+
+`IsDirected` edges get an arrowhead at the target end (reuses `ArrowHeadBuilder.FancyArrow`).
+`EdgeThicknessScale` multiplies per-edge `Weight` to stroke width;
+`NodeRadiusScale` multiplies per-node `SizeScalar` to circle radius.
+DataFrame extension: `df.NetworkGraph("source", "target", weightCol: "weight",
+directedCol: "directed")` derives nodes from the union of source/target columns.
 
 ### Sankey <a id="sankey"></a>
 
