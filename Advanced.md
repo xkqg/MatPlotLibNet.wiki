@@ -1,4 +1,4 @@
-﻿# Advanced
+# Advanced
 
 ---
 
@@ -17,7 +17,7 @@ double[] values = dates.Select((_, i) => Math.Sin(i / 30.0)).ToArray();
 Plt.Create()
     .Plot(dates, values)
     .WithXLabel("Date")
-    .Save("dates.svg");   // ticks: "Jan 2025", "Feb 2025", â€¦
+    .Save("dates.svg");   // ticks: "Jan 2025", "Feb 2025", …
 ```
 
 Sub-day data:
@@ -28,10 +28,10 @@ DateTime[] hours = Enumerable.Range(0, 48)
     .ToArray();
 
 Plt.Create().Plot(hours, measurements).Save("hourly.svg");
-// ticks: "00:00", "06:00", "12:00", â€¦
+// ticks: "00:00", "06:00", "12:00", …
 ```
 
-`AutoDateLocator` selects tick intervals across: Years â†’ Months â†’ Weeks â†’ Days â†’ Hours â†’ Minutes â†’ Seconds. Manual override:
+`AutoDateLocator` selects tick intervals across: Years → Months → Weeks → Days → Hours → Minutes → Seconds. Manual override:
 
 ```csharp
 ax.SetXTickLocator(new AutoDateLocator())
@@ -63,32 +63,32 @@ Plt.Create()
 
 | Syntax | Renders as |
 |---|---|
-| `$\alpha$` | Î± |
-| `$\sigma^{2}$` | ÏƒÂ² |
-| `$x_{i}$` | xáµ¢ |
-| `$\pm$` | Â± |
-| `$\infty$` | âˆž |
-| `$\leq$` | â‰¤ |
-| `$\degree$C` | Â°C |
+| `$\alpha$` | α |
+| `$\sigma^{2}$` | σ² |
+| `$x_{i}$` | xᵢ |
+| `$\pm$` | ± |
+| `$\infty$` | ∞ |
+| `$\leq$` | ≤ |
+| `$\degree$C` | °C |
 | `$\frac{a}{b}$` | fraction a/b (stacked) |
-| `$\sqrt{x}$` | âˆšx with overline bar |
+| `$\sqrt{x}$` | √x with overline bar |
 | `$\sqrt[3]{x}$` | cube root of x |
-| `$\hat{x}$` | xÌ‚ (circumflex accent) |
-| `$\bar{y}$` | È³ (overline accent) |
-| `$\vec{v}$` | vâƒ— (arrow accent) |
+| `$\hat{x}$` | x̂ (circumflex accent) |
+| `$\bar{y}$` | ȳ (overline accent) |
+| `$\vec{v}$` | v⃗ (arrow accent) |
 | `$\mathrm{sin}$` | sin (roman/upright font) |
 | `$\mathbf{F}$` | **F** (bold font) |
-| `$\mathcal{L}$` | â„’ (calligraphic font) |
-| `$\mathbb{R}$` | â„ (blackboard bold) |
+| `$\mathcal{L}$` | ℒ (calligraphic font) |
+| `$\mathbb{R}$` | ℝ (blackboard bold) |
 | `$\text{ if }$` | " if " (roman text inside math) |
 | `$a\quad b$` | a   b (em space) |
 | `$\left(...\right)$` | scaling delimiters |
 
 Text outside `$...$` renders as-is. SVG backends emit `<tspan baseline-shift="super/sub">` for super/subscripts and stacked `<tspan dy="...">` for fractions. Non-SVG backends (Skia, MAUI) use plain-text Unicode substitution as fallback.
 
-> **MathText features:** fractions (`\frac`), square roots (`\sqrt`), accents (`\hat`, `\bar`, `\tilde`, `\dot`, `\vec`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing (`\,`, `\:`, `\;`, `\quad`, `\qquad`), scaling delimiters (`\left`/`\right`), and 96 symbol mappings (Greek + math operators + arrows + set/logic + blackboard bold) including blackboard bold (â„, â„‚, â„¤, â„•, â„š), arrows (â†’, â‡’, â†, â†”), and set/logic operators (âˆ€, âˆƒ, âˆˆ, âˆ‰, âˆª, âˆ©).
+> **MathText features:** fractions (`\frac`), square roots (`\sqrt`), accents (`\hat`, `\bar`, `\tilde`, `\dot`, `\vec`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing (`\,`, `\:`, `\;`, `\quad`, `\qquad`), scaling delimiters (`\left`/`\right`), and 96 symbol mappings (Greek + math operators + arrows + set/logic + blackboard bold) including blackboard bold (ℝ, ℂ, ℤ, ℕ, ℚ), arrows (→, ⇒, ←, ↔), and set/logic operators (∀, ∃, ∈, ∉, ∪, ∩).
 
-![MathText â€” fractions, sqrt, accents, font variants](images/math_text_v130.png)
+![MathText — fractions, sqrt, accents, font variants](images/math_text_v130.png)
 
 ---
 
@@ -105,11 +105,11 @@ Plt.Create()
     .Save("constrained.svg");
 ```
 
-The engine measures Y-tick label widths, axis label sizes, and subplot title heights, then computes exact `SubPlotSpacing` margins clamped to sensible ranges. When neither flag is set, fixed defaults (`MarginLeft=60`, `MarginBottom=50`, â€¦) are used.
+The engine measures Y-tick label widths, axis label sizes, and subplot title heights, then computes exact `SubPlotSpacing` margins clamped to sensible ranges. When neither flag is set, fixed defaults (`MarginLeft=60`, `MarginBottom=50`, …) are used.
 
 ### Outside legends <a id="outside-legends"></a>
 
-![Outside legend â€” right margin reserved](images/legend_outside.png)
+![Outside legend — right margin reserved](images/legend_outside.png)
 
 Four new `LegendPosition` values place the legend box *outside* the plot area: `OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom`. The constrained-layout engine measures the legend box via the new shared `LegendMeasurer` (the same formulas the renderer uses for draw-time positioning) and widens the corresponding figure margin by the full box width + 16 px gap. The hard `[10, 140]` right-margin clamp is dynamic: it raises to at least `legendBoxWidth + 40` for any `OutsideRight` legend so a 200 px legend never gets clipped by the default ceiling.
 
@@ -121,23 +121,23 @@ Plt.Create()
     {
         ax.Plot(x, sin, s => s.Label = "sin(x)");
         ax.Plot(x, cos, s => s.Label = "cos(x)");
-        ax.Plot(x, decay, s => s.Label = "exp(-x/5)Â·cos(x)");
+        ax.Plot(x, decay, s => s.Label = "exp(-x/5)·cos(x)");
         ax.WithLegend(l => l with { Position = LegendPosition.OutsideRight, Title = "Series" });
     })
     .Save("legend_outside.svg");
 ```
 
-Without `TightLayout()` / `ConstrainedLayout()` the legend would clip at the figure edge â€” the reservation pass only runs when one of those flags is set.
+Without `TightLayout()` / `ConstrainedLayout()` the legend would clip at the figure edge — the reservation pass only runs when one of those flags is set.
 
 ### Label collision avoidance <a id="label-layout"></a>
 
-Dense pies, sunbursts, Sankeys, and bar charts used to stack labels on top of each other for overlapping anchors. v1.1.4 introduces the [`LabelLayoutEngine`](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet/Rendering/Layout/LabelLayoutEngine.cs) â€” an iterative pair-wise repulsion solver that:
+Dense pies, sunbursts, Sankeys, and bar charts used to stack labels on top of each other for overlapping anchors. v1.1.4 introduces the [`LabelLayoutEngine`](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet/Rendering/Layout/LabelLayoutEngine.cs) — an iterative pair-wise repulsion solver that:
 
 - Computes the bounding rectangle of each label via `ChartServices.FontMetrics` (same provider the renderer uses, so layout and draw agree byte-identical).
 - For each overlapping pair, applies a **minimum-translation vector (MTV)** shift along the smaller-overlap axis, weighted by per-label priority.
 - Clamps every label rect back inside the plot bounds on each pass.
 - Terminates at convergence or 20 iterations (whichever comes first).
-- When a label moves more than `leaderThreshold` pixels from its original anchor, records a **leader-line anchor** so the caller can draw a connector back to the semantic position â€” `CalloutBoxRenderer.DrawLeaderLine(ctx, anchor, finalPoint, color)`.
+- When a label moves more than `leaderThreshold` pixels from its original anchor, records a **leader-line anchor** so the caller can draw a connector back to the semantic position — `CalloutBoxRenderer.DrawLeaderLine(ctx, anchor, finalPoint, color)`.
 
 The engine is used automatically by `PieSeriesRenderer`, `SunburstSeriesRenderer`, `SankeySeriesRenderer`, and `BarSeriesRenderer`. `TreemapSeriesRenderer` uses a per-cell measured-fit check instead (each label is constrained to its own rect, so there's no cross-cell collision to resolve).
 
@@ -165,7 +165,7 @@ foreach (var p in placements)
 
 ![GridSpec layout](images/gridspec_layout.png)
 
-### GridSpec â€” Unequal Subplot Sizes
+### GridSpec — Unequal Subplot Sizes
 
 ```csharp
 Plt.Create()
@@ -250,22 +250,22 @@ animation.SaveGif("wave.gif");          // save to file
 byte[] gif = animation.ToGif();         // or get bytes (e.g. for Blazor download)
 ```
 
-The encoder writes GIF89a with a NETSCAPE2.0 loop extension, 252-color uniform quantization (6Ã—7Ã—6 RGB cube), and LZW-compressed per-frame image data. No FFmpeg dependency.
+The encoder writes GIF89a with a NETSCAPE2.0 loop extension, 252-color uniform quantization (6×7×6 RGB cube), and LZW-compressed per-frame image data. No FFmpeg dependency.
 
 ---
 
-## 3-D Charts â€” Camera, Lighting, and Rotation
+## 3-D Charts — Camera, Lighting, and Rotation
 
 MatPlotLibNet renders 3-D charts as SVG using a perspective camera with depth-sorted polygons.
 
 ### Cross-series depth composition
 
-Every 3-D axes runs a single **shared depth queue** (`DepthQueue3D`) across all 3-D series on that axes. Each series â€” `Bar3D`, `PlanarBar3D`, `Surface3D`, and the others â€” pushes its drawable primitives into the queue as closures with a centroid depth. After all series have rendered, the axes renderer sorts the queue back-to-front in one pass and invokes the closures in depth order.
+Every 3-D axes runs a single **shared depth queue** (`DepthQueue3D`) across all 3-D series on that axes. Each series — `Bar3D`, `PlanarBar3D`, `Surface3D`, and the others — pushes its drawable primitives into the queue as closures with a centroid depth. After all series have rendered, the axes renderer sorts the queue back-to-front in one pass and invokes the closures in depth order.
 
-**Why this matters:** matplotlib's `ax.bar3d(...)` has a well-known limitation â€” adding rows in the wrong order (front-to-back instead of back-to-front) visibly breaks compositing because each call sorts only its own faces and draws immediately. MatPlotLibNet lifts that restriction: you can call `ax.Bar3D(...)` or `ax.PlanarBar3D(...)` any number of times in any order and the shared depth queue interleaves the faces from every series correctly before painting. Insertion order doesn't affect the output.
+**Why this matters:** matplotlib's `ax.bar3d(...)` has a well-known limitation — adding rows in the wrong order (front-to-back instead of back-to-front) visibly breaks compositing because each call sorts only its own faces and draws immediately. MatPlotLibNet lifts that restriction: you can call `ax.Bar3D(...)` or `ax.PlanarBar3D(...)` any number of times in any order and the shared depth queue interleaves the faces from every series correctly before painting. Insertion order doesn't affect the output.
 
 ```csharp
-// These two samples produce the SAME output regardless of loop order â€”
+// These two samples produce the SAME output regardless of loop order —
 // the shared depth queue handles cross-series sort.
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax =>
@@ -279,13 +279,13 @@ Plt.Create()
 
 ### Matplotlib face shading
 
-3-D series with `WithLighting(...)` use matplotlib's **exact** `_shade_colors` formula: `k = 0.65 + 0.35 Â· dot(nÌ‚, lÌ‚)`, mapping the raw signed dot product from `[âˆ’1, 1]` to `[0.3, 1.0]`. No Lambertian `max(0, dot)` clamp â€” back-facing faces darken to 0.3Ã— base brightness instead of going to zero, hue is preserved, and the full shade range matches matplotlib's `art3d._shade_colors` output pixel-for-pixel.
+3-D series with `WithLighting(...)` use matplotlib's **exact** `_shade_colors` formula: `k = 0.65 + 0.35 · dot(n̂, l̂)`, mapping the raw signed dot product from `[−1, 1]` to `[0.3, 1.0]`. No Lambertian `max(0, dot)` clamp — back-facing faces darken to 0.3× base brightness instead of going to zero, hue is preserved, and the full shade range matches matplotlib's `art3d._shade_colors` output pixel-for-pixel.
 
 ### SVG vs PNG rendering parity
 
 A 3-D axes rendered to SVG is byte-identical in layout to the same axes rendered to PNG:
 
-- **Text measurement** is unified: both `SvgRenderContext` and `SkiaRenderContext` delegate to `ChartServices.FontMetrics` â†’ `SkiaFontMetrics` (bundled DejaVu Sans glyph widths). No more font-fallback drift.
+- **Text measurement** is unified: both `SvgRenderContext` and `SkiaRenderContext` delegate to `ChartServices.FontMetrics` → `SkiaFontMetrics` (bundled DejaVu Sans glyph widths). No more font-fallback drift.
 - **Glyph rendering** in SVG: text elements are emitted as `<path>` with real glyph outlines from Skia (matches matplotlib's default `svg.fonttype='path'` behaviour). The SVG renders identically in any viewer regardless of installed fonts.
 - **Figure-level spacing** (`TightLayout` / `ConstrainedLayout`) runs once via a shared `ChartRenderer.PrepareSpacing` helper called by both the SVG and PNG transform paths. No state mutation on the figure.
 
@@ -302,9 +302,9 @@ Plt.Create()
     .Save("surface3d.svg");
 ```
 
-- `elevation` â€” camera tilt in degrees (default 30Â°)
-- `azimuth` â€” camera rotation in degrees (default âˆ’60Â°)
-- `distance` â€” perspective distance â‰¥ 2.0 (omit for orthographic)
+- `elevation` — camera tilt in degrees (default 30°)
+- `azimuth` — camera rotation in degrees (default −60°)
+- `distance` — perspective distance ≥ 2.0 (omit for orthographic)
 
 ### Lighting
 
@@ -323,7 +323,7 @@ Plt.Create()
     .Save("interactive.svg");
 ```
 
-Embeds a small inline JS block (`Svg3DRotationScript`). Mouse drag re-computes elevation + azimuth and re-sorts polygons by depth. Keyboard: arrow keys (Â±5Â°), Home resets to initial view. No framework dependency â€” works in any browser or HTML email viewer that allows SVG scripts.
+Embeds a small inline JS block (`Svg3DRotationScript`). Mouse drag re-computes elevation + azimuth and re-sorts polygons by depth. Keyboard: arrow keys (±5°), Home resets to initial view. No framework dependency — works in any browser or HTML email viewer that allows SVG scripts.
 
 ---
 
@@ -333,13 +333,13 @@ Embeds a small inline JS block (`Svg3DRotationScript`). Mouse drag re-computes e
 
 `FigureBuilder.WithSankeyHover()` embeds an interactive script that dims every link not reachable upstream or downstream from the hovered node. Matches ECharts' `focus: adjacency` behaviour; keyboard-accessible via `tabindex="0"` + focus/blur events.
 
-Every Sankey node rect carries `data-sankey-node-id`, and every link path carries `data-sankey-link-source` / `data-sankey-link-target` â€” the script walks those attributes to do a BFS in both directions from the hovered node and applies a visual opacity reduction to every element NOT in the reachable set.
+Every Sankey node rect carries `data-sankey-node-id`, and every link path carries `data-sankey-link-source` / `data-sankey-link-target` — the script walks those attributes to do a BFS in both directions from the hovered node and applies a visual opacity reduction to every element NOT in the reachable set.
 
 ```csharp
 Plt.Create()
     .WithSankeyHover()                           // embeds the script
     .AddSubPlot(1, 1, 1, ax => ax
-        .HideAllAxes()                           // bare canvas â€” no cartesian axes
+        .HideAllAxes()                           // bare canvas — no cartesian axes
         .Sankey(nodes, links, s =>
         {
             s.Iterations = 20;                   // minimise link crossings

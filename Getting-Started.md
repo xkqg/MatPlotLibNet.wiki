@@ -1,4 +1,4 @@
-﻿# Getting Started
+# Getting Started
 
 ## Installation
 
@@ -28,7 +28,7 @@ npm install @matplotlibnet/react     # React
 npm install @matplotlibnet/vue       # Vue 3
 ```
 
-> **Looking for more examples?** Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) â€” runnable code with rendered images for every chart type.
+> **Looking for more examples?** Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) — runnable code with rendered images for every chart type.
 
 ---
 
@@ -54,10 +54,10 @@ Plt.Create()
 ## Output Formats
 
 ```csharp
-Plt.Create().Plot(x, y).Save("chart.svg");    // SVG â€” built-in, zero dependencies
-Plt.Create().Plot(x, y).Save("chart.json");   // JSON â€” portable, re-loadable
-Plt.Create().Plot(x, y).Save("chart.png");    // PNG â€” requires MatPlotLibNet.Skia
-Plt.Create().Plot(x, y).Save("chart.pdf");    // PDF â€” requires MatPlotLibNet.Skia
+Plt.Create().Plot(x, y).Save("chart.svg");    // SVG — built-in, zero dependencies
+Plt.Create().Plot(x, y).Save("chart.json");   // JSON — portable, re-loadable
+Plt.Create().Plot(x, y).Save("chart.png");    // PNG — requires MatPlotLibNet.Skia
+Plt.Create().Plot(x, y).Save("chart.pdf");    // PDF — requires MatPlotLibNet.Skia
 
 // Get strings directly
 string svg  = Plt.Create().Plot(x, y).ToSvg();

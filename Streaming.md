@@ -1,6 +1,6 @@
-﻿# Streaming & Realtime
+# Streaming & Realtime
 
-> **v1.4.0** â€” First-class live data support. Dashboards and telemetry feeds can append data points without rebuilding the figure.
+> **v1.4.0** — First-class live data support. Dashboards and telemetry feeds can append data points without rebuilding the figure.
 
 ---
 
@@ -36,19 +36,19 @@ sf.Dispose();
 
 ```
 Data source (any thread)     Render timer          UI thread
-       â”‚                          â”‚                    â”‚
-  AppendPoint(x, y)               â”‚                    â”‚
-  [write lock: ns]                â”‚                    â”‚
-  _version++                      â”‚                    â”‚
-       â”‚                    check DataVersion          â”‚
-       â”‚                    vs lastRendered            â”‚
-       â”‚                          â”‚                    â”‚
-       â”‚                    fire RenderRequested â”€â”€â”€â”€â”€â–ºâ”‚
-       â”‚                          â”‚            marshal â”‚
-       â”‚                          â”‚                    â–¼
-       â”‚                          â”‚          ApplyAxisScaling()
-       â”‚                          â”‚          CreateSnapshot()
-       â”‚                          â”‚          ChartRenderer.Render()
+       │                          │                    │
+  AppendPoint(x, y)               │                    │
+  [write lock: ns]                │                    │
+  _version++                      │                    │
+       │                    check DataVersion          │
+       │                    vs lastRendered            │
+       │                          │                    │
+       │                    fire RenderRequested ─────►│
+       │                          │            marshal │
+       │                          │                    ▼
+       │                          │          ApplyAxisScaling()
+       │                          │          CreateSnapshot()
+       │                          │          ChartRenderer.Render()
 ```
 
 ### Key types
@@ -140,7 +140,7 @@ sf.DefaultConfig = new StreamingAxesConfig(
 
 ## Streaming Indicators
 
-11 incremental technical indicators, all O(1) per append. Auto-attach to `StreamingCandlestickSeries` via the `BarAppended` event. Each indicator owns its own `StreamingLineSeries` output â€” zero renderer changes.
+11 incremental technical indicators, all O(1) per append. Auto-attach to `StreamingCandlestickSeries` via the `BarAppended` event. Each indicator owns its own `StreamingLineSeries` output — zero renderer changes.
 
 ```csharp
 var candles = ax.StreamingCandlestick(5000);
@@ -153,7 +153,7 @@ candles.WithStreamingRsi(axes, 14);            // auto-appends RSI line
 |---|---|---|
 | `StreamingSma` | Rolling average | O(1) |
 | `StreamingEma` | Exponential average | O(1) |
-| `StreamingRsi` | Wilder's RSI (0â€“100) | O(1) |
+| `StreamingRsi` | Wilder's RSI (0–100) | O(1) |
 | `StreamingBollinger` | 3 series: mid, upper, lower | O(1) |
 | `StreamingMacd` | 3 series: MACD, signal, histogram | O(1) |
 | `StreamingObv` | Cumulative volume | O(1) |
@@ -220,7 +220,7 @@ using var ohlcSub = candles.SubscribeTo(priceStream);
 
 ## SVG Diff Engine
 
-For Blazor/web scenarios, the `SvgDiffEngine` computes minimal patches between renders â€” typically 10x smaller than full SVG:
+For Blazor/web scenarios, the `SvgDiffEngine` computes minimal patches between renders — typically 10x smaller than full SVG:
 
 ```csharp
 var patch = SvgDiffEngine.Compute(previousSvg, currentSvg);
@@ -243,6 +243,6 @@ else
 
 **Tips:**
 - Set `MinRenderInterval` to match your target FPS
-- Use `StreamingSignalSeries` (Y-only) for uniform sample rates â€” saves 50% memory vs XY
+- Use `StreamingSignalSeries` (Y-only) for uniform sample rates — saves 50% memory vs XY
 - Ring buffer never allocates on append; `CreateSnapshot()` allocates once per render
 - For >100K points, consider LTTB downsampling on the snapshot (existing `MaxDisplayPoints` respected)

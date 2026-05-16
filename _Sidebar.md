@@ -1,4 +1,4 @@
-﻿**MatPlotLibNet**
+**MatPlotLibNet**
 
 - [[Home]]
 - [[Getting Started]]

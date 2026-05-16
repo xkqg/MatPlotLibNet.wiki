@@ -1,4 +1,4 @@
-﻿# Styling
+# Styling
 
 ---
 
@@ -14,7 +14,7 @@ Plt.Create().WithTheme(Theme.Solarized).Plot(x, y).Save("solarized.svg");
 
 ### Theme.ColorBlindSafe
 
-Okabe-Ito 8-color palette â€” safe for all three common forms of color vision deficiency (deuteranopia, protanopia, tritanopia). White background, black text.
+Okabe-Ito 8-color palette — safe for all three common forms of color vision deficiency (deuteranopia, protanopia, tritanopia). White background, black text.
 
 ```csharp
 Plt.Create()
@@ -31,7 +31,7 @@ var map = ColorMaps.Get("okabe_ito");
 
 ### Theme.MatplotlibClassic and Theme.MatplotlibV2
 
-Visually faithful matplotlib look-alikes â€” drop-in matplotlib styling in pure .NET, no Python runtime required. `Theme.MatplotlibClassic` mimics matplotlib's pre-2.0 look (white background, the iconic `bgrcmyk` 7-color cycle, DejaVu Sans 12pt). `Theme.MatplotlibV2` mimics the modern default since 2017 (white background, soft-black `#262626` text, the `tab10` 10-color cycle, DejaVu Sans 10pt). Both ship with the grid hidden by default to stay faithful to matplotlib's `plt.grid(False)` default.
+Visually faithful matplotlib look-alikes — drop-in matplotlib styling in pure .NET, no Python runtime required. `Theme.MatplotlibClassic` mimics matplotlib's pre-2.0 look (white background, the iconic `bgrcmyk` 7-color cycle, DejaVu Sans 12pt). `Theme.MatplotlibV2` mimics the modern default since 2017 (white background, soft-black `#262626` text, the `tab10` 10-color cycle, DejaVu Sans 10pt). Both ship with the grid hidden by default to stay faithful to matplotlib's `plt.grid(False)` default.
 
 ```csharp
 Plt.Create()
@@ -70,7 +70,7 @@ Plt.Create().WithTheme(theme).Plot(x, y).Save("custom.svg");
 
 ## PropCycler
 
-![PropCycler â€” four series cycling color and line style](images/prop_cycler.png)
+![PropCycler — four series cycling color and line style](images/prop_cycler.png)
 
 Cycle Color, LineStyle, MarkerStyle, and LineWidth simultaneously across series. Properties cycle at their own lengths; the series index wraps modulo the LCM. When `PropCycler` is null the original `Theme.CycleColors[]` path is used (fully backward compatible).
 
@@ -128,7 +128,7 @@ Plt.Create()
         .WithColorBar(cb => cb with { Label = "Intensity", Extend = ColorBarExtend.Both }))
     .Save("heatmap.svg");
 
-// Registry lookup â€” case-insensitive, append _r for reversed variant
+// Registry lookup — case-insensitive, append _r for reversed variant
 var map      = ColorMapRegistry.Get("rdylgn");
 var reversed = ColorMapRegistry.Get("viridis_r");
 
@@ -164,14 +164,14 @@ ax.Scatter(x, y, s =>
 ### Normalizers
 
 ```csharp
-LinearNormalizer.Instance               // (v - min) / (max - min) â€” default
+LinearNormalizer.Instance               // (v - min) / (max - min) — default
 new LogNormalizer()                     // log scale mapping
 new TwoSlopeNormalizer(center: 0.0)    // diverging, center at value
 new BoundaryNormalizer(double[] bounds) // discrete boundaries
-new SymLogNormalizer(linthresh: 1.0)   // symmetric log â€” linear near zero, log beyond
+new SymLogNormalizer(linthresh: 1.0)   // symmetric log — linear near zero, log beyond
 new PowerNormNormalizer(gamma: 0.5)    // power-law: gamma < 1 expands low values
 new CenteredNormNormalizer(vcenter: 0) // maps chosen center to 0.5
-NoNormNormalizer.Instance              // pass-through â€” data already in [0, 1]
+NoNormNormalizer.Instance              // pass-through — data already in [0, 1]
 ```
 
 ### Extreme Values (Under / Over / Bad)
@@ -234,7 +234,7 @@ ax.WithSpines(s => s with
 Grid lines are **on by default** with all built-in themes, matching matplotlib's default: solid `#B0B0B0` lines at width 0.8.
 
 ```csharp
-// Default â€” major grid on both axes
+// Default — major grid on both axes
 ax.Plot(x, y);
 
 // Customize color and style
@@ -392,7 +392,7 @@ ax.StackedArea(x, ySets, s =>
 | Value | Description |
 |---|---|
 | `Zero` (default) | Stack grows upward from y=0 |
-| `Symmetric` | Stack centered at y=0 â€” useful for symmetric data |
+| `Symmetric` | Stack centered at y=0 — useful for symmetric data |
 | `Wiggle` | Byron-Wattenberg baseline minimizes perceived slope (stream graph) |
 | `WeightedWiggle` | Like Wiggle but weighted by layer magnitude |
 
@@ -418,7 +418,7 @@ ax.Area(x, y1, y2, s =>
 ax.Surface(z, s =>
 {
     s.EdgeColor = Colors.Black.WithAlpha(40);  // wireframe stroke (null = default)
-    s.RowStride = 2;   // render every 2nd row â€” faster for large grids
+    s.RowStride = 2;   // render every 2nd row — faster for large grids
     s.ColStride = 2;   // render every 2nd column
 });
 ```
@@ -447,7 +447,7 @@ The colorbar picks up its colormap and range from the first `IColorBarDataProvid
 
 ---
 
-## TwinY â€” Secondary X-Axis (v0.8.6)
+## TwinY — Secondary X-Axis (v0.8.6)
 
 Add a second X-axis at the top of a subplot, independent of the primary X-axis.
 
@@ -458,7 +458,7 @@ ax.PlotXSecondary(x2, y, s => { s.Color = Colors.Red; s.Label = "Secondary"; });
 // Or via AxesBuilder
 ax.WithSecondaryXAxis(b =>
 {
-    b.SetXLabel("Temperature (Â°C)");
+    b.SetXLabel("Temperature (°C)");
     b.SetXLim(-10, 50);
     b.PlotXSecondary(celsius, power, s => s.Color = Colors.OrangeRed);
 });
@@ -517,7 +517,7 @@ ann.ArrowHeadSize   = 10;
 | `ConnectionStyle` | Shape |
 |---|---|
 | `Straight` | Direct line (default) |
-| `Arc3` | Bezier arc, offset by `ConnectionRad Ã— distance` |
+| `Arc3` | Bezier arc, offset by `ConnectionRad × distance` |
 | `Angle` | Horizontal then vertical (elbow) |
 | `Angle3` | Smoothed elbow with bezier rounding |
 
@@ -552,7 +552,7 @@ ann.BoxLineWidth    = 1.5;
 | `RoundTooth` | Rounded rect with zigzag bottom edge |
 | `Sawtooth` | Sawtooth edges on all sides |
 
-### Fluent API â€” Annotation with Arrow
+### Fluent API — Annotation with Arrow
 
 ```csharp
 // Single call sets text, position, and arrow target:
