@@ -1,6 +1,6 @@
-# Interactive Controls
+﻿# Interactive Controls
 
-Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 10 interaction modifiers — no browser, no WebView, no SignalR required.
+Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 10 interaction modifiers â€” no browser, no WebView, no SignalR required.
 
 > **All listed interactions are enabled in one switch** (`FigureBuilder.WithBrowserInteraction()`
 > in browser hosts; the Avalonia / Uno / WPF controls' `IsInteractive` property in native hosts).
@@ -14,12 +14,12 @@ Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 10
 | Left drag | (none) | Pan axes |
 | Scroll wheel | (none) | Zoom in/out |
 | Right drag | (on 3D axes) | Rotate 3D camera |
-| Ctrl + left drag | | Rectangle zoom — draw box, release zooms |
-| Shift + left drag | | Brush select — draw rectangle, fires event |
-| Alt + left drag | | Span select — horizontal X-range selection |
+| Ctrl + left drag | | Rectangle zoom â€” draw box, release zooms |
+| Shift + left drag | | Brush select â€” draw rectangle, fires event |
+| Alt + left drag | | Span select â€” horizontal X-range selection |
 | Double-click | | Reset axes to auto-scale |
-| Arrow keys | (on 3D axes) | Rotate ±5° azimuth/elevation |
-| Home | (on 3D axes) | Reset camera to default (30°, -60°) |
+| Arrow keys | (on 3D axes) | Rotate Â±5Â° azimuth/elevation |
+| Home | (on 3D axes) | Reset camera to default (30Â°, -60Â°) |
 | Home / Escape | (on 2D axes) | Reset axes |
 | Click legend item | | Toggle series visibility (or `Enter` / `Space` for keyboard) |
 | **Press-and-hold legend item, drag, release** | | **Reposition the legend group** (v1.7.2 Phase S; client-only, lost on server re-render) |
@@ -54,23 +54,23 @@ The managed interaction layer lives entirely in the **zero-dependency core packa
 
 ```
 Native event (Avalonia / Uno / WinUI)
-    │
-    ▼
-AvaloniaInputAdapter / UnoInputAdapter   ← platform-specific, ~30 lines each
-    │
-    ▼
-InteractionController                    ← core, composes 6 modifiers
-    │
-    ▼
-IInteractionModifier (first match wins)  ← core, one per gesture
-    │
-    ▼
-FigureInteractionEvent                   ← core, same hierarchy as SignalR path
-    │
-    ▼
-evt.ApplyTo(figure)  →  InvalidateVisual()   ← local mode (default)
+    â”‚
+    â–¼
+AvaloniaInputAdapter / UnoInputAdapter   â† platform-specific, ~30 lines each
+    â”‚
+    â–¼
+InteractionController                    â† core, composes 6 modifiers
+    â”‚
+    â–¼
+IInteractionModifier (first match wins)  â† core, one per gesture
+    â”‚
+    â–¼
+FigureInteractionEvent                   â† core, same hierarchy as SignalR path
+    â”‚
+    â–¼
+evt.ApplyTo(figure)  â†’  InvalidateVisual()   â† local mode (default)
     or
-Action<FigureInteractionEvent> sink           ← server mode (opt-in)
+Action<FigureInteractionEvent> sink           â† server mode (opt-in)
 ```
 
 ### Controller
@@ -93,7 +93,7 @@ Action<FigureInteractionEvent> sink           ← server mode (opt-in)
 | 5 | `ZoomModifier` | Scroll wheel | `ZoomEvent` | Scroll inside plot area |
 | 6 | `HoverModifier` | Mouse move, no button | `HoverEvent` | `Button == None` in plot area |
 
-First matching modifier wins. Modifiers 1–4 are mutually exclusive (only one captures at a time). Modifiers 5–6 are passive (process independently).
+First matching modifier wins. Modifiers 1â€“4 are mutually exclusive (only one captures at a time). Modifiers 5â€“6 are passive (process independently).
 
 ### ChartLayout
 
@@ -102,7 +102,7 @@ First matching modifier wins. Modifiers 1–4 are mutually exclusive (only one c
 | Method | Purpose |
 |---|---|
 | `HitTestAxes(pixelX, pixelY)` | Which subplot contains the point? |
-| `PixelToData(pixelX, pixelY, axesIndex)` | Convert pixel → data coordinates |
+| `PixelToData(pixelX, pixelY, axesIndex)` | Convert pixel â†’ data coordinates |
 | `GetDataRange(axesIndex)` | Current axis limits (XMin, XMax, YMin, YMax) |
 | `HitTestLegendItem(pixelX, pixelY, axesIndex)` | Which legend entry was clicked? |
 
@@ -110,17 +110,17 @@ First matching modifier wins. Modifiers 1–4 are mutually exclusive (only one c
 
 ```
 FigureInteractionEvent (abstract)
-├── AxisRangeEvent (abstract, sealed ApplyTo)
-│   ├── ZoomEvent        ← sets axis limits
-│   └── ResetEvent       ← restores original limits
-├── PanEvent             ← translates axis limits by delta
-├── LegendToggleEvent    ← flips series visibility
-└── FigureNotificationEvent (abstract, sealed no-op ApplyTo)
-    ├── BrushSelectEvent ← rectangular selection (fire-and-forget)
-    └── HoverEvent       ← data-space position (fire-and-forget)
+â”œâ”€â”€ AxisRangeEvent (abstract, sealed ApplyTo)
+â”‚   â”œâ”€â”€ ZoomEvent        â† sets axis limits
+â”‚   â””â”€â”€ ResetEvent       â† restores original limits
+â”œâ”€â”€ PanEvent             â† translates axis limits by delta
+â”œâ”€â”€ LegendToggleEvent    â† flips series visibility
+â””â”€â”€ FigureNotificationEvent (abstract, sealed no-op ApplyTo)
+    â”œâ”€â”€ BrushSelectEvent â† rectangular selection (fire-and-forget)
+    â””â”€â”€ HoverEvent       â† data-space position (fire-and-forget)
 ```
 
-**Mutation events** (ZoomEvent, PanEvent, ResetEvent, LegendToggleEvent) modify the figure and trigger a repaint. **Notification events** (BrushSelectEvent, HoverEvent) observe without mutating — `ApplyTo` is sealed empty.
+**Mutation events** (ZoomEvent, PanEvent, ResetEvent, LegendToggleEvent) modify the figure and trigger a repaint. **Notification events** (BrushSelectEvent, HoverEvent) observe without mutating â€” `ApplyTo` is sealed empty.
 
 ## Custom event sink (server mode)
 
@@ -151,8 +151,8 @@ When hovering over data in an interactive chart, a tooltip appears showing the n
 
 ### Avalonia (`MplChartControl`)
 
-- Inherits `Control`; renders via `ICustomDrawOperation` → `ISkiaSharpApiLeaseFeature.Lease().SkCanvas`
-- `AffectsRender<MplChartControl>(FigureProperty)` — auto-invalidates on `Figure` change
+- Inherits `Control`; renders via `ICustomDrawOperation` â†’ `ISkiaSharpApiLeaseFeature.Lease().SkCanvas`
+- `AffectsRender<MplChartControl>(FigureProperty)` â€” auto-invalidates on `Figure` change
 - Layout update marshalled to UI thread via `Dispatcher.UIThread.Post()`
 - Targets `.NET 10` + `.NET 8`; requires `Avalonia 12.*` with Skia backend
 
@@ -165,7 +165,7 @@ When hovering over data in an interactive chart, a tooltip appears showing the n
 
 ## See also
 
-- [[Package-Map]] — all 11+ packages at a glance
-- [[Roadmap]] — shipped and planned releases
+- [[Package-Map]] â€” all 11+ packages at a glance
+- [[Roadmap]] â€” shipped and planned releases
 - [MatPlotLibNet.Avalonia README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Avalonia/README.md)
 - [MatPlotLibNet.Uno README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Uno/README.md)

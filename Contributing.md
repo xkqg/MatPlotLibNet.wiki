@@ -1,4 +1,4 @@
-# Contributing
+﻿# Contributing
 
 Thank you for your interest in contributing to MatPlotLibNet!
 
@@ -27,12 +27,12 @@ git checkout -b feature/your-feature-name
 
 ```
 Src/                  Source projects (one folder per package)
-  MatPlotLibNet/      Core — models, fluent API, SVG renderer, JSON
+  MatPlotLibNet/      Core â€” models, fluent API, SVG renderer, JSON
   MatPlotLibNet.Skia/ PNG/PDF/GIF export
   MatPlotLibNet.Blazor/
   ...
 
-Tst/                  Test projects — mirrors Src/ layout exactly
+Tst/                  Test projects â€” mirrors Src/ layout exactly
   MatPlotLibNet/
   MatPlotLibNet.Skia/
   ...
@@ -67,7 +67,7 @@ dotnet run --project Tst/MatPlotLibNet.Geo/MatPlotLibNet.Geo.Tests.csproj
 # Skia backend tests (PNG/PDF/GIF rendering, 81 tests as of v1.9.0)
 dotnet run --project Tst/MatPlotLibNet.Skia/MatPlotLibNet.Skia.Tests.csproj
 
-# Matplotlib fidelity tests (146 tests, dual-theme — 73 fixtures × classic + v2)
+# Matplotlib fidelity tests (146 tests, dual-theme â€” 73 fixtures Ã— classic + v2)
 dotnet run --project Tst/MatPlotLibNet.Fidelity/MatPlotLibNet.Fidelity.Tests.csproj
 
 # Other CI test projects added through Phases X.10/X.11/Y.7/Z.7:
@@ -81,11 +81,11 @@ dotnet run --project Tst/MatPlotLibNet.Avalonia/MatPlotLibNet.Avalonia.Tests.csp
 
 **Total CI test surface: 8 880+ main-project tests / 0 fail / 3 known skips across 9 projects** (v1.9.0 indicator expansion, 2026-04-23).
 
-Coverage gate: total project coverage **98.7 % line / 95.7 % branch** — all 622 classes at ≥90/90 under the strict per-class gate. v1.9.0 adds 12 new indicators (Tier 3a Volume / Tier 3b Trend+Transform / Tier 3c Advanced+Cross-asset) with ≥90/90 coverage per class; no framework refactors this release; SVG output byte-identical vs v1.8.0. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown.
+Coverage gate: total project coverage **98.7 % line / 95.7 % branch** â€” all 622 classes at â‰¥90/90 under the strict per-class gate. v1.9.0 adds 12 new indicators (Tier 3a Volume / Tier 3b Trend+Transform / Tier 3c Advanced+Cross-asset) with â‰¥90/90 coverage per class; no framework refactors this release; SVG output byte-identical vs v1.8.0. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown.
 
 ### Behavioural test harness (Jint DOM stub)
 
-SVG interaction scripts (legend drag, treemap drilldown, pan/zoom, etc.) are pinned by a Jint-backed DOM stub in [`Tst/MatPlotLibNet/Rendering/Svg/Interaction/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Tst/MatPlotLibNet/Rendering/Svg/Interaction). Use `InteractionScriptHarness.FromBuilder(b => …)` to build a figure + run its embedded scripts, then dispatch synthetic events to elements and assert DOM mutations.
+SVG interaction scripts (legend drag, treemap drilldown, pan/zoom, etc.) are pinned by a Jint-backed DOM stub in [`Tst/MatPlotLibNet/Rendering/Svg/Interaction/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Tst/MatPlotLibNet/Rendering/Svg/Interaction). Use `InteractionScriptHarness.FromBuilder(b => â€¦)` to build a figure + run its embedded scripts, then dispatch synthetic events to elements and assert DOM mutations.
 
 What the harness DOES simulate:
 - Capture-phase ordering on `addEventListener` (`true` / `{ capture: true }`); capture listeners fire before bubble, in registration order (Phase T, v1.7.2)
@@ -94,8 +94,8 @@ What the harness DOES simulate:
 - `document.currentScript` so multi-chart pages route their scripts correctly
 
 What the harness does NOT simulate:
-- Cross-element event bubbling — `Fire` walks listeners on the literal target only; tests needing delegation must fire directly at the element that owns the listener
-- `setPointerCapture` target redirection — the stub is a no-op (use `StubElementFromPoint` to model the redirected click)
+- Cross-element event bubbling â€” `Fire` walks listeners on the literal target only; tests needing delegation must fire directly at the element that owns the listener
+- `setPointerCapture` target redirection â€” the stub is a no-op (use `StubElementFromPoint` to model the redirected click)
 - A real layout engine (no `getBBox` / `getBoundingClientRect` math beyond a synthetic constant)
 
 Sample drag-test pattern (mirrors `LegendDragTests.Drag_LegendItem_TranslatesLegendGroup_BeyondThreshold`):
@@ -120,15 +120,15 @@ pip install -r tools/mpl_reference/requirements.txt
 python tools/mpl_reference/generate.py --all --style both
 ```
 
-Fixtures land under `Tst/MatPlotLibNet.Fidelity/Fixtures/Matplotlib/{classic,v2}/{name}.png`. The generator is **not run in CI** — developers regenerate locally and commit the PNGs whenever a renderer change is intended to be visible.
+Fixtures land under `Tst/MatPlotLibNet.Fidelity/Fixtures/Matplotlib/{classic,v2}/{name}.png`. The generator is **not run in CI** â€” developers regenerate locally and commit the PNGs whenever a renderer change is intended to be visible.
 
 ### What the fidelity tests check
 
-Each fidelity test renders one chart through the full MatPlotLibNet pipeline (model → SVG renderer → SkiaSharp PNG export) and runs three independent metrics against the matplotlib reference:
+Each fidelity test renders one chart through the full MatPlotLibNet pipeline (model â†’ SVG renderer â†’ SkiaSharp PNG export) and runs three independent metrics against the matplotlib reference:
 
-- **RMS** — root-mean-square pixel error (0–255 scale)
-- **SSIM** — block structural similarity (0–1, higher is better)
-- **MaxColorDeltaE** — CIE ΔE\*76 between the 5 dominant colors (catches palette drift)
+- **RMS** â€” root-mean-square pixel error (0â€“255 scale)
+- **SSIM** â€” block structural similarity (0â€“1, higher is better)
+- **MaxColorDeltaE** â€” CIE Î”E\*76 between the 5 dominant colors (catches palette drift)
 
 On failure a 3-panel side-by-side diff PNG (reference | actual | abs-difference heatmap) is emitted under `bin/Debug/net10.0/fidelity-failures/{theme}_{name}.diff.png` for visual triage.
 
@@ -140,8 +140,8 @@ On failure a 3-panel side-by-side diff PNG (reference | actual | abs-difference 
 |---|---|
 | **Records** | Prefer `record` / `record struct` for immutable data types |
 | **No `Base` suffix** | Abstract classes get descriptive names, not `XyzBase` |
-| **DRY generics** | Use stacked base classes — each layer enriches for specific behaviour: `Indicator` → `CandleIndicator<T>` / `PriceIndicator<T>`, `ChartSeries` → `OhlcSeries` / `DatasetSeries`, `SeriesRenderer` → shared helpers |
-| **Fluent API** | Public builders chain with `return this` — keep the API intuitive and discoverable |
+| **DRY generics** | Use stacked base classes â€” each layer enriches for specific behaviour: `Indicator` â†’ `CandleIndicator<T>` / `PriceIndicator<T>`, `ChartSeries` â†’ `OhlcSeries` / `DatasetSeries`, `SeriesRenderer` â†’ shared helpers |
+| **Fluent API** | Public builders chain with `return this` â€” keep the API intuitive and discoverable |
 | **No statics for shared behavior** | Prefer generic base + overrides over static utility methods |
 | **Minimal error handling** | Only validate at system boundaries (user input, external APIs) |
 | **No speculative abstractions** | Build exactly what the task requires |
@@ -152,7 +152,7 @@ On failure a 3-panel side-by-side diff PNG (reference | actual | abs-difference 
 
 1. Pick the right base class: `ChartSeries` (generic), `XYSeries` (X/Y data), `OhlcSeries` (financial OHLC), `DatasetSeries` (multi-dataset distribution).
 2. Add the class to `Src/MatPlotLibNet/Models/Series/` in the appropriate family folder.
-3. Add a renderer in `Src/MatPlotLibNet/Rendering/SeriesRenderers/` — use `ApplyAlpha()` for alpha conversions, `ApplyDownsampling()` for XY data.
+3. Add a renderer in `Src/MatPlotLibNet/Rendering/SeriesRenderers/` â€” use `ApplyAlpha()` for alpha conversions, `ApplyDownsampling()` for XY data.
 4. Add a builder method to `AxesBuilder`.
 5. Add tests in `Tst/MatPlotLibNet/`.
 6. Register the series in `SeriesRegistry` for JSON round-trip support.
@@ -161,9 +161,9 @@ On failure a 3-panel side-by-side diff PNG (reference | actual | abs-difference 
 
 1. Pick the right base class: `CandleIndicator<T>` (needs OHLCV), `PriceIndicator<T>` (needs single price array), or `Indicator<T>` (other).
 2. Add the class to `Src/MatPlotLibNet/Indicators/`.
-3. Implement `Compute()` — use base helpers: `ComputeTrueRange()`, `ComputeTypicalPrice()`, `ComputeDonchianMid()`.
-4. Implement `Apply()` — use base helpers: `PlotSignal()` for single lines, `PlotBands()` for band indicators, `MakeX()` for custom X coordinates.
-5. Add a builder method to `AxesBuilder` — use `IsBarSlotContext()` for bar-chart offset.
+3. Implement `Compute()` â€” use base helpers: `ComputeTrueRange()`, `ComputeTypicalPrice()`, `ComputeDonchianMid()`.
+4. Implement `Apply()` â€” use base helpers: `PlotSignal()` for single lines, `PlotBands()` for band indicators, `MakeX()` for custom X coordinates.
+5. Add a builder method to `AxesBuilder` â€” use `IsBarSlotContext()` for bar-chart offset.
 6. Add tests in `Tst/MatPlotLibNet/Indicators/`.
 
 ---
@@ -197,7 +197,7 @@ Each subpackage ships a `howTo.md` alongside its `README.md` in `Src/<Package>/`
 - Ensure all existing tests pass before opening the PR.
 - Update `howTo.md` or `README.md` if the change affects the public API.
 - Bump `<Version>` in all affected `.csproj` files (use `CHANGELOG.md` as the version source).
-- CI must be green before merge — do not merge with failing checks.
+- CI must be green before merge â€” do not merge with failing checks.
 
 ---
 

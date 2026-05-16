@@ -1,4 +1,4 @@
-# Package Map
+﻿# Package Map
 
 All packages target **.NET 10** unless noted. The two core packages (`MatPlotLibNet` and `MatPlotLibNet.Skia`) also support **.NET 8**.
 
@@ -31,7 +31,7 @@ The foundation. Everything else depends on this.
 dotnet add package MatPlotLibNet.DataFrame
 ```
 
-Extension methods that bring `Microsoft.Data.Analysis.DataFrame` column names directly into the charting, indicator, and regression APIs. No new logic — pure plumbing on top of the core library.
+Extension methods that bring `Microsoft.Data.Analysis.DataFrame` column names directly into the charting, indicator, and regression APIs. No new logic â€” pure plumbing on top of the core library.
 
 **Charting** (`DataFrameFigureExtensions`):
 
@@ -41,7 +41,7 @@ df.Scatter("age", "income", hue: "segment")
 df.Hist("returns", bins: 40, hue: "sector")
 ```
 
-**Financial indicators** (`DataFrameIndicatorExtensions`) — resolves named columns to `double[]` and delegates to core indicator types:
+**Financial indicators** (`DataFrameIndicatorExtensions`) â€” resolves named columns to `double[]` and delegates to core indicator types:
 
 | Group | Methods |
 |---|---|
@@ -70,9 +70,9 @@ dotnet add package MatPlotLibNet.Skia
 
 Adds raster and vector export via **SkiaSharp**.
 
-- `PngTransform` — renders `Figure` to PNG bytes
-- `PdfTransform` — renders `Figure` to PDF bytes
-- `GifEncoder` — encodes `AnimationBuilder` frames to animated GIF (LZW, NETSCAPE2.0 loop)
+- `PngTransform` â€” renders `Figure` to PNG bytes
+- `PdfTransform` â€” renders `Figure` to PDF bytes
+- `GifEncoder` â€” encodes `AnimationBuilder` frames to animated GIF (LZW, NETSCAPE2.0 loop)
 - Register at startup:
 
 ```csharp
@@ -90,7 +90,7 @@ dotnet add package MatPlotLibNet.Avalonia
 
 Native Avalonia 12 chart control backed by **SkiaSharp**.
 
-- `MplChartControl : Control` — `Figure` and `IsInteractive` styled properties
+- `MplChartControl : Control` â€” `Figure` and `IsInteractive` styled properties
 - Renders via `SkiaRenderContext` through Avalonia's `ISkiaSharpApiLeaseFeature`
 - `IsInteractive = true` wires the managed interaction layer (pan / zoom / reset / brush-select)
 - `InvalidateVisual()` fired automatically after each mutation event
@@ -120,7 +120,7 @@ dotnet add package MatPlotLibNet.Uno
 
 Uno Platform (WinUI 3) chart element backed by **SkiaSharp**. Runs on Windows, Android, iOS, and macCatalyst from one codebase.
 
-- `MplChartElement : SKCanvasElement` — `Figure` and `IsInteractive` dependency properties
+- `MplChartElement : SKCanvasElement` â€” `Figure` and `IsInteractive` dependency properties
 - `RenderOverride(SKCanvas, Size)` hands the canvas directly to `SkiaRenderContext`
 - `IsInteractive = true` wires the same managed interaction layer as the Avalonia control
 - Targets `net10.0-windows10.0.19041.0`, `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`
@@ -142,8 +142,8 @@ dotnet add package MatPlotLibNet.Blazor
 
 Razor component library for Blazor Server and Blazor WebAssembly.
 
-- `<MplChart Figure="fig" />` — static chart component
-- `<MplLiveChart ChartId="id" HubUrl="/charts-hub" />` — live SignalR-driven component
+- `<MplChart Figure="fig" />` â€” static chart component
+- `<MplLiveChart ChartId="id" HubUrl="/charts-hub" />` â€” live SignalR-driven component
 - Auto-updates when the publisher pushes a new figure
 
 ---
@@ -156,17 +156,17 @@ dotnet add package MatPlotLibNet.AspNetCore
 
 Server-side infrastructure for serving, pushing, **and receiving** chart interactions.
 
-- `IChartPublisher` — push SVG/JSON to connected clients (group broadcast)
-- **`ICallerPublisher`** (v1.2.2) — per-connection send pattern, used for hover tooltip responses
-- `IChartRenderer` — render figures on-demand
+- `IChartPublisher` â€” push SVG/JSON to connected clients (group broadcast)
+- **`ICallerPublisher`** (v1.2.2) â€” per-connection send pattern, used for hover tooltip responses
+- `IChartRenderer` â€” render figures on-demand
 - SignalR hub (`/charts-hub`):
   - v1.2.0 mutation events: `OnZoom` / `OnPan` / `OnReset` / `OnLegendToggle`
   - **v1.2.2 notification events**: `OnBrushSelect` (fire-and-forget) / `OnHover` (caller-only response)
-- **`FigureRegistry`** (v1.2.0, extended in v1.2.2) — per-chart channel-based pub/sub pipeline. `Register(chartId, figure)` installs a background reader task that drains interaction events through `FigureInteractionEvent.ApplyTo` and re-publishes via `IChartPublisher.PublishSvgAsync`. Single-reader semantics = structurally serial mutation, no locks, no semaphores, natural burst coalescing.
-  - **`Register(chartId, figure, configure)`** (v1.2.2) — new overload for attaching brush-select and hover handlers per chart via `ChartSessionOptions`.
-- **`ChartSessionOptions`** (v1.2.2) — fluent handler bag: `.OnBrushSelect(evt => ...)` (fire-and-forget selection observation), `.OnHover(evt => ValueTask.FromResult<string?>(...))` (request-response tooltip HTML delivered to the originating client only).
+- **`FigureRegistry`** (v1.2.0, extended in v1.2.2) â€” per-chart channel-based pub/sub pipeline. `Register(chartId, figure)` installs a background reader task that drains interaction events through `FigureInteractionEvent.ApplyTo` and re-publishes via `IChartPublisher.PublishSvgAsync`. Single-reader semantics = structurally serial mutation, no locks, no semaphores, natural burst coalescing.
+  - **`Register(chartId, figure, configure)`** (v1.2.2) â€” new overload for attaching brush-select and hover handlers per chart via `ChartSessionOptions`.
+- **`ChartSessionOptions`** (v1.2.2) â€” fluent handler bag: `.OnBrushSelect(evt => ...)` (fire-and-forget selection observation), `.OnHover(evt => ValueTask.FromResult<string?>(...))` (request-response tooltip HTML delivered to the originating client only).
 - REST endpoint: `GET /charts/{id}.svg`
-- DI registration — registers `FigureRegistry`, `ICallerPublisher`, and `IChartPublisher` as singletons:
+- DI registration â€” registers `FigureRegistry`, `ICallerPublisher`, and `IChartPublisher` as singletons:
 
 ```csharp
 builder.Services.AddMatPlotLibNetSignalR();
@@ -183,7 +183,7 @@ var figure = Plt.Create()
 var registry = app.Services.GetRequiredService<FigureRegistry>();
 registry.Register("live-1", figure, opts => opts
     .OnBrushSelect(evt => {
-        Console.WriteLine($"Selected [{evt.X1}..{evt.X2}] × [{evt.Y1}..{evt.Y2}]");
+        Console.WriteLine($"Selected [{evt.X1}..{evt.X2}] Ã— [{evt.Y1}..{evt.Y2}]");
         return default;
     })
     .OnHover(async evt => $"<b>{await LookupValueAtAsync(evt.X, evt.Y):F2}</b>"));
@@ -220,7 +220,7 @@ Exposes charts via **HotChocolate** GraphQL.
 
 - Query: `chart(id: "sensor-1") { svg }` 
 - Subscription: `onChartUpdated(id: "sensor-1") { svg }`
-- DI registration mirrors AspNetCore — works alongside or standalone
+- DI registration mirrors AspNetCore â€” works alongside or standalone
 
 ---
 
@@ -232,9 +232,9 @@ dotnet add package MatPlotLibNet.Maui
 
 Native MAUI control rendered via `Microsoft.Maui.Graphics`.
 
-- `MplChartView` — drop into any MAUI layout
+- `MplChartView` â€” drop into any MAUI layout
 - Updates by setting the `Figure` bindable property
-- No WebView — rendered directly by the graphics canvas
+- No WebView â€” rendered directly by the graphics canvas
 
 ---
 

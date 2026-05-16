@@ -1,4 +1,4 @@
-# Accessibility
+﻿# Accessibility
 
 MatPlotLibNet v0.8.8 adds first-class accessibility support across four areas: SVG semantic structure, keyboard navigation, color-blind safe palette, and high-contrast theme.
 
@@ -11,7 +11,7 @@ Every SVG produced by MatPlotLibNet carries:
 | Attribute / Element | Value | Purpose |
 |---|---|---|
 | `role="img"` | on `<svg>` | Marks the SVG as an image for assistive tech |
-| `<title id="chart-title">` | alt text → figure title → empty | Screen-reader label |
+| `<title id="chart-title">` | alt text â†’ figure title â†’ empty | Screen-reader label |
 | `<desc id="chart-desc">` | `Figure.Description` (optional) | Longer description |
 | `aria-labelledby="chart-title"` | on `<svg>` | Links to `<title>` |
 | `aria-describedby="chart-desc"` | on `<svg>` when description set | Links to `<desc>` |
@@ -53,7 +53,7 @@ All five interactive SVG features are keyboard-accessible:
 - The SVG receives `tabindex="0"` and `aria-roledescription="interactive chart"`
 - **`+`** or **`=`**: zoom in
 - **`-`**: zoom out
-- **Arrow keys** (←→↑↓): pan
+- **Arrow keys** (â†â†’â†‘â†“): pan
 - **`Home`**: reset to original view
 
 ### Selection

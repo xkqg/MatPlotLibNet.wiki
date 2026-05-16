@@ -1,10 +1,10 @@
-# Fluent API Cheat Sheet
+﻿# Fluent API Cheat Sheet
 
-One-page reference for `MatPlotLibNet`'s fluent builder API. Every chart starts at `Plt.Create()` and ends at an output call (`ToSvg`, `Save`, …). In between, you chain **figure-level** methods on `FigureBuilder` and **per-subplot** methods on `AxesBuilder` via `AddSubPlot(..., ax => ax.Plot(...))`.
+One-page reference for `MatPlotLibNet`'s fluent builder API. Every chart starts at `Plt.Create()` and ends at an output call (`ToSvg`, `Save`, â€¦). In between, you chain **figure-level** methods on `FigureBuilder` and **per-subplot** methods on `AxesBuilder` via `AddSubPlot(..., ax => ax.Plot(...))`.
 
 ---
 
-## 1. Entry points — `Plt`
+## 1. Entry points â€” `Plt`
 
 | Call | Returns | Purpose |
 |---|---|---|
@@ -16,12 +16,12 @@ One-page reference for `MatPlotLibNet`'s fluent builder API. Every chart starts 
 
 ---
 
-## 2. `FigureBuilder` — figure-level chaining
+## 2. `FigureBuilder` â€” figure-level chaining
 
 ### Sizing, title, theme
 ```csharp
 Plt.Create()
-   .WithSize(900, 600)                       // px — intrinsic / viewBox size
+   .WithSize(900, 600)                       // px â€” intrinsic / viewBox size
    .WithDpi(150)                              // raster export resolution
    .WithTitle("Q1 Report")
    .WithTheme(Theme.MatplotlibV2)             // or MatplotlibClassic, HighContrast, ColorBlindSafe
@@ -44,16 +44,16 @@ Plt.Create()
 .WithSubPlotSpacing(s => s with { MarginTop = 60 })    // manual override
 ```
 
-### Interactivity (SVG only — embeds JS in the output)
+### Interactivity (SVG only â€” embeds JS in the output)
 ```csharp
 .WithZoomPan()               // drag-to-pan, wheel-to-zoom
-.WithLegendToggle()          // click a legend entry → hide/show series
-.WithRichTooltips()          // hover a point → tooltip
-.WithHighlight()             // hover a series → dim others
+.WithLegendToggle()          // click a legend entry â†’ hide/show series
+.WithRichTooltips()          // hover a point â†’ tooltip
+.WithHighlight()             // hover a series â†’ dim others
 .WithSelection()             // click to select points
 .With3DRotation()            // drag a 3D plot to rotate
 .WithTreemapDrilldown()      // every depth visible by default; click a parent rect to collapse its entire subtree, click again to restore (v1.7.2 Phase W "steady pictures")
-.WithSankeyHover()           // hover a Sankey node → isolate reachable flow chain
+.WithSankeyHover()           // hover a Sankey node â†’ isolate reachable flow chain
 ```
 
 ### Output
@@ -77,7 +77,7 @@ Supported families at figure level: `Plot` / `Scatter` / `Bar` / `Hist` / `Pie` 
 
 ---
 
-## 3. `AxesBuilder` — per-subplot chaining
+## 3. `AxesBuilder` â€” per-subplot chaining
 
 ### Titles, labels, limits
 ```csharp
@@ -98,8 +98,8 @@ ax.SetXTickLocator(new MaxNLocator(5))
   .WithMinorTicks()
   .WithYTicksMirrored()        // ticks on both left AND right (v1.4.1)
   .WithXTicksMirrored()        // ticks on both top AND bottom (v1.4.1)
-  .WithTightMargins()          // SetXMargin(0).SetYMargin(0) — data touches spines (v1.4.1, v1.7.2 Phase L.11 also skips nice-bounds expansion)
-  .WithXTickLabelRotation(30)  // rotate X-tick labels (v1.7.2 Phase L.8); auto-30° when labels would overlap
+  .WithTightMargins()          // SetXMargin(0).SetYMargin(0) â€” data touches spines (v1.4.1, v1.7.2 Phase L.11 also skips nice-bounds expansion)
+  .WithXTickLabelRotation(30)  // rotate X-tick labels (v1.7.2 Phase L.8); auto-30Â° when labels would overlap
   .WithYTickLabelRotation(45)  // rotate Y-tick labels (v1.7.2 Phase L.8)
   .SetXDateAxis()              // interprets X as DateTime
   .SetXDateFormat("yyyy-MM")
@@ -121,7 +121,7 @@ ax.WithLegend(LegendPosition.UpperRight)
   .WithGrid(g => g with { Color = Colors.LightGray, LineStyle = LineStyle.Dashed })
 ```
 
-**Legend positions:** 11 inside (`UpperRight`, `UpperLeft`, `LowerRight`, `LowerLeft`, `Right`, `CenterLeft`, `CenterRight`, `LowerCenter`, `UpperCenter`, `Center`, `Best`) + 4 outside (`OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom` — reserved by constrained layout).
+**Legend positions:** 11 inside (`UpperRight`, `UpperLeft`, `LowerRight`, `LowerLeft`, `Right`, `CenterLeft`, `CenterRight`, `LowerCenter`, `UpperCenter`, `Center`, `Best`) + 4 outside (`OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom` â€” reserved by constrained layout).
 
 ### Sharing & secondary axes
 ```csharp
@@ -143,7 +143,7 @@ ax.WithYBreak(20, 80, BreakStyle.Zigzag)
 
 ---
 
-## 4. Series methods — by family
+## 4. Series methods â€” by family
 
 Every series method takes a final optional `Action<T> configure` to tweak properties.
 
@@ -155,17 +155,18 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 | **Distribution** | `Hist(data, bins)`, `BoxPlot(datasets)`, `Violin(datasets)`, `Kde(data)`, `Ecdf(data)`, `Rugplot(data)`, `Stripplot(datasets)`, `Swarmplot(datasets)` |
 | **2D grid** | `Heatmap(data)`, `Image(data)`, `Pcolormesh(x, y, c)`, `Histogram2D(x, y, bins)`, `Contour(x, y, z)`, `Contourf(x, y, z)`, `Hexbin(x, y)`, `Tricontour(x, y, z)`, `Tripcolor(x, y, z)` |
 | **Circular** | `Pie(sizes, labels)`, `Donut(sizes, labels)` |
-| **Hierarchical** | `Treemap(root)`, `Sunburst(root)`, `NestedPie(root)` — all take `TreeNode root` |
+| **Hierarchical** | `Treemap(root)`, `Sunburst(root)`, `NestedPie(root)` â€” all take `TreeNode root` |
 | **Flow** | `Sankey(nodes, links)` with `SankeyNode[]` and `SankeyLink[]` |
-| **Polar** | `PolarPlot(r, θ)`, `PolarScatter(r, θ)`, `PolarBar(r, θ)`, `PolarHeatmap(data, θBins, rBins)`, `Radar(cats, vals)` |
+| **Polar** | `PolarPlot(r, Î¸)`, `PolarScatter(r, Î¸)`, `PolarBar(r, Î¸)`, `PolarHeatmap(data, Î¸Bins, rBins)`, `Radar(cats, vals)` |
 | **Financial** | `Candlestick(open, high, low, close, dates?)`, `OhlcBar(open, high, low, close, dates?)` |
+| **Pair-selection** | `RelativeRotation(assetCloses, benchmarkCloses, labels)` â€” RRG: RS-Ratio Ã— RS-Momentum 2D scatter with fading tail |
 | **3D** | `Surface(x, y, z)`, `Wireframe(x, y, z)`, `Scatter3D(x, y, z)`, `Stem3D(x, y, z)`, `Bar3D(x, y, z)`, `PlanarBar3D(x, y, z)` |
 | **Field** | `Quiver(x, y, u, v)`, `Streamplot(x, y, u, v)`, `Barbs(x, y, speed, dir)`, `QuiverKey(x, y, u, label)` |
 | **Special** | `Gauge(value)`, `ProgressBar(value)`, `Sparkline(values)`, `Bubble(x, y, sizes)`, `Funnel(labels, values)`, `Regression(x, y)`, `Residplot(x, y)`, `Pointplot(datasets)`, `Spectrogram(signal)`, `Table(cellData)` |
 
 ---
 
-## 5. Configuring a series — common properties
+## 5. Configuring a series â€” common properties
 
 The `configure` callback runs against the concrete series instance, so IntelliSense shows everything. Representative sets:
 
@@ -233,7 +234,7 @@ ax.Sankey(nodes, links, s =>
 
 ---
 
-## 6. Technical indicators — attach to a financial panel
+## 6. Technical indicators â€” attach to a financial panel
 
 After plotting `Candlestick` / `OhlcBar` / a price line, add:
 
@@ -268,7 +269,7 @@ ax.SellAt(x, y);
 
 ---
 
-## 8. 3-D scenes — camera, lighting, interactivity
+## 8. 3-D scenes â€” camera, lighting, interactivity
 
 ```csharp
 Plt.Create()
@@ -282,11 +283,11 @@ Plt.Create()
    .Save("surface.svg");
 ```
 
-`distance` controls camera distance for the perspective matrix — lower values produce more foreshortening.
+`distance` controls camera distance for the perspective matrix â€” lower values produce more foreshortening.
 
 ---
 
-## 9. Minimal recipes — copy-paste starters
+## 9. Minimal recipes â€” copy-paste starters
 
 **Line plot**
 ```csharp
@@ -298,7 +299,7 @@ Plt.Create().Plot(x, y).Save("line.svg");
 Plt.Create()
    .WithSize(1200, 800)
    .WithGridSpec(2, 2, heightRatios: [3, 1])
-   .WithTitle("Q1 — ACME")
+   .WithTitle("Q1 â€” ACME")
    .TightLayout()
    .AddSubPlot(1, 1, 1, ax => ax.Candlestick(o, h, l, c).Sma(20).BollingerBands(20, 2))
    .AddSubPlot(1, 1, 2, ax => ax.Bar(dates, volume).SetYLabel("Vol"))
@@ -324,7 +325,7 @@ Plt.Create()
 **Nested pie**
 ```csharp
 Plt.Create()
-   .WithTitle("Revenue by department → product")
+   .WithTitle("Revenue by department â†’ product")
    .AddSubPlot(1, 1, 1, ax => ax.NestedPie(departments))
    .Save("nested.svg");
 ```
@@ -333,9 +334,9 @@ Plt.Create()
 
 ## 10. Where to look next
 
-- [Getting Started](Getting-Started.md) — installation & first chart
-- [Chart Types](Chart-Types.md) — all 74 series types with examples
-- [Styling](Styling.md) — themes, colormaps, `PropCycler`
-- [Matplotlib Themes](MatplotlibThemes.md) — `MatplotlibClassic` vs `MatplotlibV2`
-- [Advanced](Advanced.md) — date axes, math text, animations, GIF, real-time
-- [Accessibility](Accessibility.md) — SVG semantics, keyboard nav, color-blind palette
+- [Getting Started](Getting-Started.md) â€” installation & first chart
+- [Chart Types](Chart-Types.md) â€” all 74 series types with examples
+- [Styling](Styling.md) â€” themes, colormaps, `PropCycler`
+- [Matplotlib Themes](MatplotlibThemes.md) â€” `MatplotlibClassic` vs `MatplotlibV2`
+- [Advanced](Advanced.md) â€” date axes, math text, animations, GIF, real-time
+- [Accessibility](Accessibility.md) â€” SVG semantics, keyboard nav, color-blind palette
