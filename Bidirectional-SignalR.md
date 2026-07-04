@@ -326,6 +326,15 @@ Scroll-wheel the chart, drag to pan, click it and press Home to reset. The serve
 
 Blazor equivalent at route `/interactive`. Uses the same pattern (raw `<div>` + `<script>` block + JS-side SignalR connection) rather than the `MplLiveChart` component, because the bidirectional path benefits from a shared `window.__mpl_signalr_connection` that any embedded dispatcher script on the page can find. Demonstrates `Dispose` via `UnregisterAsync` for session cleanup.
 
+## `ChartSubscriptionClient` lifecycle (v1.13.0 fix)
+
+`ChartSubscriptionClient` (`MatPlotLibNet.Blazor`) is the client-side counterpart of the one-way `IChartPublisher` push pipeline described above — it wraps a SignalR `HubConnection`, subscribes to `UpdateChartSvg` / `UpdateChart`, and is what `MplChart` / `MplLiveChart` use under the hood. v1.13.0 closes two lifecycle bugs and clarifies a third semantic:
+
+- **Double-connect is now safe.** Calling `ConnectAsync` a second time (e.g. reconnecting to a different `hubUrl`) used to silently orphan the prior `HubConnection` — combined with `WithAutomaticReconnect`, the abandoned hub kept reconnecting forever (a zombie-connection resource leak). `ConnectAsync` now tears down any existing connection (`DisposeCurrentHubAsync`) before building the new one.
+- **Subscription tokens are tracked, not discarded.** The `On(...)` handler registrations for `UpdateChartSvg` / `UpdateChart` are captured as `IDisposable` tokens and explicitly disposed on teardown, instead of being thrown away (which made them impossible to unregister short of disposing the whole hub).
+- **Teardown races are observable, not silent.** If `HubConnection.DisposeAsync()` throws during a race (e.g. the connection is already closing), the exception is caught and reported via `ChartDiagnostics.Emit(...)` instead of vanishing — `Dispose`/`DisposeAsync` still never throws, per standard .NET guidance, but the race is no longer invisible.
+- **Shared-client note — `MplLiveChart` no longer disposes an injected client.** The component accepts an optional `Client` parameter (`IChartSubscriptionClient?`); when the caller supplies one (shared across multiple components, or a test double), `MplLiveChart.DisposeAsync()` now only disposes the client it created itself. An injected/unowned client belongs to its own owner (DI container or host app) and must not be disposed out from under it — pass your own instance when you need to share a single connection across multiple chart components.
+
 ## Testing
 
 - **`Tst/MatPlotLibNet/Interaction/FigureInteractionEventTests.cs`** — 13 tests covering the event hierarchy: each concrete event's `ApplyTo`, abstractness guards, inheritance shape, record value equality, null-limit no-op for `PanEvent`.

@@ -58,7 +58,7 @@ Data source (any thread)     Render timer          UI thread
 | `DoubleRingBuffer` | Fixed-capacity circular buffer. `ReaderWriterLockSlim`. Never allocates on append. |
 | `StreamingSnapshot` | Immutable point-in-time copy (`double[] X, double[] Y, long Version`). |
 | `IStreamingSeries` | Contract: `AppendPoint`, `AppendPoints`, `Clear`, `Version`, `Count`, `Capacity`, `CreateSnapshot`. |
-| `StreamingSeriesBase` | Abstract base with twin ring buffers, version counter, `ComputeDataRange`. |
+| `StreamingSeries` | Abstract base with twin ring buffers, version counter, `ComputeDataRange`. Renamed from `StreamingSeriesBase` in v1.13.0 (repo-wide `*Base` suffix ban). |
 | `StreamingFigure` | Wraps `Figure`. Render timer, version tracking, `ApplyAxisScaling()`, `RenderRequested` event. |
 | `AxisScaleMode` | Sealed record hierarchy: `Fixed`, `AutoScale`, `SlidingWindow(size)`, `StickyRight(size)`. |
 
@@ -140,7 +140,7 @@ sf.DefaultConfig = new StreamingAxesConfig(
 
 ## Streaming Indicators
 
-11 incremental technical indicators, all O(1) per append. Auto-attach to `StreamingCandlestickSeries` via the `BarAppended` event. Each indicator owns its own `StreamingLineSeries` output — zero renderer changes.
+11 incremental technical indicators, all O(1) per append. Auto-attach to `StreamingCandlestickSeries` via the `BarAppended` event. Each indicator owns its own `StreamingLineSeries` output — zero renderer changes. Each indicator's abstract base class is `StreamingIndicator` (renamed from `StreamingIndicatorBase` in v1.13.0, same `*Base` suffix ban as `StreamingSeries`).
 
 ```csharp
 var candles = ax.StreamingCandlestick(5000);

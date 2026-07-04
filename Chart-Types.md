@@ -737,7 +737,7 @@ Plt.Create()
 | Azimuthal | `Stereographic` | Conformal azimuthal — polar regions |
 | Azimuthal | `AzimuthalEquidistant` | Distances from centre preserved |
 
-All projections implement `IGeoProjection` and round-trip through `Forward(lon, lat)` → `(x, y)` and `Inverse(x, y)` → `(lon, lat)?`.
+All projections implement `IGeoProjection` and round-trip through `Forward(latitude, longitude)` → `ProjectedPoint` and `Inverse(x, y)` → `GeoCoordinate?` (v1.13.0: record structs, were tuples — `readonly record struct ProjectedPoint(double X, double Y)` / `readonly record struct GeoCoordinate(double Latitude, double Longitude)`; deconstruction call sites like `var (x, y) = proj.Forward(lat, lon);` are unaffected). `Bounds` returns the existing `GeoBounds(XMin, XMax, YMin, YMax)` record struct (was a 4-tuple).
 
 ### `GeoPolygonSeries` — render any closed ring
 

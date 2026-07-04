@@ -2,7 +2,49 @@
 
 ---
 
-## 🧭 Current focus — v1.10 Pair-Selection Visualisation Pack
+## 🧭 Current focus — v1.13.0 refactor & cleanup
+
+**v1.13.0 (2026-07-04)** is a refactor & cleanup release — no new chart features. Breaking API
+cleanups: `IGeoProjection.Forward` / `Inverse` / `Bounds` now return record structs
+(`ProjectedPoint`, `GeoCoordinate?`, `GeoBounds`) instead of tuples; `StreamingSeriesBase` /
+`StreamingIndicatorBase` renamed to `StreamingSeries` / `StreamingIndicator` (repo-wide `*Base`
+suffix ban); `IRenderContext` draw methods take `StrokeStyle` / `ShapeStyle` records instead of
+loose parameters; the synchronous `InteractiveExtensions.Show(Figure)` was removed in favor of
+the async-only `ShowAsync()`. Bug fixes: the Blazor `ChartSubscriptionClient` double-connect
+leak, the Uno/MAUI streaming `RenderRequested` detach leak, `AxesBuilder.WithLegend` no longer
+dropping prior legend state (e.g. `WithLegendValues()`), and lenient-deserialization /
+regression-fit failures now surfacing via the new `ChartDiagnostics` event channel. Internal: the
+serialization deserialize side moved to per-series `FromSeriesDto` (Information Expert pattern),
+shrinking `SeriesRegistry` to a thin discriminator table. Correctness: the `EqualEarth`
+projection's `Forward()` formula was corrected against the canonical Šavrič–Patterson–Jenny
+definition (its x was previously an even function of longitude). Full details and migration
+notes in [`CHANGELOG.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md).
+
+---
+
+## 📜 v1.12.0 — Dashboard tiles, timelines &amp; threshold conveniences (2026-06-28)
+
+Two new series — `StatTileSeries` (single-value KPI tile) and `StateTimelineSeries` (single-row
+timeline of discrete coloured state segments) — plus two fluent conveniences: `ThresholdLine`
+(`Threshold(value, orientation, …)` composes a dashed reference line + shaded breach span +
+optional label) and `LegendValues` (`WithLegendValues()` appends each XY series' last Y value to
+its legend entry). Build hygiene: Avalonia's SkiaSharp pin moved to the stable `3.*` floating
+version.
+
+---
+
+## 📜 v1.11.x — Relative Rotation Graphs (2026-05-16)
+
+**v1.11.0** shipped `RelativeRotationSeries` (RRG — JdK RS-Ratio/RS-Momentum pair radar with
+quadrant coloring, trails, and three formula variants via `RrgFormula`). **v1.11.1** added
+`CategoryFormatter`, `DateTimeTickFormatter`, and `Axis.LabelRotation`. **v1.11.2** added the
+per-bar `AbsorptionRatioPerBar` / `EnbPerBar` overlays and converted `ComputeRsData()` to the
+`RrsPoint` record struct (the tuple→record precedent this release's `IGeoProjection` change
+follows).
+
+---
+
+## 📜 v1.10.0 — Pair-Selection Visualisation Pack (2026-05-04)
 
 **v1.10.0 (2026-05-04)** ships the full **5-phase Pair-Selection Visualisation Pack** —
 the chart-type machinery any practitioner doing correlation-based asset clustering,

@@ -65,6 +65,15 @@ Plt.Create()
 .Build()                // Figure model (skip rendering)
 ```
 
+### Interactive browser popup (`MatPlotLibNet.Interactive`, async-only)
+```csharp
+var handle = await figure.ShowAsync();   // opens a self-hosted browser popup
+await handle.UpdateAsync(newFigure);     // push a new figure version
+```
+There is no synchronous `Show()` — `InteractiveExtensions.Show(Figure)` was removed in v1.13.0
+in favor of the async-only surface above. Calling anything on the handle after it is disposed
+throws `ObjectDisposedException`.
+
 ### Figure-level series shortcuts (bypass `AddSubPlot`)
 Useful for single-plot figures:
 ```csharp
@@ -117,11 +126,29 @@ ax.HideTopSpine()
 ```csharp
 ax.WithLegend(LegendPosition.UpperRight)
   .WithLegend(l => l with { Position = LegendPosition.OutsideRight, NCols = 2, Title = "Series" })
+  .WithLegendValues()          // appends each XY series' last Y value to its legend entry
   .ShowGrid()
   .WithGrid(g => g with { Color = Colors.LightGray, LineStyle = LineStyle.Dashed })
 ```
 
 **Legend positions:** 11 inside (`UpperRight`, `UpperLeft`, `LowerRight`, `LowerLeft`, `Right`, `CenterLeft`, `CenterRight`, `LowerCenter`, `UpperCenter`, `Center`, `Best`) + 4 outside (`OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom` — reserved by constrained layout).
+
+**Order-independent `WithLegend` (v1.13.0 fix):** `WithLegend(position, visible)` used to wholesale-replace the `Legend` record, silently dropping any earlier `WithLegendValues()` / `WithLegend(configure)` call. It now only updates `Visible` and `Position`, preserving every other property regardless of call order — `.WithLegendValues().WithLegend(LegendPosition.UpperRight)` and `.WithLegend(LegendPosition.UpperRight).WithLegendValues()` are equivalent.
+
+**`LegendValues` last-value suffix:** `WithLegendValues(enabled: true)` appends each labelled `XYSeries`' last data value to its legend entry (e.g. `Signal` → `Signal = 2.70`, invariant culture `F2`). Non-XY series display the label text only. Default `false` — byte-identical legend output when unused.
+
+### Insets
+```csharp
+ax.AddInset(new InsetBounds(0.55, 0.55, 0.4, 0.4), inset => inset
+    .Plot(zoomX, zoomY)
+    .SetXLim(2, 4));
+
+// convenience overload — forwards to the InsetBounds overload above (canonical form, v1.13.0)
+ax.AddInset(x: 0.55, y: 0.55, width: 0.4, height: 0.4, inset => inset.Plot(zoomX, zoomY));
+```
+`InsetBounds(X, Y, Width, Height)` is a `readonly record struct` expressed as fractions (0-1) of
+the parent axes. `AddInset(InsetBounds, configure)` is the canonical overload; the double-argument
+convenience overload just constructs an `InsetBounds` and forwards.
 
 ### Sharing & secondary axes
 ```csharp
@@ -265,7 +292,15 @@ ax.AxHSpan(40, 60);                              // shaded horizontal band
 ax.AxVSpan(DateTime.UtcNow.AddDays(-7), DateTime.UtcNow);
 ax.BuyAt(x, y);                                 // trading signal marker
 ax.SellAt(x, y);
+
+// Threshold — dashed reference line + shaded breach span + optional label, one call
+ax.Threshold(80.0, Orientation.Horizontal, ThresholdBreach.Above,
+    color: Colors.Red, label: "Alarm");
 ```
+`Threshold(value, orientation, breach, color?, label?)` composes an `AxHLine`/`AxVLine` at
+`value` with a `SpanRegion` covering the breach zone (`ThresholdBreach.Above`/`Below`, extending
+to the axis bound) plus an optional label `Annotation` — no new series or renderer, just the
+existing primitives wired together.
 
 ---
 

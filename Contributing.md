@@ -151,11 +151,11 @@ On failure a 3-panel side-by-side diff PNG (reference | actual | abs-difference 
 ## Adding a New Series
 
 1. Pick the right base class: `ChartSeries` (generic), `XYSeries` (X/Y data), `OhlcSeries` (financial OHLC), `DatasetSeries` (multi-dataset distribution).
-2. Add the class to `Src/MatPlotLibNet/Models/Series/` in the appropriate family folder.
+2. Add the class to `Src/MatPlotLibNet/Models/Series/` in the appropriate family folder. Implement `ISeriesSerializable.ToSeriesDto()` **and** a static `FromSeriesDto(Axes, SeriesDto)` factory on the series itself — Information Expert; the series knows how to serialize *and* deserialize itself (v1.13.0 moved the deserialize side here from a central `ChartSerializer` switch).
 3. Add a renderer in `Src/MatPlotLibNet/Rendering/SeriesRenderers/` — use `ApplyAlpha()` for alpha conversions, `ApplyDownsampling()` for XY data.
 4. Add a builder method to `AxesBuilder`.
 5. Add tests in `Tst/MatPlotLibNet/`.
-6. Register the series in `SeriesRegistry` for JSON round-trip support.
+6. Register the discriminator in `SeriesRegistry.RegisterDefaults()` — one `Register("discriminator", MySeries.FromSeriesDto)` line for JSON round-trip support. As of v1.13.0 this is the *only* file besides the series' own that a new series kind touches for serialization — 2 files total (the series' `FromSeriesDto` + this one `SeriesRegistry` line), no growing central switch.
 
 ## Adding a New Indicator
 
