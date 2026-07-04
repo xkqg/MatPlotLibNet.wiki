@@ -4,6 +4,20 @@ Measured on **AMD Ryzen 9 3950X (16C/32T, 3.49 GHz base)**, Windows 11 24H2, .NE
 
 ---
 
+## v1.13.0 — Refactor &amp; cleanup (three hot paths re-measured)
+
+v1.13.0 touched three hot paths (render style records + centralized guards, per-series
+`FromSeriesDto` deserialization, Skia typeface caching), so the headline numbers were
+re-measured on the same hardware:
+
+| Scenario | v1.9.0 era | v1.13.0 | Note |
+|---|---:|---:|---|
+| SVG render a 1 000-point line | 66 µs | **33.4 µs** | accumulated render-path work v1.10–v1.13 |
+| SVG render with LTTB downsample (100 000 pts) | 1.78 ms | **0.81 ms** | same |
+| JSON round-trip (Figure ⇄ JSON) | 40 µs | **30.8 µs** | per-series `FromSeriesDto` dispatch |
+| PNG export via SkiaSharp (simple) | 27 ms | **12.9 ms** | typeface cache + `SKFontStyle` leak fix |
+| PDF export (simple / complex) | — | 26.2 / 29.3 ms | first published PDF numbers |
+
 ## v1.9.0 — Indicator expansion (no hot-path change)
 
 v1.9.0 adds 12 indicators across Tier 3a/b/c (52 total) and **does not touch any rendering path** — every SVG/indicator/numerics number published at v1.7 / v1.8 is still current. A dedicated `Tier3IndicatorBenchmarks` suite will land post-v1.9.0.
