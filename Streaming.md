@@ -1,8 +1,6 @@
 # Streaming & Realtime
 
-> **v1.4.0** — First-class live data support. Dashboards and telemetry feeds can append data points without rebuilding the figure.
-
----
+**v1.4.0** — append data points to a live figure without rebuilding it: dashboards, telemetry, oscilloscopes.
 
 ## Quick Start
 
@@ -140,7 +138,7 @@ sf.DefaultConfig = new StreamingAxesConfig(
 
 ## Streaming Indicators
 
-11 incremental technical indicators, all O(1) per append. Auto-attach to `StreamingCandlestickSeries` via the `BarAppended` event. Each indicator owns its own `StreamingLineSeries` output — zero renderer changes. Each indicator's abstract base class is `StreamingIndicator` (renamed from `StreamingIndicatorBase` in v1.13.0, same `*Base` suffix ban as `StreamingSeries`).
+11 incremental technical indicators, all O(1) per append. Auto-attach to `StreamingCandlestickSeries` via the `BarAppended` event. Each indicator owns its own `StreamingLineSeries` output — zero renderer changes. Abstract base class: `StreamingIndicator` (renamed from `StreamingIndicatorBase` in v1.13.0).
 
 ```csharp
 var candles = ax.StreamingCandlestick(5000);

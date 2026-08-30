@@ -2,10 +2,7 @@
 
 Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 10 interaction modifiers — no browser, no WebView, no SignalR required.
 
-> **All listed interactions are enabled in one switch** (`FigureBuilder.WithBrowserInteraction()`
-> in browser hosts; the Avalonia / Uno / WPF controls' `IsInteractive` property in native hosts).
-> The library decides which scripts/handlers to wire per chart and which to omit. There is no
-> per-feature toggle for the user to manage.
+> **All listed interactions are enabled in one switch** — `FigureBuilder.WithBrowserInteraction()` in browser hosts, or the Avalonia/Uno/WPF controls' `IsInteractive` property in native hosts. The library decides which scripts/handlers to wire; there is no per-feature toggle.
 
 ## Interaction Gestures (v1.4.1, legend drag added v1.7.2 Phase S)
 
@@ -120,8 +117,6 @@ FigureInteractionEvent (abstract)
     └── HoverEvent       ← data-space position (fire-and-forget)
 ```
 
-**Mutation events** (ZoomEvent, PanEvent, ResetEvent, LegendToggleEvent) modify the figure and trigger a repaint. **Notification events** (BrushSelectEvent, HoverEvent) observe without mutating — `ApplyTo` is sealed empty.
-
 ## Custom event sink (server mode)
 
 For SignalR-connected charts, construct the controller with a custom sink:
@@ -141,11 +136,11 @@ chartControl.WithServerInteraction(hubConnection);
 
 ## Rubber-band visual
 
-During a Shift+left-drag (brush select), a semi-transparent blue rectangle is drawn on the chart surface showing the current selection area. The rectangle is rendered directly on the Skia canvas after the chart, using the `BrushSelectState` exposed by the controller.
+During a Shift+left-drag, a semi-transparent blue rectangle is drawn on the Skia canvas over the chart, tracking the current selection — driven by the `BrushSelectState` the controller exposes.
 
 ## Hover tooltip
 
-When hovering over data in an interactive chart, a tooltip appears showing the nearest data point's series name and coordinates. The `NearestPointFinder` searches all visible series within a configurable pixel distance (default: 20px) and returns the closest match.
+Hovering shows a tooltip with the nearest data point's series name and coordinates. `NearestPointFinder` searches all visible series within a configurable pixel distance (default 20px).
 
 ## Platform details
 
@@ -165,7 +160,7 @@ When hovering over data in an interactive chart, a tooltip appears showing the n
 
 ## See also
 
-- [[Package-Map]] — all 11+ packages at a glance
+- [[Package-Map]] — all 13 NuGet + 3 npm packages at a glance
 - [[Roadmap]] — shipped and planned releases
 - [MatPlotLibNet.Avalonia README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Avalonia/README.md)
 - [MatPlotLibNet.Uno README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Uno/README.md)

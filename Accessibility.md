@@ -1,6 +1,6 @@
 # Accessibility
 
-MatPlotLibNet v0.8.8 adds first-class accessibility support across four areas: SVG semantic structure, keyboard navigation, color-blind safe palette, and high-contrast theme.
+First-class accessibility support across four areas: SVG semantic structure, keyboard navigation, color-blind safe palette, and high-contrast theme.
 
 ---
 

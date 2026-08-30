@@ -14,7 +14,7 @@ Plt.Create().WithTheme(Theme.Solarized).Plot(x, y).Save("solarized.svg");
 
 ### Theme.ColorBlindSafe
 
-Okabe-Ito 8-color palette — safe for all three common forms of color vision deficiency (deuteranopia, protanopia, tritanopia). White background, black text.
+Okabe-Ito 8-color palette — colorblind-safe (deuteranopia, protanopia, tritanopia). White background, black text.
 
 ```csharp
 Plt.Create()
@@ -31,7 +31,7 @@ var map = ColorMaps.Get("okabe_ito");
 
 ### Theme.MatplotlibClassic and Theme.MatplotlibV2
 
-Visually faithful matplotlib look-alikes — drop-in matplotlib styling in pure .NET, no Python runtime required. `Theme.MatplotlibClassic` mimics matplotlib's pre-2.0 look (white background, the iconic `bgrcmyk` 7-color cycle, DejaVu Sans 12pt). `Theme.MatplotlibV2` mimics the modern default since 2017 (white background, soft-black `#262626` text, the `tab10` 10-color cycle, DejaVu Sans 10pt). Both ship with the grid hidden by default to stay faithful to matplotlib's `plt.grid(False)` default.
+Matplotlib look-alikes in pure .NET, no Python runtime required. `Theme.MatplotlibClassic` mimics matplotlib's pre-2.0 look (white background, `bgrcmyk` 7-color cycle, DejaVu Sans 12pt). `Theme.MatplotlibV2` mimics the modern default (white background, soft-black `#262626` text, `tab10` 10-color cycle, DejaVu Sans 10pt). Both ship with the grid hidden by default, matching matplotlib's `plt.grid(False)`.
 
 ```csharp
 Plt.Create()
@@ -68,11 +68,33 @@ Plt.Create().WithTheme(theme).Plot(x, y).Save("custom.svg");
 
 ---
 
+### Operator themes and the alarm palette
+
+Four backgrounds built for a wall rather than a report: `Theme.OpsNight`, `OpsPanel`, `OpsWarm`, `OpsContrast`.
+
+Every theme also NAMES its alarm colours, so a state mark never borrows a series-cycle colour:
+
+```csharp
+var theme = Theme.OpsNight;
+theme.Alarm.Resting;    // nothing wrong — the neutral shade
+theme.Alarm.Warning;    // out of band
+theme.Alarm.Critical;   // acted on now
+theme.Alarm.Unknown;    // no information (a hatch, never a colour)
+
+var custom = Theme.CreateFrom(Theme.Dark)
+    .WithAlarmPalette(new AlarmPalette(Colors.Gray, Colors.Orange, Colors.Crimson, Colors.DarkGray))
+    .Build();
+```
+
+Colour appears only when something is wrong. See [[Chart Types#control-room]] for the tiles that read it.
+
+---
+
 ## PropCycler
 
 ![PropCycler — four series cycling color and line style](images/prop_cycler.png)
 
-Cycle Color, LineStyle, MarkerStyle, and LineWidth simultaneously across series. Properties cycle at their own lengths; the series index wraps modulo the LCM. When `PropCycler` is null the original `Theme.CycleColors[]` path is used (fully backward compatible).
+Cycle Color, LineStyle, MarkerStyle, and LineWidth simultaneously across series. Properties cycle at their own lengths; the series index wraps modulo the LCM. When `PropCycler` is null, the theme's `CycleColors[]` is used instead.
 
 ```csharp
 using MatPlotLibNet.Styling;
@@ -105,7 +127,7 @@ var theme = Theme.CreateFrom(Theme.Dark)
 
 ## Color Maps
 
-65 built-in colormaps (130 including reversed `_r` variants) across five families:
+142 colormaps — 71 base maps, each auto-registered with a reversed `_r` variant — in five families:
 
 ![Colormap comparison](images/colormap_comparison.png)
 
@@ -259,8 +281,7 @@ ax.ShowGrid(false);
 
 ---
 
-## Chrome Configuration (v0.8.5)
-
+## Chrome Configuration
 ### TextStyle
 
 `TextStyle` is a nullable partial font override. Apply it to a theme `Font` via `ApplyTo(Font)`:
@@ -340,8 +361,7 @@ ax.WithColorBar(cb => cb with
 
 ---
 
-## Hatch Patterns (v0.8.6)
-
+## Hatch Patterns
 Fill a bar, area, or pie slice with a hatch pattern instead of (or on top of) a solid fill.
 
 ```csharp
@@ -376,8 +396,7 @@ Series with hatch support: `BarSeries`, `HistogramSeries`, `AreaSeries`, `Stacke
 
 ---
 
-## StackedBaseline (v0.8.6)
-
+## StackedBaseline
 Control how the zero baseline is positioned in a stacked area chart.
 
 ```csharp
@@ -398,8 +417,7 @@ ax.StackedArea(x, ySets, s =>
 
 ---
 
-## AreaSeries Enhancements (v0.8.6)
-
+## AreaSeries Enhancements
 ```csharp
 ax.Area(x, y1, y2, s =>
 {
@@ -412,8 +430,7 @@ ax.Area(x, y1, y2, s =>
 
 ---
 
-## SurfaceSeries Enhancements (v0.8.6)
-
+## SurfaceSeries Enhancements
 ```csharp
 ax.Surface(z, s =>
 {
@@ -425,8 +442,7 @@ ax.Surface(z, s =>
 
 ---
 
-## Figure-Level ColorBar (v0.8.6)
-
+## Figure-Level ColorBar
 Render a single colorbar shared across all subplots, positioned outside the plot area.
 
 ```csharp
@@ -447,8 +463,7 @@ The colorbar picks up its colormap and range from the first `IColorBarDataProvid
 
 ---
 
-## TwinY — Secondary X-Axis (v0.8.6)
-
+## TwinY — Secondary X-Axis
 Add a second X-axis at the top of a subplot, independent of the primary X-axis.
 
 ```csharp
@@ -468,8 +483,7 @@ Top-edge ticks and label are rendered automatically. The secondary X range is co
 
 ---
 
-## SaveOptions (v0.8.6)
-
+## SaveOptions
 Pass rendering options when saving a figure to disk.
 
 ```csharp
@@ -486,8 +500,7 @@ fig.Save("output.svg", new SaveOptions
 
 ---
 
-## Annotations (v0.8.7)
-
+## Annotations
 ### Reference Line Labels
 
 Labels on `AxHLine` / `AxVLine` are now rendered automatically.

@@ -1,16 +1,20 @@
-**MatPlotLibNet**
+**MatPlotLibNet 1.14.3**
 
 - [[Home]]
 - [[Getting Started]]
 - [[Fluent Cheatsheet]]
 - [[Package Map]]
-- [[Notebooks]]
 - [[Chart Types]]
+  - [[RelativeRotationSeries]]
 - [[Styling]]
   - [[MatplotlibThemes]]
 - [[Advanced]]
+- [[Streaming]]
 - [[Bidirectional SignalR]]
-- [[Benchmarks]]
+- [[Interactive Controls]]
+  - [[Keyboard Shortcuts]]
+- [[Notebooks]]
 - [[Accessibility]]
+- [[Benchmarks]]
 - [[Roadmap]]
 - [[Contributing]]

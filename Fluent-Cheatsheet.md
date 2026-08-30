@@ -1,6 +1,6 @@
 # Fluent API Cheat Sheet
 
-One-page reference for `MatPlotLibNet`'s fluent builder API. Every chart starts at `Plt.Create()` and ends at an output call (`ToSvg`, `Save`, …). In between, you chain **figure-level** methods on `FigureBuilder` and **per-subplot** methods on `AxesBuilder` via `AddSubPlot(..., ax => ax.Plot(...))`.
+One-page reference for `MatPlotLibNet`'s fluent builder API. Every chart starts at `Plt.Create()` and ends at an output call (`ToSvg`, `Save`, …), chaining **figure-level** methods on `FigureBuilder` and **per-subplot** methods on `AxesBuilder` via `AddSubPlot(..., ax => ax.Plot(...))`.
 
 ---
 
@@ -70,9 +70,7 @@ Plt.Create()
 var handle = await figure.ShowAsync();   // opens a self-hosted browser popup
 await handle.UpdateAsync(newFigure);     // push a new figure version
 ```
-There is no synchronous `Show()` — `InteractiveExtensions.Show(Figure)` was removed in v1.13.0
-in favor of the async-only surface above. Calling anything on the handle after it is disposed
-throws `ObjectDisposedException`.
+No synchronous `Show()` — removed in v1.13.0. Calling anything on the handle after disposal throws `ObjectDisposedException`.
 
 ### Figure-level series shortcuts (bypass `AddSubPlot`)
 Useful for single-plot figures:
@@ -133,9 +131,9 @@ ax.WithLegend(LegendPosition.UpperRight)
 
 **Legend positions:** 11 inside (`UpperRight`, `UpperLeft`, `LowerRight`, `LowerLeft`, `Right`, `CenterLeft`, `CenterRight`, `LowerCenter`, `UpperCenter`, `Center`, `Best`) + 4 outside (`OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom` — reserved by constrained layout).
 
-**Order-independent `WithLegend` (v1.13.0 fix):** `WithLegend(position, visible)` used to wholesale-replace the `Legend` record, silently dropping any earlier `WithLegendValues()` / `WithLegend(configure)` call. It now only updates `Visible` and `Position`, preserving every other property regardless of call order — `.WithLegendValues().WithLegend(LegendPosition.UpperRight)` and `.WithLegend(LegendPosition.UpperRight).WithLegendValues()` are equivalent.
+**Order-independent `WithLegend` (v1.13.0 fix):** `WithLegend(position, visible)` now only updates `Visible` and `Position`, preserving every other property regardless of call order — `.WithLegendValues().WithLegend(LegendPosition.UpperRight)` and the reverse order are equivalent.
 
-**`LegendValues` last-value suffix:** `WithLegendValues(enabled: true)` appends each labelled `XYSeries`' last data value to its legend entry (e.g. `Signal` → `Signal = 2.70`, invariant culture `F2`). Non-XY series display the label text only. Default `false` — byte-identical legend output when unused.
+**`LegendValues` last-value suffix:** `WithLegendValues(enabled: true)` appends each labelled `XYSeries`' last data value to its legend entry (e.g. `Signal` → `Signal = 2.70`, invariant culture `F2`). Non-XY series show the label text only. Default `false`.
 
 ### Insets
 ```csharp
@@ -146,9 +144,7 @@ ax.AddInset(new InsetBounds(0.55, 0.55, 0.4, 0.4), inset => inset
 // convenience overload — forwards to the InsetBounds overload above (canonical form, v1.13.0)
 ax.AddInset(x: 0.55, y: 0.55, width: 0.4, height: 0.4, inset => inset.Plot(zoomX, zoomY));
 ```
-`InsetBounds(X, Y, Width, Height)` is a `readonly record struct` expressed as fractions (0-1) of
-the parent axes. `AddInset(InsetBounds, configure)` is the canonical overload; the double-argument
-convenience overload just constructs an `InsetBounds` and forwards.
+`InsetBounds(X, Y, Width, Height)` is a `readonly record struct`, fractions (0-1) of the parent axes.
 
 ### Sharing & secondary axes
 ```csharp
@@ -195,7 +191,7 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 
 ## 5. Configuring a series — common properties
 
-The `configure` callback runs against the concrete series instance, so IntelliSense shows everything. Representative sets:
+The `configure` callback runs against the concrete series instance. Representative sets:
 
 ```csharp
 // Line
@@ -297,10 +293,7 @@ ax.SellAt(x, y);
 ax.Threshold(80.0, Orientation.Horizontal, ThresholdBreach.Above,
     color: Colors.Red, label: "Alarm");
 ```
-`Threshold(value, orientation, breach, color?, label?)` composes an `AxHLine`/`AxVLine` at
-`value` with a `SpanRegion` covering the breach zone (`ThresholdBreach.Above`/`Below`, extending
-to the axis bound) plus an optional label `Annotation` — no new series or renderer, just the
-existing primitives wired together.
+`Threshold(value, orientation, breach, color?, label?)` composes an `AxHLine`/`AxVLine` at `value` with a `SpanRegion` covering the breach zone plus an optional label — existing primitives, no new series or renderer.
 
 ---
 
@@ -370,7 +363,7 @@ Plt.Create()
 ## 10. Where to look next
 
 - [Getting Started](Getting-Started.md) — installation & first chart
-- [Chart Types](Chart-Types.md) — all 74 series types with examples
+- [Chart Types](Chart-Types.md) — all 82 series types with examples
 - [Styling](Styling.md) — themes, colormaps, `PropCycler`
 - [Matplotlib Themes](MatplotlibThemes.md) — `MatplotlibClassic` vs `MatplotlibV2`
 - [Advanced](Advanced.md) — date axes, math text, animations, GIF, real-time

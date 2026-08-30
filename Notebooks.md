@@ -1,14 +1,12 @@
 # Notebooks
 
-> **⚠ Deprecation notice:** Microsoft has [announced](https://github.com/dotnet/interactive/issues/4163) that **Polyglot Notebooks** (VS Code extension) reached end-of-life on **March 27, 2026**, and the **.NET Interactive** repository will be archived in **April 2026**. No further bug fixes or security patches will be issued.
->
-> `MatPlotLibNet.Notebooks` depends on `Microsoft.DotNet.Interactive` and targets this infrastructure. The package continues to work for existing setups but will not receive feature updates.
+> **⚠** Microsoft has [ended](https://github.com/dotnet/interactive/issues/4163) Polyglot Notebooks and will archive .NET Interactive. `MatPlotLibNet.Notebooks` builds on it: existing setups keep working, but it gets no new features. For new work see [[Package Map#matplotlibnet-interactive|MatPlotLibNet.Interactive]].
 
 ---
 
 ## Recommended replacement — MatPlotLibNet.Interactive
 
-If you used Polyglot Notebooks to explore data or iterate on charts, **`MatPlotLibNet.Interactive`** is the purpose-built replacement. It opens a **live browser window** directly from any .NET context — console app, script, test, background service — with no notebook runtime, no kernel, and no web server required.
+**`MatPlotLibNet.Interactive`** is the purpose-built replacement: it opens a **live browser window** from any .NET context — console app, script, test, background service — with no notebook runtime, no kernel, no web server.
 
 ```bash
 dotnet add package MatPlotLibNet.Interactive
@@ -50,7 +48,7 @@ See the [[Package Map#matplotlibnet-interactive|Package Map]] for full details.
 
 ## Existing Polyglot Notebooks setup
 
-If you have existing notebooks that still run on Polyglot Notebooks, the package continues to work as before:
+Existing Polyglot Notebooks setups keep working as before:
 
 ```csharp
 #r "nuget: MatPlotLibNet.Notebooks"
@@ -82,7 +80,7 @@ Figure → figure.ToSvg() → <div style="overflow:auto;max-width:100%;">{svg}</
 ## Other alternatives
 
 ### VS Code Jupyter extension + standard .NET kernel
-Microsoft's own migration guidance: use the [VS Code Jupyter extension](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter) with an alternative Jupyter kernel. Save SVG to a file and reference it from a Markdown cell:
+Microsoft's own migration guidance: use the [VS Code Jupyter extension](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter) with an alternative Jupyter kernel. Save SVG to a file, reference it from a Markdown cell:
 
 ```csharp
 Plt.Create().Plot(x, y).Save("chart.svg");

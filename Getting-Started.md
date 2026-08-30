@@ -79,7 +79,7 @@ FigureExtensions.RegisterTransform(".pdf", new PdfTransform());
 
 ## When You Need the Figure Object
 
-If you need to pass the figure to Blazor components, publishers, or servers, call `.Build()`:
+To pass the figure to Blazor components, publishers, or servers, call `.Build()`:
 
 ```csharp
 var figure = Plt.Create().Plot(x, y).Build();

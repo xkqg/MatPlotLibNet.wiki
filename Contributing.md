@@ -1,9 +1,5 @@
 # Contributing
 
-Thank you for your interest in contributing to MatPlotLibNet!
-
----
-
 ## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
@@ -70,7 +66,7 @@ dotnet run --project Tst/MatPlotLibNet.Skia/MatPlotLibNet.Skia.Tests.csproj
 # Matplotlib fidelity tests (146 tests, dual-theme — 73 fixtures × classic + v2)
 dotnet run --project Tst/MatPlotLibNet.Fidelity/MatPlotLibNet.Fidelity.Tests.csproj
 
-# Other CI test projects added through Phases X.10/X.11/Y.7/Z.7:
+# Other CI test projects:
 dotnet run --project Tst/MatPlotLibNet.Blazor/MatPlotLibNet.Blazor.Tests.csproj          # 51 tests
 dotnet run --project Tst/MatPlotLibNet.AspNetCore/MatPlotLibNet.AspNetCore.Tests.csproj  # 51 tests
 dotnet run --project Tst/MatPlotLibNet.Interactive/MatPlotLibNet.Interactive.Tests.csproj # 41 (1 skip)
@@ -79,13 +75,13 @@ dotnet run --project Tst/MatPlotLibNet.DataFrame/MatPlotLibNet.DataFrame.Tests.c
 dotnet run --project Tst/MatPlotLibNet.Avalonia/MatPlotLibNet.Avalonia.Tests.csproj      # 18 tests
 ```
 
-**Total CI test surface: 8 880+ main-project tests / 0 fail / 3 known skips across 9 projects** (v1.9.0 indicator expansion, 2026-04-23).
+**Total CI test surface: 10,025 tests / 0 failures across 9 projects.**
 
-Coverage gate: total project coverage **98.7 % line / 95.7 % branch** — all 622 classes at ≥90/90 under the strict per-class gate. v1.9.0 adds 12 new indicators (Tier 3a Volume / Tier 3b Trend+Transform / Tier 3c Advanced+Cross-asset) with ≥90/90 coverage per class; no framework refactors this release; SVG output byte-identical vs v1.8.0. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown.
+Coverage gate: total project coverage **99.6 % line / 97.2 % branch** — all 659 classes at ≥90/90 under the strict per-class gate. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown.
 
 ### Behavioural test harness (Jint DOM stub)
 
-SVG interaction scripts (legend drag, treemap drilldown, pan/zoom, etc.) are pinned by a Jint-backed DOM stub in [`Tst/MatPlotLibNet/Rendering/Svg/Interaction/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Tst/MatPlotLibNet/Rendering/Svg/Interaction). Use `InteractionScriptHarness.FromBuilder(b => …)` to build a figure + run its embedded scripts, then dispatch synthetic events to elements and assert DOM mutations.
+SVG interaction scripts (legend drag, treemap drilldown, pan/zoom, etc.) are pinned by a Jint-backed DOM stub in [`Tst/MatPlotLibNet/Rendering/Svg/Interaction/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Tst/MatPlotLibNet/Rendering/Svg/Interaction). `InteractionScriptHarness.FromBuilder(b => …)` builds a figure, runs its embedded scripts, then dispatches synthetic events and asserts DOM mutations.
 
 What the harness DOES simulate:
 - Capture-phase ordering on `addEventListener` (`true` / `{ capture: true }`); capture listeners fire before bubble, in registration order (Phase T, v1.7.2)
@@ -151,11 +147,11 @@ On failure a 3-panel side-by-side diff PNG (reference | actual | abs-difference 
 ## Adding a New Series
 
 1. Pick the right base class: `ChartSeries` (generic), `XYSeries` (X/Y data), `OhlcSeries` (financial OHLC), `DatasetSeries` (multi-dataset distribution).
-2. Add the class to `Src/MatPlotLibNet/Models/Series/` in the appropriate family folder. Implement `ISeriesSerializable.ToSeriesDto()` **and** a static `FromSeriesDto(Axes, SeriesDto)` factory on the series itself — Information Expert; the series knows how to serialize *and* deserialize itself (v1.13.0 moved the deserialize side here from a central `ChartSerializer` switch).
+2. Add the class to `Src/MatPlotLibNet/Models/Series/` in the appropriate family folder. Implement `ISeriesSerializable.ToSeriesDto()` **and** a static `FromSeriesDto(Axes, SeriesDto)` factory on the series itself — Information Expert; the series serializes *and* deserializes itself.
 3. Add a renderer in `Src/MatPlotLibNet/Rendering/SeriesRenderers/` — use `ApplyAlpha()` for alpha conversions, `ApplyDownsampling()` for XY data.
 4. Add a builder method to `AxesBuilder`.
 5. Add tests in `Tst/MatPlotLibNet/`.
-6. Register the discriminator in `SeriesRegistry.RegisterDefaults()` — one `Register("discriminator", MySeries.FromSeriesDto)` line for JSON round-trip support. As of v1.13.0 this is the *only* file besides the series' own that a new series kind touches for serialization — 2 files total (the series' `FromSeriesDto` + this one `SeriesRegistry` line), no growing central switch.
+6. Register the discriminator in `SeriesRegistry.RegisterDefaults()` — one `Register("discriminator", MySeries.FromSeriesDto)` line for JSON round-trip support. The only other file a new series kind touches for serialization — no growing central switch.
 
 ## Adding a New Indicator
 
@@ -186,7 +182,7 @@ The CI solution filter `MatPlotLibNet.CI.slnf` covers all cross-platform package
 
 ## Per-Package Developer Guides
 
-Each subpackage ships a `howTo.md` alongside its `README.md` in `Src/<Package>/`. These cover integration patterns, gotchas, and advanced configuration specific to that package (e.g. Blazor component lifecycle, SignalR hub wiring, MAUI graphics surface). Update `howTo.md` when changing the public API of that package.
+Each subpackage ships a `howTo.md` alongside its `README.md` in `Src/<Package>/`, covering integration patterns, gotchas, and advanced configuration (e.g. Blazor component lifecycle, SignalR hub wiring, MAUI graphics surface). Update it when changing that package's public API.
 
 ---
 

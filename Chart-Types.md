@@ -2,13 +2,13 @@
 
 > **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (25 pages) for copy-paste code examples with rendered output.
 
-MatPlotLibNet v1.11.2 includes **79 series types** across 14 categories, plus 4 streaming series, 13 map projections, and geographic polygon rendering via `MatPlotLibNet.Geo`. See the [Geographic / Maps](#geographic--maps--matplotlibnetgeo) section near the bottom for the full geo surface.
+MatPlotLibNet has **82 series types** across 14 categories, plus 4 streaming series, 13 map projections, and geographic polygon rendering via `MatPlotLibNet.Geo`. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for the full geo surface.
 
 ---
 
 ## Gallery
 
-Each of these renders is produced by the MatPlotLibNet fidelity suite and diffed pixel-for-pixel against a matplotlib reference. Click any tile to open the full-resolution PNG.
+Rendered by the fidelity suite and diffed pixel-for-pixel against matplotlib. Click a tile for the full-resolution PNG.
 
 | | | |
 |---|---|---|
@@ -16,8 +16,6 @@ Each of these renders is produced by the MatPlotLibNet fidelity suite and diffed
 | [![Hexbin density](images/gallery_hexbin.png)](images/gallery_hexbin.png) **Hexbin** (2-D binning) | [![Stem plot](images/gallery_stem.png)](images/gallery_stem.png) **Stem** (sampled signal) | [![Waterfall chart](images/gallery_waterfall.png)](images/gallery_waterfall.png) **Waterfall** (finance) |
 | [![Sankey diagram](images/gallery_sankey.png)](images/gallery_sankey.png) **Sankey** (flow) | [![Radar chart](images/gallery_radar.png)](images/gallery_radar.png) **Radar** (5 axes) | [![Streamplot](images/gallery_streamplot.png)](images/gallery_streamplot.png) **Streamplot** (vector field) |
 | [![Polar scatter](images/gallery_polar_scatter.png)](images/gallery_polar_scatter.png) **Polar scatter** | [![Treemap](images/gallery_treemap.png)](images/gallery_treemap.png) **Treemap** (squarified) | [![Pie chart](images/gallery_pie.png)](images/gallery_pie.png) **Pie** (with labels) |
-
-Every one of these chart types is available via a single fluent call — see the sections below for the builder signatures.
 
 ---
 
@@ -66,7 +64,7 @@ Plt.Create().Violin(groups).Save("violin.svg");
 
 ### SignalSeries / SignalXYSeries — High-Performance Large Datasets
 
-For data ≥ 100 k points. Uses O(1) viewport slicing (uniform) or O(log n) binary search (non-uniform) + LTTB downsampling. Zero gen-2 GC allocation on the render path.
+For data ≥ 100 k points. O(1) viewport slicing (uniform) or O(log n) binary search (non-uniform) + LTTB downsampling. Zero gen-2 GC allocation on the render path.
 
 ```csharp
 // Uniform sample rate (e.g. audio, sensor data) — O(1) IndexRangeFor
@@ -103,7 +101,7 @@ Plt.Create().Count(categories).Save("count.svg");
 
 ![Financial dashboard](images/financial_dashboard.png)
 
-`FigureTemplates.FinancialDashboard` produces a 3-panel layout (price 60 %, volume 15 %, oscillator 25 %) with grid lines on every panel, bar-center-aligned tick labels, and optional indicator overlays. Each indicator resolves against the **most recently added price series** — so `.BollingerBands(20)` followed by `.Sma(5)` computes the SMA over the raw close (not over the Bollinger middle band) because both draw their input from the underlying OHLC series; chained indicators that want to operate on a prior indicator's output pass the output array explicitly.
+`FigureTemplates.FinancialDashboard` produces a 3-panel layout (price 60 %, volume 15 %, oscillator 25 %) with grid lines, bar-center-aligned tick labels, and optional indicator overlays. Each indicator resolves against the **most recently added price series** — so `.BollingerBands(20)` followed by `.Sma(5)` computes the SMA over the raw close, not the Bollinger middle band.
 
 ### Financial dashboard (3-panel)
 ```csharp
@@ -175,7 +173,7 @@ Plt.Create().Tripcolor(x, y, z).Save("tripcolor.svg");
 
 ## 3-D
 
-**Twelve 3-D series** with perspective camera, per-face lighting, numeric tick marks along the bounding-box edges, and interactive SVG rotation. 3-D axes share a single cross-series depth queue — multiple 3-D series on the same axes composite correctly regardless of the order in which you add them.
+**Twelve 3-D series** with perspective camera, per-face lighting, numeric tick marks along the bounding-box edges, and interactive SVG rotation. A shared cross-series depth queue composites multiple 3-D series on one axes correctly regardless of add order.
 
 ```csharp
 // Original 6
@@ -199,7 +197,7 @@ Plt.Create().Text3D(x, y, z, "label").Save("text3d.svg");   // 3D annotation
 
 ![Bar3D single series](images/threed_bar3d_interactive.png)
 
-Matplotlib's `ax.bar3d(...)` equivalent — rectangular prisms rising from the XY plane with matplotlib-exact per-face shading (`0.65 + 0.35·dot(n̂, l̂)`). Each bar has six shaded faces; the renderer depth-sorts all faces from all bars so occlusion is correct regardless of camera angle. **Add multiple `Bar3D` calls on one axes** for a stacked grid — the shared 3-D depth queue handles compositing:
+Matplotlib's `ax.bar3d(...)` equivalent — rectangular prisms with matplotlib-exact per-face shading (`0.65 + 0.35·dot(n̂, l̂)`), depth-sorted across all bars for correct occlusion at any camera angle. Multiple `Bar3D` calls on one axes stack into a grid:
 
 ![Bar3D grouped — 5 rows](images/threed_bar3d_grouped.png)
 
@@ -229,7 +227,7 @@ Plt.Create()
 
 ![PlanarBar3D skyscraper](images/threed_planar_bars.png)
 
-Matplotlib's `ax.bar(xs, heights, zs=y, zdir='y')` equivalent — also known as a **"skyscraper plot"** or *"2D bars in different planes"*. Each bar is a **single flat translucent rectangle** in the XZ plane at a fixed Y value (no cuboid, no shading), so you can read bars through the rear planes. Great for comparing many time-series or categorical distributions stacked on planes.
+Matplotlib's `ax.bar(xs, heights, zs=y, zdir='y')` equivalent — a "skyscraper plot". Each bar is a flat translucent rectangle in the XZ plane at a fixed Y, so bars are readable through the rear planes. Good for comparing many series stacked on planes.
 
 ```csharp
 Plt.Create()
@@ -256,13 +254,11 @@ Plt.Create()
 
 #### Per-bar colour override via `Colors[]`
 
-`PlanarBar3DSeries.Colors` is a parallel `Color[]?` array (same convention as `ScatterSeries.Colors` / `PieSeries.Colors`). When set, it overrides the per-series `Color` on a per-bar basis — enabling three colour lookup modes from one API:
+`PlanarBar3DSeries.Colors` is a parallel `Color[]?` array (same convention as `ScatterSeries.Colors` / `PieSeries.Colors`). Set, it overrides the per-series `Color` per bar — three lookup modes from one API:
 
 - **Per Y / per plane** — set `s.Color = planeColor` on each series
 - **Per X** — set `s.Colors = xs.Select(x => lookup(x)).ToArray()`
 - **Combined** — set both: `Colors[i]` wins where defined, `Color` is the fallback
-
-The sample below highlights every bar at `x = 0` in dark cyan, regardless of which plane it sits on:
 
 ![PlanarBar3D x=0 highlight](images/threed_planar_bars_x0_highlight.png)
 
@@ -278,11 +274,11 @@ ax.PlanarBar3D(xs, ys, zs, s =>
 });
 ```
 
-No callbacks, no new API surface — one `Color[]?` array handles all three modes. See [[Advanced]] for the full multi-series depth-compositing story.
+See [[Advanced]] for the full multi-series depth-compositing story.
 
 ### Camera, lighting, and rotation
 
-Camera, lighting, Z-axis label/range, and interactive rotation — applies to every 3-D series:
+Applies to every 3-D series:
 
 ```csharp
 Plt.Create()
@@ -296,15 +292,15 @@ Plt.Create()
     .Save("surface3d.svg");
 ```
 
-`distance` controls perspective (orthographic when omitted). `SetZLabel` / `SetZLim` configure the Z-axis just like `SetXLabel` / `SetYLabel` do on 2-D charts — they write to the `Axes.ZAxis` (`Axis3D`) model property. `With3DRotation()` embeds JS for mouse-drag and keyboard rotation (arrow keys + Home reset). See [[Advanced]] for more.
+`distance` controls perspective (orthographic when omitted). `SetZLabel`/`SetZLim` write to `Axes.ZAxis` (`Axis3D`), like `SetXLabel`/`SetYLabel` on 2-D charts. `With3DRotation()` embeds JS for mouse-drag and keyboard rotation (arrow keys + Home reset).
 
-> **Note on builder placement (v1.1.4+)** — call `WithCamera` / `WithLighting` inside the `AddSubPlot(..., ax => ax...)` lambda so they apply to the actual 3-D subplot. Calling them at the `Plt.Create().WithCamera(...)` level only configures the (unused) figure-level default axes on multi-subplot figures.
+> **Builder placement (v1.1.4+)** — call `WithCamera` / `WithLighting` inside the `AddSubPlot(..., ax => ax...)` lambda. At the `Plt.Create().WithCamera(...)` level they only configure the unused figure-level default axes on multi-subplot figures.
 
 ### Line3D — projected polyline (v1.3.0)
 
 ![Line3D helix](images/threed_line3d_helix.png)
 
-3-D polyline through arbitrary `(x, y, z)` points. Segments are depth-sorted and projected through the `Projection3D` pipeline.
+3-D polyline through arbitrary `(x, y, z)` points, depth-sorted and projected through `Projection3D`.
 
 ```csharp
 double[] t = Enumerable.Range(0, 200).Select(i => i * 0.1).ToArray();
@@ -324,7 +320,7 @@ Plt.Create()
 
 ![Trisurf3D](images/threed_trisurf.png)
 
-Takes unstructured `(x, y, z)` point clouds and generates a triangulated surface mesh via Delaunay triangulation. Each triangle face is depth-sorted and shaded via `Vec3.FaceNormal` + `Color.Shade()` extensions.
+Triangulates unstructured `(x, y, z)` point clouds via Delaunay triangulation; each face is depth-sorted and shaded via `Vec3.FaceNormal` + `Color.Shade()`.
 
 ```csharp
 Plt.Create()
@@ -339,7 +335,7 @@ Plt.Create()
 
 ![Contour3D](images/threed_contour3d.png)
 
-Computes contour lines on a grid using marching squares, then projects them into 3-D space. Each contour sits at its corresponding Z level.
+Computes contour lines on a grid via marching squares and projects them into 3-D space at their Z level.
 
 ```csharp
 Plt.Create()
@@ -354,7 +350,7 @@ Plt.Create()
 
 ![Quiver3D](images/threed_quiver3d.png)
 
-Draws arrows in 3-D space. Each arrow has a shaft (line segment) and a cone head. Useful for visualising electromagnetic fields, fluid flow, or gradient vectors.
+Arrows in 3-D space, each with a shaft and a cone head. For electromagnetic fields, fluid flow, or gradient vectors.
 
 ```csharp
 Plt.Create()
@@ -369,7 +365,7 @@ Plt.Create()
 
 ![Voxels](images/threed_voxels.png)
 
-Renders a `bool[,,]` voxel grid as face-culled cubes. Adjacent filled voxels suppress shared faces, reducing draw count. All visible faces are depth-sorted through `DepthQueue3D`.
+Renders a `bool[,,]` voxel grid as face-culled cubes; adjacent filled voxels suppress shared faces. Visible faces are depth-sorted through `DepthQueue3D`.
 
 ```csharp
 var filled = new bool[5, 5, 5];
@@ -389,7 +385,7 @@ Plt.Create()
 
 ![Text3D](images/threed_text3d.png)
 
-Places text labels at arbitrary `(x, y, z)` positions. The 3-D coordinate is projected to 2-D pixel space and the text is drawn at the projected position.
+Places text labels at arbitrary `(x, y, z)` positions, projected to 2-D pixel space.
 
 ```csharp
 Plt.Create()
@@ -441,7 +437,7 @@ Plt.Create().Sunburst(tree).Save("sunburst.svg");
 
 ### Dendrogram <a id="dendrogram"></a>
 
-Hierarchical-clustering visualisation rendered as the canonical "U"-shape segments — every internal node is a *merge* whose vertical position equals the merge distance (carried in `TreeNode.Value`). Matches SciPy's `scipy.cluster.hierarchy.dendrogram` rendering convention.
+Hierarchical-clustering visualisation as the canonical "U"-shape segments — each internal node is a merge whose vertical position equals the merge distance (`TreeNode.Value`). Matches SciPy's `scipy.cluster.hierarchy.dendrogram` convention.
 
 ```csharp
 Plt.Create()
@@ -455,11 +451,11 @@ Plt.Create()
     .Save("dendrogram.svg");
 ```
 
-`CutHeight` uses **strict less-than** (`node.Value < cut`), matching SciPy's `dendrogram(color_threshold=…)` visual convention. Single-leaf trees render the lone label at the plot centre; all-zero merge distances collapse the U-shapes to the leaf baseline (a unit `maxMerge` fallback avoids division by zero). See the [cookbook entry](../docs/cookbook/dendrograms.md) for a full walkthrough.
+`CutHeight` uses strict less-than (`node.Value < cut`), matching SciPy's `color_threshold` convention. Single-leaf trees render the lone label at plot centre; all-zero merge distances collapse to the leaf baseline (a unit `maxMerge` fallback avoids division by zero). See the [cookbook entry](../docs/cookbook/dendrograms.md).
 
 ### Clustermap <a id="clustermap"></a>
 
-Composites a heatmap with optional row and column dendrograms into a single subplot — the seaborn `sns.clustermap` idiom. When trees are provided, rows and/or columns are automatically reordered to match the dendrogram leaf traversal order so cells align visually with the tree structure.
+Composites a heatmap with optional row and column dendrograms in one subplot — the seaborn `sns.clustermap` idiom. When trees are provided, rows/columns are reordered to match dendrogram leaf traversal so cells align with the tree.
 
 ```csharp
 Plt.Create()
@@ -476,14 +472,11 @@ Plt.Create()
     .ToSvg();
 ```
 
-Leaf `TreeNode.Value` must be the zero-based original index of the row or column. Internal nodes carry the merge distance. Malformed trees (out-of-range indices, duplicates, wrong count) fall back to identity order silently. See the [cookbook entry](../docs/cookbook/clustermap.md) for a full walkthrough.
+Leaf `TreeNode.Value` must be the zero-based original row/column index; internal nodes carry the merge distance. Malformed trees fall back to identity order silently. See the [cookbook entry](../docs/cookbook/clustermap.md).
 
 ### Pair Grid <a id="pair-grid"></a>
 
-N×N matrix of subplots from N variables — the seaborn `pairplot` idiom. Diagonal cells show
-univariate distributions (histogram or KDE); off-diagonal cells show bivariate scatters of
-`(i, j)`. Optional hue groups colour the off-diagonal scatters by category — the killer
-feature for cluster validation and category-aware EDA.
+N×N matrix of subplots from N variables — the seaborn `pairplot` idiom. Diagonal cells show univariate distributions (histogram or KDE); off-diagonal cells show bivariate `(i, j)` scatters, optionally coloured by hue group.
 
 ```csharp
 double[][] vars = [petalLength, petalWidth, sepalLength, sepalWidth];
@@ -502,23 +495,15 @@ Plt.Create()
     .ToSvg();
 ```
 
-Diagonal histograms are stacked-overlapping per hue group with `Alpha = 0.6`; KDE renders
-one curve per group. Off-diagonal scatter dot radius is controlled by `MarkerSize`.
-`OffDiagonalKind = None` produces a diagonal-only "marginals" view; `OffDiagonalKind = Hexbin`
-renders flat-top hexagonal density grids for high-cardinality EDA where scatter overplots
-(activated in v1.10; hue is ignored when Hexbin is active). Cell gutters (`CellSpacing`,
-default `0.02`) are clamped to `[0, 0.2]`.
-See the [cookbook entry](../docs/cookbook/pairplot.md) for a full walkthrough.
+Diagonal histograms stack per hue group at `Alpha = 0.6`; KDE draws one curve per group. Off-diagonal dot radius follows `MarkerSize`. `OffDiagonalKind = None` gives a diagonal-only marginals view; `= Hexbin` renders density grids for high-cardinality EDA (hue ignored, v1.10). `CellSpacing` (default `0.02`) is clamped to `[0, 0.2]`. See the [cookbook entry](../docs/cookbook/pairplot.md).
 
 ### Treemap drilldown (v1.1.4, rewritten in v1.7.2 Phase P, default flipped in v1.7.2 Phase W) <a id="treemap-drilldown"></a>
 
 ![Treemap drilldown](images/treemap_drilldown.png)
 
-**Steady-pictures UX (v1.7.2 Phase W).** The initial interactive view is pixel-identical to the static SVG — every node at every depth (incl. depth-3 and beyond) is visible on first paint. Z-order means children paint OVER parents, so the deepest visible label is what the user reads in any overlapping region. Clicking a parent rectangle now *collapses* its entire subtree (transitively, via an ancestry-walk visibility model — descendants' own collapse state is preserved); click again to restore. Multiple subtrees can be collapsed independently. Leaves are not clickable.
+**Steady-pictures UX (v1.7.2 Phase W).** The initial interactive view is pixel-identical to the static SVG — every node at every depth is visible on first paint. Children paint over parents, so the deepest visible label is what shows in overlapping regions. Clicking a parent rectangle collapses its subtree (an ancestry-walk visibility model that preserves descendants' own collapse state); click again to restore. Multiple subtrees collapse independently. Leaves are not clickable.
 
-> **Why default-expanded?** Earlier (Phase P) the script started with only depth-1 visible and required clicks to expand — but that meant entering interactive mode visually shifted the chart (the root header strip went blank), and the user had to click to discover content. Phase W flipped this: the user sees everything by default ("when no browserInteraction he sees all" applies in both modes), and clicks become an opt-in focus gesture instead of a discovery requirement.
-
-Keyboard-accessible via `tabindex="0"` and ARIA roles. The interactive script is embedded in the SVG output when `WithTreemapDrilldown()` is called on the `FigureBuilder`, and every rect is tagged with `data-treemap-node` / `-depth` / `-parent` so the script can navigate the hierarchy without re-parsing the structure. For static SVG output with deep trees, call `.WithAutoSize(root)` so the canvas is big enough to fit every label cleanly without overflow.
+Keyboard-accessible via `tabindex="0"` and ARIA roles. The interactive script is embedded when `WithTreemapDrilldown()` is called; every rect is tagged with `data-treemap-node` / `-depth` / `-parent` so the script can navigate without re-parsing. For static SVG output with deep trees, call `.WithAutoSize(root)` so the canvas fits every label.
 
 ```csharp
 Plt.Create()
@@ -531,7 +516,7 @@ Plt.Create()
 
 ![Nested pie](images/nested_pie.png)
 
-A two-level `TreeNode` rendered as an inner pie + outer breakdown ring. Convenience wrapper around `Sunburst(...)` with `InnerRadius = 0`.
+A two-level `TreeNode` rendered as an inner pie + outer breakdown ring. Wraps `Sunburst(...)` with `InnerRadius = 0`.
 
 ```csharp
 var departments = new TreeNode
@@ -553,11 +538,7 @@ Plt.Create()
 
 ### Network Graph <a id="network-graph"></a>
 
-Nodes-and-edges-in-2D for correlation networks (Pearson edge weights), lead-lag flow
-(TransferEntropy directed edges), Louvain community visualisation (node colour = community
-ID), and minimum spanning trees. Three deterministic layouts ship in v1.10 PR 1
-(`Manual` / `Circular` / `Hierarchical`); `ForceDirected` (Fruchterman–Reingold) follows in
-PR 2.
+Nodes-and-edges in 2D for correlation networks (Pearson edge weights), lead-lag flow (TransferEntropy directed edges), Louvain community visualisation (node colour = community ID), and minimum spanning trees. Three deterministic layouts ship in v1.10 PR 1 (`Manual` / `Circular` / `Hierarchical`); `ForceDirected` (Fruchterman–Reingold) follows in PR 2.
 
 ```csharp
 GraphNode[] nodes =
@@ -584,18 +565,11 @@ Plt.Create()
     .ToSvg();
 ```
 
-`IsDirected` edges get an arrowhead at the target end (reuses `ArrowHeadBuilder.FancyArrow`).
-`EdgeThicknessScale` multiplies per-edge `Weight` to stroke width;
-`NodeRadiusScale` multiplies per-node `SizeScalar` to circle radius.
-DataFrame extension: `df.NetworkGraph("source", "target", weightCol: "weight",
-directedCol: "directed")` derives nodes from the union of source/target columns.
+`IsDirected` edges get an arrowhead at the target end (`ArrowHeadBuilder.FancyArrow`). `EdgeThicknessScale` multiplies per-edge `Weight` to stroke width; `NodeRadiusScale` multiplies per-node `SizeScalar` to circle radius. DataFrame extension: `df.NetworkGraph("source", "target", weightCol: "weight", directedCol: "directed")` derives nodes from the union of source/target columns.
 
 ### Relative Rotation Graph (RRG) <a id="relative-rotation-graph"></a>
 
-JdK-style 2D scatter of (RS-Ratio, RS-Momentum) per asset relative to a benchmark,
-with a fading tail per asset and a 100/100 quadrant grid (Leading / Weakening / Lagging / Improving).
-Three RS formulas ship: `DualEma` (default, trending markets), `ZScore` (mean-reversion),
-`LogReturn` (high-volatility). Introduced in v1.11.0; overlay support in v1.11.2.
+JdK-style 2D scatter of (RS-Ratio, RS-Momentum) per asset relative to a benchmark, with a fading tail per asset and a 100/100 quadrant grid (Leading / Weakening / Lagging / Improving). Three RS formulas: `DualEma` (default, trending markets), `ZScore` (mean-reversion), `LogReturn` (high-volatility). Introduced in v1.11.0; overlay support in v1.11.2.
 
 ```csharp
 // Basic — three alts vs BTC benchmark
@@ -627,14 +601,14 @@ See [RelativeRotationSeries](RelativeRotationSeries) for the full property refer
 
 ![Process distribution Sankey](images/sankey_process_distribution.png)
 
-v1.1.4 rewrote the Sankey renderer around an 8-step pipeline: explicit column assignment, node alignment, iterative vertical relaxation, gradient link colour modes, sub-labels, inside-labels, hover emphasis, and a full vertical orientation. Five new samples ship in `images/sankey_*.png`:
+The v1.1.4 renderer: an 8-step pipeline (column assignment, node alignment, iterative vertical relaxation, gradient link colour modes, sub-labels, inside-labels, hover emphasis, vertical orientation). Sample gallery in `images/sankey_*.png`:
 
-- **`sankey_process_distribution.svg`** — 5-column process-industry cascade with tonnage sub-labels, gradient links, hover emphasis enabled (hover a node to isolate its reachable flow chain)
-- **`sankey_income_statement.svg`** — J&J Q1 FY25 income statement with semantic green/red node colouring and "+2% Y/Y" sub-label deltas
-- **`sankey_customer_journey.svg`** — 4-timestep alluvial where `Home` legitimately reappears in multiple columns (uses explicit `SankeyNode.Column` override to pin each node to its semantic timestep regardless of link topology)
-- **`sankey_un_expenses.svg`** — 2-column baseline, outside labels, clean `HideAllAxes()` canvas
-- **`sankey_severity_cascade.svg`** — 4-column patient severity state transitions with 24 relaxation iterations minimising crossings in a dense many-to-many topology
-- **`sankey_vertical.svg`** — vertical orientation (top-to-bottom flow) conversion funnel
+- **`sankey_process_distribution.svg`** — 5-column process cascade, tonnage sub-labels, gradient links, hover emphasis
+- **`sankey_income_statement.svg`** — J&J Q1 FY25 income statement, green/red node colouring, "+2% Y/Y" sub-label deltas
+- **`sankey_customer_journey.svg`** — 4-timestep alluvial where `Home` reappears across columns via explicit `SankeyNode.Column` pinning
+- **`sankey_un_expenses.svg`** — 2-column baseline, outside labels, `HideAllAxes()` canvas
+- **`sankey_severity_cascade.svg`** — 4-column patient severity transitions, 24 relaxation iterations
+- **`sankey_vertical.svg`** — vertical (top-to-bottom) conversion funnel
 
 Minimal example:
 
@@ -702,9 +676,110 @@ Plt.Create().BrokenBar(yranges, xranges).Save("brokenbar.svg");
 
 ---
 
+## Control room
+
+One screen for an operator: KPI tiles, state timelines, and a shared trend panel, all pinned to one caller-supplied
+time window (the library never reads the wall clock). The 1.14 line is built around this screen — `Plt.OpsDashboard()`
+arrived with it, and the releases since are the fixes and extensions a live wall asked for.
+
+[![Control room](images/control_room.png)](images/control_room.png)
+
+The picture is the output of the code below, at 1200×630.
+
+```csharp
+Plt.OpsDashboard()
+   .WithTitle("Fleet — control room")
+   .WithWindow(now, TimeSpan.FromMinutes(5))
+   .WithNormalBand(0, 250)                             // the band the trend panel is judged against
+
+   // A plain reading: no threshold, just the count and what it is out of.
+   .AddTile(9, t => { t.Label = "Processes"; t.Format = "0"; t.Caption = "of 9 · 25 lanes"; })
+
+   // A cost per message, inside its threshold. The caption carries the DENOMINATOR the number
+   // was measured over — 3.8 µs over what? — and the sparkline shows which way it is moving.
+   .AddTile(3.8, t =>
+   {
+       t.Label   = "Nexus (µs/msg)";
+       t.Format  = "0.0";
+       t.Target  = 6;                                  // the comparative: a number alone cannot be judged
+       t.Caption = "threshold 6" + Environment.NewLine + "2 148 msg · 1 s";
+       t.Trend   = decideHistory;                      // inline Tufte sparkline: no axis, no frame, no ticks
+   })
+
+   // The same tile, breached: the caption states the overshoot and colour appears — ONLY because
+   // it is out of band, and it comes from the theme's alarm palette, never the series cycle.
+   .AddTile(312, t =>
+   {
+       t.Label       = "Bus latency (µs)";
+       t.Format      = "0";
+       t.Target      = 250;
+       t.Caption     = "threshold 250 · +62" + Environment.NewLine + "2 148 msg · 1 s";
+       t.Trend       = latencyTail;
+       t.AccentColor = Theme.OpsNight.Alarm.Warning;
+   })
+
+   // A loss counter that is SUPPOSED to read zero. A measured zero is a real answer.
+   .AddTile(0, t => { t.Label = "Sent offline (msg)"; t.Format = "0"; t.Target = 0; t.Caption = "threshold 0"; })
+
+   // No signal: the hatch says "no information", and the format's ZERO section prints a dash, so the
+   // tile never shows a number it did not measure.
+   .AddTile(0, t =>
+   {
+       t.Label   = "Exchange feed";
+       t.Format  = "0.0;-0.0;—";
+       t.Caption = "no signal";
+       t.Hatch   = HatchPattern.ForwardDiagonal;
+   })
+
+   .AddTimeline(services, l => l.Label = "Bus")        // up / degraded / no data / up
+   .AddTrend(clock, latency, s => s.Label = "latency µs")
+   .Build()
+   .WithTheme(Theme.OpsNight)
+   .Build()
+   .SaveSvg("control_room.svg");
+```
+
+### The tile
+
+| Property | What it does |
+|---|---|
+| `Format` | the headline's number format. Three sections (`positive;negative;zero`) let an unknown reading print a dash instead of a zero it never measured |
+| `Target` | the comparative the reader judges against — without one, "68" is neither good nor bad |
+| `Caption` | the line(s) under the label: the threshold, and what the number was measured over. Newlines stack; a line wider than the tile wraps at word boundaries |
+| `Trend` | an inline sparkline inside the tile — no axis, no frame, no ticks, and it never drags the headline's scale |
+| `Hatch` | *no information* — a pattern, never a colour, because a silent source is not a broken one |
+| `AccentColor` | colour ONLY when something is wrong; take it from `Theme.Alarm` so it never collides with a series colour |
+
+### Thresholds on a chart
+
+A threshold line marks which side is the breach; the legend carries the live reading beside the series name.
+
+```csharp
+Plt.Create()
+   .Plot(hours, load, s => s.Label = "CPU load %")
+   .Threshold(80.0, Orientation.Horizontal, ThresholdBreach.Above, color: Colors.Red, label: "Alarm")
+   .SetXLabel("Hour")
+   .SetYLabel("Load %")
+   .WithLegend()          // NOTE: WithLegend replaces the legend record wholesale — call it BEFORE
+   .WithLegendValues()    // WithLegendValues, or the values silently switch off again
+   .Save("load.svg");
+```
+
+| Piece | What it is |
+|---|---|
+| `StatTileSeries` | the tile above: headline, label, caption, `Target`, inline `Trend`, `Hatch` |
+| `StateSegment` timeline | a band per state over the window; a gap state carries the same "no information" meaning |
+| `BulletGraphSeries` | Stephen Few's bar-plus-target-plus-bands — the honest replacement for a radial gauge |
+| `Theme.Alarm` / `AlarmPalette` | a theme names its `Resting` / `Warning` / `Critical` / `Unknown` colours |
+| `OpsNight` / `OpsPanel` / `OpsWarm` / `OpsContrast` | operator backgrounds built for a wall, not a report |
+
+See [[Styling#operator-themes-and-the-alarm-palette]] for the palette and the themes.
+
+---
+
 ## Geographic / Maps — `MatPlotLibNet.Geo`
 
-The `MatPlotLibNet.Geo` package adds **13 map projections**, the **`GeoPolygonSeries`** (renders any closed ring as a styled polygon — choropleth, ocean fill, land fill, custom shapes), and **embedded Natural Earth 110m data** (coastlines + countries, no external download required).
+Adds **13 map projections**, **`GeoPolygonSeries`** (renders any closed ring as a styled polygon — choropleth, ocean fill, land fill, custom shapes), and **embedded Natural Earth 110m data** (coastlines + countries, no external download).
 
 ```csharp
 using MatPlotLibNet.Geo.Projections;
@@ -737,7 +812,7 @@ Plt.Create()
 | Azimuthal | `Stereographic` | Conformal azimuthal — polar regions |
 | Azimuthal | `AzimuthalEquidistant` | Distances from centre preserved |
 
-All projections implement `IGeoProjection` and round-trip through `Forward(latitude, longitude)` → `ProjectedPoint` and `Inverse(x, y)` → `GeoCoordinate?` (v1.13.0: record structs, were tuples — `readonly record struct ProjectedPoint(double X, double Y)` / `readonly record struct GeoCoordinate(double Latitude, double Longitude)`; deconstruction call sites like `var (x, y) = proj.Forward(lat, lon);` are unaffected). `Bounds` returns the existing `GeoBounds(XMin, XMax, YMin, YMax)` record struct (was a 4-tuple).
+All projections implement `IGeoProjection`, round-tripping `Forward(latitude, longitude)` → `ProjectedPoint` and `Inverse(x, y)` → `GeoCoordinate?` (v1.13.0: record structs, were tuples — `readonly record struct ProjectedPoint(double X, double Y)` / `readonly record struct GeoCoordinate(double Latitude, double Longitude)`; deconstruction call sites are unaffected). `Bounds` returns `GeoBounds(XMin, XMax, YMin, YMax)` (also now a record struct, was a 4-tuple).
 
 ### `GeoPolygonSeries` — render any closed ring
 
@@ -760,7 +835,7 @@ foreach (var (country, value) in countryData)
 
 ### `NaturalEarth110m` — embedded reference data
 
-Bundled GeoJSON for the [Natural Earth 110m](https://www.naturalearthdata.com/) cultural and physical datasets. No HTTP fetch, no download step, no external dependencies.
+Bundled GeoJSON for [Natural Earth 110m](https://www.naturalearthdata.com/) cultural and physical datasets. No HTTP fetch, no download, no external dependency.
 
 | Property | Contents |
 |---|---|
@@ -777,4 +852,4 @@ Bundled GeoJSON for the [Natural Earth 110m](https://www.naturalearthdata.com/) 
 .Land(projection, color)                   // Fills land masses
 ```
 
-Each extension method is built on `GeoPolygonSeries` — the lowest-level primitive — so you can mix the convenience helpers with hand-rolled `GeoPolygonSeries` for choropleth or custom-shape rendering in the same axes.
+Each is built on `GeoPolygonSeries` — the lowest-level primitive — so they mix freely with hand-rolled `GeoPolygonSeries` for choropleth or custom-shape rendering in the same axes.

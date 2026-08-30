@@ -10,9 +10,9 @@ All packages target **.NET 10** unless noted. The two core packages (`MatPlotLib
 dotnet add package MatPlotLibNet
 ```
 
-The foundation. Everything else depends on this.
+Everything else depends on this package.
 
-- Models: `Figure`, `Axes`, all 74 series records
+- Models: `Figure`, `Axes`, all 82 series records
 - Fluent builder API: `Plt.Create()`, `FigureBuilder`, `AxesBuilder`
 - Built-in SVG renderer (zero native dependencies)
 - JSON serialization / deserialization (round-trip)
@@ -31,7 +31,7 @@ The foundation. Everything else depends on this.
 dotnet add package MatPlotLibNet.DataFrame
 ```
 
-Extension methods that bring `Microsoft.Data.Analysis.DataFrame` column names directly into the charting, indicator, and regression APIs. No new logic — pure plumbing on top of the core library.
+Extension methods resolving `Microsoft.Data.Analysis.DataFrame` column names into the charting, indicator, and regression APIs.
 
 **Charting** (`DataFrameFigureExtensions`):
 
@@ -56,9 +56,9 @@ double[]       fitY   = df.PolyEval("x", coeffs);
 ConfidenceBand band   = df.ConfidenceBand("x", "y", coeffs, evalX: xVals);
 ```
 
-Column name resolution throws `ArgumentException` (with the column name) when a column is not found.
+Unresolved column names throw `ArgumentException` naming the column.
 
-See the [DataFrame package README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.DataFrame/README.md) for the full API reference and code examples.
+Full API reference: [DataFrame package README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.DataFrame/README.md).
 
 ---
 
@@ -68,7 +68,7 @@ See the [DataFrame package README](https://github.com/xkqg/MatPlotLibNet/blob/ma
 dotnet add package MatPlotLibNet.Skia
 ```
 
-Adds raster and vector export via **SkiaSharp**.
+Raster and vector export via **SkiaSharp**.
 
 - `PngTransform` — renders `Figure` to PNG bytes
 - `PdfTransform` — renders `Figure` to PDF bytes
@@ -108,7 +108,7 @@ Native Avalonia 12 chart control backed by **SkiaSharp**.
 | Home / Escape | Reset |
 | Shift + left-drag | Brush-select |
 
-See the [Avalonia package README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Avalonia/README.md) for full examples.
+Full examples: [Avalonia package README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Avalonia/README.md).
 
 ---
 
@@ -118,7 +118,7 @@ See the [Avalonia package README](https://github.com/xkqg/MatPlotLibNet/blob/mai
 dotnet add package MatPlotLibNet.Uno
 ```
 
-Uno Platform (WinUI 3) chart element backed by **SkiaSharp**. Runs on Windows, Android, iOS, and macCatalyst from one codebase.
+Uno Platform (WinUI 3) chart element backed by **SkiaSharp**. Windows, Android, iOS, macCatalyst from one codebase.
 
 - `MplChartElement : SKCanvasElement` — `Figure` and `IsInteractive` dependency properties
 - `RenderOverride(SKCanvas, Size)` hands the canvas directly to `SkiaRenderContext`
@@ -130,7 +130,7 @@ Uno Platform (WinUI 3) chart element backed by **SkiaSharp**. Runs on Windows, A
 <local:MplChartElement Figure="{x:Bind MyFigure, Mode=OneWay}" IsInteractive="True" />
 ```
 
-See the [Uno package README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Uno/README.md) for full examples.
+Full examples: [Uno package README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Uno/README.md).
 
 ---
 
@@ -162,9 +162,9 @@ Server-side infrastructure for serving, pushing, **and receiving** chart interac
 - SignalR hub (`/charts-hub`):
   - v1.2.0 mutation events: `OnZoom` / `OnPan` / `OnReset` / `OnLegendToggle`
   - **v1.2.2 notification events**: `OnBrushSelect` (fire-and-forget) / `OnHover` (caller-only response)
-- **`FigureRegistry`** (v1.2.0, extended in v1.2.2) — per-chart channel-based pub/sub pipeline. `Register(chartId, figure)` installs a background reader task that drains interaction events through `FigureInteractionEvent.ApplyTo` and re-publishes via `IChartPublisher.PublishSvgAsync`. Single-reader semantics = structurally serial mutation, no locks, no semaphores, natural burst coalescing.
-  - **`Register(chartId, figure, configure)`** (v1.2.2) — new overload for attaching brush-select and hover handlers per chart via `ChartSessionOptions`.
-- **`ChartSessionOptions`** (v1.2.2) — fluent handler bag: `.OnBrushSelect(evt => ...)` (fire-and-forget selection observation), `.OnHover(evt => ValueTask.FromResult<string?>(...))` (request-response tooltip HTML delivered to the originating client only).
+- **`FigureRegistry`** (v1.2.0, extended in v1.2.2) — per-chart channel-based pub/sub. `Register(chartId, figure)` installs a background reader task draining interaction events through `FigureInteractionEvent.ApplyTo` and republishing via `IChartPublisher.PublishSvgAsync`.
+  - **`Register(chartId, figure, configure)`** (v1.2.2) — overload for attaching brush-select and hover handlers per chart via `ChartSessionOptions`.
+- **`ChartSessionOptions`** (v1.2.2) — fluent handler bag: `.OnBrushSelect(evt => ...)` (fire-and-forget), `.OnHover(evt => ValueTask.FromResult<string?>(...))` (tooltip HTML to the originating client only).
 - REST endpoint: `GET /charts/{id}.svg`
 - DI registration — registers `FigureRegistry`, `ICallerPublisher`, and `IChartPublisher` as singletons:
 
@@ -206,7 +206,7 @@ var handle = await figure.ShowAsync();
 await handle.UpdateAsync();   // push a new figure version
 ```
 
-Ideal for scripts, notebooks, and local tools.
+For scripts, notebooks, and local tools.
 
 ---
 
@@ -258,7 +258,7 @@ Plt.Create().Plot(x, y).Display();   // renders inline in the notebook cell
 dotnet add package MatPlotLibNet.Wpf
 ```
 
-Native WPF chart control via SkiaSharp. `MplChartControl : SKElement` with `Figure` and `IsInteractive` dependency properties. All 9 interaction modifiers work: pan, zoom, 3D rotation, rectangle zoom, brush select, span select, legend toggle, crosshair, hover. Targets `net8.0-windows`.
+Native WPF chart control via SkiaSharp. `MplChartControl : SKElement` with `Figure` and `IsInteractive` dependency properties. All 9 interaction modifiers: pan, zoom, 3D rotation, rectangle zoom, brush select, span select, legend toggle, crosshair, hover. Targets `net8.0-windows`.
 
 ---
 
@@ -274,7 +274,7 @@ Geographic map projections and rendering. 13 projections (PlateCarree, Mercator,
 
 ## JavaScript Clients
 
-All three packages provide a **TypeScript SignalR client** that connects to `MatPlotLibNet.AspNetCore` and renders received SVG.
+All three packages provide a **TypeScript SignalR client** connecting to `MatPlotLibNet.AspNetCore` and rendering received SVG.
 
 | Package | Install | Framework |
 |---|---|---|

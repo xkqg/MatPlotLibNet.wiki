@@ -1,6 +1,6 @@
 # RelativeRotationSeries
 
-> **v1.11.0** — Relative Rotation Graph (RRG) — 2D scatter of RS-Ratio vs RS-Momentum per asset relative to a benchmark, with fading tail and quadrant grid.
+**v1.11.0** — Relative Rotation Graph (RRG): RS-Ratio against RS-Momentum per asset relative to a benchmark, with a fading tail and the four quadrants.
 
 ## Quick start
 
@@ -17,7 +17,7 @@ Plt.Create()
 
 ## What is an RRG?
 
-A Relative Rotation Graph (Julius de Kempenaer, 2004–2005) plots each asset in a 2D space:
+A Relative Rotation Graph (invented by Julius de Kempenaer) plots each asset in a 2D space:
 
 - **X-axis (RS-Ratio)**: how strong the asset's relative trend is compared to the benchmark.  Values > 100 → asset outperforms; < 100 → underperforms.
 - **Y-axis (RS-Momentum)**: whether that relative trend is accelerating or decelerating. Values > 100 → momentum improving; < 100 → weakening.

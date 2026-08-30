@@ -1,8 +1,6 @@
 # Keyboard Shortcuts
 
-Reference table for every keyboard shortcut exposed by MatPlotLibNet's browser-side interaction scripts. Each row lists the key, the interaction it drives, the script that handles it, and the matplotlib equivalent (where one exists).
-
-Enable the relevant script via `FigureBuilder.WithZoomPan()`, `.WithBrowserInteraction()`, `.WithLegendToggle()`, etc. See [Home](Home) for the one-call convenience.
+Every keyboard shortcut exposed by MatPlotLibNet's browser-side interaction scripts: key, interaction, handling script, and matplotlib equivalent (where one exists). Enable the relevant script via `FigureBuilder.WithZoomPan()`, `.WithBrowserInteraction()`, `.WithLegendToggle()`, etc. — see [Home](Home) for the one-call convenience.
 
 > **Treemap interaction is click-only.** Since v1.7.2 Phase P the treemap script expands/collapses a parent's direct children on click (multiple parents can be expanded at once); there is no keyboard shortcut and no `Escape` to "pop". Leaves are not clickable.
 
@@ -41,7 +39,7 @@ Wheel, pinch, pan and reset are all detailed in [Interactive Controls](Interacti
 | Click (no drag) | Toggle series visibility | v0.8.8 — fired on `pointerdown` until v1.7.2 Phase S, now fires on `click` only so press-and-hold doesn't toggle prematurely |
 | Press-and-hold a legend item, drag, release | Reposition the entire `<g class="legend">` group (translation is client-only — lost on full server re-render) | v1.7.2 Phase S |
 
-Each legend badge also carries `role="button"`, `tabindex="0"`, and toggles `aria-pressed` so assistive tech announces state changes. The drag listener uses capture-phase `stopPropagation` to keep pan/zoom from racing for `setPointerCapture`, and a one-shot capture-phase click swallower after a real drag (>5 px²) suppresses the synthetic click that would otherwise fire toggle on drop.
+Each legend badge carries `role="button"`, `tabindex="0"`, and toggles `aria-pressed` so assistive tech announces state changes. The drag listener uses capture-phase `stopPropagation` to keep pan/zoom from racing `setPointerCapture`; a one-shot click swallower after a real drag (>5 px²) suppresses the synthetic toggle click on drop.
 
 ## Rich tooltips — `SvgCustomTooltipScript`
 
