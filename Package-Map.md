@@ -12,7 +12,7 @@ dotnet add package MatPlotLibNet
 
 Everything else depends on this package.
 
-- Models: `Figure`, `Axes`, all 82 series records
+- Models: `Figure`, `Axes`, all 83 series types
 - Fluent builder API: `Plt.Create()`, `FigureBuilder`, `AxesBuilder`
 - Built-in SVG renderer (zero native dependencies)
 - JSON serialization / deserialization (round-trip)

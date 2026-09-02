@@ -1,6 +1,6 @@
 # MatPlotLibNet Wiki
 
-**Matplotlib-inspired charting for .NET.** Server-rendered SVG / PNG / PDF / animated GIF, 82 series types, 13 map
+**Matplotlib-inspired charting for .NET.** Server-rendered SVG / PNG / PDF / animated GIF, 83 series types, 13 map
 projections with embedded Natural Earth data, 30 themes, LaTeX-style MathText, O(1) streaming with 53 technical
 indicators, a **control room** (`Plt.OpsDashboard()` — KPI tiles, state timelines, one shared trend window), and
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. Fluent API, DI-friendly — no JavaScript
@@ -29,7 +29,7 @@ Plt.Create()
 |---|---|
 | [[Getting Started]] | install, first chart, output formats, subplots |
 | [[Fluent Cheatsheet]] | one page: `Plt` · `FigureBuilder` · `AxesBuilder` |
-| [[Chart Types]] | all 82 series with code — including the [control room](Chart-Types#control-room) |
+| [[Chart Types]] | all 83 series with code — including the [control room](Chart-Types#control-room) |
 | [[Package Map]] | which of the 13 NuGet + 3 npm packages you need |
 | [[Styling]] · [[MatplotlibThemes]] | themes, colours, fonts, layout |
 | [[Advanced]] | animation, geo projections, MathText, DI |

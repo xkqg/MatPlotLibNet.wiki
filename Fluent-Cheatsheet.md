@@ -363,7 +363,7 @@ Plt.Create()
 ## 10. Where to look next
 
 - [Getting Started](Getting-Started.md) — installation & first chart
-- [Chart Types](Chart-Types.md) — all 82 series types with examples
+- [Chart Types](Chart-Types.md) — all 83 series types with examples
 - [Styling](Styling.md) — themes, colormaps, `PropCycler`
 - [Matplotlib Themes](MatplotlibThemes.md) — `MatplotlibClassic` vs `MatplotlibV2`
 - [Advanced](Advanced.md) — date axes, math text, animations, GIF, real-time

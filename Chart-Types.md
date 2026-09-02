@@ -2,7 +2,7 @@
 
 > **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (25 pages) for copy-paste code examples with rendered output.
 
-MatPlotLibNet has **82 series types** across 14 categories, plus 4 streaming series, 13 map projections, and geographic polygon rendering via `MatPlotLibNet.Geo`. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for the full geo surface.
+MatPlotLibNet has **83 series types** across 14 categories — four of them streaming — plus 13 map projections and geographic polygon rendering via `MatPlotLibNet.Geo`. The count is pinned by a test that reads the assembly (`SeriesCountContractTests`), so adding a series turns it red rather than leaving this line quietly wrong. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for the full geo surface.
 
 ---
 
