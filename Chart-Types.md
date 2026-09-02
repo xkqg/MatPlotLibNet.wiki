@@ -512,6 +512,49 @@ Plt.Create()
     .Save("treemap_drilldown.svg");
 ```
 
+### Tree grid <a id="tree-grid"></a>
+
+Indented rows with right-aligned numeric columns — htop's process tree, and the shape the ARIA spec actually
+names (`treegrid`; a treemap has no role at all).
+
+**Why beside the treemap and not instead of it.** A treemap answers *who is big* pre-attentively and stops
+there: NN/g puts its useful depth at two or three levels, and a rectangle too small for its label has to fall
+back to a tooltip. Measured on a live fleet, two lanes of twenty-three carried every message in an hour — as
+area that is two rectangles and twenty-one slivers; as rows it is a column of numbers you can compare exactly.
+**Composition in the map, comparison in the grid.**
+
+```csharp
+TreeGridRow[] rows =
+[
+    new("Cortex.Ingest", ["56.0%", "1450 MB", "34"]) { Depth = 0, Expanded = true, Url = "/?process=cortex" },
+    new("obs-ingest",    ["31.2%",  "—",      "12"]) { Depth = 1 },
+    new("metrics-fold",  ["18.7%",  "—",       "9"]) { Depth = 1, Accent = Colors.Orange },
+    new("Ldr.Binance",   ["46.0%",  "920 MB", "27"]) { Depth = 0, Expanded = false, Url = "/?process=binance" },
+];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax =>
+   {
+       ax.TreeGrid(rows, g =>
+       {
+           g.ColumnHeaders = ["load", "working set", "threads"];
+           g.RowHeight = 22;
+           g.IndentWidth = 18;
+       });
+       ax.HideAllAxes();
+   })
+   .Save("tree_grid.svg");
+```
+
+The **caller owns the flattening**: only the caller knows which subtrees are open, so the series draws the rows
+it is handed and nothing else. A row's `Url` wraps it in an SVG `<a href>`, which is why expanding a subtree is a
+URL and needs no script — the same reason the control-room descent is keyboard-reachable. `Expanded` drives the
+chevron (▾ open, ▸ closed) and the row's `aria-expanded`; `null` means a leaf, which discloses nothing. `Depth`
+becomes `aria-level`, so the grid is navigable rather than merely visible. `Accent` colours a row's ink — on
+deviation only, as everywhere else on a wall.
+
+The grid carries no data of its own and contributes no axes range: it fills the region it is given.
+
 ### Nested pie (v1.1.4) <a id="nested-pie"></a>
 
 ![Nested pie](images/nested_pie.png)
@@ -774,6 +817,42 @@ Plt.Create()
 | `OpsNight` / `OpsPanel` / `OpsWarm` / `OpsContrast` | operator backgrounds built for a wall, not a report |
 
 See [[Styling#operator-themes-and-the-alarm-palette]] for the palette and the themes.
+
+### The runnable one: `MatPlotLibNet.Samples.ControlRoom`
+
+```bash
+dotnet run --project Samples/MatPlotLibNet.Samples.ControlRoom
+```
+
+A sample of its own, because it is not an example of a control but a reference implementation of a SCREEN: a
+simulated 15-bus federation with its own domain (bus → process → lane, alarm conditioning, a staleness clock)
+and a background simulator that keeps running whether or not a browser is looking.
+
+**It descends** — fleet → bus → process → lanes — and nothing is ever replaced: the level you leave becomes the
+rail on the left, still coloured, so a sibling is one click away and you never lose sight of what stands next to
+the thing you are reading. That is the piece three earlier attempts were missing; each drew one level well and
+then had nowhere to go.
+
+Two gestures, which is why either alone always felt stuck:
+
+| gesture | what it does |
+|---|---|
+| click a **block** | drill-DOWN — one level down the hierarchy |
+| click the **max** or **min** in the strip | drill-THROUGH — leave the aggregate for the member that produced it (the *exemplar*), which is the reason an aggregate is worth clicking at all |
+
+At the bottom both stop being doorways, because a door that opens onto nothing is worse than no door.
+
+A block is **one size** at every level and at every count — a fixed track, never a fraction of the row. Two buses
+are two blocks with an empty row beside them; the emptiness is itself the information, where a stretched pair
+claims a width the fleet does not have.
+
+Lanes are **rows, not cards**, because they are the bottom and they answer a different question: a bus and a
+process are asked how hard they are working, and load answers that; a lane is asked whether it is KEEPING UP,
+which load cannot answer at all — a lane that has stopped delivering burns none. So a lane row carries backlog,
+latency and errors with a status chip.
+
+The whole state is the URL (`?bus=`, `?process=`): it survives every redraw, every block is an anchor so the
+descent is keyboard-reachable with no script, and it can be pasted to a colleague mid-incident.
 
 ---
 

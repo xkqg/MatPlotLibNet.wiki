@@ -1,6 +1,6 @@
 # Notebooks
 
-> **⚠** Microsoft has [ended](https://github.com/dotnet/interactive/issues/4163) Polyglot Notebooks and will archive .NET Interactive. `MatPlotLibNet.Notebooks` builds on it: existing setups keep working, but it gets no new features. For new work see [[Package Map#matplotlibnet-interactive|MatPlotLibNet.Interactive]].
+> **⚠** Microsoft has [ended](https://github.com/dotnet/interactive/issues/4163) Polyglot Notebooks and will archive .NET Interactive. `MatPlotLibNet.Notebooks` builds on it: existing setups keep working, but it gets no new features. For new work see [[Package Map#matplotlibnetinteractive|MatPlotLibNet.Interactive]].
 
 ---
 
@@ -42,7 +42,7 @@ await handle.UpdateAsync(Plt.Create().Plot(x, y).Build());
 | Requires VS Code extension | Yes | No |
 | Survives kernel restart | No | Yes |
 
-See the [[Package Map#matplotlibnet-interactive|Package Map]] for full details.
+See the [[Package Map#matplotlibnetinteractive|Package Map]] for full details.
 
 ---
 

@@ -1,9 +1,10 @@
-**MatPlotLibNet 1.14.3**
+**MatPlotLibNet 1.14.4**
 
 - [[Home]]
 - [[Getting Started]]
 - [[Fluent Cheatsheet]]
 - [[Package Map]]
+  - [[MatPlotLibNet]] — the core package
 - [[Chart Types]]
   - [[RelativeRotationSeries]]
 - [[Styling]]

@@ -6,9 +6,10 @@ indicators, a **control room** (`Plt.OpsDashboard()` — KPI tiles, state timeli
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. Fluent API, DI-friendly — no JavaScript
 framework, no WebView, no SaaS.
 
-**Version 1.14.3** — the 1.14 line is control-room work: the pack itself, then the fixes and extensions it asked
+**Version 1.14.4** — the 1.14 line is control-room work: the pack itself, then the fixes and extensions it asked
 for (a secondary Y axis that is a full citizen, streaming that draws in SVG, 3-D axis titles that clear their own
-labels). · [NuGet](https://www.nuget.org/profiles/xkqg) ·
+labels, one anatomy per row of tiles, and a hidden axis that reserves no room — which is what finally let a row of
+tiles be as wide as it looks). · [NuGet](https://www.nuget.org/profiles/xkqg) ·
 [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) ·
 [License: MIT](https://github.com/xkqg/MatPlotLibNet/blob/main/LICENSE)
 
