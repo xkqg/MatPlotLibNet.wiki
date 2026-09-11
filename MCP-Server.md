@@ -4,6 +4,9 @@
 host — Claude Code, Claude Desktop, VS Code — starts over stdio, so a model can render this library's charts and
 look at the result.
 
+> **Ships with 1.15.0.** Until that release is published the server runs from the repository
+> (`dotnet run --project Src/MatPlotLibNet.Mcp`), not from nuget.org.
+
 ## Install
 
 The package is a .NET tool; the .NET 10 SDK resolves and runs it, so there is nothing to install by hand.
