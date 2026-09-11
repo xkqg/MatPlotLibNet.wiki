@@ -7,11 +7,11 @@ indicators, a **control room** (`Plt.OpsDashboard()` — KPI tiles, state timeli
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. Fluent API, DI-friendly — no JavaScript
 framework, no WebView, no SaaS.
 
-**Version 1.14.4** is the current release. **Coming in 1.15.0:** `MatPlotLibNet.Mcp` opens the library to
-agents — a Model Context Protocol server a host starts over stdio, so Claude or VS Code can render any of these
-chart types from a JSON spec and look at the result. It is on `main` now; see [[MCP Server]].
+**1.15.0 — next.** `MatPlotLibNet.Mcp` opens the library to agents: a Model Context Protocol server a host
+starts over stdio, so Claude or VS Code can render any of these chart types from a JSON spec and look at the
+result. On `main` now, published with the 1.15.0 release — see [[MCP Server]].
 
-The 1.14 line is control-room work: the pack itself, then the fixes and extensions it asked
+**1.14.4 — current release.** The 1.14 line is control-room work: the pack itself, then the fixes and extensions it asked
 for (a secondary Y axis that is a full citizen, streaming that draws in SVG, 3-D axis titles that clear their own
 labels, one anatomy per row of tiles, and a hidden axis that reserves no room — which is what finally let a row of
 tiles be as wide as it looks). · [NuGet](https://www.nuget.org/profiles/xkqg) ·
