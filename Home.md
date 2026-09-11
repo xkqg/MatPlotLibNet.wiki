@@ -35,7 +35,7 @@ Plt.Create()
 | [[Getting Started]] | install, first chart, output formats, subplots |
 | [[Fluent Cheatsheet]] | one page: `Plt` · `FigureBuilder` · `AxesBuilder` |
 | [[Chart Types]] | all 83 series with code — including the [control room](Chart-Types#control-room) |
-| [[Package Map]] | which of the 13 NuGet + 3 npm packages you need |
+| [[Package Map]] | which of the 14 NuGet + 3 npm packages you need |
 | [[Styling]] · [[MatplotlibThemes]] | themes, colours, fonts, layout |
 | [[Advanced]] | animation, geo projections, MathText, DI |
 | [[Streaming]] | live data, O(1) ring buffers, indicators |

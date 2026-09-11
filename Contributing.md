@@ -171,10 +171,10 @@ Three GitHub Actions workflows run on every PR:
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `ci.yml` | Every push / PR | Restore, build, and run all test suites via `dotnet run` |
-| `publish.yml` | `release: [published]` | Packs all 9 packages in `MatPlotLibNet.CI.slnf` and pushes to NuGet |
+| `publish.yml` | `release: [published]` | Packs every package in `MatPlotLibNet.CI.slnf` (the count is whatever the filter carries — a test pins that every packable project is published by some workflow) and pushes to NuGet |
 | `release.yml` | `push: tags: v*` | Creates a GitHub Release with auto-generated notes |
 
-The CI solution filter `MatPlotLibNet.CI.slnf` covers all cross-platform packages. `MatPlotLibNet.Maui` and `MatPlotLibNet.Skia` require Windows runners and are excluded from the Linux CI build.
+The CI solution filter `MatPlotLibNet.CI.slnf` covers all cross-platform packages, including `MatPlotLibNet.Mcp`. `MatPlotLibNet.Maui` requires Windows runners and is packed by the platform job instead.
 
 **Adding a new package:** you must add both the `Src/` and `Tst/` `.csproj` paths to `MatPlotLibNet.CI.slnf`, and add the test runner line to `publish.yml`, otherwise the package will never be packed or published.
 
