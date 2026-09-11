@@ -19,7 +19,7 @@ Pick the packages you need:
 | WPF control | `dotnet add package MatPlotLibNet.Wpf` |
 | Geographic maps | `dotnet add package MatPlotLibNet.Geo` |
 | Polyglot / Jupyter | `#r "nuget: MatPlotLibNet.Notebooks"` |
-| MCP server (AI agents) *(from 1.15.0)* | `dnx MatPlotLibNet.Mcp` — see [[MCP Server]] |
+| MCP server (AI agents) | `dnx MatPlotLibNet.Mcp` — see [[MCP Server]] |
 
 JavaScript (TypeScript + SignalR clients):
 

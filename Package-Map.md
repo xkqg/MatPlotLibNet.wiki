@@ -25,7 +25,7 @@ Everything else depends on this package.
 
 ---
 
-## MatPlotLibNet.Mcp _(from 1.15.0)_
+## MatPlotLibNet.Mcp
 
 ```bash
 dnx MatPlotLibNet.Mcp
