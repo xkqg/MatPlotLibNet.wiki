@@ -1,4 +1,4 @@
-**MatPlotLibNet 1.14.4**
+**MatPlotLibNet 1.15.0**
 
 - [[Home]]
 - [[Getting Started]]
@@ -14,6 +14,7 @@
 - [[Bidirectional SignalR]]
 - [[Interactive Controls]]
   - [[Keyboard Shortcuts]]
+- [[MCP Server]]
 - [[Notebooks]]
 - [[Accessibility]]
 - [[Benchmarks]]

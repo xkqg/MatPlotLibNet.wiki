@@ -1,12 +1,17 @@
 # MatPlotLibNet Wiki
 
-**Matplotlib-inspired charting for .NET.** Server-rendered SVG / PNG / PDF / animated GIF, 83 series types, 13 map
+**Matplotlib-inspired charting for .NET.** Server-rendered SVG / PNG / PDF / animated GIF, an **MCP server** so an
+AI agent can draw with it, 83 series types, 13 map
 projections with embedded Natural Earth data, 30 themes, LaTeX-style MathText, O(1) streaming with 53 technical
 indicators, a **control room** (`Plt.OpsDashboard()` — KPI tiles, state timelines, one shared trend window), and
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. Fluent API, DI-friendly — no JavaScript
 framework, no WebView, no SaaS.
 
-**Version 1.14.4** — the 1.14 line is control-room work: the pack itself, then the fixes and extensions it asked
+**Version 1.15.0** — `MatPlotLibNet.Mcp` opens the library to agents: a Model Context Protocol server a host
+starts over stdio, so Claude or VS Code can render any of these chart types from a JSON spec and look at the
+result. See [[MCP Server]].
+
+The 1.14 line before it was control-room work: the pack itself, then the fixes and extensions it asked
 for (a secondary Y axis that is a full citizen, streaming that draws in SVG, 3-D axis titles that clear their own
 labels, one anatomy per row of tiles, and a hidden axis that reserves no room — which is what finally let a row of
 tiles be as wide as it looks). · [NuGet](https://www.nuget.org/profiles/xkqg) ·

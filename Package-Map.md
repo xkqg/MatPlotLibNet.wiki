@@ -25,6 +25,18 @@ Everything else depends on this package.
 
 ---
 
+## MatPlotLibNet.Mcp
+
+```bash
+dnx MatPlotLibNet.Mcp
+```
+
+A [Model Context Protocol](https://modelcontextprotocol.io) server: a .NET tool an MCP host starts over stdio, so
+an AI agent can render charts from a JSON spec. Four tools — `render_chart`, `save_chart`, `list_chart_types`,
+`describe_chart_schema`. Targets **.NET 10** only (a tool is resolved through the .NET 10 SDK). See [[MCP Server]].
+
+---
+
 ## MatPlotLibNet.DataFrame
 
 ```bash
