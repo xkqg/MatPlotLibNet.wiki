@@ -7,11 +7,18 @@ indicators, a **control room** (`Plt.OpsDashboard()` — KPI tiles, state timeli
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. Fluent API, DI-friendly — no JavaScript
 framework, no WebView, no SaaS.
 
-**1.15.1 — current release.** `MatPlotLibNet.Mcp` opens the library to agents: a Model Context Protocol server
-a host starts over stdio, so Claude or VS Code can render any of these chart types from a JSON spec and look at
-the result. It is listed in the official MCP Registry as `io.github.xkqg/matplotlibnet`. See [[MCP Server]].
+**1.16.0 — current release.** A chart can be read, not only seen. `figure.ToDataTables()` hands back what the
+figure says as tables of typed columns and cells, each one writing itself as HTML, Markdown or CSV, and every
+host serves it: an endpoint beside the SVG one, a `ShowDataTable` disclosure on the Blazor component, a
+`chartDataTable` field on the GraphQL schema, and a fifth MCP tool. Alt text says what a chart is; the table
+carries what it says, which is what a screen reader can never get out of an `<svg role="img">`. The same release
+makes a streaming snapshot incapable of showing a point or a candle that never existed. See [[Accessibility]].
 
-**1.14** before it was control-room work: the pack itself, then the fixes and extensions it asked
+**1.15** before it opened the library to agents: `MatPlotLibNet.Mcp`, a Model Context Protocol server a host
+starts over stdio, so Claude or VS Code can render any of these chart types from a JSON spec and look at the
+result. It is listed in the official MCP Registry as `io.github.xkqg/matplotlibnet`. See [[MCP Server]].
+
+**1.14** before that was control-room work: the pack itself, then the fixes and extensions it asked
 for (a secondary Y axis that is a full citizen, streaming that draws in SVG, 3-D axis titles that clear their own
 labels, one anatomy per row of tiles, and a hidden axis that reserves no room — which is what finally let a row of
 tiles be as wide as it looks). · [NuGet](https://www.nuget.org/profiles/xkqg) ·
