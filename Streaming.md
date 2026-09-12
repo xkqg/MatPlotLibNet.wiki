@@ -53,10 +53,12 @@ Data source (any thread)     Render timer          UI thread
 
 | Type | Description |
 |---|---|
-| `DoubleRingBuffer` | Fixed-capacity circular buffer. `ReaderWriterLockSlim`. Never allocates on append. |
+| `RingBuffer<T>` | Fixed-capacity circular SEQUENCE of anything — a value, a record, an instant. One writer / many readers (`ReaderWriterLockSlim`). Never allocates on append; the append IS the eviction. Measured 64 M appends/s for `double`, 59 M/s for a four-field struct. |
+| `RingBufferExtensions` | `Min()` / `Max()` over any `INumber<T>`, folded under one read lock without allocating; `MinOrNaN()` / `MaxOrNaN()` for the `double` ring an axis reads. |
+| `DoubleRingBuffer` | `RingBuffer<double>` under the name it has carried since v1.7 — a thin forwarder, so the wrap arithmetic is written once. |
 | `StreamingSnapshot` | Immutable point-in-time copy (`double[] X, double[] Y, long Version`). |
 | `IStreamingSeries` | Contract: `AppendPoint`, `AppendPoints`, `Clear`, `Version`, `Count`, `Capacity`, `CreateSnapshot`. |
-| `StreamingSeries` | Abstract base with twin ring buffers, version counter, `ComputeDataRange`. Renamed from `StreamingSeriesBase` in v1.13.0 (repo-wide `*Base` suffix ban). |
+| `StreamingSeries` | Abstract base with ONE `RingBuffer<StreamingPoint>`, version counter, `ComputeDataRange`. One buffer of whole points rather than twin x/y buffers: a snapshot is then one read, and an x can never be paired with a y from another sample. Renamed from `StreamingSeriesBase` in v1.13.0 (repo-wide `*Base` suffix ban). |
 | `StreamingFigure` | Wraps `Figure`. Render timer, version tracking, `ApplyAxisScaling()`, `RenderRequested` event. |
 | `AxisScaleMode` | Sealed record hierarchy: `Fixed`, `AutoScale`, `SlidingWindow(size)`, `StickyRight(size)`. |
 
