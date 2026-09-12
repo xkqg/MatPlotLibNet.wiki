@@ -14,7 +14,7 @@ Plt.Create().WithTheme(Theme.Solarized).Plot(x, y).Save("solarized.svg");
 
 ### Theme.ColorBlindSafe
 
-Okabe-Ito 8-color palette — colorblind-safe (deuteranopia, protanopia, tritanopia). White background, black text.
+This theme uses the Okabe-Ito 8-color palette, which is colorblind-safe for deuteranopia, protanopia, and tritanopia. The background is white and the text is black.
 
 ```csharp
 Plt.Create()
@@ -31,7 +31,7 @@ var map = ColorMaps.Get("okabe_ito");
 
 ### Theme.MatplotlibClassic and Theme.MatplotlibV2
 
-Matplotlib look-alikes in pure .NET, no Python runtime required. `Theme.MatplotlibClassic` mimics matplotlib's pre-2.0 look (white background, `bgrcmyk` 7-color cycle, DejaVu Sans 12pt). `Theme.MatplotlibV2` mimics the modern default (white background, soft-black `#262626` text, `tab10` 10-color cycle, DejaVu Sans 10pt). Both ship with the grid hidden by default, matching matplotlib's `plt.grid(False)`.
+These two themes reproduce the matplotlib look in pure .NET; no Python runtime is required. `Theme.MatplotlibClassic` mimics matplotlib's pre-2.0 look (white background, `bgrcmyk` 7-color cycle, DejaVu Sans 12pt). `Theme.MatplotlibV2` mimics the modern default (white background, soft-black `#262626` text, `tab10` 10-color cycle, DejaVu Sans 10pt). Both ship with the grid hidden by default, matching matplotlib's `plt.grid(False)`.
 
 ```csharp
 Plt.Create()
@@ -46,7 +46,7 @@ See [[MatplotlibThemes]] for the full color cycles, comparison table, and implem
 
 ### Theme.HighContrast
 
-WCAG AAA target (white/black = 21:1 contrast ratio). Bold 13pt font, thick 1.5px dark grid, 8-color high-chroma cycle.
+This theme targets WCAG AAA: white and black give a 21:1 contrast ratio. It uses a bold 13pt font, a thick 1.5px dark grid, and an 8-color high-chroma cycle.
 
 ```csharp
 Plt.Create()
@@ -70,9 +70,9 @@ Plt.Create().WithTheme(theme).Plot(x, y).Save("custom.svg");
 
 ### Operator themes and the alarm palette
 
-Four backgrounds built for a wall rather than a report: `Theme.OpsNight`, `OpsPanel`, `OpsWarm`, `OpsContrast`.
+Four themes have backgrounds designed for a wall display rather than a report: `Theme.OpsNight`, `OpsPanel`, `OpsWarm`, `OpsContrast`.
 
-Every theme also NAMES its alarm colours, so a state mark never borrows a series-cycle colour:
+Every theme also defines its own alarm colours, so a state mark never takes a colour from the series cycle:
 
 ```csharp
 var theme = Theme.OpsNight;
@@ -86,7 +86,7 @@ var custom = Theme.CreateFrom(Theme.Dark)
     .Build();
 ```
 
-Colour appears only when something is wrong. See [[Chart Types#control-room]] for the tiles that read it.
+In these themes, colour is reserved for states that need attention. See [[Chart Types#control-room]] for the tiles that use the alarm palette.
 
 ---
 
@@ -94,7 +94,7 @@ Colour appears only when something is wrong. See [[Chart Types#control-room]] fo
 
 ![PropCycler — four series cycling color and line style](images/prop_cycler.png)
 
-Cycle Color, LineStyle, MarkerStyle, and LineWidth simultaneously across series. Properties cycle at their own lengths; the series index wraps modulo the LCM. When `PropCycler` is null, the theme's `CycleColors[]` is used instead.
+A `PropCycler` cycles Color, LineStyle, MarkerStyle, and LineWidth at the same time across series. Each property cycles at its own length, and the series index wraps around at the least common multiple (LCM) of those lengths. When `PropCycler` is null, the theme's `CycleColors[]` is used instead.
 
 ```csharp
 using MatPlotLibNet.Styling;
@@ -127,7 +127,7 @@ var theme = Theme.CreateFrom(Theme.Dark)
 
 ## Color Maps
 
-142 colormaps — 71 base maps, each auto-registered with a reversed `_r` variant — in five families:
+MatPlotLibNet includes 71 base maps. Each one is registered automatically with a reversed `_r` variant, which makes 142 colormaps in five families:
 
 ![Colormap comparison](images/colormap_comparison.png)
 
@@ -168,7 +168,7 @@ var discrete = new ListedColorMap("my_cat", [Color.Blue, Color.Red, Color.Green]
 
 ### Colormappable Series
 
-All series that support `IColorMap` (via `IColormappable`): `HeatmapSeries`, `ImageSeries`, `Histogram2DSeries`, `ContourSeries`, `ContourfSeries`, `SurfaceSeries`, `ScatterSeries`, `PcolormeshSeries`, `HexbinSeries`, `SpectrogramSeries`, `TripcolorSeries`, `TricontourSeries`, `HierarchicalSeries`.
+These are all the series that support `IColorMap` (via `IColormappable`): `HeatmapSeries`, `ImageSeries`, `Histogram2DSeries`, `ContourSeries`, `ContourfSeries`, `SurfaceSeries`, `ScatterSeries`, `PcolormeshSeries`, `HexbinSeries`, `SpectrogramSeries`, `TripcolorSeries`, `TricontourSeries`, `HierarchicalSeries`.
 
 `ScatterSeries` supports per-point colormap coloring via the `C` scalar array:
 

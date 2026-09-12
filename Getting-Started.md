@@ -21,7 +21,7 @@ Pick the packages you need:
 | Polyglot / Jupyter | `#r "nuget: MatPlotLibNet.Notebooks"` |
 | MCP server (AI agents) | `dnx MatPlotLibNet.Mcp` — see [[MCP Server]] |
 
-JavaScript (TypeScript + SignalR clients):
+JavaScript (TypeScript and SignalR clients):
 
 ```bash
 npm install @matplotlibnet/angular   # Angular
@@ -29,7 +29,7 @@ npm install @matplotlibnet/react     # React
 npm install @matplotlibnet/vue       # Vue 3
 ```
 
-> **Looking for more examples?** Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) — runnable code with rendered images for every chart type.
+> **More examples:** the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) has runnable code with rendered images for every chart type.
 
 ---
 
@@ -48,7 +48,7 @@ Plt.Create()
     .Save("chart.svg");
 ```
 
-`Save()` auto-detects format from the file extension. No `Build()` call needed for simple file output.
+`Save()` detects the format from the file extension. You do not need to call `Build()` for simple file output.
 
 ---
 
@@ -155,7 +155,7 @@ var      ci    = df.ConfidenceBand("x", "y", coefs, evalX);
 ## Prerequisites
 
 - **.NET 10 SDK** (or .NET 8 for `MatPlotLibNet` and `MatPlotLibNet.Skia`)
-- Visual Studio 2022 / VS Code / JetBrains Rider
+- Visual Studio 2022, VS Code, or JetBrains Rider
 
 ---
 

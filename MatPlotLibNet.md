@@ -13,7 +13,7 @@ For installation and usage, see [[Getting Started]].
 - The **fluent builder API** — `Plt.Create()`, `FigureBuilder`, `AxesBuilder`
 - A **built-in SVG renderer** with zero native dependencies
 - **JSON round-trip** serialization (save and reload any figure)
-- The **coordinate transform** pipeline (data → pixel space)
+- The **coordinate transform** pipeline (from data space to pixel space)
 - Tick **locators** and **formatters** (numeric, log, date, custom)
 - **Themes**, **colormaps**, `rcParams`, **PropCycler**
 - **Math text parser** — LaTeX-like inline math in any text element
@@ -67,7 +67,7 @@ Plt.Create()
 | `Theme` | Colors, fonts, grid style, PropCycler — applied at the figure level |
 | `PropCycler` | Cycles Color / LineStyle / MarkerStyle / LineWidth across series |
 | `ColorMapRegistry` | Lookup by name (case-insensitive), reversed variants via `_r` suffix |
-| `AutoDateLocator` | Selects optimal date tick interval (years → seconds) |
+| `AutoDateLocator` | Selects optimal date tick interval (from years down to seconds) |
 | `AutoDateFormatter` | Formats date ticks to match the chosen interval |
 | `AnimationBuilder` | Defines frames for browser animation or GIF export |
 

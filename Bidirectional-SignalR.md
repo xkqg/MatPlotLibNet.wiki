@@ -1,10 +1,10 @@
 # Bidirectional SignalR Interactive Charts
 
-> Browser interactions mutate the authoritative server-side `Figure` (mutation events), get observed by user handlers (brush-select), or query the server for caller-specific responses (hover). Mutation events shipped in **v1.2.0**, notification events (with the first per-caller response mechanism in the library) in **v1.2.2**. Pure .NET, no JavaScript charting library, server stays the source of truth.
+> A browser interaction does one of three things. A mutation event changes the server-side `Figure`, which is the authoritative copy. A brush-select event goes to a handler you wrote. A hover event queries the server for a response sent back to that caller only. Mutation events shipped in **v1.2.0**. Notification events shipped in **v1.2.2**, with the first per-caller response mechanism in the library. Everything is .NET, there is no JavaScript charting library, and the server stays the source of truth.
 
 ## Why
 
-Before this, browser gestures (wheel-zoom, drag-pan, legend click) were handled client-side via an IIFE manipulating the SVG — the server never knew the zoom level. Every gesture now invokes a `ChartHub` method with a typed payload; the server mutates the authoritative `Figure` and pushes the updated SVG back through the existing publish fan-out. Multi-viewer sync falls out of the SignalR group membership `ChartHub.Subscribe` already installs.
+Earlier versions handled browser gestures (wheel-zoom, drag-pan, legend click) in the browser: an IIFE manipulated the SVG, so the server never knew the zoom level. Every gesture now invokes a `ChartHub` method with a typed payload. The server mutates the authoritative `Figure` and pushes the updated SVG back through the existing publish fan-out. Several viewers stay in sync without extra work, because `ChartHub.Subscribe` already puts each connection in a SignalR group.
 
 ## Architecture at a glance
 
@@ -22,11 +22,11 @@ Before this, browser gestures (wheel-zoom, drag-pan, legend click) were handled 
 └──────────────────────────────┘           └───────────────────────────────────────┘
 ```
 
-One channel per chart, one reader task per chart, structurally serial mutation — no `SemaphoreSlim`, no `lock`, no `ConcurrentBag`. Hub method latency is bounded by the channel write; rendering happens off the hub call stack. A burst of 50 wheel events in one reader tick coalesces into one re-render.
+Each chart has one channel and one reader task, so mutations are serial by construction. There is no `SemaphoreSlim`, no `lock` and no `ConcurrentBag`. A hub method takes no longer than the channel write, and rendering happens off the hub call stack. A burst of 50 wheel events in one reader tick coalesces into one re-render.
 
 ## Event hierarchy
 
-Self-applying records, three tiers of stacked inheritance. A new interaction type is a new subclass — no switch, no visitor, no dispatcher registry.
+The events are records that apply themselves, in three tiers of stacked inheritance. To add an interaction type, write a new subclass. There is no switch, no visitor and no dispatcher registry.
 
 ```csharp
 namespace MatPlotLibNet.Interaction;
@@ -85,14 +85,14 @@ public sealed record LegendToggleEvent(string ChartId, int AxesIndex, int Series
 
 ### Why self-applying records beat a static mutator or a visitor
 
-- **SOLID-O**: a new event type is a new subclass, no existing code changes.
-- **SOLID-L**: `AxisRangeEvent.ApplyTo` is `sealed override` — `ZoomEvent`/`ResetEvent` cannot diverge from axis-range semantics.
+- **SOLID-O**: a new event type is a new subclass, and no existing code changes.
+- **SOLID-L**: `AxisRangeEvent.ApplyTo` is `sealed override`, so `ZoomEvent` and `ResetEvent` cannot diverge from axis-range semantics.
 - **DRY**: the axis-limit mutation lives in exactly one place.
-- **No statics**: everything is instance state, testable against a throwaway `Figure`, no DI container.
+- **No statics**: every event carries instance state, so you can test it against a throwaway `Figure` without a DI container.
 
 ## Server side
 
-Lives in `MatPlotLibNet.AspNetCore`.
+This code lives in `MatPlotLibNet.AspNetCore`.
 
 ### `FigureRegistry` (public)
 
@@ -106,14 +106,14 @@ public sealed class FigureRegistry
 }
 ```
 
-- Concrete class, no interface — YAGNI until a second implementation is needed.
-- `ConcurrentDictionary<string, ChartSession>` inside.
-- **No `TryGet(out Figure)`** — external callers cannot reach the raw figure or race the reader task. `Publish` is the only mutation path.
-- Registered as a DI singleton by `services.AddMatPlotLibNetSignalR()`.
+- It is a concrete class with no interface. An interface is not worth adding until a second implementation needs one.
+- Inside, it holds a `ConcurrentDictionary<string, ChartSession>`.
+- **No `TryGet(out Figure)`**: external callers cannot reach the raw figure or race the reader task. `Publish` is the only path that mutates the figure.
+- `services.AddMatPlotLibNetSignalR()` registers it as a DI singleton.
 
 ### `ChartSession` (internal)
 
-One per registered chart. Owns an unbounded `Channel<FigureInteractionEvent>` with `SingleReader = true` and a background reader task that drains it:
+There is one session per registered chart. It owns an unbounded `Channel<FigureInteractionEvent>` with `SingleReader = true`, and a background reader task that drains the channel:
 
 ```csharp
 while (await reader.WaitToReadAsync(ct))
@@ -129,7 +129,7 @@ while (await reader.WaitToReadAsync(ct))
 }
 ```
 
-The outer `WaitToReadAsync` wakes once per batch, the inner `TryRead` drains it, `PublishSvgAsync` fires once per batch — that's the coalescing. `DisposeAsync` completes the writer, cancels the reader, awaits shutdown.
+The outer `WaitToReadAsync` wakes once per batch. The inner `TryRead` drains that batch. `PublishSvgAsync` fires once per batch, and that is what coalesces the events. `DisposeAsync` completes the writer, cancels the reader and awaits shutdown.
 
 ### Hub methods
 
@@ -149,15 +149,15 @@ public sealed class ChartHub : Hub<IChartHubClient>
 }
 ```
 
-The four new methods are `void`, not `async Task` — the channel write is synchronous, so the hub call never awaits rendering. Subscribe/Unsubscribe are unchanged from v1.1.x.
+The four new methods return `void` instead of `async Task`. The channel write is synchronous, so the hub call never awaits rendering. Subscribe and Unsubscribe are unchanged from v1.1.x.
 
 ## Notification events (v1.2.2)
 
-v1.2.0/v1.2.1 events **mutate** the figure and trigger a re-render + broadcast. v1.2.2 adds two events that don't: `BrushSelectEvent` observes a Shift+drag rubber-band selection, `HoverEvent` queries the server for tooltip content at a cursor position. Both route to user-registered handlers on `ChartSession`; neither re-renders.
+The events in v1.2.0 and v1.2.1 **mutate** the figure, which triggers a re-render and a broadcast. v1.2.2 adds two events that do not. `BrushSelectEvent` observes a Shift+drag rubber-band selection. `HoverEvent` queries the server for tooltip content at a cursor position. Both go to handlers you register on `ChartSession`, and neither re-renders.
 
 ### Stacked hierarchy — the tier-2 split
 
-A tier-2 abstract record for non-mutating events mirrors how `AxisRangeEvent` groups mutation events:
+A tier-2 abstract record groups the non-mutating events, in the same way `AxisRangeEvent` groups the mutation events:
 
 ```csharp
 public abstract record FigureNotificationEvent(string ChartId, int AxesIndex)
@@ -178,7 +178,7 @@ public sealed record HoverEvent(
     : FigureNotificationEvent(ChartId, AxesIndex);
 ```
 
-`sealed override` is load-bearing: notification events **cannot** override `ApplyTo` to mutate the figure. `ChartSession.DrainAsync` branches on a single `is FigureNotificationEvent` test — mutation events apply and publish, notification events just run their handler.
+The `sealed override` matters: notification events **cannot** override `ApplyTo` to mutate the figure. `ChartSession.DrainAsync` branches on a single `is FigureNotificationEvent` test. Mutation events apply their change and publish; notification events only run their handler.
 
 ### Handler registration
 
@@ -200,11 +200,11 @@ registry.Register("live-1", figure, opts => opts
     }));
 ```
 
-Both handlers run on the session's drain task — same single-reader guarantee, no locking needed. Brush-select is `Func<BrushSelectEvent, ValueTask>` (no return value); hover is `Func<HoverEvent, ValueTask<string?>>` — return `null` for "no tooltip".
+Both handlers run on the session's drain task, so the same single-reader guarantee holds and no locking is needed. The brush-select handler is a `Func<BrushSelectEvent, ValueTask>` and returns no value. The hover handler is a `Func<HoverEvent, ValueTask<string?>>`; return `null` when there is no tooltip.
 
 ### Caller-only response — `ICallerPublisher`
 
-Hover targets a single client. Earlier versions broadcast everything via `Clients.Group(chartId)`; `ICallerPublisher.SendTooltipAsync(connectionId, chartId, html)` uses `Clients.Client(connectionId).ReceiveTooltipContent(...)` instead, keeping `ChartSession` independent of `IHubContext`. `HoverEvent.CallerConnectionId` is stamped server-side from `Context.ConnectionId` — clients cannot spoof another user's connection.
+A hover response targets a single client. Earlier versions broadcast everything via `Clients.Group(chartId)`. `ICallerPublisher.SendTooltipAsync(connectionId, chartId, html)` uses `Clients.Client(connectionId).ReceiveTooltipContent(...)` instead, which keeps `ChartSession` independent of `IHubContext`. The server stamps `HoverEvent.CallerConnectionId` itself, from `Context.ConnectionId`, so clients cannot spoof another user's connection.
 
 ```csharp
 public void OnHover(HoverEventPayload payload)
@@ -216,7 +216,7 @@ public void OnHover(HoverEventPayload payload)
 }
 ```
 
-Verified by `SignalRInteractionTestsV122.OnHover_ReturnsTooltip_ToCallerOnly_NotToOtherSubscribers` — two connected clients, only the hovering one gets `ReceiveTooltipContent`.
+The test `SignalRInteractionTestsV122.OnHover_ReturnsTooltip_ToCallerOnly_NotToOtherSubscribers` verifies this: it connects two clients, and only the hovering one gets `ReceiveTooltipContent`.
 
 ---
 
@@ -242,10 +242,10 @@ var figure = Plt.Create()
 
 What `WithServerInteraction` does:
 
-1. Sets `Figure.ChartId = "live-1"`.
-2. Sets `Figure.ServerInteraction = true`.
-3. For each opted-in event type, flips the matching `EnableZoomPan` / `EnableLegendToggle` flag — existing flag-checking code keeps working.
-4. `SvgTransform.Render` branches on `ServerInteraction`: when `true` it emits `SvgSignalRInteractionScript` and skips the local `SvgInteractivityScript` / `SvgLegendToggleScript` — mutually exclusive, no double-handling.
+1. It sets `Figure.ChartId = "live-1"`.
+2. It sets `Figure.ServerInteraction = true`.
+3. For each event type you opted in to, it flips the matching `EnableZoomPan` or `EnableLegendToggle` flag, so existing flag-checking code keeps working.
+4. `SvgTransform.Render` branches on `ServerInteraction`. When it is `true`, it emits `SvgSignalRInteractionScript` and skips the local `SvgInteractivityScript` and `SvgLegendToggleScript`. The two paths are mutually exclusive, so nothing is handled twice.
 
 `ServerInteractionBuilder` is a small public class with fluent `EnableZoom()` / `EnablePan()` / `EnableReset()` / `EnableLegendToggle()` / `All()` methods that return `this`.
 
@@ -267,15 +267,15 @@ app.Run();
 
 ## Browser-side dispatcher script
 
-When `Figure.ServerInteraction == true`, `SvgTransform` emits `SvgSignalRInteractionScript` into the `<svg>` output — a single IIFE, marker token `mplSignalRInteraction`:
+When `Figure.ServerInteraction == true`, `SvgTransform` emits `SvgSignalRInteractionScript` into the `<svg>` output. The script is a single IIFE with the marker token `mplSignalRInteraction`. It does three things:
 
-1. Discovers the JS-side `HubConnection` via `window.__mpl_signalr_connection`; a graceful no-op if not found.
-2. Reads `data-chart-id` off the root `<svg>` element.
-3. Wires listeners:
-   - `wheel` → new x/y limits relative to cursor → `connection.invoke('OnZoom', { chartId, axesIndex: 0, xMin, xMax, yMin, yMax })`
-   - `pointerdown` / `pointermove` / `pointerup` → data-space delta → `connection.invoke('OnPan', { chartId, axesIndex: 0, dxData, dyData })`
-   - `keydown` `Home` → `connection.invoke('OnReset', { chartId, axesIndex: 0, xMin, xMax, yMin, yMax })` with initial limits baked in at render time
-   - `click` on any ancestor with `data-series-index` → `connection.invoke('OnLegendToggle', { chartId, axesIndex: 0, seriesIndex })`
+1. It finds the JS-side `HubConnection` via `window.__mpl_signalr_connection`. If there is none, the script does nothing and raises no error.
+2. It reads `data-chart-id` off the root `<svg>` element.
+3. It wires these listeners:
+   - On `wheel`, it computes new x and y limits relative to the cursor and calls `connection.invoke('OnZoom', { chartId, axesIndex: 0, xMin, xMax, yMin, yMax })`.
+   - On `pointerdown`, `pointermove` and `pointerup`, it computes a delta in data space and calls `connection.invoke('OnPan', { chartId, axesIndex: 0, dxData, dyData })`.
+   - On `keydown` with `Home`, it calls `connection.invoke('OnReset', { chartId, axesIndex: 0, xMin, xMax, yMin, yMax })`, using the initial limits baked in at render time.
+   - On `click` on any ancestor with `data-series-index`, it calls `connection.invoke('OnLegendToggle', { chartId, axesIndex: 0, seriesIndex })`.
 
 The host page creates the `HubConnection` and exposes it as `window.__mpl_signalr_connection`:
 
@@ -294,7 +294,7 @@ The host page creates the `HubConnection` and exposes it as `window.__mpl_signal
 </script>
 ```
 
-Re-expose the connection on the global in your `UpdateChartSvg` callback if you replace the SVG DOM wholesale — the script re-runs on every mount.
+If you replace the SVG DOM wholesale, re-expose the connection on the global in your `UpdateChartSvg` callback. The script re-runs on every mount.
 
 ## Samples
 
@@ -302,7 +302,7 @@ Two runnable samples ship with v1.2.0:
 
 ### `Samples/MatPlotLibNet.Samples.AspNetCore`
 
-Bare ASP.NET Core + static HTML page: builds a 200-point sinusoid figure, `.WithServerInteraction("live-1", i => i.All())`, registers it, serves `/api/chart/live.svg`, loads `@microsoft/signalr` from CDN. ~150 LOC total, no Blazor/Razor dependency.
+A bare ASP.NET Core app with a static HTML page. It builds a 200-point sinusoid figure, calls `.WithServerInteraction("live-1", i => i.All())`, registers the figure and serves `/api/chart/live.svg`. The page loads `@microsoft/signalr` from a CDN. The sample is about 150 lines of code in total and has no Blazor or Razor dependency.
 
 ```
 dotnet run --project Samples/MatPlotLibNet.Samples.AspNetCore
@@ -311,26 +311,26 @@ dotnet run --project Samples/MatPlotLibNet.Samples.AspNetCore
 
 ### `Samples/MatPlotLibNet.Samples.Blazor/Components/Pages/Interactive.razor`
 
-Blazor equivalent at route `/interactive`. Uses raw `<div>` + `<script>` + JS-side SignalR rather than `MplLiveChart`, since the bidirectional path needs a shared `window.__mpl_signalr_connection`. Demonstrates `Dispose` via `UnregisterAsync`.
+The Blazor equivalent, at route `/interactive`. It uses a raw `<div>`, a `<script>` block and JS-side SignalR rather than `MplLiveChart`, because the bidirectional path needs a shared `window.__mpl_signalr_connection`. It also shows `Dispose` implemented via `UnregisterAsync`.
 
 ## `ChartSubscriptionClient` lifecycle (v1.13.0 fix)
 
-`ChartSubscriptionClient` (`MatPlotLibNet.Blazor`) wraps a SignalR `HubConnection`, subscribing to `UpdateChartSvg` / `UpdateChart` — what `MplChart` / `MplLiveChart` use under the hood. v1.13.0 fixed two lifecycle bugs and clarified a third:
+`ChartSubscriptionClient` in `MatPlotLibNet.Blazor` wraps a SignalR `HubConnection` and subscribes to `UpdateChartSvg` and `UpdateChart`. `MplChart` and `MplLiveChart` use it under the hood. v1.13.0 fixed two lifecycle bugs and clarified a third:
 
-- **Double-connect is now safe.** A second `ConnectAsync` call used to silently orphan the prior `HubConnection`, which (with `WithAutomaticReconnect`) kept reconnecting forever. `ConnectAsync` now tears down any existing connection (`DisposeCurrentHubAsync`) first.
-- **Subscription tokens are tracked, not discarded.** `On(...)` handler registrations are captured as `IDisposable` tokens and disposed on teardown.
-- **Teardown races are observable, not silent.** A `HubConnection.DisposeAsync()` throw during a race is now caught and reported via `ChartDiagnostics.Emit(...)` — `Dispose`/`DisposeAsync` still never throws.
+- **Double-connect is now safe.** A second `ConnectAsync` call used to orphan the prior `HubConnection` without any warning, and with `WithAutomaticReconnect` that orphan kept reconnecting forever. `ConnectAsync` now tears down any existing connection first, through `DisposeCurrentHubAsync`.
+- **Subscription tokens are tracked instead of discarded.** The client captures `On(...)` handler registrations as `IDisposable` tokens and disposes them on teardown.
+- **Teardown races are reported instead of swallowed.** If `HubConnection.DisposeAsync()` throws during a race, the client now catches it and reports it via `ChartDiagnostics.Emit(...)`. `Dispose` and `DisposeAsync` still never throw.
 - **Shared-client note — `MplLiveChart` no longer disposes an injected client.** The optional `Client` parameter (`IChartSubscriptionClient?`) lets `MplLiveChart.DisposeAsync()` dispose only the client it created itself. Pass your own instance to share one connection across components.
 
 ## Testing
 
-- **`Tst/MatPlotLibNet/Interaction/FigureInteractionEventTests.cs`** — 13 tests: each event's `ApplyTo`, abstractness guards, inheritance shape, record equality, `PanEvent` null-limit no-op.
-- **`Tst/MatPlotLibNet.AspNetCore/FigureRegistryTests.cs`** — 7 tests with a fake `IChartPublisher`: unknown-chart publish returns false, single-event mutation + publish, burst coalescing (50 events → bounded publishes), mixed event order, `UnregisterAsync` shutdown, legend-toggle flip.
-- **`Tst/MatPlotLibNet.AspNetCore/SignalRInteractionTests.cs`** — 4 real-SignalR round-trip tests (`TestServer` + `HubConnectionBuilder`, no mocks), one per hub method.
-- **`Tst/MatPlotLibNet/Rendering/Svg/SvgSignalRInteractionScriptTests.cs`** — 6 tests: script emission toggle, `data-chart-id` attribute, local scripts suppressed when the dispatcher takes over.
-- **`Tst/MatPlotLibNet/Builders/FigureBuilderServerInteractionTests.cs`** — 9 tests: flag routing, chaining, default off-state, `ServerInteractionBuilder` return-this semantics.
+- **`Tst/MatPlotLibNet/Interaction/FigureInteractionEventTests.cs`** has 13 tests. They cover each event's `ApplyTo`, the abstractness guards, the inheritance shape, record equality, and the `PanEvent` null-limit no-op.
+- **`Tst/MatPlotLibNet.AspNetCore/FigureRegistryTests.cs`** has 7 tests that use a fake `IChartPublisher`. They cover a publish to an unknown chart returning false, a single-event mutation and publish, burst coalescing (50 events produce a bounded number of publishes), mixed event order, `UnregisterAsync` shutdown, and the legend-toggle flip.
+- **`Tst/MatPlotLibNet.AspNetCore/SignalRInteractionTests.cs`** has 4 real-SignalR round-trip tests, one per hub method. They use `TestServer` and `HubConnectionBuilder`, with no mocks.
+- **`Tst/MatPlotLibNet/Rendering/Svg/SvgSignalRInteractionScriptTests.cs`** has 6 tests. They cover the script emission toggle, the `data-chart-id` attribute, and the local scripts being suppressed when the dispatcher takes over.
+- **`Tst/MatPlotLibNet/Builders/FigureBuilderServerInteractionTests.cs`** has 9 tests. They cover flag routing, chaining, the default off-state, and the return-this semantics of `ServerInteractionBuilder`.
 
-**Test totals as of v1.3.0:** 4 028 green across 11 test projects — core 3 647, Fidelity 146, Skia 40, Avalonia 8, Uno 8, MAUI 27, Blazor 22, AspNetCore 36, Interactive 28, GraphQL 12, DataFrame 54.
+**Test totals as of v1.3.0:** 4 028 tests pass across 11 test projects: core 3 647, Fidelity 146, Skia 40, Avalonia 8, Uno 8, MAUI 27, Blazor 22, AspNetCore 36, Interactive 28, GraphQL 12, DataFrame 54.
 
 ## What shipped after v1.2.0
 
@@ -347,7 +347,7 @@ Blazor equivalent at route `/interactive`. Uses raw `<div>` + `<script>` + JS-si
 
 ### Still deferred
 
-- **Pluggable `IFigureInteractionHandler`** — a per-chart handler interface beyond the built-in six `IInteractionModifier` implementations. v1.2.2 added per-chart callbacks via `ChartSessionOptions` instead.
-- **Multi-viewer sync as a designed feature** — today it's a side-effect of SignalR group fan-out with last-writer-wins. A real story needs per-viewer interaction cursors and conflict resolution.
+- **Pluggable `IFigureInteractionHandler`**: a per-chart handler interface beyond the six built-in `IInteractionModifier` implementations. v1.2.2 added per-chart callbacks via `ChartSessionOptions` instead.
+- **Multi-viewer sync as a designed feature**: today it is a side-effect of SignalR group fan-out, with last-writer-wins. A designed feature would need per-viewer interaction cursors and conflict resolution.
 
 See [[Roadmap]] for the full list.

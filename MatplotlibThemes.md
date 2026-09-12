@@ -1,14 +1,14 @@
 # Matplotlib Themes
 
-> **Drop-in matplotlib look in pure .NET — no Python runtime required.**
+> **These themes give a chart the matplotlib look in pure .NET, with no other changes needed. No Python runtime is required.**
 
-Two themes that mimic matplotlib's visual style: the pre-2.0 *classic* look and the modern *v2.0+* default, rendered entirely by [MatPlotLibNet](https://github.com/xkqg/MatPlotLibNet).
+The two themes mimic matplotlib's visual style: the pre-2.0 *classic* look and the modern *v2.0+* default. [MatPlotLibNet](https://github.com/xkqg/MatPlotLibNet) renders both entirely on its own.
 
 ---
 
 ## `Theme.MatplotlibClassic` — the pre-2.0 look
 
-White background, the iconic `bgrcmyk` 7-color cycle, DejaVu Sans 12pt, grid hidden by default (matplotlib ships with `plt.grid(False)`; users opt in).
+This theme uses a white background, the `bgrcmyk` 7-color cycle, DejaVu Sans at 12pt, and a grid that is hidden by default. The grid is hidden because matplotlib ships with `plt.grid(False)`; users turn it on themselves.
 
 ```csharp
 using MatPlotLibNet;
@@ -27,7 +27,7 @@ Plt.Create()
     .Save("classic.svg");
 ```
 
-### Color cycle — the legendary `bgrcmyk`
+### Color cycle — `bgrcmyk`
 
 | # | Hex       | Name    |
 |---|-----------|---------|
@@ -55,7 +55,7 @@ Plt.Create()
 
 ## `Theme.MatplotlibV2` — the modern default
 
-White background, soft-black `#262626` text (matplotlib v2 deliberately softened pure black), the modern `tab10` 10-color cycle, DejaVu Sans 10pt, grid hidden by default.
+This theme uses a white background, soft-black `#262626` text, the modern `tab10` 10-color cycle, DejaVu Sans at 10pt, and a grid that is hidden by default. Matplotlib v2 softened pure black to this soft black on purpose.
 
 ```csharp
 Plt.Create()
@@ -130,13 +130,13 @@ var v2WithGrid = Theme.CreateFrom(Theme.MatplotlibV2)
 | Grid default     | off                 | off                   | **on**          |
 | Use case         | retro / classic     | modern Jupyter look   | MatPlotLibNet's own default |
 
-`Theme.Default` already uses `tab10`, but `MatplotlibV2` is the deliberate choice for the full matplotlib look — different font stack, soft-black text, hidden-by-default grid.
+`Theme.Default` already uses `tab10`. Choose `MatplotlibV2` when you want the full matplotlib look: it has a different font stack, soft-black text, and a grid that is hidden by default.
 
 ---
 
 ## Community Themes
 
-Six community themes, each with its own palette, font, size, and grid defaults — dropping one in visibly changes the chart, no other API calls needed.
+There are six community themes. Each has its own palette, font, size, and grid defaults. Applying one visibly changes the chart; no other API calls are needed.
 
 | Theme | Palette | Font | Size | Grid |
 |---|---|---|---|---|
@@ -147,13 +147,13 @@ Six community themes, each with its own palette, font, size, and grid defaults �
 | `Theme.GitHub` | GitHub brand palette | default | default | `#E1E4E8` |
 | `Theme.Minimal` | default | default | 11pt | **off** |
 
-Use them the same way — `Plt.Create().WithTheme(Theme.Paper)…`. Covered by byte-distinct-output contract tests, so a theme collapsing back to `Default` turns CI red.
+Use them the same way: `Plt.Create().WithTheme(Theme.Paper)…`. Contract tests check that each theme produces byte-distinct output, so a theme that collapses back to `Default` fails CI.
 
 ---
 
 ## Pixel-verified against matplotlib
 
-Every chart with a matplotlib equivalent is verified against a pinned matplotlib (3.10.8) reference PNG **under both themes**. The fidelity suite runs **146 tests** = 73 fixtures × 2 themes:
+Every chart with a matplotlib equivalent is verified against a pinned matplotlib (3.10.8) reference PNG **under both themes**. The fidelity suite runs **146 tests** (73 fixtures × 2 themes):
 
 ```bash
 # regenerate reference PNGs (developers only — not run in CI)
@@ -166,15 +166,15 @@ dotnet run --project Tst/MatPlotLibNet.Fidelity/MatPlotLibNet.Fidelity.Tests.csp
 
 Each test renders one MatPlotLibNet figure, exports to PNG via the SkiaSharp backend, and compares against the matplotlib reference using three metrics: **RMS** pixel error, **block SSIM**, and **MaxColorDeltaE** (CIE ΔE\*76 across the 5 dominant colours). Failures emit a 3-panel side-by-side diff PNG (reference | actual | abs-difference heatmap) under `bin/Debug/net10.0/fidelity-failures/{theme}_{name}.diff.png`.
 
-Coverage: **73 fixtures** = 12 core (line, scatter, bar, hist, pie, box, violin, heatmap, contour, polar, candlestick, errorbar) + 45 Phase 5 (XY, grid, field, polar, categorical, distribution, 3D, financial, special) + 15 Phase 6 (`pandas_ta` technical indicators) + 1 composition (multi-subplot suptitle + mathtext labels + mathtext legend).
+Coverage: the **73 fixtures** are 12 core fixtures (line, scatter, bar, hist, pie, box, violin, heatmap, contour, polar, candlestick, errorbar), 45 Phase 5 fixtures (XY, grid, field, polar, categorical, distribution, 3D, financial, special), 15 Phase 6 fixtures (`pandas_ta` technical indicators), and 1 composition fixture (a multi-subplot suptitle, mathtext labels, and a mathtext legend).
 
-The v2 fixtures use `plt.style.context('default')` — matplotlib's modern default (tab10 cycle, DejaVu Sans 10pt, soft-black `#262626` foreground), the look `Theme.MatplotlibV2` reproduces.
+The v2 fixtures use `plt.style.context('default')`, which is matplotlib's modern default (tab10 cycle, DejaVu Sans 10pt, soft-black `#262626` foreground). This is the look that `Theme.MatplotlibV2` reproduces.
 
 ---
 
 ## Implementation notes
 
-Both themes are built by an internal `MatplotlibThemeFactory` via a shared `Build(...)` helper, so they only differ in the values they disagree on (color cycle, font size, foreground text). The font stack is a `record struct` (`MatplotlibFontStack`) — named fields with value-equality, not a positional tuple.
+An internal `MatplotlibThemeFactory` builds both themes through a shared `Build(...)` helper, so the two themes differ only where they have to: color cycle, font size, and foreground text. The font stack is a `record struct` (`MatplotlibFontStack`). It has named fields with value equality; it is not a positional tuple.
 
 ---
 
@@ -183,5 +183,3 @@ Both themes are built by an internal `MatplotlibThemeFactory` via a shared `Buil
 - [[Styling]] — themes, colormaps, PropCycler, custom themes
 - [[Accessibility]] — `Theme.ColorBlindSafe`, `Theme.HighContrast`
 - [Source](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet/Styling/Themes/MatplotlibThemeFactory.cs)
-</content>
-</invoke>

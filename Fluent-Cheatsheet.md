@@ -1,6 +1,6 @@
 # Fluent API Cheat Sheet
 
-One-page reference for `MatPlotLibNet`'s fluent builder API. Every chart starts at `Plt.Create()` and ends at an output call (`ToSvg`, `Save`, …), chaining **figure-level** methods on `FigureBuilder` and **per-subplot** methods on `AxesBuilder` via `AddSubPlot(..., ax => ax.Plot(...))`.
+This page is a one-page reference for `MatPlotLibNet`'s fluent builder API. Every chart starts at `Plt.Create()` and ends at an output call (`ToSvg`, `Save`, …). In between, you chain **figure-level** methods on `FigureBuilder` and **per-subplot** methods on `AxesBuilder` via `AddSubPlot(..., ax => ax.Plot(...))`.
 
 ---
 
@@ -8,11 +8,11 @@ One-page reference for `MatPlotLibNet`'s fluent builder API. Every chart starts 
 
 | Call | Returns | Purpose |
 |---|---|---|
-| `Plt.Create()` | `FigureBuilder` | **The normal entry point.** Start fluent construction. |
-| `Plt.Figure(width, height)` | `Figure` | Direct model (skip the builder). Rarely used. |
-| `Plt.Mosaic("AB;CC", ...)` | `MosaicFigureBuilder` | Subplot layout from an ASCII-art string. |
-| `Plt.Style.Use(...)` | void | Apply a global stylesheet (e.g. `"seaborn"`). |
-| `Plt.Style.Context(...)` | `StyleContext` | Scoped style override (`using` block). |
+| `Plt.Create()` | `FigureBuilder` | **The normal entry point.** Starts fluent construction. |
+| `Plt.Figure(width, height)` | `Figure` | Creates the model directly, without the builder. Rarely used. |
+| `Plt.Mosaic("AB;CC", ...)` | `MosaicFigureBuilder` | Defines the subplot layout from an ASCII-art string. |
+| `Plt.Style.Use(...)` | void | Applies a global stylesheet (e.g. `"seaborn"`). |
+| `Plt.Style.Context(...)` | `StyleContext` | Applies a style override for the scope of a `using` block. |
 
 ---
 
@@ -70,17 +70,17 @@ Plt.Create()
 var handle = await figure.ShowAsync();   // opens a self-hosted browser popup
 await handle.UpdateAsync(newFigure);     // push a new figure version
 ```
-No synchronous `Show()` — removed in v1.13.0. Calling anything on the handle after disposal throws `ObjectDisposedException`.
+There is no synchronous `Show()`; it was removed in v1.13.0. Calling anything on the handle after disposal throws `ObjectDisposedException`.
 
 ### Figure-level series shortcuts (bypass `AddSubPlot`)
-Useful for single-plot figures:
+These shortcuts are useful for single-plot figures:
 ```csharp
 Plt.Create().Plot(x, y).Save("line.svg");
 Plt.Create().Bar(cats, vals).Save("bar.png");
 Plt.Create().Scatter(x, y).Save("scatter.pdf");
 ```
 
-Supported families at figure level: `Plot` / `Scatter` / `Bar` / `Hist` / `Pie` / `Image` / `Heatmap` / `Treemap` / `Sunburst` / `Sankey` / `Surface` / `Scatter3D` / `Bar3D` / `PolarPlot` / `Candlestick` / `OhlcBar` / `BoxPlot` / `Violin` / many more.
+The families supported at figure level are `Plot` / `Scatter` / `Bar` / `Hist` / `Pie` / `Image` / `Heatmap` / `Treemap` / `Sunburst` / `Sankey` / `Surface` / `Scatter3D` / `Bar3D` / `PolarPlot` / `Candlestick` / `OhlcBar` / `BoxPlot` / `Violin` and many more.
 
 ---
 
@@ -129,11 +129,11 @@ ax.WithLegend(LegendPosition.UpperRight)
   .WithGrid(g => g with { Color = Colors.LightGray, LineStyle = LineStyle.Dashed })
 ```
 
-**Legend positions:** 11 inside (`UpperRight`, `UpperLeft`, `LowerRight`, `LowerLeft`, `Right`, `CenterLeft`, `CenterRight`, `LowerCenter`, `UpperCenter`, `Center`, `Best`) + 4 outside (`OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom` — reserved by constrained layout).
+**Legend positions:** there are 11 inside positions (`UpperRight`, `UpperLeft`, `LowerRight`, `LowerLeft`, `Right`, `CenterLeft`, `CenterRight`, `LowerCenter`, `UpperCenter`, `Center`, `Best`) and 4 outside positions (`OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom`). Constrained layout reserves space for the outside positions.
 
-**Order-independent `WithLegend` (v1.13.0 fix):** `WithLegend(position, visible)` now only updates `Visible` and `Position`, preserving every other property regardless of call order — `.WithLegendValues().WithLegend(LegendPosition.UpperRight)` and the reverse order are equivalent.
+**Order-independent `WithLegend` (v1.13.0 fix):** `WithLegend(position, visible)` updates only `Visible` and `Position`. Every other property is preserved, whatever the call order. `.WithLegendValues().WithLegend(LegendPosition.UpperRight)` and the reverse order give the same result.
 
-**`LegendValues` last-value suffix:** `WithLegendValues(enabled: true)` appends each labelled `XYSeries`' last data value to its legend entry (e.g. `Signal` → `Signal = 2.70`, invariant culture `F2`). Non-XY series show the label text only. Default `false`.
+**`LegendValues` last-value suffix:** `WithLegendValues(enabled: true)` appends each labelled `XYSeries`' last data value to its legend entry. For example, `Signal` becomes `Signal = 2.70`; the value is formatted with invariant culture `F2`. Non-XY series show the label text only. The default is `false`.
 
 ### Insets
 ```csharp
@@ -144,7 +144,7 @@ ax.AddInset(new InsetBounds(0.55, 0.55, 0.4, 0.4), inset => inset
 // convenience overload — forwards to the InsetBounds overload above (canonical form, v1.13.0)
 ax.AddInset(x: 0.55, y: 0.55, width: 0.4, height: 0.4, inset => inset.Plot(zoomX, zoomY));
 ```
-`InsetBounds(X, Y, Width, Height)` is a `readonly record struct`, fractions (0-1) of the parent axes.
+`InsetBounds(X, Y, Width, Height)` is a `readonly record struct`. Its values are fractions (0-1) of the parent axes.
 
 ### Sharing & secondary axes
 ```csharp
@@ -173,7 +173,7 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 | Family | Methods |
 |---|---|
 | **XY line/scatter** | `Plot(x, y)`, `Scatter(x, y)`, `ErrorBar(x, y, yErrLow, yErrHi)`, `Step(x, y)`, `FillBetween(x, y, y2)`, `StackPlot(x, ySets)` |
-| **Signal / realtime** | `SignalXY(x, y)` (monotonic X, fast), `Signal(y, sampleRate, xStart)` (sample-rate + offset) |
+| **Signal / realtime** | `SignalXY(x, y)` (monotonic X, fast), `Signal(y, sampleRate, xStart)` (sample rate and offset) |
 | **Categorical** | `Bar(cats, vals)`, `BrokenBarH(ranges)`, `Gantt(tasks, starts, ends)`, `Waterfall(cats, vals)`, `Eventplot(positions)`, `Countplot(values)` |
 | **Distribution** | `Hist(data, bins)`, `BoxPlot(datasets)`, `Violin(datasets)`, `Kde(data)`, `Ecdf(data)`, `Rugplot(data)`, `Stripplot(datasets)`, `Swarmplot(datasets)` |
 | **2D grid** | `Heatmap(data)`, `Image(data)`, `Pcolormesh(x, y, c)`, `Histogram2D(x, y, bins)`, `Contour(x, y, z)`, `Contourf(x, y, z)`, `Hexbin(x, y)`, `Tricontour(x, y, z)`, `Tripcolor(x, y, z)` |
@@ -182,7 +182,7 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 | **Flow** | `Sankey(nodes, links)` with `SankeyNode[]` and `SankeyLink[]` |
 | **Polar** | `PolarPlot(r, θ)`, `PolarScatter(r, θ)`, `PolarBar(r, θ)`, `PolarHeatmap(data, θBins, rBins)`, `Radar(cats, vals)` |
 | **Financial** | `Candlestick(open, high, low, close, dates?)`, `OhlcBar(open, high, low, close, dates?)` |
-| **Pair-selection** | `RelativeRotation(assetCloses, benchmarkCloses, labels)` — RRG: RS-Ratio × RS-Momentum 2D scatter with fading tail |
+| **Pair-selection** | `RelativeRotation(assetCloses, benchmarkCloses, labels)` — an RRG chart: a 2D scatter of RS-Ratio against RS-Momentum, with a fading tail |
 | **3D** | `Surface(x, y, z)`, `Wireframe(x, y, z)`, `Scatter3D(x, y, z)`, `Stem3D(x, y, z)`, `Bar3D(x, y, z)`, `PlanarBar3D(x, y, z)` |
 | **Field** | `Quiver(x, y, u, v)`, `Streamplot(x, y, u, v)`, `Barbs(x, y, speed, dir)`, `QuiverKey(x, y, u, label)` |
 | **Special** | `Gauge(value)`, `ProgressBar(value)`, `Sparkline(values)`, `Bubble(x, y, sizes)`, `Funnel(labels, values)`, `Regression(x, y)`, `Residplot(x, y)`, `Pointplot(datasets)`, `Spectrogram(signal)`, `Table(cellData)` |
@@ -191,7 +191,7 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 
 ## 5. Configuring a series — common properties
 
-The `configure` callback runs against the concrete series instance. Representative sets:
+The `configure` callback runs against the concrete series instance. The examples below show representative property sets:
 
 ```csharp
 // Line
@@ -259,7 +259,7 @@ ax.Sankey(nodes, links, s =>
 
 ## 6. Technical indicators — attach to a financial panel
 
-After plotting `Candlestick` / `OhlcBar` / a price line, add:
+After plotting a `Candlestick`, an `OhlcBar` or a price line, add:
 
 ```csharp
 ax.Candlestick(open, high, low, close)
@@ -273,7 +273,7 @@ ax.Candlestick(open, high, low, close)
   .ParabolicSar(high, low);
 ```
 
-Generic: `ax.Indicator(new MyIndicator(...))`.
+The generic form is `ax.Indicator(new MyIndicator(...))`.
 
 ---
 
@@ -293,7 +293,7 @@ ax.SellAt(x, y);
 ax.Threshold(80.0, Orientation.Horizontal, ThresholdBreach.Above,
     color: Colors.Red, label: "Alarm");
 ```
-`Threshold(value, orientation, breach, color?, label?)` composes an `AxHLine`/`AxVLine` at `value` with a `SpanRegion` covering the breach zone plus an optional label — existing primitives, no new series or renderer.
+`Threshold(value, orientation, breach, color?, label?)` composes an `AxHLine`/`AxVLine` at `value`, a `SpanRegion` covering the breach zone, and an optional label. It uses existing primitives; there is no new series or renderer.
 
 ---
 
@@ -311,7 +311,7 @@ Plt.Create()
    .Save("surface.svg");
 ```
 
-`distance` controls camera distance for the perspective matrix — lower values produce more foreshortening.
+`distance` sets the camera distance used by the perspective matrix. Lower values produce more foreshortening.
 
 ---
 

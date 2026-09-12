@@ -1,6 +1,6 @@
 # RelativeRotationSeries
 
-**v1.11.0** — Relative Rotation Graph (RRG): RS-Ratio against RS-Momentum per asset relative to a benchmark, with a fading tail and the four quadrants.
+**v1.11.0** — A Relative Rotation Graph (RRG). It plots RS-Ratio against RS-Momentum for each asset relative to a benchmark, draws a fading tail, and marks the four quadrants.
 
 ## Quick start
 
@@ -19,8 +19,8 @@ Plt.Create()
 
 A Relative Rotation Graph (invented by Julius de Kempenaer) plots each asset in a 2D space:
 
-- **X-axis (RS-Ratio)**: how strong the asset's relative trend is compared to the benchmark.  Values > 100 → asset outperforms; < 100 → underperforms.
-- **Y-axis (RS-Momentum)**: whether that relative trend is accelerating or decelerating. Values > 100 → momentum improving; < 100 → weakening.
+- **X-axis (RS-Ratio)**: how strong the asset's relative trend is compared to the benchmark. A value above 100 means the asset outperforms the benchmark; a value below 100 means it underperforms.
+- **Y-axis (RS-Momentum)**: whether that relative trend is accelerating or decelerating. A value above 100 means momentum is improving; a value below 100 means it is weakening.
 
 The 100/100 centrepoint divides the chart into four quadrants:
 
@@ -31,7 +31,7 @@ The 100/100 centrepoint divides the chart into four quadrants:
 | **Lagging** (bottom-left) | < 100 | < 100 | Underperforming and decelerating |
 | **Improving** (top-left) | < 100 | > 100 | Underperforming but momentum recovering |
 
-The canonical clockwise rotation pattern (Leading → Weakening → Lagging → Improving → Leading) describes asset rotation in a typical market cycle.
+The canonical rotation is clockwise: Leading → Weakening → Lagging → Improving → Leading. It describes how assets rotate in a typical market cycle.
 
 ## Fluent entry point
 
@@ -56,16 +56,16 @@ ax.RelativeRotation(
 | `TailLength` | `int` | `8` | How many historical points to draw as a fading trail |
 | `ShowQuadrantGrid` | `bool` | `true` | Draw the 100/100 crosshair and four quadrant fills |
 | `ColorMap` | `IColorMap?` | `null` (Tab10) | Per-asset colour ramp |
-| `AbsorptionRatioPerBar` | `double[]?` | `null` | Per-bar absorption ratio [0..1]. When set, trail dots are coloured through a green→red diverging map (RdYlGn reversed); the asset colour becomes the edge ring instead of the fill. |
+| `AbsorptionRatioPerBar` | `double[]?` | `null` | Per-bar absorption ratio [0..1]. When set, trail dots are coloured through a green-to-red diverging map (RdYlGn reversed); the asset colour becomes the edge ring instead of the fill. |
 | `EnbPerBar` | `double[]?` | `null` | Per-bar Effective Number of Bets (ENB, Meucci 2009). When set, each dot's radius scales with ENB (`max(1.5, enb × 1.5)` px); the head is 1.5× larger than trail dots. |
 
 ## Absorption + ENB overlay (Layer 2+3 feedback)
 
 When `AbsorptionRatioPerBar` or `EnbPerBar` (or both) are set the renderer switches to **overlay mode**:
 
-- A **gray ghost trail** polyline is drawn behind the per-point circles (fading alpha 0.2→1.0 oldest→newest).
-- Each bar gets its own **circle** whose fill is driven by the absorption colormap (green = low absorption / safe, red = high absorption / panic) and whose radius scales with ENB.
-- When neither overlay is set, the original behaviour applies: fading coloured trail lines + a single head dot.
+- A **gray ghost trail** polyline is drawn behind the per-point circles. Its alpha fades from 0.2 at the oldest point to 1.0 at the newest.
+- Each bar gets its own **circle**. The absorption colormap sets its fill (green means low absorption, or safe; red means high absorption, or panic), and its radius scales with ENB.
+- When neither overlay is set, the original behaviour applies: fading coloured trail lines and a single head dot.
 
 ```csharp
 // Pre-computed from AbsorptionTimeSeries / EnbCalculator (Ait.RL.Core Layer 3)
@@ -87,15 +87,15 @@ Plt.Create()
 
 | Overlay | Not set | Set |
 |---|---|---|
-| `AbsorptionRatioPerBar` | Dot filled with asset colour | Dot filled green→red (RdYlGn); asset colour → edge ring |
-| `EnbPerBar` | Head = 5 px fixed | Radius = `max(1.5, enb × 1.5)` px; head 1.5× |
-| Trail style | Fading coloured polyline | Gray ghost trail + per-point circles |
+| `AbsorptionRatioPerBar` | Dot filled with asset colour | Dot filled green-to-red (RdYlGn); asset colour becomes the edge ring |
+| `EnbPerBar` | Head is a fixed 5 px | Radius is `max(1.5, enb × 1.5)` px; head is 1.5× larger |
+| Trail style | Fading coloured polyline | Gray ghost trail and per-point circles |
 
 ## Formulas (`RrgFormula` enum)
 
 ### `DualEma` (default)
 
-Canonical JdK formula. No mean-reversion assumption; well-suited for trending markets such as crypto.
+This is the canonical JdK formula. It makes no mean-reversion assumption, and it is well suited to trending markets such as crypto.
 
 ```
 RS(t)         = AssetClose(t) / BenchmarkClose(t) × 100
@@ -103,11 +103,11 @@ RsRatio(t)    = EMA(RS, shortPeriod) / EMA(RS, longPeriod) × 100
 RsMomentum(t) = EMA(RsRatio, shortPeriod) / EMA(RsRatio, longPeriod) × 100
 ```
 
-**Minimum bars required**: `longPeriod × 2 + shortPeriod` to produce at least one valid momentum point. With defaults (short=10, long=26) that is **62 bars**. Use `ShortPeriod=3; LongPeriod=5` for shorter datasets.
+**Minimum bars required**: `longPeriod × 2 + shortPeriod` bars are needed to produce at least one valid momentum point. With the defaults (short=10, long=26) that is **62 bars**. Use `ShortPeriod=3; LongPeriod=5` for shorter datasets.
 
 ### `ZScore`
 
-Mean-reversion formulation. Appropriate for assets that oscillate around a stable benchmark (equities vs index, sector ETFs vs SPY).
+This is the mean-reversion formulation. It suits assets that oscillate around a stable benchmark, such as equities against an index or sector ETFs against SPY.
 
 ```
 RsRatio(t)    = 100 + (RS(t) − SMA(RS, w)) / StdDev(RS, w)
@@ -117,7 +117,7 @@ RsMomentum(t) = 100 + (Roc(t) − SMA(Roc, w)) / StdDev(Roc, w)
 
 ### `LogReturn`
 
-Log-return formulation. Combines long- and short-period log returns; suitable for high-volatility assets where percentage changes are large.
+This is the log-return formulation. It combines long- and short-period log returns, and it suits high-volatility assets where percentage changes are large.
 
 ```
 RsRatio(t)    = ZScore formulation (same as above)
@@ -171,7 +171,7 @@ ax.RelativeRotation(assetCloses, bench, labels, s =>
 | `ZScore` | `shortPeriod + momentumLookback` |
 | `LogReturn` | `longPeriod + shortPeriod` |
 
-With defaults: DualEma needs ≥ 62 bars; ZScore needs ≥ 20 bars; LogReturn needs ≥ 36 bars.
+With the defaults, DualEma needs at least 62 bars, ZScore needs at least 20 bars, and LogReturn needs at least 36 bars.
 
 ## Serialization
 
@@ -185,10 +185,10 @@ var restored = new ChartSerializer().FromJson(json);
 
 Default values (`DualEma`, `ShortPeriod=10`, `LongPeriod=26`, `MomentumLookback=10`,
 `TailLength=8`, `ShowQuadrantGrid=true`) are not emitted to JSON.
-`AbsorptionRatioPerBar` and `EnbPerBar` are emitted only when non-null (as `rrgAbsorptionPerBar` / `rrgEnbPerBar` JSON fields).
+`AbsorptionRatioPerBar` and `EnbPerBar` are emitted only when they are non-null, as the `rrgAbsorptionPerBar` and `rrgEnbPerBar` JSON fields.
 
 ## Related
 
 - [NetworkGraphSeries](NetworkGraphSeries) — graph topology rendering
-- [ROC indicator](Roc) — Rate-of-Change, used internally by ZScore/LogReturn formulas
-- [ColorMaps](ColorMaps) — available colour ramps for `ColorMap` property
+- [ROC indicator](Roc) — Rate-of-Change, used internally by the ZScore and LogReturn formulas
+- [ColorMaps](ColorMaps) — available colour ramps for the `ColorMap` property

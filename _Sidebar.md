@@ -1,4 +1,4 @@
-**MatPlotLibNet 1.16.0**
+**MatPlotLibNet 1.17.0**
 
 - [[Home]]
 - [[Getting Started]]
@@ -17,6 +17,7 @@
 - [[MCP Server]]
 - [[Notebooks]]
 - [[Accessibility]]
+- [[International Text]]
 - [[Benchmarks]]
 - [[Roadmap]]
 - [[Contributing]]

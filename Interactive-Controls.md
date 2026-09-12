@@ -1,27 +1,27 @@
 # Interactive Controls
 
-Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 10 interaction modifiers — no browser, no WebView, no SignalR required.
+Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 10 interaction modifiers. They need no browser, no WebView and no SignalR.
 
-> **All listed interactions are enabled in one switch** — `FigureBuilder.WithBrowserInteraction()` in browser hosts, or the Avalonia/Uno/WPF controls' `IsInteractive` property in native hosts. The library decides which scripts/handlers to wire; there is no per-feature toggle.
+> **All listed interactions are enabled by one switch**: `FigureBuilder.WithBrowserInteraction()` in browser hosts, or the `IsInteractive` property of the Avalonia, Uno and WPF controls in native hosts. The library decides which scripts and handlers to wire. There is no per-feature toggle.
 
 ## Interaction Gestures (v1.4.1, legend drag added v1.7.2 Phase S)
 
 | Gesture | Modifier | What it does |
 |---|---|---|
-| Left drag | (none) | Pan axes |
-| Scroll wheel | (none) | Zoom in/out |
-| Right drag | (on 3D axes) | Rotate 3D camera |
-| Ctrl + left drag | | Rectangle zoom — draw box, release zooms |
-| Shift + left drag | | Brush select — draw rectangle, fires event |
-| Alt + left drag | | Span select — horizontal X-range selection |
-| Double-click | | Reset axes to auto-scale |
-| Arrow keys | (on 3D axes) | Rotate ±5° azimuth/elevation |
-| Home | (on 3D axes) | Reset camera to default (30°, -60°) |
-| Home / Escape | (on 2D axes) | Reset axes |
-| Click legend item | | Toggle series visibility (or `Enter` / `Space` for keyboard) |
-| **Press-and-hold legend item, drag, release** | | **Reposition the legend group** (v1.7.2 Phase S; client-only, lost on server re-render) |
-| Hover | | Show nearest-point tooltip |
-| Mouse move | (passive) | Crosshair lines at data coordinates |
+| Left drag | (none) | Pan the axes |
+| Scroll wheel | (none) | Zoom in or out |
+| Right drag | (on 3D axes) | Rotate the 3D camera |
+| Ctrl + left drag | | Rectangle zoom: draw a box and release to zoom |
+| Shift + left drag | | Brush select: draw a rectangle, which fires an event |
+| Alt + left drag | | Span select: selects a horizontal X range |
+| Double-click | | Reset the axes to auto-scale |
+| Arrow keys | (on 3D axes) | Rotate the camera by ±5° in azimuth or elevation |
+| Home | (on 3D axes) | Reset the camera to the default (30°, -60°) |
+| Home / Escape | (on 2D axes) | Reset the axes |
+| Click legend item | | Toggle the series' visibility (`Enter` or `Space` from the keyboard) |
+| **Press-and-hold legend item, drag, release** | | **Reposition the legend group** (v1.7.2 Phase S; client-only, so the new position is lost when the server re-renders) |
+| Hover | | Show a tooltip for the nearest point |
+| Mouse move | (passive) | Draw crosshair lines at the data coordinates |
 
 ## Quick start
 
@@ -47,7 +47,7 @@ dotnet add package MatPlotLibNet.Uno
 
 ## Architecture
 
-The managed interaction layer lives entirely in the **zero-dependency core package** (`MatPlotLibNet`). Platform controls translate native pointer/keyboard events into neutral `PointerInputArgs` / `ScrollInputArgs` / `KeyInputArgs` records, then delegate to `InteractionController`.
+The managed interaction layer lives entirely in the **zero-dependency core package** (`MatPlotLibNet`). Platform controls translate native pointer and keyboard events into neutral `PointerInputArgs`, `ScrollInputArgs` and `KeyInputArgs` records, then delegate to `InteractionController`.
 
 ```
 Native event (Avalonia / Uno / WinUI)
@@ -72,12 +72,12 @@ Action<FigureInteractionEvent> sink           ← server mode (opt-in)
 
 ### Controller
 
-`InteractionController` is the central dispatcher. Two factory methods:
+`InteractionController` is the central dispatcher. It has two factory methods:
 
 | Factory | Mode | Use case |
 |---|---|---|
-| `CreateLocal(figure, layout)` | Local | In-process mutation, control repaints automatically |
-| `Create(figure, layout, sink)` | Custom | Forward events to SignalR, logging, or any `Action<FigureInteractionEvent>` |
+| `CreateLocal(figure, layout)` | Local | In-process mutation; the control repaints automatically |
+| `Create(figure, layout, sink)` | Custom | Forwards events to SignalR, to logging, or to any `Action<FigureInteractionEvent>` |
 
 ### Modifiers (priority order)
 
@@ -90,18 +90,18 @@ Action<FigureInteractionEvent> sink           ← server mode (opt-in)
 | 5 | `ZoomModifier` | Scroll wheel | `ZoomEvent` | Scroll inside plot area |
 | 6 | `HoverModifier` | Mouse move, no button | `HoverEvent` | `Button == None` in plot area |
 
-First matching modifier wins. Modifiers 1–4 are mutually exclusive (only one captures at a time). Modifiers 5–6 are passive (process independently).
+The first matching modifier wins. Modifiers 1–4 are mutually exclusive: only one of them captures at a time. Modifiers 5–6 are passive and process events independently.
 
 ### ChartLayout
 
-`ChartLayout` converts pixel positions to data-space coordinates. Built from `ChartRenderer.ComputeLayout()` after each render pass.
+`ChartLayout` converts pixel positions to data-space coordinates. It is built from `ChartRenderer.ComputeLayout()` after each render pass.
 
 | Method | Purpose |
 |---|---|
-| `HitTestAxes(pixelX, pixelY)` | Which subplot contains the point? |
-| `PixelToData(pixelX, pixelY, axesIndex)` | Convert pixel → data coordinates |
-| `GetDataRange(axesIndex)` | Current axis limits (XMin, XMax, YMin, YMax) |
-| `HitTestLegendItem(pixelX, pixelY, axesIndex)` | Which legend entry was clicked? |
+| `HitTestAxes(pixelX, pixelY)` | Finds which subplot contains the point |
+| `PixelToData(pixelX, pixelY, axesIndex)` | Converts pixel coordinates to data coordinates |
+| `GetDataRange(axesIndex)` | Returns the current axis limits (XMin, XMax, YMin, YMax) |
+| `HitTestLegendItem(pixelX, pixelY, axesIndex)` | Finds which legend entry was clicked |
 
 ### Event hierarchy
 
@@ -136,7 +136,7 @@ chartControl.WithServerInteraction(hubConnection);
 
 ## Rubber-band visual
 
-During a Shift+left-drag, a semi-transparent blue rectangle is drawn on the Skia canvas over the chart, tracking the current selection — driven by the `BrushSelectState` the controller exposes.
+During a Shift + left drag, the control draws a semi-transparent blue rectangle on the Skia canvas over the chart. The rectangle tracks the current selection. It is driven by the `BrushSelectState` that the controller exposes.
 
 ## Hover tooltip
 
@@ -146,21 +146,21 @@ Hovering shows a tooltip with the nearest data point's series name and coordinat
 
 ### Avalonia (`MplChartControl`)
 
-- Inherits `Control`; renders via `ICustomDrawOperation` → `ISkiaSharpApiLeaseFeature.Lease().SkCanvas`
-- `AffectsRender<MplChartControl>(FigureProperty)` — auto-invalidates on `Figure` change
-- Layout update marshalled to UI thread via `Dispatcher.UIThread.Post()`
-- Targets `.NET 10` + `.NET 8`; requires `Avalonia 12.*` with Skia backend
+- Inherits `Control`. It renders through `ICustomDrawOperation`, drawing on `ISkiaSharpApiLeaseFeature.Lease().SkCanvas`.
+- `AffectsRender<MplChartControl>(FigureProperty)` invalidates the control automatically when `Figure` changes.
+- The layout update is marshalled to the UI thread with `Dispatcher.UIThread.Post()`.
+- Targets `.NET 10` and `.NET 8`. Requires `Avalonia 12.*` with the Skia backend.
 
 ### Uno (`MplChartElement`)
 
-- Inherits `SKCanvasElement`; `RenderOverride(SKCanvas, Size)` hands the canvas directly
-- `DependencyProperty` for `Figure` and `IsInteractive`
-- Layout update marshalled via `DispatcherQueue.TryEnqueue()`
-- Targets Windows 10 19041+, Android 21+, iOS 15+, macCatalyst 15+
+- Inherits `SKCanvasElement`. `RenderOverride(SKCanvas, Size)` hands over the canvas directly.
+- `Figure` and `IsInteractive` are each a `DependencyProperty`.
+- The layout update is marshalled with `DispatcherQueue.TryEnqueue()`.
+- Targets Windows 10 19041+, Android 21+, iOS 15+ and macCatalyst 15+.
 
 ## See also
 
-- [[Package-Map]] — all 13 NuGet + 3 npm packages at a glance
+- [[Package-Map]] — all 13 NuGet and 3 npm packages at a glance
 - [[Roadmap]] — shipped and planned releases
 - [MatPlotLibNet.Avalonia README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Avalonia/README.md)
 - [MatPlotLibNet.Uno README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Uno/README.md)

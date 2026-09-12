@@ -1,6 +1,6 @@
 # Streaming & Realtime
 
-**v1.4.0** — append data points to a live figure without rebuilding it: dashboards, telemetry, oscilloscopes.
+**v1.4.0** — append data points to a live figure without rebuilding it. Typical uses are dashboards, telemetry and oscilloscopes.
 
 ## Quick Start
 
@@ -53,15 +53,15 @@ Data source (any thread)     Render timer          UI thread
 
 | Type | Description |
 |---|---|
-| `RingBuffer<T>` | Fixed-capacity circular SEQUENCE of anything — a value, a record, an instant. One writer / many readers (`ReaderWriterLockSlim`). Never allocates on append; the append IS the eviction. Measured 64 M appends/s for `double`, 59 M/s for a four-field struct. |
-| `RingBuffer<T>.Aggregate()` | Ask the window a question — walks what is held, folding into a caller state, one pass, nothing materialised. A range off a 10 000-point series costs 33 bytes this way and 320 kB as a copy. |
-| `RingBufferExtensions` | `Min()` / `Max()` over any `INumber<T>`, folded under one read lock without allocating; `MinOrNaN()` / `MaxOrNaN()` for the `double` ring an axis reads. |
-| `DoubleRingBuffer` | `RingBuffer<double>` under the name it has carried since v1.7 — a thin forwarder, so the wrap arithmetic is written once. |
+| `RingBuffer<T>` | A fixed-capacity circular sequence of any element type: a value, a record, a point in time. One writer, many readers (`ReaderWriterLockSlim`). An append never allocates; when the buffer is full, the append itself overwrites the oldest element. Measured at 64 M appends/s for `double` and 59 M/s for a four-field struct. |
+| `RingBuffer<T>.Aggregate()` | Folds every held element into a caller-supplied state in one pass, without creating an intermediate collection. Computing the range of a 10 000-point series costs 33 bytes this way and 320 kB as a copy. |
+| `RingBufferExtensions` | `Min()` and `Max()` for any `INumber<T>`, computed under one read lock without allocating. `MinOrNaN()` and `MaxOrNaN()` do the same for the `double` ring buffer that an axis reads. |
+| `DoubleRingBuffer` | A thin forwarder to `RingBuffer<double>`, kept under the name it has had since v1.7, so the wrap-around arithmetic is written only once. |
 | `StreamingSnapshot` | Immutable point-in-time copy (`double[] X, double[] Y, long Version`). |
 | `IStreamingSeries` | Contract: `AppendPoint`, `AppendPoints`, `Clear`, `Version`, `Count`, `Capacity`, `CreateSnapshot`. |
-| `StreamingSeries` | Abstract base with ONE `RingBuffer<StreamingPoint>`, version counter, `ComputeDataRange`. One buffer of whole points rather than twin x/y buffers: a snapshot is then one read, and an x can never be paired with a y from another sample. Renamed from `StreamingSeriesBase` in v1.13.0 (repo-wide `*Base` suffix ban). |
-| `StreamingFigure` | Wraps `Figure`. Render timer, version tracking, `ApplyAxisScaling()`, `RenderRequested` event. |
-| `AxisScaleMode` | Sealed record hierarchy: `Fixed`, `AutoScale`, `SlidingWindow(size)`, `StickyRight(size)`. |
+| `StreamingSeries` | Abstract base class with one `RingBuffer<StreamingPoint>`, a version counter and `ComputeDataRange`. It stores whole points in a single buffer instead of separate x and y buffers, so a snapshot is a single read and an x value can never be paired with a y value from a different sample. Renamed from `StreamingSeriesBase` in v1.13.0, because the repository bans the `*Base` suffix. |
+| `StreamingFigure` | Wraps a `Figure`. Owns the render timer and the version tracking, and provides `ApplyAxisScaling()` and the `RenderRequested` event. |
+| `AxisScaleMode` | A sealed record hierarchy with the modes `Fixed`, `AutoScale`, `SlidingWindow(size)` and `StickyRight(size)`. |
 
 ---
 
@@ -69,7 +69,7 @@ Data source (any thread)     Render timer          UI thread
 
 ### StreamingLineSeries
 
-Ring-buffer-backed line chart. Default capacity 10,000.
+A line chart backed by a ring buffer. The default capacity is 10,000.
 
 ```csharp
 var series = ax.StreamingPlot(capacity: 10_000, configure: s =>
@@ -84,7 +84,7 @@ series.AppendPoint(timestamp, value);
 
 ### StreamingScatterSeries
 
-Ring-buffer-backed scatter plot. Default capacity 10,000.
+A scatter plot backed by a ring buffer. The default capacity is 10,000.
 
 ```csharp
 var series = ax.StreamingScatter(configure: s =>
@@ -96,7 +96,7 @@ var series = ax.StreamingScatter(configure: s =>
 
 ### StreamingSignalSeries
 
-Y-only storage. X computed from `SampleRate` + offset. Optimized for oscilloscope / audio / telemetry. Default capacity 100,000.
+Stores Y values only. X is computed from `SampleRate` plus an offset. Optimized for oscilloscope, audio and telemetry data. The default capacity is 100,000.
 
 ```csharp
 var signal = ax.StreamingSignal(capacity: 100_000, sampleRate: 44100.0, configure: s =>
@@ -110,7 +110,7 @@ signal.AppendSamples(buffer); // batch append
 
 ### StreamingCandlestickSeries
 
-Four parallel ring buffers (O/H/L/C). `BarAppended` event for indicator auto-attach. Default capacity 5,000.
+Four parallel ring buffers, one each for open, high, low and close (O/H/L/C). Raises the `BarAppended` event, which streaming indicators use to attach themselves. The default capacity is 5,000.
 
 ```csharp
 var candles = ax.StreamingCandlestick(capacity: 5000);
@@ -141,7 +141,7 @@ sf.DefaultConfig = new StreamingAxesConfig(
 
 ## Streaming Indicators
 
-11 incremental technical indicators, all O(1) per append. Auto-attach to `StreamingCandlestickSeries` via the `BarAppended` event. Each indicator owns its own `StreamingLineSeries` output — zero renderer changes. Abstract base class: `StreamingIndicator` (renamed from `StreamingIndicatorBase` in v1.13.0).
+There are 11 incremental technical indicators, all O(1) per append. They attach to a `StreamingCandlestickSeries` through its `BarAppended` event. Each indicator writes its output to its own `StreamingLineSeries`, so the renderer needs no changes. The abstract base class is `StreamingIndicator` (renamed from `StreamingIndicatorBase` in v1.13.0).
 
 ```csharp
 var candles = ax.StreamingCandlestick(5000);
@@ -168,7 +168,7 @@ candles.WithStreamingRsi(axes, 14);            // auto-appends RSI line
 
 ## Platform Integration
 
-All 5 UI hosts consume `StreamingFigure` through the same pattern: subscribe to `RenderRequested`, marshal to UI thread, invalidate.
+All 5 UI hosts use `StreamingFigure` in the same way: subscribe to `RenderRequested`, marshal the call to the UI thread, and invalidate the view.
 
 | Host | Control | Marshal |
 |---|---|---|
@@ -205,7 +205,7 @@ registry.RegisterStreaming("dashboard-1", sf);
 
 ## Rx Integration
 
-Connect `IObservable<T>` sources to streaming series without System.Reactive dependency:
+Connect `IObservable<T>` sources to a streaming series. No dependency on System.Reactive is needed:
 
 ```csharp
 using MatPlotLibNet.Data;
@@ -221,7 +221,7 @@ using var ohlcSub = candles.SubscribeTo(priceStream);
 
 ## SVG Diff Engine
 
-For Blazor/web scenarios, the `SvgDiffEngine` computes minimal patches between renders — typically 10x smaller than full SVG:
+For Blazor and other web scenarios, `SvgDiffEngine` computes a minimal patch between two renders. The patch is typically 10x smaller than the full SVG:
 
 ```csharp
 var patch = SvgDiffEngine.Compute(previousSvg, currentSvg);
@@ -244,6 +244,6 @@ else
 
 **Tips:**
 - Set `MinRenderInterval` to match your target FPS
-- Use `StreamingSignalSeries` (Y-only) for uniform sample rates — saves 50% memory vs XY
-- Ring buffer never allocates on append; `CreateSnapshot()` allocates once per render
-- For >100K points, consider LTTB downsampling on the snapshot (existing `MaxDisplayPoints` respected)
+- Use `StreamingSignalSeries` (Y-only) for uniform sample rates; it saves 50% memory compared with an XY series
+- The ring buffer never allocates on append; `CreateSnapshot()` allocates once per render
+- For more than 100K points, consider LTTB downsampling on the snapshot; the existing `MaxDisplayPoints` setting is respected

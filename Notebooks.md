@@ -1,12 +1,12 @@
 # Notebooks
 
-> **⚠** Microsoft has [ended](https://github.com/dotnet/interactive/issues/4163) Polyglot Notebooks and will archive .NET Interactive. `MatPlotLibNet.Notebooks` builds on it: existing setups keep working, but it gets no new features. For new work see [[Package Map#matplotlibnetinteractive|MatPlotLibNet.Interactive]].
+> **⚠** Microsoft has [ended](https://github.com/dotnet/interactive/issues/4163) Polyglot Notebooks and will archive .NET Interactive. `MatPlotLibNet.Notebooks` builds on .NET Interactive. Existing setups keep working, but the package gets no new features. For new work see [[Package Map#matplotlibnetinteractive|MatPlotLibNet.Interactive]].
 
 ---
 
 ## Recommended replacement — MatPlotLibNet.Interactive
 
-**`MatPlotLibNet.Interactive`** is the purpose-built replacement: it opens a **live browser window** from any .NET context — console app, script, test, background service — with no notebook runtime, no kernel, no web server.
+**`MatPlotLibNet.Interactive`** is the purpose-built replacement. It opens a **live browser window** from any .NET context: a console app, a script, a test or a background service. It needs no notebook runtime, no kernel and no web server.
 
 ```bash
 dotnet add package MatPlotLibNet.Interactive
@@ -80,7 +80,7 @@ Figure → figure.ToSvg() → <div style="overflow:auto;max-width:100%;">{svg}</
 ## Other alternatives
 
 ### VS Code Jupyter extension + standard .NET kernel
-Microsoft's own migration guidance: use the [VS Code Jupyter extension](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter) with an alternative Jupyter kernel. Save SVG to a file, reference it from a Markdown cell:
+This is Microsoft's own migration guidance: use the [VS Code Jupyter extension](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter) with an alternative Jupyter kernel. Save the SVG to a file and reference it from a Markdown cell:
 
 ```csharp
 Plt.Create().Plot(x, y).Save("chart.svg");
@@ -88,7 +88,7 @@ Plt.Create().Plot(x, y).Save("chart.svg");
 ```
 
 ### Export SVG / PNG and open in browser
-Simplest fallback for scripts — no runtime dependency at all:
+This is the simplest fallback for scripts. It has no runtime dependency at all:
 
 ```csharp
 Plt.Create().Plot(x, y).Save("chart.svg");  // open in any browser
@@ -103,5 +103,5 @@ Plt.Create().Plot(x, y).Save("chart.png");  // needs MatPlotLibNet.Skia
 |---|---|
 | **Target framework** | net8.0 |
 | **Key dependency** | `Microsoft.DotNet.Interactive` (private, not transitive) |
-| **Status** | Maintenance only — no new features planned given upstream EOL |
+| **Status** | Maintenance only — no new features are planned because the upstream project is EOL |
 | **Replacement** | `MatPlotLibNet.Interactive` |

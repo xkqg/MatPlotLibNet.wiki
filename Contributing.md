@@ -75,17 +75,17 @@ dotnet run --project Tst/MatPlotLibNet.DataFrame/MatPlotLibNet.DataFrame.Tests.c
 dotnet run --project Tst/MatPlotLibNet.Avalonia/MatPlotLibNet.Avalonia.Tests.csproj      # 18 tests
 ```
 
-**Total CI test surface: 10,025 tests / 0 failures across 9 projects.**
+**The CI test surface totals 10,025 tests across 9 projects, with 0 failures.**
 
-Coverage gate: total project coverage **99.6 % line / 97.2 % branch** — all 659 classes at ≥90/90 under the strict per-class gate. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown.
+Coverage gate: total project coverage is **99.6 % line / 97.2 % branch**, and all 659 classes are at or above 90 % line and 90 % branch under the strict per-class gate. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown.
 
 ### Behavioural test harness (Jint DOM stub)
 
-SVG interaction scripts (legend drag, treemap drilldown, pan/zoom, etc.) are pinned by a Jint-backed DOM stub in [`Tst/MatPlotLibNet/Rendering/Svg/Interaction/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Tst/MatPlotLibNet/Rendering/Svg/Interaction). `InteractionScriptHarness.FromBuilder(b => …)` builds a figure, runs its embedded scripts, then dispatches synthetic events and asserts DOM mutations.
+SVG interaction scripts (legend drag, treemap drilldown, pan/zoom, etc.) are tested against a Jint-backed DOM stub in [`Tst/MatPlotLibNet/Rendering/Svg/Interaction/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Tst/MatPlotLibNet/Rendering/Svg/Interaction). `InteractionScriptHarness.FromBuilder(b => …)` builds a figure, runs its embedded scripts, then dispatches synthetic events and asserts DOM mutations.
 
 What the harness DOES simulate:
-- Capture-phase ordering on `addEventListener` (`true` / `{ capture: true }`); capture listeners fire before bubble, in registration order (Phase T, v1.7.2)
-- `stopPropagation()` actually halts the in-flight dispatch in both phases (Phase T)
+- Capture-phase ordering on `addEventListener` (`true` / `{ capture: true }`); capture listeners fire before bubble listeners, in registration order (Phase T, v1.7.2)
+- `stopPropagation()` halts the in-flight dispatch in both phases (Phase T)
 - `document.elementFromPoint(x, y)` via the test-injectable `DomDocument.StubElementFromPoint` (Phase R)
 - `document.currentScript` so multi-chart pages route their scripts correctly
 
@@ -116,17 +116,17 @@ pip install -r tools/mpl_reference/requirements.txt
 python tools/mpl_reference/generate.py --all --style both
 ```
 
-Fixtures land under `Tst/MatPlotLibNet.Fidelity/Fixtures/Matplotlib/{classic,v2}/{name}.png`. The generator is **not run in CI** — developers regenerate locally and commit the PNGs whenever a renderer change is intended to be visible.
+Fixtures are written under `Tst/MatPlotLibNet.Fidelity/Fixtures/Matplotlib/{classic,v2}/{name}.png`. The generator is **not run in CI**; developers regenerate the PNGs locally and commit them whenever a renderer change is intended to be visible.
 
 ### What the fidelity tests check
 
-Each fidelity test renders one chart through the full MatPlotLibNet pipeline (model → SVG renderer → SkiaSharp PNG export) and runs three independent metrics against the matplotlib reference:
+Each fidelity test renders one chart through the full MatPlotLibNet pipeline (model, then SVG renderer, then SkiaSharp PNG export) and runs three independent metrics against the matplotlib reference:
 
 - **RMS** — root-mean-square pixel error (0–255 scale)
 - **SSIM** — block structural similarity (0–1, higher is better)
 - **MaxColorDeltaE** — CIE ΔE\*76 between the 5 dominant colors (catches palette drift)
 
-On failure a 3-panel side-by-side diff PNG (reference | actual | abs-difference heatmap) is emitted under `bin/Debug/net10.0/fidelity-failures/{theme}_{name}.diff.png` for visual triage.
+On failure, a 3-panel side-by-side diff PNG (reference, actual, absolute-difference heatmap) is written under `bin/Debug/net10.0/fidelity-failures/{theme}_{name}.diff.png` for visual triage.
 
 ---
 
@@ -136,9 +136,9 @@ On failure a 3-panel side-by-side diff PNG (reference | actual | abs-difference 
 |---|---|
 | **Records** | Prefer `record` / `record struct` for immutable data types |
 | **No `Base` suffix** | Abstract classes get descriptive names, not `XyzBase` |
-| **DRY generics** | Use stacked base classes — each layer enriches for specific behaviour: `Indicator` → `CandleIndicator<T>` / `PriceIndicator<T>`, `ChartSeries` → `OhlcSeries` / `DatasetSeries`, `SeriesRenderer` → shared helpers |
+| **DRY generics** | Use stacked base classes, where each layer adds the behaviour for one specific case: `Indicator` is the base of `CandleIndicator<T>` and `PriceIndicator<T>`, `ChartSeries` is the base of `OhlcSeries` and `DatasetSeries`, and `SeriesRenderer` holds the shared helpers |
 | **Fluent API** | Public builders chain with `return this` — keep the API intuitive and discoverable |
-| **No statics for shared behavior** | Prefer generic base + overrides over static utility methods |
+| **No statics for shared behavior** | Prefer a generic base class with overrides over static utility methods |
 | **Minimal error handling** | Only validate at system boundaries (user input, external APIs) |
 | **No speculative abstractions** | Build exactly what the task requires |
 
@@ -147,11 +147,11 @@ On failure a 3-panel side-by-side diff PNG (reference | actual | abs-difference 
 ## Adding a New Series
 
 1. Pick the right base class: `ChartSeries` (generic), `XYSeries` (X/Y data), `OhlcSeries` (financial OHLC), `DatasetSeries` (multi-dataset distribution).
-2. Add the class to `Src/MatPlotLibNet/Models/Series/` in the appropriate family folder. Implement `ISeriesSerializable.ToSeriesDto()` **and** a static `FromSeriesDto(Axes, SeriesDto)` factory on the series itself — Information Expert; the series serializes *and* deserializes itself.
+2. Add the class to `Src/MatPlotLibNet/Models/Series/` in the appropriate family folder. Implement `ISeriesSerializable.ToSeriesDto()` **and** a static `FromSeriesDto(Axes, SeriesDto)` factory on the series itself, following the Information Expert pattern: the series serializes *and* deserializes itself.
 3. Add a renderer in `Src/MatPlotLibNet/Rendering/SeriesRenderers/` — use `ApplyAlpha()` for alpha conversions, `ApplyDownsampling()` for XY data.
 4. Add a builder method to `AxesBuilder`.
 5. Add tests in `Tst/MatPlotLibNet/`.
-6. Register the discriminator in `SeriesRegistry.RegisterDefaults()` — one `Register("discriminator", MySeries.FromSeriesDto)` line for JSON round-trip support. The only other file a new series kind touches for serialization — no growing central switch.
+6. Register the discriminator in `SeriesRegistry.RegisterDefaults()` with one `Register("discriminator", MySeries.FromSeriesDto)` line; this gives the series JSON round-trip support. The registry is the only other file a new series kind touches for serialization, so there is no central switch that grows with every series.
 
 ## Adding a New Indicator
 
@@ -171,7 +171,7 @@ Three GitHub Actions workflows run on every PR:
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `ci.yml` | Every push / PR | Restore, build, and run all test suites via `dotnet run` |
-| `publish.yml` | `release: [published]` | Packs every package in `MatPlotLibNet.CI.slnf` (the count is whatever the filter carries — a test pins that every packable project is published by some workflow) and pushes to NuGet |
+| `publish.yml` | `release: [published]` | Packs every package in `MatPlotLibNet.CI.slnf` and pushes them to NuGet. The package count is whatever the filter carries; a test checks that every packable project is published by some workflow |
 | `release.yml` | `push: tags: v*` | Creates a GitHub Release with auto-generated notes |
 
 The CI solution filter `MatPlotLibNet.CI.slnf` covers all cross-platform packages, including `MatPlotLibNet.Mcp`. `MatPlotLibNet.Maui` requires Windows runners and is packed by the platform job instead.

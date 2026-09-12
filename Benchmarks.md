@@ -1,8 +1,8 @@
 # Benchmarks
 
-AMD Ryzen 9 3950X (16C/32T, 3.49 GHz), Windows 11 24H2, .NET 10.0.6, RyuJIT AVX2, Release, BenchmarkDotNet
-0.14 / 0.15. Full per-suite tables and history:
-[`BENCHMARKS.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/BENCHMARKS.md).
+The numbers below were measured on an AMD Ryzen 9 3950X (16C/32T, 3.49 GHz) running Windows 11 24H2, with
+.NET 10.0.6, RyuJIT AVX2, a Release build and BenchmarkDotNet 0.14 / 0.15. The full per-suite tables and their
+history are in [`BENCHMARKS.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/BENCHMARKS.md).
 
 ## Headline (current)
 
@@ -31,8 +31,8 @@ AMD Ryzen 9 3950X (16C/32T, 3.49 GHz), Windows 11 24H2, .NET 10.0.6, RyuJIT AVX2
 | Oscilloscope | 100K | 10K/sec | 60 | 800 KB |
 | Trading (OHLC) | 5K | 10/sec | 10 | 160 KB |
 
-The ring buffer is never the bottleneck — rendering is. At 30 fps each frame has ~32 ms after a sub-microsecond
-snapshot.
+The ring buffer is never the bottleneck; rendering is. At 30 fps the snapshot takes under a microsecond, so
+each frame still has about 32 ms left.
 
 ## Geographic projections (100K forward projections)
 
@@ -47,8 +47,8 @@ snapshot.
 | | | | AzimuthalEquidistant | 13M |
 | | | | Mollweide | 6M |
 
-All exceed 5M/sec — projecting all 177 countries takes under 1 ms, Mollweide included. Natural Earth 110m
-coastlines load in 5 ms (134 features), countries in 48 ms (177, then cached).
+Every projection exceeds 5M/sec. Projecting all 177 countries takes under 1 ms, even with Mollweide. Natural
+Earth 110m coastlines load in 5 ms (134 features). Countries load in 48 ms (177 features) and are then cached.
 
 ## MathText and themes
 
@@ -76,7 +76,7 @@ coastlines load in 5 ms (134 features), countries in 48 ms (177, then cached).
 
 ## Technical indicators (100K points ≈ a trading day at 1-second bars)
 
-Every indicator completes under 3.3 ms; multiple indicators run in parallel on separate cores.
+Every indicator completes in under 3.3 ms. Multiple indicators run in parallel on separate cores.
 
 | Indicator | Time | | Indicator | Time |
 |---|---:|---|---|---:|
@@ -90,10 +90,11 @@ Every indicator completes under 3.3 ms; multiple indicators run in parallel on s
 
 ## Coordinate transform
 
-Data space → pixel space is the hot path: a single-pass AVX SIMD interleave (`Vector256.Multiply` + `Add`,
-FMA when available → `UnpackLow/High` → `Permute2x128` → store via `MemoryMarshal.Cast`), scalar fallback off
-x86. 1K points 764 ns, 10K 53 µs, 100K 208 µs — every line, scatter, area and bubble renderer rides it, so
-indicator output benefits automatically.
+The transform from data space to pixel space is the hot path. It is a single-pass AVX SIMD interleave:
+`Vector256.Multiply` and `Add` (FMA when available), then `UnpackLow/High`, then `Permute2x128`, then a store
+via `MemoryMarshal.Cast`. Off x86 it falls back to scalar code. It takes 764 ns for 1K points, 53 µs for 10K
+and 208 µs for 100K. Every line, scatter, area and bubble renderer uses this transform, so indicator output
+benefits from it automatically.
 
 ## Why server-side SVG
 
@@ -114,4 +115,4 @@ dotnet run -c Release -- --filter "*Indicator*"
 dotnet run -c Release -- --filter "*"      # all suites
 ```
 
-One suite at a time — concurrent runs inflate timings through CPU contention.
+Run one suite at a time. Concurrent runs contend for the CPU and inflate the timings.

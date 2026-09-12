@@ -31,10 +31,10 @@ Everything else depends on this package.
 dnx MatPlotLibNet.Mcp
 ```
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server: a .NET tool an MCP host starts over stdio, so
-an AI agent can render charts from a JSON spec. Five tools — `render_chart`, `save_chart`, `chart_data_table`
-(the numbers behind the picture, as markdown), `list_chart_types`, `describe_chart_schema`. Targets **.NET 10**
-only (a tool is resolved through the .NET 10 SDK). See [[MCP Server]].
+A [Model Context Protocol](https://modelcontextprotocol.io) server. It is a .NET tool that an MCP host starts over
+stdio, so an AI agent can render charts from a JSON spec. It has five tools: `render_chart`, `save_chart`,
+`chart_data_table` (returns the chart's data as markdown), `list_chart_types`, and `describe_chart_schema`. It
+targets **.NET 10** only, because a .NET tool is resolved through the .NET 10 SDK. See [[MCP Server]].
 
 ---
 
@@ -44,7 +44,7 @@ only (a tool is resolved through the .NET 10 SDK). See [[MCP Server]].
 dotnet add package MatPlotLibNet.DataFrame
 ```
 
-Extension methods resolving `Microsoft.Data.Analysis.DataFrame` column names into the charting, indicator, and regression APIs.
+Extension methods that resolve `Microsoft.Data.Analysis.DataFrame` column names and pass the columns to the charting, indicator, and regression APIs.
 
 **Charting** (`DataFrameFigureExtensions`):
 
@@ -54,7 +54,7 @@ df.Scatter("age", "income", hue: "segment")
 df.Hist("returns", bins: 40, hue: "sector")
 ```
 
-**Financial indicators** (`DataFrameIndicatorExtensions`) — resolves named columns to `double[]` and delegates to core indicator types:
+**Financial indicators** (`DataFrameIndicatorExtensions`) — each method resolves the named columns to `double[]` and delegates to the core indicator types:
 
 | Group | Methods |
 |---|---|
@@ -69,7 +69,7 @@ double[]       fitY   = df.PolyEval("x", coeffs);
 ConfidenceBand band   = df.ConfidenceBand("x", "y", coeffs, evalX: xVals);
 ```
 
-Unresolved column names throw `ArgumentException` naming the column.
+If a column name cannot be resolved, the method throws `ArgumentException` naming the column.
 
 Full API reference: [DataFrame package README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.DataFrame/README.md).
 
@@ -105,9 +105,9 @@ Native Avalonia 12 chart control backed by **SkiaSharp**.
 
 - `MplChartControl : Control` — `Figure` and `IsInteractive` styled properties
 - Renders via `SkiaRenderContext` through Avalonia's `ISkiaSharpApiLeaseFeature`
-- `IsInteractive = true` wires the managed interaction layer (pan / zoom / reset / brush-select)
-- `InvalidateVisual()` fired automatically after each mutation event
-- Targets .NET 10 + .NET 8; Avalonia 12 with Skia backend (the default on all platforms)
+- `IsInteractive = true` turns on the managed interaction layer (pan / zoom / reset / brush-select)
+- The control calls `InvalidateVisual()` automatically after each mutation event
+- Targets .NET 10 and .NET 8; uses Avalonia 12 with the Skia backend (the default on all platforms)
 
 ```xml
 <local:MplChartControl Figure="{Binding MyFigure}" IsInteractive="True" />
@@ -131,11 +131,11 @@ Full examples: [Avalonia package README](https://github.com/xkqg/MatPlotLibNet/b
 dotnet add package MatPlotLibNet.Uno
 ```
 
-Uno Platform (WinUI 3) chart element backed by **SkiaSharp**. Windows, Android, iOS, macCatalyst from one codebase.
+Uno Platform (WinUI 3) chart element backed by **SkiaSharp**. It runs on Windows, Android, iOS, and macCatalyst from one codebase.
 
 - `MplChartElement : SKCanvasElement` — `Figure` and `IsInteractive` dependency properties
 - `RenderOverride(SKCanvas, Size)` hands the canvas directly to `SkiaRenderContext`
-- `IsInteractive = true` wires the same managed interaction layer as the Avalonia control
+- `IsInteractive = true` turns on the same managed interaction layer as the Avalonia control
 - Targets `net10.0-windows10.0.19041.0`, `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`
 - Requires Uno.WinUI 5.2+ and SkiaSharp.Views.Uno.WinUI
 
@@ -156,8 +156,8 @@ dotnet add package MatPlotLibNet.Blazor
 Razor component library for Blazor Server and Blazor WebAssembly.
 
 - `<MplChart Figure="fig" />` — static chart component
-- `<MplChart Figure="fig" ShowDataTable="true" />` — the same chart with its data table in a `<details>`
-  disclosure after it, in every display mode (off by default). See [[Accessibility]]
+- `<MplChart Figure="fig" ShowDataTable="true" />` — the same chart, followed by its data table in a `<details>`
+  disclosure. This works in every display mode and is off by default. See [[Accessibility]]
 - `<MplLiveChart ChartId="id" HubUrl="/charts-hub" />` — live SignalR-driven component
 - Auto-updates when the publisher pushes a new figure
 
@@ -169,17 +169,17 @@ Razor component library for Blazor Server and Blazor WebAssembly.
 dotnet add package MatPlotLibNet.AspNetCore
 ```
 
-Server-side infrastructure for serving, pushing, **and receiving** chart interactions.
+Server-side infrastructure for serving charts, pushing them to clients, **and receiving** chart interactions.
 
 - `IChartPublisher` — push SVG/JSON to connected clients (group broadcast)
-- **`ICallerPublisher`** (v1.2.2) — per-connection send pattern, used for hover tooltip responses
+- **`ICallerPublisher`** (v1.2.2) — sends to one connection only; used for hover tooltip responses
 - `IChartRenderer` — render figures on-demand
 - SignalR hub (`/charts-hub`):
   - v1.2.0 mutation events: `OnZoom` / `OnPan` / `OnReset` / `OnLegendToggle`
   - **v1.2.2 notification events**: `OnBrushSelect` (fire-and-forget) / `OnHover` (caller-only response)
-- **`FigureRegistry`** (v1.2.0, extended in v1.2.2) — per-chart channel-based pub/sub. `Register(chartId, figure)` installs a background reader task draining interaction events through `FigureInteractionEvent.ApplyTo` and republishing via `IChartPublisher.PublishSvgAsync`.
-  - **`Register(chartId, figure, configure)`** (v1.2.2) — overload for attaching brush-select and hover handlers per chart via `ChartSessionOptions`.
-- **`ChartSessionOptions`** (v1.2.2) — fluent handler bag: `.OnBrushSelect(evt => ...)` (fire-and-forget), `.OnHover(evt => ValueTask.FromResult<string?>(...))` (tooltip HTML to the originating client only).
+- **`FigureRegistry`** (v1.2.0, extended in v1.2.2) — per-chart pub/sub built on channels. `Register(chartId, figure)` starts a background reader task. The task drains interaction events, applies each one to the figure through `FigureInteractionEvent.ApplyTo`, and republishes the figure via `IChartPublisher.PublishSvgAsync`.
+  - **`Register(chartId, figure, configure)`** (v1.2.2) — an overload that attaches brush-select and hover handlers per chart via `ChartSessionOptions`.
+- **`ChartSessionOptions`** (v1.2.2) — a fluent set of handlers. `.OnBrushSelect(evt => ...)` is fire-and-forget. `.OnHover(evt => ValueTask.FromResult<string?>(...))` returns tooltip HTML to the originating client only.
 - REST endpoint: `GET /charts/{id}.svg`
 - Endpoint mappings: `MapChartEndpoint` (JSON), `MapChartSvgEndpoint` (SVG), **`MapChartTableEndpoint`** (the
   figure's data as an HTML table fragment — see [[Accessibility]])
@@ -223,7 +223,7 @@ var handle = await figure.ShowAsync();
 await handle.UpdateAsync();   // push a new figure version
 ```
 
-For scripts, notebooks, and local tools.
+Use it for scripts, notebooks, and local tools.
 
 ---
 
@@ -239,7 +239,7 @@ Exposes charts via **HotChocolate** GraphQL.
 - Query: `{ chartDataTable(chartId: "sensor-1") }` — the same chart's data as an HTML table (see [[Accessibility]])
 - Query: `{ chartJson(chartId: "sensor-1") }` — the figure spec
 - Subscription: `subscription { onChartSvgUpdated(chartId: "sensor-1") }`
-- DI registration mirrors AspNetCore — works alongside or standalone
+- DI registration mirrors the AspNetCore package; it works alongside that package or standalone
 
 ---
 
@@ -252,8 +252,8 @@ dotnet add package MatPlotLibNet.Maui
 Native MAUI control rendered via `Microsoft.Maui.Graphics`.
 
 - `MplChartView` — drop into any MAUI layout
-- Updates by setting the `Figure` bindable property
-- No WebView — rendered directly by the graphics canvas
+- Set the `Figure` bindable property to update the chart
+- No WebView; the graphics canvas renders the chart directly
 
 ---
 
@@ -277,7 +277,7 @@ Plt.Create().Plot(x, y).Display();   // renders inline in the notebook cell
 dotnet add package MatPlotLibNet.Wpf
 ```
 
-Native WPF chart control via SkiaSharp. `MplChartControl : SKElement` with `Figure` and `IsInteractive` dependency properties. All 9 interaction modifiers: pan, zoom, 3D rotation, rectangle zoom, brush select, span select, legend toggle, crosshair, hover. Targets `net8.0-windows`.
+Native WPF chart control via SkiaSharp. `MplChartControl : SKElement` exposes `Figure` and `IsInteractive` dependency properties. It supports all 9 interaction modifiers: pan, zoom, 3D rotation, rectangle zoom, brush select, span select, legend toggle, crosshair, and hover. Targets `net8.0-windows`.
 
 ---
 
@@ -287,13 +287,13 @@ Native WPF chart control via SkiaSharp. `MplChartControl : SKElement` with `Figu
 dotnet add package MatPlotLibNet.Geo
 ```
 
-Geographic map projections and rendering. 13 projections (PlateCarree, Mercator, Robinson, Orthographic, LambertConformal, Mollweide, Sinusoidal, AlbersEqualArea, AzimuthalEquidistant, Stereographic, TransverseMercator, NaturalEarth, EqualEarth). Embeds Natural Earth 110m coastlines (134 features), countries (177 features), and lakes. GeoJSON parser, edge handling (dateline, NaN, clipping), `GeoPolygonSeries` for self-rendering projected polygons.
+Geographic map projections and rendering. It ships 13 projections (PlateCarree, Mercator, Robinson, Orthographic, LambertConformal, Mollweide, Sinusoidal, AlbersEqualArea, AzimuthalEquidistant, Stereographic, TransverseMercator, NaturalEarth, EqualEarth). It embeds Natural Earth 110m coastlines (134 features), countries (177 features), and lakes. It also includes a GeoJSON parser, edge handling (dateline, NaN, clipping), and `GeoPolygonSeries`, a series that renders projected polygons itself.
 
 ---
 
 ## JavaScript Clients
 
-All three packages provide a **TypeScript SignalR client** connecting to `MatPlotLibNet.AspNetCore` and rendering received SVG.
+Each of the three packages provides a **TypeScript SignalR client** that connects to `MatPlotLibNet.AspNetCore` and renders the SVG it receives.
 
 | Package | Install | Framework |
 |---|---|---|
