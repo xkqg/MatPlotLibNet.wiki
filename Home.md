@@ -3,7 +3,7 @@
 **Matplotlib-inspired charting for .NET.** MatPlotLibNet renders charts on the server as SVG, PNG, PDF or
 animated GIF. It ships an **MCP server**, so an AI agent can render charts with it. It has 83 series types, 13 map
 projections with embedded Natural Earth data, 30 themes, LaTeX-style MathText, O(1) streaming with 58 technical
-indicators, a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines and one shared trend window), and
+indicators, a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines, a service-topology panel and one shared trend window), and
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
@@ -72,7 +72,7 @@ Also: [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) ·
 | **WPF / MAUI / Avalonia / Uno** | native controls (SkiaSharp or Microsoft.Maui.Graphics), pan / zoom / brush-select, no WebView |
 | **Data scientist** | inline SVG in notebooks, plotting straight from `Microsoft.Data.Analysis.DataFrame` |
 | **Trading / finance** | candlestick, OHLC, 58 indicators, drawing tools, backtest panels, RRG |
-| **Ops / control room** | `Plt.OpsDashboard()` — KPI tiles, state timelines, one shared trend window |
+| **Ops / control room** | `Plt.OpsDashboard()` — KPI tiles, state timelines, a service-topology panel, one shared trend window |
 | **Backend / headless** | render SVG, PNG, PDF or GIF server-side with zero UI dependencies |
 | **Angular / React / Vue** | TypeScript clients on the same hub and the same chart definitions |
 
@@ -84,7 +84,7 @@ rendered in .NET. Only a picture or a chart definition leaves the process.
 ## Quality bar
 
 Every class passes a strict per-class coverage gate of at least 90 % line and branch coverage. That is currently
-705 classes at 99.6 % line and 97.5 % branch coverage, across 11,700 tests. Rendering is verified against
+706 classes at 99.6 % line and 97.5 % branch coverage, across 11,757 tests. Rendering is verified against
 matplotlib pixel-fidelity fixtures.
 
 If you have a question or something is missing, open a

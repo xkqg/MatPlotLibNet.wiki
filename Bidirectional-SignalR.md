@@ -197,10 +197,26 @@ registry.Register("live-1", figure, opts => opts
         // Request-response — return HTML fragment, delivered to originating caller only.
         var value = await LookupValueAtAsync(evt.X, evt.Y);
         return $"<b>{value:F3}</b> at ({evt.X:F1}, {evt.Y:F1})";
+    })
+    .OnDataCursor(async evt =>
+    {
+        // The reader clicked a point. Fire-and-forget, like brush-select: a click asks about the data.
+        await OpenDetailPanelAsync(evt.Annotation.SeriesLabel, evt.Annotation.DataX, evt.Annotation.DataY);
     }));
 ```
 
-Both handlers run on the session's drain task, so the same single-reader guarantee holds and no locking is needed. The brush-select handler is a `Func<BrushSelectEvent, ValueTask>` and returns no value. The hover handler is a `Func<HoverEvent, ValueTask<string?>>`; return `null` when there is no tooltip.
+The click has to be opted into on the figure as well, because a branch nobody asked for is weight in every
+chart that does not want it:
+
+```csharp
+figure.WithServerInteraction("live-1", i => i.EnableZoom().EnablePan().EnableDataCursor());
+```
+
+All three handlers run on the session's drain task, so the same single-reader guarantee holds and no locking is needed. The brush-select handler is a `Func<BrushSelectEvent, ValueTask>` and returns no value; so is the data-cursor handler, a `Func<DataCursorEvent, ValueTask>`. The hover handler is a `Func<HoverEvent, ValueTask<string?>>`; return `null` when there is no tooltip.
+
+A click from the browser names the series exactly — it is read from the group the marker is drawn in — and
+reports where on the axes the reader clicked, resolved the same way a hover is. A native control reports the
+same event with the exact data point instead, because it runs the nearest-point search in process.
 
 ### Caller-only response — `ICallerPublisher`
 
@@ -337,6 +353,7 @@ The Blazor equivalent, at route `/interactive`. It uses a raw `<div>`, a `<scrip
 | Item | Status | Version |
 |---|---|---|
 | Brush-select + hover round-trip | Done | v1.2.2 — see [Notification events](#notification-events-v122) above |
+| Clicked data point round-trip | Done | 1.17.1 — `EnableDataCursor()` on the figure, `OnDataCursor` on the session |
 | Native controls (Avalonia 12 + Uno) | Done | v1.3.0 — see [[Interactive Controls]] |
 | 3-D round 2 (6 new series) | Done | v1.3.0 — see [[Chart Types]] |
 | MathText completion | Done | v1.3.0 — see [[Advanced]] |

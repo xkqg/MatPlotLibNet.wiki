@@ -172,9 +172,9 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 
 | Family | Methods |
 |---|---|
-| **XY line/scatter** | `Plot(x, y)`, `Scatter(x, y)`, `ErrorBar(x, y, yErrLow, yErrHi)`, `Step(x, y)`, `FillBetween(x, y, y2)`, `StackPlot(x, ySets)` |
+| **XY line/scatter** | `Plot(x, y)`, `Scatter(x, y)`, `DensityScatter(x, y)` (markers coloured by how crowded they are), `ErrorBar(x, y, yErrLow, yErrHi)`, `Step(x, y)`, `FillBetween(x, y, y2)`, `StackPlot(x, ySets)` |
 | **Signal / realtime** | `SignalXY(x, y)` (monotonic X, fast), `Signal(y, sampleRate, xStart)` (sample rate and offset) |
-| **Categorical** | `Bar(cats, vals)`, `BrokenBarH(ranges)`, `Gantt(tasks, starts, ends)`, `Waterfall(cats, vals)`, `Eventplot(positions)`, `Countplot(values)` |
+| **Categorical** | `Bar(cats, vals)`, `GroupedBar(cats, groups)` (several bars per category in one call), `BrokenBarH(ranges)`, `Gantt(tasks, starts, ends)`, `Waterfall(cats, vals)`, `Eventplot(positions)`, `Countplot(values)` |
 | **Distribution** | `Hist(data, bins)`, `BoxPlot(datasets)`, `Violin(datasets)`, `Kde(data)`, `Ecdf(data)`, `Rugplot(data)`, `Stripplot(datasets)`, `Swarmplot(datasets)` |
 | **2D grid** | `Heatmap(data)`, `Image(data)`, `Pcolormesh(x, y, c)`, `Histogram2D(x, y, bins)`, `Contour(x, y, z)`, `Contourf(x, y, z)`, `Hexbin(x, y)`, `Tricontour(x, y, z)`, `Tripcolor(x, y, z)` |
 | **Circular** | `Pie(sizes, labels)`, `Donut(sizes, labels)` |

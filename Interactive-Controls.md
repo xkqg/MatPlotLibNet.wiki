@@ -157,7 +157,9 @@ chartControl.DataPointClicked += point =>
 ```
 
 The WPF, Avalonia and Uno controls all carry the event under that name, and `InteractionController` raises it
-whether the chart applies its events in the control or publishes them to a server. It needs `IsInteractive`, and
+whether the chart applies its events in the control or publishes them to a server. A chart whose figure lives on
+the server reports the same click over SignalR: opt in with `WithServerInteraction(id, i => i.EnableDataCursor())`
+and receive it with `ChartSessionOptions.OnDataCursor`. It needs `IsInteractive`, and
 a click counts when it lands within ten pixels of an actual point — a click that misses is a pan, as before.
 
 ## Platform details
