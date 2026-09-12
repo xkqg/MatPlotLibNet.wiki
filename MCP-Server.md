@@ -35,12 +35,18 @@ write under. It defaults to the system temp directory.
 |---|---|
 | `render_chart(spec, format)` | renders the spec and returns a PNG the model can see, with a text summary beside it |
 | `save_chart(spec, path, format, overwrite)` | writes PNG, SVG or PDF to a file and returns the path it wrote |
-| `chart_data_table(spec)` | returns the chart's data as markdown tables: the numbers the picture is drawn from |
+| `chart_data_table(spec)` | returns the chart's data twice: markdown tables to read, and the same values as structured content to compute with |
 | `list_chart_types()` | lists the chart types a spec may name |
 | `describe_chart_schema(seriesType)` | describes the fields of a spec, or of one chart type, with a worked example |
 
 SVG and PDF are not returned inline, because a single SVG of a normal chart is tens of thousands of characters in
 the model's context. `save_chart` writes them to a file instead.
+
+Each tool also tells the host what it does to the machine it runs on, which is what a host uses to decide whether
+to run it without asking. Four of the five change nothing and are marked read-only. `save_chart` writes a file,
+and with `overwrite: true` it replaces one, so it is marked as changing things and as able to destroy something.
+None of the five reaches out to the internet or to anything outside its own arguments. Left unsaid, the protocol
+assumes the opposite on both counts, so a host would warn about a tool that only draws a picture.
 
 ## The spec
 
@@ -133,7 +139,28 @@ markdown, one table per group of series that share an x, captioned with the char
 ```
 
 The tables are the same `figure.ToDataTables()` output that every other host serves, so the numbers a model reads
-and the table a screen reader reads are the same data. A chart with more rows than the server's `MaxTableRows`
+and the table a screen reader reads are the same data. The same tables come back a second time beside the markdown, as
+structured content with an output schema, so a model that wants to add a column up does not have to parse a pipe
+table back into numbers first:
+
+```json
+{
+  "tables": [
+    {
+      "caption": "Revenue",
+      "columns": [
+        { "header": "Quarter", "kind": "number", "axis": "x" },
+        { "header": "2026", "kind": "number", "axis": "y" }
+      ],
+      "rows": [[1, 12], [2, 18], [3, 15]]
+    }
+  ]
+}
+```
+
+A column says what it holds — `number`, `date` or `text` — and which axis its values are positions on. The two
+forms differ deliberately in one place: markdown is for reading, so a date is spelled the way a person reads it,
+while the structured form writes it out in full as `2026-09-12T12:00:00.000`, which sorts correctly as text. A chart with more rows than the server's `MaxTableRows`
 ceiling is refused, because a table is text and text takes up the model's context. The message gives the row
 count, the ceiling and the way around it: call `save_chart`, then read the file.
 

@@ -20,6 +20,7 @@ Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 10
 | Home / Escape | (on 2D axes) | Reset the axes |
 | Click legend item | | Toggle the series' visibility (`Enter` or `Space` from the keyboard) |
 | **Press-and-hold legend item, drag, release** | | **Reposition the legend group** (v1.7.2 Phase S; client-only, so the new position is lost when the server re-renders) |
+| Click a data point | | Pin an annotation to it, and raise `DataPointClicked` with the point |
 | Hover | | Show a tooltip for the nearest point |
 | Mouse move | (passive) | Draw crosshair lines at the data coordinates |
 
@@ -142,6 +143,23 @@ During a Shift + left drag, the control draws a semi-transparent blue rectangle 
 
 Hovering shows a tooltip with the nearest data point's series name and coordinates. `NearestPointFinder` searches all visible series within a configurable pixel distance (default 20px).
 
+## The point the reader clicked
+
+Clicking a data point pins an annotation to it, and it also tells your application which point it was. Subscribe
+to `DataPointClicked` on the control to open a detail panel, select a row in a grid beside the chart, or navigate:
+
+```csharp
+chartControl.DataPointClicked += point =>
+{
+    // point.SeriesLabel, point.DataX, point.DataY, point.PixelX, point.PixelY, point.AxesIndex
+    ShowDetail(point.SeriesLabel, point.DataX, point.DataY);
+};
+```
+
+The WPF, Avalonia and Uno controls all carry the event under that name, and `InteractionController` raises it
+whether the chart applies its events in the control or publishes them to a server. It needs `IsInteractive`, and
+a click counts when it lands within ten pixels of an actual point — a click that misses is a pan, as before.
+
 ## Platform details
 
 ### Avalonia (`MplChartControl`)
@@ -160,7 +178,7 @@ Hovering shows a tooltip with the nearest data point's series name and coordinat
 
 ## See also
 
-- [[Package-Map]] — all 13 NuGet and 3 npm packages at a glance
+- [[Package-Map]] — all 14 NuGet and 3 npm packages at a glance
 - [[Roadmap]] — shipped and planned releases
 - [MatPlotLibNet.Avalonia README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Avalonia/README.md)
 - [MatPlotLibNet.Uno README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Uno/README.md)

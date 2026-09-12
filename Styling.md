@@ -127,7 +127,7 @@ var theme = Theme.CreateFrom(Theme.Dark)
 
 ## Color Maps
 
-MatPlotLibNet includes 71 base maps. Each one is registered automatically with a reversed `_r` variant, which makes 142 colormaps in five families:
+MatPlotLibNet includes 74 base maps. Each one is registered automatically with a reversed `_r` variant, which makes 148 colormaps in six families:
 
 ![Colormap comparison](images/colormap_comparison.png)
 
@@ -137,7 +137,13 @@ MatPlotLibNet includes 71 base maps. Each one is registered automatically with a
 | Diverging | `rdbu`, `rdylgn`, `bwr`, `seismic`, `coolwarm`, `prgn`, `rdgy` |
 | Qualitative | `tab10`, `tab20`, `set1`, `set2`, `set3`, `paired`, `dark2`, `accent` |
 | Cyclic | `hsv`, `twilight`, `twilight_shifted` |
+| Accessible | `okabe_ito`, `petroff6`, `petroff8`, `petroff10` |
 | Misc | `rainbow`, `ocean`, `terrain`, `cmrmap`, `jet`, `turbo` |
+
+The accessible family is for a chart that has to be read by everyone. `okabe_ito` is the eight-colour palette
+from Okabe and Ito; the three Petroff sequences come from *Accessible Color Sequences for Data Visualization*
+and pick colours so that every pair inside a sequence stays apart under the common forms of colour blindness,
+and in grayscale as well. Pick the one whose number matches how many things you are drawing.
 
 ```csharp
 using MatPlotLibNet.Styling.ColorMaps;

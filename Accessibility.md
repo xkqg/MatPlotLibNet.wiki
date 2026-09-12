@@ -81,7 +81,7 @@ The data table matters most on a control-room dashboard. Three rules apply there
 | Blazor | `<MplChart Figure="fig" ShowDataTable="true" />` renders a `<details>` disclosure after the chart, in every display mode |
 | ASP.NET Core | `app.MapChartTableEndpoint("/chart/sales.table", ctx => figure)` beside `MapChartSvgEndpoint` |
 | GraphQL | `{ chartDataTable(chartId: "demo") }` beside `chartSvg` |
-| MCP | the `chart_data_table` tool returns markdown, so a model can read the values of a chart it can otherwise only see |
+| MCP | the `chart_data_table` tool returns markdown a model can read, and the same values as structured content it can compute with |
 | Anywhere else | put `table.ToHtml()` into your page, and offer `table.ToCsv()` as a download |
 
 A disclosure immediately after the chart is the placement that the WCAG technique for complex images names. It
@@ -174,6 +174,11 @@ All five interactive SVG features are keyboard-accessible:
 ## Color-Blind Safe Palette
 
 `Theme.ColorBlindSafe` uses the [Okabe-Ito](https://jfly.uni-koeln.de/color/) 8-color palette, which is distinguishable under all three common forms of color vision deficiency.
+
+For a chart with more than eight things on it, the colormap registry also carries the three Petroff sequences —
+`petroff6`, `petroff8` and `petroff10` — from *Accessible Color Sequences for Data Visualization*. Every pair
+inside a sequence stays apart under the common forms of colour vision deficiency, and in grayscale too. Pick the
+one whose number matches how many things you are drawing.
 
 ```csharp
 Plt.Create()

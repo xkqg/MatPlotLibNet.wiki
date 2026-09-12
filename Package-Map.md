@@ -265,6 +265,10 @@ Native MAUI control rendered via `Microsoft.Maui.Graphics`.
 
 Inline SVG rendering for **Polyglot Notebooks** (VS Code) and **Jupyter**.
 
+> **⚠** Microsoft has ended Polyglot Notebooks and .NET Interactive, which this package builds on. Existing
+> notebooks keep working and nothing new is coming; for new work see [[Package Map#matplotlibnetinteractive|MatPlotLibNet.Interactive]]
+> and the [[Notebooks]] page.
+
 ```csharp
 Plt.Create().Plot(x, y).Display();   // renders inline in the notebook cell
 ```
