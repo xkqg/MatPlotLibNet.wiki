@@ -22,6 +22,10 @@ The package is a .NET tool; the .NET 10 SDK resolves and runs it, so there is no
 
 For Claude Code: `claude mcp add matplotlibnet -- dnx MatPlotLibNet.Mcp --yes`.
 
+The server is listed in the official [MCP Registry](https://registry.modelcontextprotocol.io) under the name
+`io.github.xkqg/matplotlibnet`, so a host that resolves servers by name finds it there; the NuGet package id
+stays `MatPlotLibNet.Mcp`.
+
 One optional setting, `MATPLOTLIBNET_MCP_OUTPUT_ROOT`: the only directory `save_chart` may write under. It
 defaults to the system temp directory.
 
