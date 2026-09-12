@@ -32,8 +32,9 @@ dnx MatPlotLibNet.Mcp
 ```
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server: a .NET tool an MCP host starts over stdio, so
-an AI agent can render charts from a JSON spec. Four tools — `render_chart`, `save_chart`, `list_chart_types`,
-`describe_chart_schema`. Targets **.NET 10** only (a tool is resolved through the .NET 10 SDK). See [[MCP Server]].
+an AI agent can render charts from a JSON spec. Five tools — `render_chart`, `save_chart`, `chart_data_table`
+(the numbers behind the picture, as markdown), `list_chart_types`, `describe_chart_schema`. Targets **.NET 10**
+only (a tool is resolved through the .NET 10 SDK). See [[MCP Server]].
 
 ---
 
@@ -155,6 +156,8 @@ dotnet add package MatPlotLibNet.Blazor
 Razor component library for Blazor Server and Blazor WebAssembly.
 
 - `<MplChart Figure="fig" />` — static chart component
+- `<MplChart Figure="fig" ShowDataTable="true" />` — the same chart with its data table in a `<details>`
+  disclosure after it, in every display mode (off by default). See [[Accessibility]]
 - `<MplLiveChart ChartId="id" HubUrl="/charts-hub" />` — live SignalR-driven component
 - Auto-updates when the publisher pushes a new figure
 
@@ -178,6 +181,8 @@ Server-side infrastructure for serving, pushing, **and receiving** chart interac
   - **`Register(chartId, figure, configure)`** (v1.2.2) — overload for attaching brush-select and hover handlers per chart via `ChartSessionOptions`.
 - **`ChartSessionOptions`** (v1.2.2) — fluent handler bag: `.OnBrushSelect(evt => ...)` (fire-and-forget), `.OnHover(evt => ValueTask.FromResult<string?>(...))` (tooltip HTML to the originating client only).
 - REST endpoint: `GET /charts/{id}.svg`
+- Endpoint mappings: `MapChartEndpoint` (JSON), `MapChartSvgEndpoint` (SVG), **`MapChartTableEndpoint`** (the
+  figure's data as an HTML table fragment — see [[Accessibility]])
 - DI registration — registers `FigureRegistry`, `ICallerPublisher`, and `IChartPublisher` as singletons:
 
 ```csharp
@@ -230,8 +235,10 @@ dotnet add package MatPlotLibNet.GraphQL
 
 Exposes charts via **HotChocolate** GraphQL.
 
-- Query: `chart(id: "sensor-1") { svg }` 
-- Subscription: `onChartUpdated(id: "sensor-1") { svg }`
+- Query: `{ chartSvg(chartId: "sensor-1") }` — the chart as SVG markup
+- Query: `{ chartDataTable(chartId: "sensor-1") }` — the same chart's data as an HTML table (see [[Accessibility]])
+- Query: `{ chartJson(chartId: "sensor-1") }` — the figure spec
+- Subscription: `subscription { onChartSvgUpdated(chartId: "sensor-1") }`
 - DI registration mirrors AspNetCore — works alongside or standalone
 
 ---

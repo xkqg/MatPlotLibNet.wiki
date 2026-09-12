@@ -42,7 +42,7 @@ Plt.Create()
 | [[Bidirectional SignalR]] | push charts to Blazor / Angular / React / Vue |
 | [[Interactive Controls]] · [[Keyboard Shortcuts]] | pan, zoom, brush-select, hotkeys |
 | [[Notebooks]] | Polyglot / Jupyter |
-| [[Accessibility]] | ARIA, contrast, screen readers |
+| [[Accessibility]] | The data table beside the chart, ARIA, contrast, screen readers |
 | [[Benchmarks]] | render and export timings |
 | [[Roadmap]] · [[Contributing]] | where it is going, how to help |
 

@@ -1,6 +1,76 @@
 # Accessibility
 
-First-class accessibility support across four areas: SVG semantic structure, keyboard navigation, color-blind safe palette, and high-contrast theme.
+First-class accessibility support across five areas: the **data table** beside the picture, SVG semantic
+structure, keyboard navigation, the color-blind safe palette, and the high-contrast theme.
+
+The first of those is the one that matters most and the one most charting libraries do not have, so it comes
+first: a chart is a complex image, and WCAG 1.1.1 asks a complex image for a text alternative that carries the
+same information. A sentence of alt text is not that. The table is.
+
+---
+
+## The Data Table
+
+`figure.ToDataTables()` returns the figure's data as one `ChartDataTable` per group of series, each of which
+writes itself three ways:
+
+```csharp
+var figure = Plt.Create()
+    .WithTitle("Monthly Sales")
+    .AddSubPlot(1, 1, 1, ax =>
+    {
+        ax.SetXLabel("Month");
+        ax.Plot(months, revenue, s => s.Label = "Revenue");
+        ax.Plot(months, cost,    s => s.Label = "Cost");
+    })
+    .Build();
+
+foreach (var table in figure.ToDataTables())
+{
+    string html     = table.ToHtml();      // <table> with <caption> and scoped <th>; capped at 1000 rows
+    string markdown = table.ToMarkdown();  // for a README, a chat transcript, or a model
+    string csv      = table.ToCsv();       // RFC 4180, CRLF, never capped
+}
+```
+
+Both series share an x, so they are **one** table with three columns (`Month`, `Revenue`, `Cost`) rather than
+two the reader has to align by eye. Series that do not share an x each get their own table. The first column
+takes the axis label, and reads as dates when the axis is a date axis.
+
+### What is in it
+
+| | |
+|---|---|
+| **The data, not the drawing** | A line with `MaxDisplayPoints` draws a downsampled path and a streaming series draws its viewport; both tabulate every point they hold |
+| **Per-series column names** | Each series type answers for itself — XY is x/y, OHLC is date+four prices, a heatmap is long-form row/column/value, a histogram is its bins, a treemap is its tree flattened with the depth kept as a column |
+| **A caption that matches the picture** | `figure.AccessibleName()` (alt text → title → tile labels), joined with the subplot title and the series label — the same rule the SVG `<title>` reads |
+| **Typed cells** | `DataCell` is Empty, Number or Text, so a jagged row (an OHLC row with no volume) says "empty" instead of a sentinel number |
+| **Two exceptions** | `QuiverKeySeries` and `Text3DSeries` are annotations, not data: they produce no table, and a figure made only of those produces none |
+
+### Where to put it
+
+| Host | How |
+|---|---|
+| Blazor | `<MplChart Figure="fig" ShowDataTable="true" />` — a `<details>` disclosure after the chart, in every display mode |
+| ASP.NET Core | `app.MapChartTableEndpoint("/chart/sales.table", ctx => figure)` beside `MapChartSvgEndpoint` |
+| GraphQL | `{ chartDataTable(chartId: "demo") }` beside `chartSvg` |
+| MCP | the `chart_data_table` tool — markdown, so a model can read values off a chart it can only see |
+| Anywhere else | `table.ToHtml()` into your page; `table.ToCsv()` behind a download |
+
+The disclosure immediately after the chart is the placement the WCAG technique for complex images names: it is
+in the reading order exactly where the reader needs it, and it costs a sighted reader one closed line.
+`ShowDataTable` defaults to `false` because the layout is your page's decision — but there is no accessibility
+argument for leaving it off.
+
+The markup carries `class="mpl-data-table"` (and `class="mpl-data-table-details"` on the disclosure) and no
+styling of its own, so the same fragment can sit in a dark dashboard, a printed report and a plain page.
+
+### Where it stops
+
+HTML and markdown cap at 1000 rows and end with a `… N more rows` line: a table nobody can page through is
+not an alternative either, and a 50,000-row `<table>` is a page that never finishes laying out. `ToCsv()`
+never caps — a download has no reading order to protect, and a truncated file is data quietly going missing.
+When the cap bites, offer the CSV.
 
 ---
 
@@ -10,14 +80,21 @@ Every SVG produced by MatPlotLibNet carries:
 
 | Attribute / Element | Value | Purpose |
 |---|---|---|
-| `role="img"` | on `<svg>` | Marks the SVG as an image for assistive tech |
-| `<title id="chart-title">` | alt text → figure title → empty | Screen-reader label |
+| `role="img"` | on `<svg>`, or `role="group"` when the figure contains a hyperlink | Marks the SVG as one image for assistive tech |
+| `<title id="chart-title">` | alt text → figure title → tile labels → empty | Screen-reader label |
 | `<desc id="chart-desc">` | `Figure.Description` (optional) | Longer description |
 | `aria-labelledby="chart-title"` | on `<svg>` | Links to `<title>` |
 | `aria-describedby="chart-desc"` | on `<svg>` when description set | Links to `<desc>` |
 | `aria-label="Chart legend"` | on legend group | Identifies legend section |
 | `aria-label="Color bar"` | on color bar group | Identifies color bar |
 | `aria-label="{series label}"` | on labeled series group | Names each data series |
+
+> **`role="img"` and the group labels interact.** WAI-ARIA's children-presentational rule means that under
+> `role="img"` the whole SVG is ONE node: the `aria-label` on a legend, colour bar or series group is never
+> announced. Those labels serve tooling, a hyperlinked figure (where the role is `group` and they *are*
+> reachable), and a future in which the figure is navigable. What a screen-reader user actually hears today is
+> the `<title>` and the `<desc>` — one sentence about a picture that may hold four hundred numbers, which is
+> exactly why the data table above exists.
 
 ### Setting Alt Text
 
