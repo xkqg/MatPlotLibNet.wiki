@@ -45,7 +45,34 @@ takes the axis label, and reads as dates when the axis is a date axis.
 | **Per-series column names** | Each series type answers for itself — XY is x/y, OHLC is date+four prices, a heatmap is long-form row/column/value, a histogram is its bins, a treemap is its tree flattened with the depth kept as a column |
 | **A caption that matches the picture** | `figure.AccessibleName()` (alt text → title → tile labels), joined with the subplot title and the series label — the same rule the SVG `<title>` reads |
 | **Typed cells** | `DataCell` is Empty, Number or Text, so a jagged row (an OHLC row with no volume) says "empty" instead of a sentinel number |
+| **Columns that know their axis** | `ChartDataColumn` carries a `DataAxis`: the series knows its `start` and `end` are x coordinates, only the axes knows x reads as dates, and the composition resolves the two |
 | **Two exceptions** | `QuiverKeySeries` and `Text3DSeries` are annotations, not data: they produce no table, and a figure made only of those produces none |
+
+### On a dashboard
+
+A control room is the figure this has to be right for, and three rules carry it:
+
+| | |
+|---|---|
+| **A tile says its whole anatomy** | `StatTileSeries` tables as `label · value · target · caption · trend`. The comparative is the reason the tile exists; a bare number is the pattern it was built to avoid. What a tile has not got is an empty cell, never a zero |
+| **A row of tiles is ONE table** | Every tile sits in its own subplot — layout, not data. Neighbouring subplots that produce the same single row unite into one table with a row per tile, so the reader gets the row the operator sees instead of five one-row grids to join by hand. Two bullet graphs on one axes unite the same way |
+| **A position on a date axis reads as a time** | A state timeline's `start` and `end` are x coordinates, and `Plt.OpsDashboard()` pins a date axis on the shared window — so the table prints `2026-09-12 07:58:20`, not `46277.332`. A cell keeps the precision it was given: a midnight is a date, a whole minute is a minute, a thirty-second sample is a second. Rounding to the minute made two consecutive samples identical |
+
+```
+**Synapse — federation**
+
+| label   | value | target | caption             | trend                 |
+| ---     | ---   | ---    | ---                 | ---                   |
+| Buses   | 15    |        | all 15 normal       |                       |
+| RFx p99 | 28.1  | 25     | target 25 ms · +3.1 | 24.1, 24.8, 25.3, 26… |
+
+**Synapse — federation — Exchange feed**
+
+| state    | start            | end                 |
+| ---      | ---              | ---                 |
+| normal   | 2026-09-12 07:55 | 2026-09-12 07:57    |
+| degraded | 2026-09-12 07:57 | 2026-09-12 07:58:20 |
+```
 
 ### Where to put it
 
