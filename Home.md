@@ -1,4 +1,4 @@
-# MatPlotLibNet Wiki
+﻿# MatPlotLibNet Wiki
 
 **Matplotlib-inspired charting for .NET.** MatPlotLibNet renders charts on the server as SVG, PNG, PDF or
 animated GIF. It ships an **MCP server**, so an AI agent can render charts with it. It has 83 series types, 13 map
@@ -61,6 +61,7 @@ Plt.Create()
 | [[Roadmap]] · [[Contributing]] | where it is going, how to help |
 
 Also: [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) ·
+[From matplotlib to C#](https://xkqg.github.io/MatPlotLibNet/cookbook/matplotlib-to-csharp.html) ·
 [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) ·
 [API Reference](https://xkqg.github.io/MatPlotLibNet/api/).
 

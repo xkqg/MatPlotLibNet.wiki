@@ -1,3 +1,6 @@
+﻿> Coming from Python? [From matplotlib to C#](https://xkqg.github.io/MatPlotLibNet/cookbook/matplotlib-to-csharp.html)
+> puts every pyplot call beside the line that draws the same chart here.
+
 # Fluent API Cheat Sheet
 
 This page is a one-page reference for `MatPlotLibNet`'s fluent builder API. Every chart starts at `Plt.Create()` and ends at an output call (`ToSvg`, `Save`, …). In between, you chain **figure-level** methods on `FigureBuilder` and **per-subplot** methods on `AxesBuilder` via `AddSubPlot(..., ax => ax.Plot(...))`.
