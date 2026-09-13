@@ -21,7 +21,7 @@ Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 10
 | Click legend item | | Toggle the series' visibility (`Enter` or `Space` from the keyboard) |
 | **Press-and-hold legend item, drag, release** | | **Reposition the legend group** (v1.7.2 Phase S; client-only, so the new position is lost when the server re-renders) |
 | Click a data point | | Pin an annotation to it, and raise `DataPointClicked` with the point |
-| Hover | | Show a tooltip for the nearest point |
+| Hover | | Show a tooltip for the nearest point, and say which point it is |
 | Mouse move | (passive) | Draw crosshair lines at the data coordinates |
 
 ## Quick start
@@ -151,8 +151,9 @@ to `DataPointClicked` on the control to open a detail panel, select a row in a g
 ```csharp
 chartControl.DataPointClicked += point =>
 {
-    // point.SeriesLabel, point.DataX, point.DataY, point.PixelX, point.PixelY, point.AxesIndex
-    ShowDetail(point.SeriesLabel, point.DataX, point.DataY);
+    // point.SeriesLabel, point.DataX, point.DataY, point.PixelX, point.PixelY, point.AxesIndex,
+    // and point.PointIndex / point.SeriesIndex: where the point sits in the arrays you passed in.
+    ShowDetail(myRows[point.PointIndex]);
 };
 ```
 
