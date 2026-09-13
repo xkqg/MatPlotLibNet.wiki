@@ -7,7 +7,16 @@ indicators, a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.17.0 is the current release.** Text can be drawn in any script. Arabic and Hebrew labels draw correctly with
+**1.17.1 is the current release.** A clicked data point now reaches your own code: the WPF, Avalonia and Uno
+controls and the SignalR route all hand it over with the series it belongs to, its value and where it was, so you
+can open a detail panel or select the matching row beside the chart. The control room gained a service-topology
+panel, `GroupedBar` draws several bars per category in one call, and `DensityScatter` colours a scatter by how
+crowded each part of it is. Three accessible colour sequences arrived — `petroff6`, `petroff8` and `petroff10` —
+whose colours stay apart for colour-blind readers and in grayscale. All fourteen packages now carry an icon and
+release notes, and the documentation has a page that
+[translates matplotlib into C#, call by call](https://xkqg.github.io/MatPlotLibNet/cookbook/matplotlib-to-csharp.html).
+
+**1.17** draws text in any script. Arabic and Hebrew labels draw correctly with
 the bundled font: the letters join, the words read right to left, and a number or a Latin word inside them stays
 where a reader expects it. The Unicode bidi algorithm is implemented in full and checked against Unicode's own
 861,948 test cases; HarfBuzz shapes each run. `SkiaFonts.Register(path)` adds a font file for Devanagari, Thai,

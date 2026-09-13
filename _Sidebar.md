@@ -1,4 +1,4 @@
-**MatPlotLibNet 1.17.0**
+﻿**MatPlotLibNet 1.17.1**
 
 - [[Home]]
 - [[Getting Started]]
