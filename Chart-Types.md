@@ -795,6 +795,48 @@ Plt.OpsDashboard()
 | `Trend` | an inline sparkline inside the tile. It has no axis, no frame and no ticks, and it never changes the headline's scale |
 | `Hatch` | marks the tile as having no information. It draws a pattern, never a colour, because a source with no data is different from a broken one |
 | `AccentColor` | sets a colour. Use it only when something is wrong. Take it from `Theme.Alarm` so it never collides with a series colour |
+| `Condition` | what the reading is in, on two axes. The tile then takes the colour and the pattern by itself, so the mapping is written once instead of at every call site |
+
+### What a tile is in
+
+A number is not a state. Your application decides what counts as bad — the library holds no opinion about when
+something is broken — and hands the tile the verdict:
+
+```csharp
+.AddTile(p99, t =>
+{
+    t.Label = "RFx p99";
+    t.Condition = p99 > 30 ? new OpsCondition(OpsSeverity.Critical)
+                : p99 > 25 ? new OpsCondition(OpsSeverity.Warning)
+                : OpsCondition.Resting;
+})
+```
+
+The condition answers two separate questions:
+
+| Axis | Values | What it says |
+|---|---|---|
+| `OpsSeverity` | `Normal`, `Warning`, `Critical` | how bad the reading is. The only axis that compares |
+| `OpsVisibility` | `Observed`, `Unknown`, `Shelved` | whether the reading can be believed, and whether someone silenced it |
+
+A silent source is not a degraded one and a muted alarm is not a solved problem, so neither sits on the severity
+ladder. `Normal` wears no colour; `Warning` and `Critical` take the theme's alarm colours; `Unknown` and
+`Shelved` each wear their own pattern, so an operator can tell at a glance which of the two is on the wall. A
+timeline band takes the same condition.
+
+`OpsCondition.RollUp(children)` reads a group the way an operator does: the worst child that can actually be
+seen decides the colour, while the unseen and the muted are counted rather than ranked. A shelved child leaves
+the colour alone but never leaves the screen, and a parent whose children have all gone quiet is itself unseen.
+
+### Marking a deploy
+
+```csharp
+.WithEventMarker(deployedAt, m => m.Label = "deploy 1.4.2")
+```
+
+One vertical line on the trend and on every timeline — every panel that has a clock. Set it once, so a reader
+comparing two panels can trust that the same line means the same instant. The tile row and the topology panel
+have no clock and never receive it.
 
 ### Thresholds on a chart
 
