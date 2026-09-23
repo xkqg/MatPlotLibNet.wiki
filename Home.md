@@ -7,7 +7,17 @@ indicators, a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.17.1 is the current release.** A clicked data point now reaches your own code: the WPF, Avalonia and Uno
+**1.18.0 is the current release.** Charts now draw inside a [Verso](https://www.versonotebooks.com/) notebook
+cell. Verso is the open-source notebook built to replace Polyglot Notebooks, and `MatPlotLibNet.Verso` is an
+extension you install from its Extensions panel: after that, a cell that ends on a figure — or on the builder
+that makes one, without `.Build()` — shows the chart instead of a line of type names. A chart fills the width of
+the cell, and one taller than the cell can show gets a scroll box rather than being squeezed into a size nobody
+chose. The package carries the extension and nothing else, because a notebook loads an extension in its own
+context and a second copy of the charting library there would be a different `Figure` from the cell's.
+`MatPlotLibNet.Notebooks` stands still at the version it reached — the runtime under Polyglot Notebooks has
+ended — and notebook work belongs in [[Verso]] now.
+
+**1.17.1** was a patch on top of it. A clicked data point now reaches your own code: the WPF, Avalonia and Uno
 controls and the SignalR route all hand it over with the series it belongs to, its value and where it was, so you
 can open a detail panel or select the matching row beside the chart. The control room gained a service-topology
 panel, `GroupedBar` draws several bars per category in one call, and `DensityScatter` colours a scatter by how

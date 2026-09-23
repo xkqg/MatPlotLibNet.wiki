@@ -1,4 +1,4 @@
-﻿**MatPlotLibNet 1.17.1**
+﻿**MatPlotLibNet 1.18.0**
 
 - [[Home]]
 - [[Getting Started]]
@@ -15,6 +15,7 @@
 - [[Interactive Controls]]
   - [[Keyboard Shortcuts]]
 - [[MCP Server]]
+- [[Verso]]
 - [[Notebooks]]
 - [[Accessibility]]
 - [[International Text]]

@@ -257,6 +257,26 @@ Native MAUI control rendered via `Microsoft.Maui.Graphics`.
 
 ---
 
+## MatPlotLibNet.Verso
+
+Install from Verso's **Extensions** panel — search for `MatPlotLibNet.Verso`.
+
+Charts inside a [Verso](https://www.versonotebooks.com/) notebook cell, the open-source notebook built to replace
+Polyglot. A cell that ends on a figure — or on the builder that makes one — draws the chart inline as SVG:
+
+```csharp
+#r "nuget: MatPlotLibNet"
+
+Plt.Create().WithTitle("Revenue").Plot([1, 2, 3, 4], [12, 18, 15, 22])
+```
+
+The package references `Verso.Abstractions` and nothing else: a notebook loads an extension in its own load
+context, so a charting assembly shipped alongside would be loaded twice and the extension's `Figure` would be a
+different type from the cell's. It matches a chart by name and renders it through the assembly the value itself
+came from. See [[Verso]].
+
+---
+
 ## MatPlotLibNet.Notebooks
 
 ```csharp
@@ -266,8 +286,8 @@ Native MAUI control rendered via `Microsoft.Maui.Graphics`.
 Inline SVG rendering for **Polyglot Notebooks** (VS Code) and **Jupyter**.
 
 > **⚠** Microsoft has ended Polyglot Notebooks and .NET Interactive, which this package builds on. Existing
-> notebooks keep working and nothing new is coming; for new work see [[Package Map#matplotlibnetinteractive|MatPlotLibNet.Interactive]]
-> and the [[Notebooks]] page.
+> notebooks keep working, but the package is frozen at the version it reached and nothing builds or publishes it
+> any more. For new notebook work see [[Verso]], and the [[Notebooks]] page for the comparison.
 
 ```csharp
 Plt.Create().Plot(x, y).Display();   // renders inline in the notebook cell

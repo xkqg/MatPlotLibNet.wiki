@@ -1,12 +1,14 @@
 # Notebooks
 
-> **⚠** Microsoft has [ended](https://github.com/dotnet/interactive/issues/4163) Polyglot Notebooks and will archive .NET Interactive. `MatPlotLibNet.Notebooks` builds on .NET Interactive. Existing setups keep working, but the package gets no new features. For new work see [[Package Map#matplotlibnetinteractive|MatPlotLibNet.Interactive]].
+> **⚠** Microsoft has [ended](https://github.com/dotnet/interactive/issues/4163) Polyglot Notebooks and will archive .NET Interactive. `MatPlotLibNet.Notebooks` builds on .NET Interactive. Existing setups keep working, but the package stands still at the version it reached and nothing builds or publishes it any more. For new notebook work see [[Verso]].
 
 ---
 
-## Recommended replacement — MatPlotLibNet.Interactive
+## Recommended replacement — MatPlotLibNet.Verso
 
-**`MatPlotLibNet.Interactive`** is the purpose-built replacement. It opens a **live browser window** from any .NET context: a console app, a script, a test or a background service. It needs no notebook runtime, no kernel and no web server.
+**`MatPlotLibNet.Verso`** draws the same charts in a [Verso](https://www.versonotebooks.com/) notebook, the open-source notebook built to replace Polyglot. Install the extension from Verso's Extensions panel and a cell that ends on a figure shows the chart. See [[Verso]] for the whole page.
+
+If what you want is a chart **outside** a notebook, **`MatPlotLibNet.Interactive`** opens a live browser window from any .NET context: a console app, a script, a test or a background service. It needs no notebook runtime, no kernel and no web server.
 
 ```bash
 dotnet add package MatPlotLibNet.Interactive
@@ -31,18 +33,18 @@ y = Recalculate();
 await handle.UpdateAsync(Plt.Create().Plot(x, y).Build());
 ```
 
-**Why it's a better fit than a notebook:**
+**Which one to reach for:**
 
-| | Polyglot Notebooks | MatPlotLibNet.Interactive |
-|---|---|---|
-| Runtime dependency | .NET Interactive (EOL) | None |
-| Works in console / scripts | No | Yes |
-| Works in unit tests | No | Yes |
-| Live push updates | No | Yes (SignalR) |
-| Requires VS Code extension | Yes | No |
-| Survives kernel restart | No | Yes |
+| | Polyglot Notebooks | Verso | MatPlotLibNet.Interactive |
+|---|---|---|---|
+| Runtime dependency | .NET Interactive (EOL) | Verso | None |
+| Charts inline in a cell | Yes | Yes | No |
+| Works in console / scripts | No | No | Yes |
+| Works in unit tests | No | No | Yes |
+| Live push updates | No | No | Yes (SignalR) |
+| Still developed | No | Yes | Yes |
 
-See the [[Package Map#matplotlibnetinteractive|Package Map]] for full details.
+See the [[Package Map]] for full details.
 
 ---
 
@@ -103,5 +105,5 @@ Plt.Create().Plot(x, y).Save("chart.png");  // needs MatPlotLibNet.Skia
 |---|---|
 | **Target framework** | net8.0 |
 | **Key dependency** | `Microsoft.DotNet.Interactive` (private, not transitive) |
-| **Status** | Maintenance only — no new features are planned because the upstream project is EOL |
-| **Replacement** | `MatPlotLibNet.Interactive` |
+| **Status** | Frozen at the version it reached. Nothing builds it and nothing publishes it; the upstream runtime is EOL |
+| **Replacement** | `MatPlotLibNet.Verso` for a notebook, `MatPlotLibNet.Interactive` outside one |
