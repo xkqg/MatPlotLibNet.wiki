@@ -168,15 +168,26 @@ candles.WithStreamingRsi(axes, 14);            // auto-appends RSI line
 
 ## Platform Integration
 
-All 5 UI hosts use `StreamingFigure` in the same way: subscribe to `RenderRequested`, marshal the call to the UI thread, and invalidate the view.
+All 6 UI hosts use `StreamingFigure` in the same way: subscribe to `RenderRequested`, marshal the call to the UI thread, and invalidate the view.
 
 | Host | Control | Marshal |
 |---|---|---|
+| **WPF** | `MplStreamingChartControl` | `Dispatcher.BeginInvoke` |
 | **Avalonia** | `MplStreamingChartControl` | `Dispatcher.UIThread.Post` |
 | **Uno** | `MplStreamingChartElement` | `DispatcherQueue.TryEnqueue` |
 | **MAUI** | `MplStreamingChartView` | `MainThread.BeginInvokeOnMainThread` |
 | **Blazor** | `MplStreamingChart` | `InvokeAsync` + `StateHasChanged` |
 | **ASP.NET Core** | `StreamingChartSession` | `IChartPublisher.PublishSvgAsync` |
+
+### WPF example
+
+```xml
+<wpf:MplStreamingChartControl StreamingFigure="{Binding LiveChart}" />
+```
+
+Bind the figure once and leave it there. The ordinary `MplChartControl` takes a `Figure` and redraws when that
+property changes — which, for a dependency property, means when the reference changes — so driving a streaming
+figure through it meant handing it `null` and the same figure again to fake a change.
 
 ### Avalonia example
 
