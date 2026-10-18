@@ -301,7 +301,7 @@ Plt.Create().Plot(x, y).Display();   // renders inline in the notebook cell
 dotnet add package MatPlotLibNet.Wpf
 ```
 
-Native WPF chart control via SkiaSharp. `MplChartControl : SKElement` exposes `Figure` and `IsInteractive` dependency properties. It supports all 9 interaction modifiers: pan, zoom, 3D rotation, rectangle zoom, brush select, span select, legend toggle, crosshair, and hover. Targets `net8.0-windows`.
+Native WPF chart control via SkiaSharp. `MplChartControl : SKElement` exposes `Figure` and `IsInteractive` dependency properties. It supports all 9 interaction modifiers: pan, zoom, 3D rotation, rectangle zoom, brush select, span select, legend toggle, crosshair, and hover. Targets `net8.0-windows10.0.19041.0`, because `SkiaSharp.Views.WPF` ships no WPF view for a lower Windows platform version. A project on a bare `netX.0-windows` fails to restore it (NU1202); write `<TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>` (or the `net9.0-` / `net10.0-` equivalent) in your own project file.
 
 ---
 
