@@ -286,7 +286,7 @@ The generic form is `ax.Indicator(new MyIndicator(...))`.
 ax.Annotate("Peak", x: 5.0, y: 12.3);
 ax.Annotate("Crash", 6.0, 8.0, arrowX: 7.0, arrowY: 9.5);
 ax.AxHLine(0);                                  // horizontal reference line
-ax.AxVLine(Math.PI, c => c.Color = Colors.Red);
+ax.AxVLine(Math.PI, c => c.Color = Colors.Red); // keep the ReferenceLine and change its Value to move it later
 ax.AxHSpan(40, 60);                              // shaded horizontal band
 ax.AxVSpan(DateTime.UtcNow.AddDays(-7), DateTime.UtcNow);
 ax.BuyAt(x, y);                                 // trading signal marker

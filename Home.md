@@ -7,7 +7,15 @@ indicators, a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.18.1 is the current release.** WPF gained a streaming chart control. `MplStreamingChartControl` joins the
+**1.18.2 is the current release.** A state timeline now answers the pointer: hovering a segment names the event
+and the stretch it covers, clicking it tells your application which segment it was, and a reference line can be
+moved after it is drawn, which is what a playback marker needs. Dragging now pans a chart that scales itself, which did
+nothing until the first zoom; a timeline pans and zooms along time only; and stacked charts that share an X axis move
+together. The WPF chart control also keeps panning and zooming the figure it was last handed, where before it went on
+acting on the first one, and the package says which Windows version a project has to target to use it. There is a
+[complete WPF example](https://xkqg.github.io/MatPlotLibNet/cookbook/wpf-timeline.html) of a replay timeline.
+
+**1.18.1** was the release where WPF gained a streaming chart control. `MplStreamingChartControl` joins the
 three its siblings already had: bind a `StreamingFigure` to it once and the chart follows the data, where the
 ordinary control needed a new figure for every frame because a dependency property only notices a changed
 reference. The same release makes `StreamingFigure.MinRenderInterval` mean what it says — the clock behind it was
@@ -23,15 +31,6 @@ chose. The package carries the extension and nothing else, because a notebook lo
 context and a second copy of the charting library there would be a different `Figure` from the cell's.
 `MatPlotLibNet.Notebooks` stands still at the version it reached — the runtime under Polyglot Notebooks has
 ended — and notebook work belongs in [[Verso]] now.
-
-**1.17.1** was a patch on top of it. A clicked data point now reaches your own code: the WPF, Avalonia and Uno
-controls and the SignalR route all hand it over with the series it belongs to, its value and where it was, so you
-can open a detail panel or select the matching row beside the chart. The control room gained a service-topology
-panel, `GroupedBar` draws several bars per category in one call, and `DensityScatter` colours a scatter by how
-crowded each part of it is. Three accessible colour sequences arrived — `petroff6`, `petroff8` and `petroff10` —
-whose colours stay apart for colour-blind readers and in grayscale. All fourteen packages now carry an icon and
-release notes, and the documentation has a page that
-[translates matplotlib into C#, call by call](https://xkqg.github.io/MatPlotLibNet/cookbook/matplotlib-to-csharp.html).
 
 [NuGet](https://www.nuget.org/profiles/xkqg) ·
 [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) ·

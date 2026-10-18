@@ -8,8 +8,8 @@ Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 10
 
 | Gesture | Modifier | What it does |
 |---|---|---|
-| Left drag | (none) | Pan the axes |
-| Scroll wheel | (none) | Zoom in or out |
+| Left drag | (none) | Pan the axes. A chart that scales itself is pinned at the range on screen first; a timeline pans along time only; axes linked by `ShareX` move together |
+| Scroll wheel | (none) | Zoom in or out around the pointer (along time only on a timeline, and together on axes linked by `ShareX`) |
 | Right drag | (on 3D axes) | Rotate the 3D camera |
 | Ctrl + left drag | | Rectangle zoom: draw a box and release to zoom |
 | Shift + left drag | | Brush select: draw a rectangle, which fires an event |
@@ -141,7 +141,7 @@ During a Shift + left drag, the control draws a semi-transparent blue rectangle 
 
 ## Hover tooltip
 
-Hovering shows a tooltip with the nearest data point's series name and coordinates. `NearestPointFinder` searches all visible series within a configurable pixel distance (default 20px).
+Hovering shows a tooltip with the nearest data point's series name and coordinates. `NearestPointFinder` searches all visible series within a configurable pixel distance (default 20px). A segment of a `StateTimelineSeries` is hit by containing the cursor, edges included, and the last one drawn answers where segments overlap; its tooltip names the event and the stretch it covers (`Replay: Event 2 (30–45)`).
 
 ## The point the reader clicked
 
@@ -161,7 +161,7 @@ The WPF, Avalonia and Uno controls all carry the event under that name, and `Int
 whether the chart applies its events in the control or publishes them to a server. A chart whose figure lives on
 the server reports the same click over SignalR: opt in with `WithServerInteraction(id, i => i.EnableDataCursor())`
 and receive it with `ChartSessionOptions.OnDataCursor`. It needs `IsInteractive`, and
-a click counts when it lands within ten pixels of an actual point — a click that misses is a pan, as before.
+a click counts when it lands within ten pixels of an actual point — a click that misses is a pan, as before. On a state timeline `PointIndex` is the segment's position in the list you passed, and a click anywhere inside a segment counts.
 
 ## Platform details
 
