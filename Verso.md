@@ -12,6 +12,7 @@ project the notebook references.
 
 ## The whole cell
 
+<!-- a C# cell of a notebook -->
 ```csharp
 #r "nuget: MatPlotLibNet"
 

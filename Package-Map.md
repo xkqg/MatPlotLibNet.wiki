@@ -49,9 +49,23 @@ Extension methods that resolve `Microsoft.Data.Analysis.DataFrame` column names 
 **Charting** (`DataFrameFigureExtensions`):
 
 ```csharp
-df.Line("date", "close", hue: "ticker")
-df.Scatter("age", "income", hue: "segment")
-df.Hist("returns", bins: 40, hue: "sector")
+using MatPlotLibNet;
+using Microsoft.Data.Analysis;
+
+var day = DateTime.Today;
+var df = new DataFrame(
+    new PrimitiveDataFrameColumn<DateTime>("date", [day, day.AddDays(1), day, day.AddDays(1)]),
+    new DoubleDataFrameColumn("close",    [101.2, 102.8, 54.1, 53.6]),
+    new StringDataFrameColumn("ticker",   ["AAA", "AAA", "BBB", "BBB"]),
+    new DoubleDataFrameColumn("age",      [34, 51, 27, 45]),
+    new DoubleDataFrameColumn("income",   [52_000, 78_000, 39_000, 66_000]),
+    new StringDataFrameColumn("segment",  ["retail", "private", "retail", "private"]),
+    new DoubleDataFrameColumn("returns",  [0.012, -0.004, 0.021, -0.013]),
+    new StringDataFrameColumn("sector",   ["tech", "tech", "energy", "energy"]));
+
+df.Line("date", "close", hue: "ticker").Save("line.svg");
+df.Scatter("age", "income", hue: "segment").Save("scatter.svg");
+df.Hist("returns", bins: 40, hue: "sector").Save("hist.svg");
 ```
 
 **Financial indicators** (`DataFrameIndicatorExtensions`) — each method resolves the named columns to `double[]` and delegates to the core indicator types:
@@ -64,6 +78,15 @@ df.Hist("returns", bins: 40, hue: "sector")
 **Polynomial regression** (`DataFrameNumericsExtensions`):
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Numerics;
+using Microsoft.Data.Analysis;
+
+var df = new DataFrame(
+    new DoubleDataFrameColumn("x", [1, 2, 3, 4, 5]),
+    new DoubleDataFrameColumn("y", [2.1, 3.9, 6.2, 7.8, 10.1]));
+double[] xVals = [0, 2.5, 5, 7.5];
+
 double[]       coeffs = df.PolyFit("x", "y", degree: 1);
 double[]       fitY   = df.PolyEval("x", coeffs);
 ConfidenceBand band   = df.ConfidenceBand("x", "y", coeffs, evalX: xVals);
@@ -86,9 +109,12 @@ Raster and vector export via **SkiaSharp**.
 - `PngTransform` — renders `Figure` to PNG bytes
 - `PdfTransform` — renders `Figure` to PDF bytes
 - `GifEncoder` — encodes `AnimationBuilder` frames to animated GIF (LZW, NETSCAPE2.0 loop)
-- Register at startup:
+- `.png` and `.pdf` are registered for `figure.Save(...)` when the package's assembly loads. Registering by hand does the same:
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Transforms;
+
 FigureExtensions.RegisterTransform(".png", new PngTransform());
 FigureExtensions.RegisterTransform(".pdf", new PdfTransform());
 ```
@@ -185,16 +211,31 @@ Server-side infrastructure for serving charts, pushing them to clients, **and re
   figure's data as an HTML table fragment — see [[Accessibility]])
 - DI registration — registers `FigureRegistry`, `ICallerPublisher`, and `IChartPublisher` as singletons:
 
+<!-- example: aspnet -->
 ```csharp
+using MatPlotLibNet.AspNetCore;
+using Microsoft.AspNetCore.Builder;
+
+var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddMatPlotLibNetSignalR();
 ```
 
 **Bidirectional interaction quick start (v1.2.2):**
 
+<!-- continues: aspnet -->
 ```csharp
+using MatPlotLibNet;
+using Microsoft.Extensions.DependencyInjection;
+
+double[] xs = [1, 2, 3, 4, 5];
+double[] ys = [2.0, 3.5, 3.1, 4.8, 4.2];
+
+var app = builder.Build();
+app.MapChartHub();
+
 var figure = Plt.Create()
     .Plot(xs, ys)
-    .WithServerInteraction("live-1", i => i.All())  // all six events: Zoom, Pan, Reset, LegendToggle, BrushSelect, Hover
+    .WithServerInteraction("live-1", i => i.All())  // all seven events: Zoom, Pan, Reset, LegendToggle, BrushSelect, Hover, DataCursor
     .Build();
 
 var registry = app.Services.GetRequiredService<FigureRegistry>();
@@ -204,6 +245,11 @@ registry.Register("live-1", figure, opts => opts
         return default;
     })
     .OnHover(async evt => $"<b>{await LookupValueAtAsync(evt.X, evt.Y):F2}</b>"));
+
+app.Run();
+
+// Your own lookup: the value the tooltip shows at a data position
+static Task<double> LookupValueAtAsync(double x, double y) => Task.FromResult(x * y);
 ```
 
 Full docs in [[Bidirectional SignalR]].
@@ -219,8 +265,14 @@ dotnet add package MatPlotLibNet.Interactive
 Opens the default browser with a self-hosted mini server. No external infrastructure needed.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Interactive;
+
+var figure = Plt.Create().WithTitle("Live").Plot([1.0, 2.0, 3.0], [2.0, 4.0, 3.0]).Build();
 var handle = await figure.ShowAsync();
-await handle.UpdateAsync();   // push a new figure version
+
+figure.Title = "Live, updated";
+await handle.UpdateAsync();   // push the figure's new state
 ```
 
 Use it for scripts, notebooks, and local tools.
@@ -254,6 +306,7 @@ Native MAUI control rendered via `Microsoft.Maui.Graphics`.
 - `MplChartView` — drop into any MAUI layout
 - Set the `Figure` bindable property to update the chart
 - No WebView; the graphics canvas renders the chart directly
+- The view draws and streams a chart and has no gestures: it does not pan, zoom or select
 
 ---
 
@@ -264,8 +317,11 @@ Install from Verso's **Extensions** panel — search for `MatPlotLibNet.Verso`.
 Charts inside a [Verso](https://www.versonotebooks.com/) notebook cell, the open-source notebook built to replace
 Polyglot. A cell that ends on a figure — or on the builder that makes one — draws the chart inline as SVG:
 
+<!-- a C# cell of a notebook -->
 ```csharp
 #r "nuget: MatPlotLibNet"
+
+using MatPlotLibNet;
 
 Plt.Create().WithTitle("Revenue").Plot([1, 2, 3, 4], [12, 18, 15, 22])
 ```
@@ -279,6 +335,7 @@ came from. See [[Verso]].
 
 ## MatPlotLibNet.Notebooks
 
+<!-- a C# cell of a notebook -->
 ```csharp
 #r "nuget: MatPlotLibNet.Notebooks"
 ```
@@ -289,8 +346,14 @@ Inline SVG rendering for **Polyglot Notebooks** (VS Code) and **Jupyter**.
 > notebooks keep working, but the package is frozen at the version it reached and nothing builds or publishes it
 > any more. For new notebook work see [[Verso]], and the [[Notebooks]] page for the comparison.
 
+<!-- a C# cell of a notebook -->
 ```csharp
-Plt.Create().Plot(x, y).Display();   // renders inline in the notebook cell
+using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
+Plt.Create().Plot(x, y).Build().Display();   // renders inline in the notebook cell
 ```
 
 ---

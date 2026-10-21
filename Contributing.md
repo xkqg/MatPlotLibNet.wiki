@@ -44,8 +44,12 @@ Every `Src/X` folder has a matching `Tst/X` folder. Every new public class, meth
 ## Building
 
 ```bash
-dotnet build
+dotnet build MatPlotLibNet.CI.slnf -c Release
 ```
+
+This is the solution filter CI builds. A bare `dotnet build` in the repository root takes the full
+`MatPlotLibNet.slnx`, which also holds the Maui head and so needs the Maui workload installed. A build ends with
+0 warnings and 0 errors.
 
 ---
 
@@ -54,39 +58,48 @@ dotnet build
 Tests use **xUnit v3** compiled as .NET 10 executables. Use `dotnet run`, **not** `dotnet test`:
 
 ```bash
-# Core unit tests (8 592 tests as of v1.9.0; 3 known-bug skips)
+# Core unit tests
 dotnet run --project Tst/MatPlotLibNet/MatPlotLibNet.Tests.csproj
 
-# Geo tests (178 tests as of v1.9.0)
+# One test class (the built executable takes an xunit filter)
+Tst/MatPlotLibNet/bin/Release/net10.0/MatPlotLibNet.Tests.exe -filter "/*/*/LegendTests/*"
+
+# The other packages each have a suite of their own, run the same way:
 dotnet run --project Tst/MatPlotLibNet.Geo/MatPlotLibNet.Geo.Tests.csproj
-
-# Skia backend tests (PNG/PDF/GIF rendering, 81 tests as of v1.9.0)
 dotnet run --project Tst/MatPlotLibNet.Skia/MatPlotLibNet.Skia.Tests.csproj
+dotnet run --project Tst/MatPlotLibNet.Blazor/MatPlotLibNet.Blazor.Tests.csproj
+dotnet run --project Tst/MatPlotLibNet.Avalonia/MatPlotLibNet.Avalonia.Tests.csproj
+dotnet run --project Tst/MatPlotLibNet.AspNetCore/MatPlotLibNet.AspNetCore.Tests.csproj
+dotnet run --project Tst/MatPlotLibNet.Interactive/MatPlotLibNet.Interactive.Tests.csproj
+dotnet run --project Tst/MatPlotLibNet.GraphQL/MatPlotLibNet.GraphQL.Tests.csproj
+dotnet run --project Tst/MatPlotLibNet.DataFrame/MatPlotLibNet.DataFrame.Tests.csproj
+dotnet run --project Tst/MatPlotLibNet.Mcp/MatPlotLibNet.Mcp.Tests.csproj
+dotnet run --project Tst/MatPlotLibNet.Verso/MatPlotLibNet.Verso.Tests.csproj
 
-# Matplotlib fidelity tests (146 tests, dual-theme — 73 fixtures × classic + v2)
+# Every C# block of this wiki, compiled (needs the wiki cloned beside the repository)
+git clone https://github.com/xkqg/MatPlotLibNet.wiki.git ../MatPlotLibNet.wiki
+dotnet run --project Tst/MatPlotLibNet.Wiki/MatPlotLibNet.Wiki.Tests.csproj
+
+# Matplotlib fidelity tests: no workflow runs them
 dotnet run --project Tst/MatPlotLibNet.Fidelity/MatPlotLibNet.Fidelity.Tests.csproj
-
-# Other CI test projects:
-dotnet run --project Tst/MatPlotLibNet.Blazor/MatPlotLibNet.Blazor.Tests.csproj          # 51 tests
-dotnet run --project Tst/MatPlotLibNet.AspNetCore/MatPlotLibNet.AspNetCore.Tests.csproj  # 51 tests
-dotnet run --project Tst/MatPlotLibNet.Interactive/MatPlotLibNet.Interactive.Tests.csproj # 41 (1 skip)
-dotnet run --project Tst/MatPlotLibNet.GraphQL/MatPlotLibNet.GraphQL.Tests.csproj        # 21 tests
-dotnet run --project Tst/MatPlotLibNet.DataFrame/MatPlotLibNet.DataFrame.Tests.csproj    # 54 tests
-dotnet run --project Tst/MatPlotLibNet.Avalonia/MatPlotLibNet.Avalonia.Tests.csproj      # 18 tests
 ```
 
-**The CI test surface totals 10,025 tests across 9 projects, with 0 failures.**
+CI runs the core suite, the ten package suites above and the wiki suite. The Wpf, Uno and Maui suites need Windows
+or a workload and are outside the CI filter. The fidelity suite is run by no workflow: run it yourself when you
+change how something is drawn.
 
-Coverage gate: total project coverage is **99.6 % line / 97.2 % branch**, and all 659 classes are at or above 90 % line and 90 % branch under the strict per-class gate. See [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md) for the per-namespace breakdown.
+Every class has to clear the strict per-class coverage gate of at least 90 % line and 90 % branch coverage. The gate
+is run with `tools/coverage/run.ps1 -Check -Strict`, and [`docs/COVERAGE.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/docs/COVERAGE.md)
+holds the per-namespace breakdown.
 
 ### Behavioural test harness (Jint DOM stub)
 
 SVG interaction scripts (legend drag, treemap drilldown, pan/zoom, etc.) are tested against a Jint-backed DOM stub in [`Tst/MatPlotLibNet/Rendering/Svg/Interaction/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Tst/MatPlotLibNet/Rendering/Svg/Interaction). `InteractionScriptHarness.FromBuilder(b => …)` builds a figure, runs its embedded scripts, then dispatches synthetic events and asserts DOM mutations.
 
 What the harness DOES simulate:
-- Capture-phase ordering on `addEventListener` (`true` / `{ capture: true }`); capture listeners fire before bubble listeners, in registration order (Phase T, v1.7.2)
-- `stopPropagation()` halts the in-flight dispatch in both phases (Phase T)
-- `document.elementFromPoint(x, y)` via the test-injectable `DomDocument.StubElementFromPoint` (Phase R)
+- Capture-phase ordering on `addEventListener` (`true` / `{ capture: true }`); capture listeners fire before bubble listeners, in registration order
+- `stopPropagation()` halts the in-flight dispatch in both phases
+- `document.elementFromPoint(x, y)` via the test-injectable `DomDocument.StubElementFromPoint`
 - `document.currentScript` so multi-chart pages route their scripts correctly
 
 What the harness does NOT simulate:
@@ -95,14 +108,14 @@ What the harness does NOT simulate:
 - A real layout engine (no `getBBox` / `getBoundingClientRect` math beyond a synthetic constant)
 
 Sample drag-test pattern (mirrors `LegendDragTests.Drag_LegendItem_TranslatesLegendGroup_BeyondThreshold`):
+<!-- needs: Tests -->
 ```csharp
 using var h = InteractionScriptHarness.FromBuilder(b => b
     .WithLegendToggle()
-    .Plot(xs, ys, s => s.Label = "A"));
-var item = h.Document.querySelector("[data-legend-index='0']")!;
-item.Fire(new DomEvent("pointerdown") { clientX = 50, clientY = 50 });
-item.Fire(new DomEvent("pointermove") { clientX = 110, clientY = 70 });
-item.Fire(new DomEvent("pointerup")   { clientX = 110, clientY = 70 });
+    .Plot([1.0, 2.0, 3.0], [4.0, 5.0, 6.0], s => s.Label = "A"));
+h.Simulate("[data-legend-index='0']", "pointerdown", e => { e.clientX = 50; e.clientY = 50; });
+h.Simulate("[data-legend-index='0']", "pointermove", e => { e.clientX = 110; e.clientY = 70; });
+h.Simulate("[data-legend-index='0']", "pointerup",   e => { e.clientX = 110; e.clientY = 70; });
 var legend = h.Document.querySelector("g.legend")!;
 Assert.Contains("translate(60,20)", legend.getAttribute("transform") ?? "");
 ```
@@ -166,13 +179,16 @@ On failure, a 3-panel side-by-side diff PNG (reference, actual, absolute-differe
 
 ## CI Checks
 
-Three GitHub Actions workflows run on every PR:
+The repository has six GitHub Actions workflows. Three of them are the ones a contribution meets:
 
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `ci.yml` | Every push / PR | Restore, build, and run all test suites via `dotnet run` |
 | `publish.yml` | `release: [published]` | Packs every package in `MatPlotLibNet.CI.slnf` and pushes them to NuGet. The package count is whatever the filter carries; a test checks that every packable project is published by some workflow |
 | `release.yml` | `push: tags: v*` | Creates a GitHub Release with auto-generated notes |
+
+The other three publish the documentation site (`pages.yml`), the MCP server to the MCP registry
+(`publish-mcp-registry.yml`) and the Uno package (`push-uno.yml`).
 
 The CI solution filter `MatPlotLibNet.CI.slnf` covers all cross-platform packages, including `MatPlotLibNet.Mcp`. `MatPlotLibNet.Maui` requires Windows runners and is packed by the platform job instead.
 
@@ -192,7 +208,7 @@ Each subpackage ships a `howTo.md` alongside its `README.md` in `Src/<Package>/`
 - Include tests for all new functionality.
 - Ensure all existing tests pass before opening the PR.
 - Update `howTo.md` or `README.md` if the change affects the public API.
-- Bump `<Version>` in all affected `.csproj` files (use `CHANGELOG.md` as the version source).
+- Leave `<Version>` alone: the maintainer names the version and sets it in every `.csproj` and in the MCP manifest at once.
 - CI must be green before merge — do not merge with failing checks.
 
 ---

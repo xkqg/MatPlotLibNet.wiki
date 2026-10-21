@@ -2,7 +2,7 @@
 
 This page lists every keyboard shortcut in MatPlotLibNet's browser-side interaction scripts. For each shortcut it gives the key, what the key does, which script handles it, and the matplotlib equivalent where one exists. Enable the relevant script with `FigureBuilder.WithZoomPan()`, `.WithBrowserInteraction()`, `.WithLegendToggle()`, and so on. See [Home](Home) for the one-call convenience.
 
-> **Treemap interaction is click-only.** Since v1.7.2 Phase P, the treemap script expands or collapses a parent's direct children when you click the parent. More than one parent can be expanded at once. There is no keyboard shortcut, and pressing `Escape` does not collapse the parent again. Leaves are not clickable.
+> **Treemap interaction is click-only.** The treemap script starts with every node visible, as in the static SVG. A click on a parent collapses its whole subtree, and a second click restores it. More than one subtree can be collapsed at once. There is no keyboard shortcut, and pressing `Escape` does nothing. Leaves are not clickable.
 
 ## 2D charts — `SvgInteractivityScript`
 
@@ -27,8 +27,8 @@ Wheel, pinch, pan and reset are all detailed in [Interactive Controls](Interacti
 | `+` | Decrease camera distance by 0.5 (zoom in) | — (matplotlib 3D has no default keymap) |
 | `-` | Increase camera distance by 0.5 (zoom out) | — |
 | `Home` | Reset `elevation` / `azimuth` / `distance` to initial | matplotlib axes3d home |
-| Drag (pointer) | Rotate the camera; a drag across the full axes rotates 180° | matplotlib axes3d `_on_move` (Phase B.2) |
-| Wheel | Change camera distance (always works — Phase F.3) | — (matplotlib 3D) |
+| Drag (pointer) | Rotate the camera; a drag across the full axes rotates 180° | matplotlib axes3d `_on_move` |
+| Wheel | Change camera distance (always works) | — (matplotlib 3D) |
 
 ## Legend items — `SvgLegendToggleScript` + `SvgLegendDragScript`
 
@@ -36,8 +36,8 @@ Wheel, pinch, pan and reset are all detailed in [Interactive Controls](Interacti
 |---|---|---|
 | `Enter` | Toggle series visibility (same as click) | 2.1.1 Level A |
 | `Space` | Toggle series visibility (same as click) | 2.1.1 Level A |
-| Click (no drag) | Toggle series visibility | v0.8.8 — fired on `pointerdown` until v1.7.2 Phase S; now fires on `click` only, so a press-and-hold does not toggle too early |
-| Press-and-hold a legend item, drag, release | Reposition the entire `<g class="legend">` group (the translation is client-only and is lost on a full server re-render) | v1.7.2 Phase S |
+| Click (no drag) | Toggle series visibility | v0.8.8 — fired on `pointerdown` until v1.7.2; now fires on `click` only, so a press-and-hold does not toggle too early |
+| Press-and-hold a legend item, drag, release | Reposition the entire `<g class="legend">` group (the translation is client-only and is lost on a full server re-render) | v1.7.2 |
 
 Each legend badge carries `role="button"` and `tabindex="0"`, and toggles `aria-pressed` so that assistive technology announces the state change. The drag listener calls `stopPropagation` in the capture phase so that the pan/zoom handlers cannot race `setPointerCapture`. After a real drag (more than 5 px²), a one-shot handler discards the synthetic toggle click that the browser fires when you release the pointer.
 
@@ -49,7 +49,7 @@ Each legend badge carries `role="button"` and `tabindex="0"`, and toggles `aria-
 | `Shift+Tab` (focus) | Move to previous tooltip target |
 | `Blur` (Tab away) | Hides tooltip |
 
-Focus positioning uses `getBoundingClientRect()` (Phase 12 of the v1.7.2 plan), so keyboard focus no longer jumps the tip to `(0, 0)`.
+Focus positioning uses `getBoundingClientRect()`, so keyboard focus no longer jumps the tip to `(0, 0)`.
 
 ## Selection (Shift-drag brush) — `SvgSelectionScript`
 

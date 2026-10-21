@@ -10,6 +10,7 @@ The two themes mimic matplotlib's visual style: the pre-2.0 *classic* look and t
 
 This theme uses a white background, the `bgrcmyk` 7-color cycle, DejaVu Sans at 12pt, and a grid that is hidden by default. The grid is hidden because matplotlib ships with `plt.grid(False)`; users turn it on themselves.
 
+<!-- example: themes -->
 ```csharp
 using MatPlotLibNet;
 using MatPlotLibNet.Styling;
@@ -21,9 +22,10 @@ double[] y2 = [0, 2, 4, 6,  8, 10];
 Plt.Create()
     .WithTheme(Theme.MatplotlibClassic)
     .WithTitle("Classic matplotlib look")
-    .Plot(x, y1, s => s.Label = "Quadratic")
-    .Plot(x, y2, s => s.Label = "Linear")
-    .WithLegend()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, y1, s => s.Label = "Quadratic")
+        .Plot(x, y2, s => s.Label = "Linear")
+        .WithLegend())
     .Save("classic.svg");
 ```
 
@@ -57,13 +59,15 @@ Plt.Create()
 
 This theme uses a white background, soft-black `#262626` text, the modern `tab10` 10-color cycle, DejaVu Sans at 10pt, and a grid that is hidden by default. Matplotlib v2 softened pure black to this soft black on purpose.
 
+<!-- continues: themes -->
 ```csharp
 Plt.Create()
     .WithTheme(Theme.MatplotlibV2)
     .WithTitle("Modern matplotlib look")
-    .Plot(x, y1, s => s.Label = "Quadratic")
-    .Plot(x, y2, s => s.Label = "Linear")
-    .WithLegend()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, y1, s => s.Label = "Quadratic")
+        .Plot(x, y2, s => s.Label = "Linear")
+        .WithLegend())
     .Save("v2.svg");
 ```
 
@@ -101,6 +105,12 @@ Plt.Create()
 Both themes ship with the grid **off**, matching matplotlib's `plt.grid(False)` default.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [0, 1, 2, 3, 4, 5];
+double[] y = [0, 1, 4, 9, 16, 25];
+
 Plt.Create()
     .WithTheme(Theme.MatplotlibV2)
     .AddSubPlot(1, 1, 1, ax => ax
@@ -112,6 +122,8 @@ Plt.Create()
 Or override the theme grid via `ThemeBuilder`:
 
 ```csharp
+using MatPlotLibNet.Styling;
+
 var v2WithGrid = Theme.CreateFrom(Theme.MatplotlibV2)
     .WithGrid(g => g with { Visible = true, Color = Color.FromHex("#B0B0B0") })
     .Build();
@@ -166,7 +178,7 @@ dotnet run --project Tst/MatPlotLibNet.Fidelity/MatPlotLibNet.Fidelity.Tests.csp
 
 Each test renders one MatPlotLibNet figure, exports to PNG via the SkiaSharp backend, and compares against the matplotlib reference using three metrics: **RMS** pixel error, **block SSIM**, and **MaxColorDeltaE** (CIE ΔE\*76 across the 5 dominant colours). Failures emit a 3-panel side-by-side diff PNG (reference | actual | abs-difference heatmap) under `bin/Debug/net10.0/fidelity-failures/{theme}_{name}.diff.png`.
 
-Coverage: the **73 fixtures** are 12 core fixtures (line, scatter, bar, hist, pie, box, violin, heatmap, contour, polar, candlestick, errorbar), 45 Phase 5 fixtures (XY, grid, field, polar, categorical, distribution, 3D, financial, special), 15 Phase 6 fixtures (`pandas_ta` technical indicators), and 1 composition fixture (a multi-subplot suptitle, mathtext labels, and a mathtext legend).
+Coverage: the **73 fixtures** are 12 core fixtures (line, scatter, bar, hist, pie, box, violin, heatmap, contour, polar, candlestick, errorbar), 45 series-family fixtures (XY, grid, field, polar, categorical, distribution, 3D, financial, special), 15 technical-indicator fixtures (checked against `pandas_ta`), and 1 composition fixture (a multi-subplot suptitle, mathtext labels, and a mathtext legend).
 
 The v2 fixtures use `plt.style.context('default')`, which is matplotlib's modern default (tab10 cycle, DejaVu Sans 10pt, soft-black `#262626` foreground). This is the look that `Theme.MatplotlibV2` reproduces.
 

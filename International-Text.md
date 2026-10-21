@@ -8,7 +8,10 @@ scripts need a font file that has their letters, registered once at startup.
 Write the text in reading order, as you would type it:
 
 ```csharp
-Plt.Create()
+using MatPlotLibNet;
+using MatPlotLibNet.Skia;
+
+var figure = Plt.Create()
     .WithTitle("درجة الحرارة")
     .AddSubPlot(1, 1, 1, ax =>
     {
@@ -16,7 +19,9 @@ Plt.Create()
         ax.Plot([1, 2, 3, 4], [9.8, 11.2, 10.5, 12.0],  s => s.Label = "Amsterdam");
         ax.WithLegend();
     })
-    .Save("international.png");
+    .Build();
+
+File.WriteAllBytes("international.png", figure.ToPng());
 ```
 
 The library runs the Unicode bidi algorithm to find the reading direction of every character. It cuts the text
@@ -41,6 +46,9 @@ DejaVu Sans, the bundled font, has no Devanagari, Thai, Chinese, Japanese or Kor
 and use its family name:
 
 ```csharp
+using MatPlotLibNet.Skia;
+using MatPlotLibNet.Styling;
+
 var font = SkiaFonts.Register("fonts/NotoSansDevanagari-Regular.ttf");
 var theme = Theme.CreateFrom(Theme.Seaborn).WithFont(f => f with { Family = font.Family }).Build();
 ```

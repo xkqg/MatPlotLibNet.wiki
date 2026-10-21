@@ -7,7 +7,13 @@ indicators, a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.18.2 is the current release.** A state timeline now answers the pointer: hovering a segment names the event
+**1.19.0 is the current release.** A line can carry its name at its end, in its own colour, instead of in the
+legend (`WithDirectLabel()`), and `SetYAxisColor` / `SetXAxisColor` colour an axis to match its line in one call, on
+the left, bottom, right and top axis alike. The right-hand and top axes now take their own tick settings, get room of
+their own in the layout and keep their colours through JSON, and a line on them hides when its legend entry is clicked
+and reports values in its own axis' units when the line itself is clicked. Every new call is shown in code on the [examples page](Examples#1190).
+
+**1.18.2** made a state timeline answer the pointer: hovering a segment names the event
 and the stretch it covers, clicking it tells your application which segment it was, and a reference line can be
 moved after it is drawn, which is what a playback marker needs. Dragging now pans a chart that scales itself, which did
 nothing until the first zoom; a timeline pans and zooms along time only; and stacked charts that share an X axis move
@@ -41,9 +47,14 @@ dotnet add package MatPlotLibNet
 ```
 
 ```csharp
+using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
 Plt.Create()
    .AddSubPlot(1, 1, 1, ax => ax.Plot(x, y, s => s.Label = "signal"))
-   .SaveSvg("chart.svg");
+   .Save("chart.svg");
 ```
 
 ## Start here
@@ -52,6 +63,7 @@ Plt.Create()
 |---|---|
 | [[Getting Started]] | install, first chart, output formats, subplots |
 | [[Fluent Cheatsheet]] | one page: `Plt` · `FigureBuilder` · `AxesBuilder` |
+| [[Examples]] | what each release added, in code that compiles |
 | [[Chart Types]] | all 83 series with code — including the [control room](Chart-Types#control-room) |
 | [[Package Map]] | which of the 14 NuGet + 3 npm packages you need |
 | [[Styling]] · [[MatplotlibThemes]] | themes, colours, fonts, layout |
@@ -62,7 +74,7 @@ Plt.Create()
 | [[Notebooks]] | Polyglot / Jupyter |
 | [[Accessibility]] | The data table beside the chart, ARIA, contrast, screen readers |
 | [[Benchmarks]] | render and export timings |
-| [[Roadmap]] · [[Contributing]] | where it is going, how to help |
+| [[Roadmap]] · [[Contributing]] | what is done and what is still to come, how to help |
 
 Also: [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) ·
 [From matplotlib to C#](https://xkqg.github.io/MatPlotLibNet/cookbook/matplotlib-to-csharp.html) ·
@@ -74,7 +86,7 @@ Also: [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) ·
 | You are… | You get… |
 |---|---|
 | **Blazor / ASP.NET Core** | `<MplChart>` and `<MplLiveChart>`, SignalR push, a REST endpoint — wired with standard DI |
-| **WPF / MAUI / Avalonia / Uno** | native controls (SkiaSharp or Microsoft.Maui.Graphics), pan / zoom / brush-select, no WebView |
+| **WPF / MAUI / Avalonia / Uno** | native controls, no WebView: the WPF, Avalonia and Uno controls draw through SkiaSharp and pan, zoom and brush-select; the MAUI view draws through Microsoft.Maui.Graphics and has no gestures |
 | **Data scientist** | inline SVG in notebooks, plotting straight from `Microsoft.Data.Analysis.DataFrame` |
 | **Trading / finance** | candlestick, OHLC, 58 indicators, drawing tools, backtest panels, RRG |
 | **Ops / control room** | `Plt.OpsDashboard()` — KPI tiles, state timelines, a service-topology panel, one shared trend window |
@@ -89,8 +101,8 @@ rendered in .NET. Only a picture or a chart definition leaves the process.
 ## Quality bar
 
 Every class passes a strict per-class coverage gate of at least 90 % line and branch coverage. That is currently
-706 classes at 99.6 % line and 97.5 % branch coverage, across 11,757 tests. Rendering is verified against
-matplotlib pixel-fidelity fixtures.
+729 classes at 99.6 % line and 97.9 % branch coverage, across 12,441 tests. A separate fidelity suite compares
+rendering with images drawn by matplotlib; it is run by hand, not by CI.
 
 If you have a question or something is missing, open a
 [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or an

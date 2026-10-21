@@ -15,6 +15,12 @@ same information. A sentence of alt text does not carry that information. The da
 be written out in three formats:
 
 ```csharp
+using MatPlotLibNet;
+
+double[] months  = [1, 2, 3, 4, 5, 6];
+double[] revenue = [2.1, 2.4, 2.2, 2.8, 3.0, 3.2];
+double[] cost    = [1.6, 1.7, 1.8, 1.9, 2.0, 2.1];
+
 var figure = Plt.Create()
     .WithTitle("Monthly Sales")
     .AddSubPlot(1, 1, 1, ax =>
@@ -59,14 +65,14 @@ The data table matters most on a control-room dashboard. Three rules apply there
 | **A position on a date axis reads as a time** | A state timeline's `start` and `end` are x coordinates, and `Plt.OpsDashboard()` pins a date axis on the shared window, so the table prints `2026-09-12 07:58:20`, not `46277.332`. A cell keeps the precision it was given: a midnight prints as a date, a whole minute as a minute, a thirty-second sample as a second. If the value were rounded to the minute, two samples taken thirty seconds apart would print as the same time |
 
 ```
-**Synapse — federation**
+**Order service — gateway**
 
 | label   | value | target | caption             | trend                 |
 | ---     | ---   | ---    | ---                 | ---                   |
 | Buses   | 15    |        | all 15 normal       |                       |
 | RFx p99 | 28.1  | 25     | target 25 ms · +3.1 | 24.1, 24.8, 25.3, 26… |
 
-**Synapse — federation — Exchange feed**
+**Order service — gateway — Exchange feed**
 
 | state    | start            | end                 |
 | ---      | ---              | ---                 |
@@ -126,6 +132,11 @@ Every SVG produced by MatPlotLibNet carries:
 ### Setting Alt Text
 
 ```csharp
+using MatPlotLibNet;
+
+double[] months  = [1, 2, 3];
+double[] revenue = [2.4, 2.8, 3.2];
+
 Plt.Create()
     .WithAltText("Monthly revenue Q1 2025")
     .WithDescription("Line chart showing revenue growth from Jan to Mar 2025, peaking at $3.2M in March.")
@@ -181,6 +192,13 @@ inside a sequence stays apart under the common forms of colour vision deficiency
 one whose number matches how many things you are drawing.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x  = [1, 2, 3, 4, 5];
+double[] y  = [2.0, 2.4, 2.9, 3.1, 3.6];
+double[] y2 = [1.5, 1.7, 1.8, 2.2, 2.3];
+
 Plt.Create()
     .WithTheme(Theme.ColorBlindSafe)
     .Plot(x, y, s => s.Label = "Revenue")
@@ -191,6 +209,8 @@ Plt.Create()
 The palette is also available as a colormap:
 
 ```csharp
+using MatPlotLibNet.Styling.ColorMaps;
+
 // Named "okabe_ito" / "okabe_ito_r" in the registry
 var map = ColorMaps.Get("okabe_ito");
 ```
@@ -215,6 +235,12 @@ Colors (in cycle order):
 `Theme.HighContrast` targets WCAG AAA (7:1 contrast ratio). Pure white background and pure black text yield a 21:1 contrast ratio. The default font is bold at 13pt; the grid is 1.5px dark.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2.0, 2.4, 2.9, 3.1, 3.6];
+
 Plt.Create()
     .WithTheme(Theme.HighContrast)
     .Plot(x, y)
@@ -228,6 +254,12 @@ Plt.Create()
 `Figure.AltText` and `Figure.Description` are included in the JSON round-trip:
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2.0, 2.4, 2.9, 3.1, 3.6];
+
 var figure = Plt.Create()
     .WithAltText("Sales chart")
     .WithDescription("Monthly sales data for 2025")

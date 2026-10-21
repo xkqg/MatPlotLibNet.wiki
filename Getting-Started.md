@@ -44,7 +44,7 @@ double[] y = [2, 4, 3, 5, 1];
 
 Plt.Create()
     .WithTitle("My First Chart")
-    .Plot(x, y, line => { line.Color = Color.Blue; line.Label = "Data"; })
+    .Plot(x, y, line => { line.Color = Colors.Blue; line.Label = "Data"; })
     .Save("chart.svg");
 ```
 
@@ -55,6 +55,11 @@ Plt.Create()
 ## Output Formats
 
 ```csharp
+using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
 Plt.Create().Plot(x, y).Save("chart.svg");    // SVG — built-in, zero dependencies
 Plt.Create().Plot(x, y).Save("chart.json");   // JSON — portable, re-loadable
 Plt.Create().Plot(x, y).Save("chart.png");    // PNG — requires MatPlotLibNet.Skia
@@ -67,10 +72,13 @@ string json = Plt.Create().Plot(x, y).ToJson();
 
 ### Setting up PNG/PDF
 
-Register the Skia transforms once at startup:
+`MatPlotLibNet.Skia` registers `.png` and `.pdf` itself when its assembly loads, which is the first time your code
+touches one of its types (`figure.ToPng()`, `SkiaFonts`, and so on). A program that only calls `Save("chart.png")`
+touches none, so register the Skia transforms once at startup:
 
 ```csharp
-using MatPlotLibNet.Skia;
+using MatPlotLibNet;
+using MatPlotLibNet.Transforms;
 
 FigureExtensions.RegisterTransform(".png", new PngTransform());
 FigureExtensions.RegisterTransform(".pdf", new PdfTransform());
@@ -83,16 +91,43 @@ FigureExtensions.RegisterTransform(".pdf", new PdfTransform());
 To pass the figure to Blazor components, publishers, or servers, call `.Build()`:
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Interactive;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
 var figure = Plt.Create().Plot(x, y).Build();
-
-// Blazor component
-<MplChart Figure="figure" />
-
-// Publisher
-await publisher.PublishSvgAsync("chart-1", figure);
 
 // Interactive browser popup
 await figure.ShowAsync();
+```
+
+In an ASP.NET Core app, the publisher pushes the figure to every SignalR client that watches the chart:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.AspNetCore;
+using Microsoft.AspNetCore.Builder;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddMatPlotLibNetSignalR();
+var app = builder.Build();
+app.MapChartHub();
+
+app.MapPost("/update", async (IChartPublisher publisher) =>
+{
+    var figure = Plt.Create().Plot([1.0, 2.0, 3.0], [2.0, 4.0, 3.0]).Build();
+    await publisher.PublishSvgAsync("chart-1", figure);
+});
+
+app.Run();
+```
+
+In a Blazor component, the figure goes to the `MplChart` component:
+
+```razor
+<MplChart Figure="figure" />
 ```
 
 ---
@@ -100,6 +135,11 @@ await figure.ShowAsync();
 ## Subplots
 
 ```csharp
+using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
 Plt.Create()
     .WithSize(1200, 600)
     .AddSubPlot(1, 2, 1, ax => ax.WithTitle("Line").Plot(x, y))
@@ -112,6 +152,10 @@ Plt.Create()
 ## Legend
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] x        = [1, 2, 3, 4, 5];
 double[] temp     = [22.1, 23.4, 21.8, 24.2, 22.9];
 double[] humidity = [61.0, 58.0, 65.0, 60.0, 63.0];
 
@@ -129,16 +173,30 @@ Plt.Create()
 
 Plot, compute indicators, and run regressions directly from `Microsoft.Data.Analysis.DataFrame` column names:
 
-```csharp
+```bash
 dotnet add package MatPlotLibNet.DataFrame
 ```
 
 ```csharp
-using MatPlotLibNet.DataFrame;
+using MatPlotLibNet;
+using Microsoft.Data.Analysis;
+
+// 30 rows: two tickers of 15 days each
+double[] row = [.. Enumerable.Range(0, 30).Select(i => (double)i)];
+double[] close = [.. row.Select(i => 100 + 5 * Math.Sin(i / 4) + i * 0.3)];
+
+var df = new DataFrame(
+    new PrimitiveDataFrameColumn<double>("date", [.. row.Select(i => i % 15 + 1)]),
+    new PrimitiveDataFrameColumn<double>("price", close),
+    new StringDataFrameColumn("ticker", [.. row.Select(i => i < 15 ? "AAA" : "BBB")]),
+    new PrimitiveDataFrameColumn<double>("close", close),
+    new PrimitiveDataFrameColumn<double>("x", row),
+    new PrimitiveDataFrameColumn<double>("y", [.. row.Select(i => i * i / 10 + i % 3)]));
+double[] evalX = [0, 10, 20, 29];
 
 // Line/scatter/histogram from named columns
 df.Line(x: "date", y: "price", hue: "ticker").Save("prices.svg");
-df.Scatter(x: "longitude", y: "latitude", hue: "category").Save("map.svg");
+df.Scatter(x: "x", y: "y", hue: "ticker").Save("points.svg");
 
 // Technical indicators
 double[] sma   = df.Sma("close", period: 20);
@@ -164,7 +222,7 @@ var      ci    = df.ConfidenceBand("x", "y", coefs, evalX);
 | Problem | Cause | Fix |
 |---|---|---|
 | SVG renders blank / axes only | Data arrays empty, all-NaN, or X range too narrow | Check your data before plotting; verify `x.Length > 0` |
-| `Save("chart.png")` throws | `MatPlotLibNet.Skia` not installed | `dotnet add package MatPlotLibNet.Skia` and register transforms (see above) |
+| `Save("chart.png")` writes SVG text into the `.png` file | `MatPlotLibNet.Skia` not installed, or its transforms not registered | `dotnet add package MatPlotLibNet.Skia` and register transforms (see above) |
 | Legend labels missing | Series added without `.Label` | Set `s.Label = "..."` in the configure lambda |
 | Subplots overlap | No spacing configured | Add `.TightLayout()` or `.WithSubPlotSpacing(...)` |
 | `ShowAsync()` hangs | `MatPlotLibNet.Interactive` not installed | `dotnet add package MatPlotLibNet.Interactive` |

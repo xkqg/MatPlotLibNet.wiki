@@ -23,67 +23,132 @@ This page is a one-page reference for `MatPlotLibNet`'s fluent builder API. Ever
 
 ### Sizing, title, theme
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
 Plt.Create()
    .WithSize(900, 600)                       // px — intrinsic / viewBox size
-   .WithDpi(150)                              // raster export resolution
+   .WithDpi(150)                              // kept with the figure and its JSON; no export reads it yet
    .WithTitle("Q1 Report")
    .WithTheme(Theme.MatplotlibV2)             // or MatplotlibClassic, HighContrast, ColorBlindSafe
    .WithBackground(Colors.White)
    .WithAltText("Accessible description")
-   .WithResponsiveSvg(false)                  // opt out of v1.7.2 Phase L default (max-width:100%;height:auto)
+   .WithResponsiveSvg(false)                  // opt out of the responsive default (max-width:100%;height:auto)
+   .Plot(x, y)
+   .Save("report.svg");
 ```
 
 ### Subplots
 ```csharp
-.AddSubPlot(1, 1, 1, ax => ax.Plot(x, y))              // classic: rows, cols, 1-based index
-.AddSubPlot(new GridPosition(0, 1, 0, 2), ax => ...)   // GridSpec-based
-.WithGridSpec(3, 2, heightRatios: [2, 1, 1])           // uneven row heights
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
+// classic: rows, cols, 1-based index
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax.Plot(x, y))
+   .Save("single.svg");
+
+// GridSpec-based: uneven row heights, and a panel that spans both columns
+Plt.Create()
+   .WithGridSpec(3, 2, heightRatios: [2, 1, 1])
+   .AddSubPlot(new GridPosition(0, 1, 0, 2), ax => ax.Plot(x, y))           // row 0, columns 0 and 1
+   .AddSubPlot(GridPosition.Single(1, 0), ax => ax.Bar(["A", "B"], [3, 5]))
+   .AddSubPlot(GridPosition.Single(1, 1), ax => ax.Scatter(x, y))
+   .AddSubPlot(new GridPosition(2, 3, 0, 2), ax => ax.Step(x, y))
+   .Save("gridspec.svg");
 ```
 
 ### Layout
 ```csharp
-.TightLayout()          // auto-compute margins from measured text
-.ConstrainedLayout()    // same idea, more aggressive
-.WithSubPlotSpacing(s => s with { MarginTop = 60 })    // manual override
+using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
+FigureBuilder TwoPanels() => Plt.Create()
+   .AddSubPlot(1, 2, 1, ax => ax.Plot(x, y).SetYLabel("Left"))
+   .AddSubPlot(1, 2, 2, ax => ax.Plot(x, y).SetYLabel("Right"));
+
+TwoPanels().TightLayout().Save("tight.svg");                     // auto-compute margins from measured text
+TwoPanels().ConstrainedLayout().Save("constrained.svg");         // same idea, more aggressive
+TwoPanels().WithSubPlotSpacing(s => s with { MarginTop = 60 })   // manual override
+           .Save("manual.svg");
 ```
 
 ### Interactivity (SVG only — embeds JS in the output)
 ```csharp
-.WithZoomPan()               // drag-to-pan, wheel-to-zoom
-.WithLegendToggle()          // click a legend entry → hide/show series
-.WithRichTooltips()          // hover a point → tooltip
-.WithHighlight()             // hover a series → dim others
-.WithSelection()             // click to select points
-.With3DRotation()            // drag a 3D plot to rotate
-.WithTreemapDrilldown()      // every depth visible by default; click a parent rect to collapse its entire subtree, click again to restore (v1.7.2 Phase W "steady pictures")
-.WithSankeyHover()           // hover a Sankey node → isolate reachable flow chain
+using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
+Plt.Create()
+   .WithZoomPan()               // drag-to-pan, wheel-to-zoom
+   .WithLegendToggle()          // click a legend entry → hide/show series
+   .WithRichTooltips()          // hover a point → tooltip
+   .WithHighlight()             // hover a series → dim others
+   .WithSelection()             // click to select points
+   .With3DRotation()            // drag a 3D plot to rotate
+   .WithTreemapDrilldown()      // every depth visible by default; click a parent rect to collapse its entire subtree, click again to restore
+   .WithSankeyHover()           // hover a Sankey node → isolate reachable flow chain
+   .Plot(x, y, s => s.Label = "Signal")
+   .Save("interactive.svg");
 ```
 
 ### Output
 ```csharp
-.ToSvg()                // string
-.Save("chart.svg")      // .svg / .png / .pdf / .gif picked from extension
-.SaveSvgAndPng("chart") // both at once
-.ToJson(indented: true) // serialize the figure
-.Build()                // Figure model (skip rendering)
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
+var chart = Plt.Create().Plot(x, y);
+
+string svg = chart.ToSvg();                  // string
+chart.Save("chart.svg");                     // .svg / .json, and .png / .pdf once MatPlotLibNet.Skia is registered
+string json = chart.ToJson(indented: true);  // serialize the figure
+Figure figure = chart.Build();               // Figure model (skip rendering)
 ```
 
 ### Interactive browser popup (`MatPlotLibNet.Interactive`, async-only)
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Interactive;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
+var figure = Plt.Create().Plot(x, y).Build();
+
 var handle = await figure.ShowAsync();   // opens a self-hosted browser popup
-await handle.UpdateAsync(newFigure);     // push a new figure version
+figure.Title = "Updated";                // change the figure the handle shows…
+await handle.UpdateAsync();              // …and push the new version to the browser
 ```
-There is no synchronous `Show()`; it was removed in v1.13.0. Calling anything on the handle after disposal throws `ObjectDisposedException`.
+There is no synchronous `Show()`; it was removed in v1.13.0. The handle does not own the embedded server: that server lives as long as the process.
 
 ### Figure-level series shortcuts (bypass `AddSubPlot`)
 These shortcuts are useful for single-plot figures:
 ```csharp
+using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+string[] cats = ["A", "B", "C"];
+double[] vals = [10, 20, 15];
+
 Plt.Create().Plot(x, y).Save("line.svg");
-Plt.Create().Bar(cats, vals).Save("bar.png");
-Plt.Create().Scatter(x, y).Save("scatter.pdf");
+Plt.Create().Bar(cats, vals).Save("bar.svg");
+Plt.Create().Scatter(x, y).Save("scatter.svg");
 ```
 
-The families supported at figure level are `Plot` / `Scatter` / `Bar` / `Hist` / `Pie` / `Image` / `Heatmap` / `Treemap` / `Sunburst` / `Sankey` / `Surface` / `Scatter3D` / `Bar3D` / `PolarPlot` / `Candlestick` / `OhlcBar` / `BoxPlot` / `Violin` and many more.
+The families supported at figure level are `Plot` / `Scatter` / `Bar` / `Hist` / `Pie` / `Image` / `Histogram2D` / `Treemap` / `Sunburst` / `Sankey` / `Surface` / `Scatter3D` / `Bar3D` / `PolarPlot` / `ErrorBar` / `Step` / `FillBetween` / `Kde` and many more. `Heatmap`, `BoxPlot`, `Violin`, `Candlestick` and `OhlcBar` are on `AxesBuilder` only.
 
 ---
 
@@ -91,45 +156,99 @@ The families supported at figure level are `Plot` / `Scatter` / `Bar` / `Hist` /
 
 ### Titles, labels, limits
 ```csharp
-ax.WithTitle("Revenue")
-  .SetXLabel("Quarter")
-  .SetYLabel("USD")
-  .SetZLabel("Units")        // 3D only
-  .SetXLim(0, 10)
-  .SetYLim(0, 100)
-  .SetXScale(AxisScale.Log)  // log, linear, symlog
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [20, 40, 30, 50, 10];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(x, y)
+       .WithTitle("Revenue")
+       .SetXLabel("Quarter")
+       .SetYLabel("USD")
+       .SetZLabel("Units")        // 3D only
+       .SetXLim(1, 10)
+       .SetYLim(0, 100)
+       .SetXScale(AxisScale.Log)) // Linear, Log, SymLog, Logit
+   .Save("labels.svg");
 ```
 
 ### Ticks & formatting
 ```csharp
-ax.SetXTickLocator(new MaxNLocator(5))
-  .SetYTickLocator(new AutoLocator())
-  .SetXTickFormatter(new PercentTickFormatter())
-  .WithMinorTicks()
-  .WithYTicksMirrored()        // ticks on both left AND right (v1.4.1)
-  .WithXTicksMirrored()        // ticks on both top AND bottom (v1.4.1)
-  .WithTightMargins()          // SetXMargin(0).SetYMargin(0) — data touches spines (v1.4.1, v1.7.2 Phase L.11 also skips nice-bounds expansion)
-  .WithXTickLabelRotation(30)  // rotate X-tick labels (v1.7.2 Phase L.8); auto-30° when labels would overlap
-  .WithYTickLabelRotation(45)  // rotate Y-tick labels (v1.7.2 Phase L.8)
-  .SetXDateAxis()              // interprets X as DateTime
-  .SetXDateFormat("yyyy-MM")
+using MatPlotLibNet;
+using MatPlotLibNet.Rendering.TickFormatters;
+using MatPlotLibNet.Rendering.TickLocators;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] share = [0.12, 0.25, 0.31, 0.48, 0.55];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(x, share)
+       .SetXTickLocator(new MaxNLocator(5))
+       .SetYTickLocator(new AutoLocator())
+       .SetYTickFormatter(new PercentFormatter(1.0))   // 0.25 → 25%
+       .WithMinorTicks()
+       .WithYTicksMirrored()        // ticks on both left AND right (v1.4.1)
+       .WithXTicksMirrored()        // ticks on both top AND bottom (v1.4.1)
+       .WithTightMargins()          // SetXMargin(0).SetYMargin(0) — data touches spines, no nice-bounds expansion
+       .WithXTickLabelRotation(30)  // rotate X-tick labels; auto-30° when labels would overlap
+       .WithYTickLabelRotation(45)) // rotate Y-tick labels
+   .Save("ticks.svg");
+
+DateTime[] days = [new(2026, 1, 1), new(2026, 2, 1), new(2026, 3, 1)];
+double[] sales = [12, 15, 11];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(days, sales)
+       .SetXDateAxis()              // interprets X as DateTime
+       .SetXDateFormat("yyyy-MM"))
+   .Save("dates.svg");
 ```
 
 ### Spines & hiding
 ```csharp
-ax.HideTopSpine()
-  .HideRightSpine()
-  .HideAllAxes()               // Sankey / Treemap canvas (no spines, no ticks, no labels)
-  .WithSpines(s => s with { Left = s.Left with { LineWidth = 2 } })
+using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(x, y)
+       .HideTopSpine()
+       .HideRightSpine()
+       .WithSpines(s => s with { Left = s.Left with { LineWidth = 2 } }))
+   .Save("spines.svg");
+
+// a Sankey or Treemap canvas: no spines, no ticks, no labels
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax.HideAllAxes().Plot(x, y))
+   .Save("bare.svg");
 ```
 
 ### Legend & grid
 ```csharp
-ax.WithLegend(LegendPosition.UpperRight)
-  .WithLegend(l => l with { Position = LegendPosition.OutsideRight, NCols = 2, Title = "Series" })
-  .WithLegendValues()          // appends each XY series' last Y value to its legend entry
-  .ShowGrid()
-  .WithGrid(g => g with { Color = Colors.LightGray, LineStyle = LineStyle.Dashed })
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(x, y, s => s.Label = "Signal")
+       .WithLegend(LegendPosition.UpperRight)
+       .WithLegend(l => l with { Position = LegendPosition.OutsideRight, NCols = 2, Title = "Series" })
+       .WithLegendValues()          // appends each XY series' last Y value to its legend entry
+       .ShowGrid()
+       .WithGrid(g => g with { Color = Colors.LightGray, LineStyle = LineStyle.Dashed }))
+   .TightLayout()
+   .Save("legend.svg");
 ```
 
 **Legend positions:** there are 11 inside positions (`UpperRight`, `UpperLeft`, `LowerRight`, `LowerLeft`, `Right`, `CenterLeft`, `CenterRight`, `LowerCenter`, `UpperCenter`, `Center`, `Best`) and 4 outside positions (`OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom`). Constrained layout reserves space for the outside positions.
@@ -140,31 +259,99 @@ ax.WithLegend(LegendPosition.UpperRight)
 
 ### Insets
 ```csharp
-ax.AddInset(new InsetBounds(0.55, 0.55, 0.4, 0.4), inset => inset
-    .Plot(zoomX, zoomY)
-    .SetXLim(2, 4));
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] x = [0, 1, 2, 3, 4, 5, 6];
+double[] y = [0, 1, 4, 9, 16, 25, 36];
+double[] zoomX = [2, 2.5, 3, 3.5, 4];
+double[] zoomY = [4, 6.25, 9, 12.25, 16];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(x, y)
+       .AddInset(new InsetBounds(0.55, 0.55, 0.4, 0.4), inset => inset
+           .Plot(zoomX, zoomY)
+           .SetXLim(2, 4)))
+   .Save("inset.svg");
 
 // convenience overload — forwards to the InsetBounds overload above (canonical form, v1.13.0)
-ax.AddInset(x: 0.55, y: 0.55, width: 0.4, height: 0.4, inset => inset.Plot(zoomX, zoomY));
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(x, y)
+       .AddInset(x: 0.55, y: 0.55, width: 0.4, height: 0.4, inset => inset.Plot(zoomX, zoomY)))
+   .Save("inset-short.svg");
 ```
 `InsetBounds(X, Y, Width, Height)` is a `readonly record struct`. Its values are fractions (0-1) of the parent axes.
 
 ### Sharing & secondary axes
 ```csharp
-ax.ShareX("time-axis")
-  .WithSecondaryYAxis(y2 => y2.Bar(cats, volume).SetYLabel("Volume"))
+using MatPlotLibNet;
+
+double[] t = [1, 2, 3, 4, 5];
+double[] price = [101, 103, 102, 106, 108];
+double[] volume = [1200, 900, 1500, 1100, 1300];
+
+Plt.Create()
+   .AddSubPlot(2, 1, 1, ax => ax
+       .Plot(t, price)
+       .WithSecondaryYAxis(y2 => y2.Plot(t, volume).SetYLabel("Volume")), key: "time-axis")
+   .AddSubPlot(2, 1, 2, ax => ax.ShareX("time-axis").Step(t, volume))   // follows the X range of the keyed panel
+   .Save("shared.svg");
 ```
+
+### Direct labels & axis colours
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] t = [1, 2, 3, 4, 5];
+double[] price = [101, 103, 102, 106, 108];
+double[] volume = [1200, 900, 1500, 1100, 1300];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(t, price, s => { s.Label = "Price"; s.Color = Colors.Navy; })
+       .WithDirectLabel()                    // the name at the end of the line, not in the legend
+       .SetYAxisColor(Colors.Navy)           // spine, ticks, tick labels and title in one colour
+       .WithSecondaryYAxis(y2 => y2
+           .Plot(t, volume, s => { s.Label = "Volume"; s.Color = Colors.Coral; })
+           .WithDirectLabel()
+           .SetYAxisColor(Colors.Coral)))   // SetXAxisColor does the same for the bottom axis and WithSecondaryXAxis
+   .Save("direct-labels.svg");
+```
+`WithDirectLabel()` acts on the line added just before it (`LabelPlacement = SeriesLabelPlacement.LineEnd` on the series
+says the same). Pictures of both are on the [examples page](Examples#1190).
 
 ### Color & colormap (for heatmap/contour/surface)
 ```csharp
-ax.WithColorMap("viridis")     // or ColorMaps.Viridis
-  .WithColorBar(cb => cb.Label = "Density")
-  .WithNormalizer(new LogNormalizer(vmin: 1, vmax: 1000))
+using MatPlotLibNet;
+using MatPlotLibNet.Styling.ColorMaps;
+
+double[,] density = { { 1, 10, 100 }, { 5, 50, 500 }, { 2, 20, 1000 } };
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Heatmap(density)
+       .WithColorMap("viridis")     // or ColorMaps.Viridis
+       .WithColorBar(cb => cb with { Label = "Density" })
+       .WithNormalizer(new LogNormalizer()))
+   .Save("density.svg");
 ```
 
 ### Broken / discontinuous axes
 ```csharp
-ax.WithYBreak(20, 80, BreakStyle.Zigzag)
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [5, 12, 95, 15, 98];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(x, y)
+       .WithYBreak(20, 80, BreakStyle.Zigzag))
+   .Save("broken.svg");
 ```
 
 ---
@@ -197,65 +384,81 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 The `configure` callback runs against the concrete series instance. The examples below show representative property sets:
 
 ```csharp
-// Line
-ax.Plot(x, y, s =>
-{
-    s.Color = Colors.DodgerBlue;
-    s.LineWidth = 2.0;
-    s.LineStyle = LineStyle.Dashed;
-    s.Marker = MarkerStyle.Circle;   // all 13 shapes supported (v1.7.2 Phase M):
-                                      // Circle, Square, Triangle, TriangleDown/Left/Right,
-                                      // Diamond, Pentagon, Hexagon, Star, Cross, Plus, None
-    s.MarkerSize = 6;
-    s.Smooth = true;                // cubic-spline smoothing
-    s.Label = "Revenue";            // for legend
-});
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Models.Series;
+using MatPlotLibNet.Styling;
+using MatPlotLibNet.Styling.ColorMaps;
 
-// Scatter
-ax.Scatter(x, y, s =>
-{
-    s.Sizes = bubbleSizes;          // per-point size
-    s.C = density;                  // per-point colormap value
-    s.ColorMap = ColorMaps.Viridis;
-    s.Alpha = 0.6;
-});
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+double[] bubbleSizes = [20, 60, 40, 80, 30];
+double[] density = [0.1, 0.5, 0.3, 0.9, 0.2];
+string[] cats = ["A", "B", "C", "D"];
+double[] vals = [4, 7, 3, 5];
+double[] sizes = [35, 25, 25, 15];
+string[] labels = ["North", "East", "South", "West"];
+double[,] data = { { 1, 10, 100 }, { 5, 50, 500 } };
+SankeyNode[] nodes = [new("Budget"), new("Salaries"), new("Hardware")];
+SankeyLink[] links = [new(0, 1, 70), new(0, 2, 30)];
 
-// Bar
-ax.Bar(cats, vals, s =>
-{
-    s.Color = Colors.SteelBlue;
-    s.BarWidth = 0.7;
-    s.ShowLabels = true;
-    s.LabelFormat = "0.0";
-    s.EdgeColor = Colors.Black;
-    s.Orientation = BarOrientation.Horizontal;
-});
-
-// Pie
-ax.Pie(sizes, labels, s =>
-{
-    s.Explode = [0, 0.1, 0, 0];
-    s.AutoPct = "{0:F1}%";
-    s.StartAngle = 90;
-    s.Shadow = true;
-});
-
-// Heatmap / contour / surface
-ax.Heatmap(data, s =>
-{
-    s.ColorMap = ColorMaps.Plasma;
-    s.Normalizer = new LogNormalizer(1, 1000);
-});
-
-// Sankey
-ax.Sankey(nodes, links, s =>
-{
-    s.NodeWidth = 24;
-    s.NodePadding = 14;
-    s.Iterations = 20;              // vertical-relaxation passes
-    s.LinkColorMode = SankeyLinkColorMode.Gradient;
-    s.InsideLabels = true;          // when NodeWidth is wide enough
-});
+Plt.Create()
+   .WithSize(1200, 800)
+   // Line
+   .AddSubPlot(2, 3, 1, ax => ax.Plot(x, y, s =>
+   {
+       s.Color = Css4Colors.DodgerBlue;
+       s.LineWidth = 2.0;
+       s.LineStyle = LineStyle.Dashed;
+       s.Marker = MarkerStyle.Circle;   // all 13 shapes supported:
+                                         // Circle, Square, Triangle, TriangleDown/Left/Right,
+                                         // Diamond, Pentagon, Hexagon, Star, Cross, Plus, None
+       s.MarkerSize = 6;
+       s.Smooth = true;                // cubic-spline smoothing
+       s.Label = "Revenue";            // for legend
+   }))
+   // Scatter
+   .AddSubPlot(2, 3, 2, ax => ax.Scatter(x, y, s =>
+   {
+       s.Sizes = bubbleSizes;          // per-point size
+       s.C = density;                  // per-point colormap value
+       s.ColorMap = ColorMaps.Viridis;
+       s.Alpha = 0.6;
+   }))
+   // Bar
+   .AddSubPlot(2, 3, 3, ax => ax.Bar(cats, vals, s =>
+   {
+       s.Color = Colors.SteelBlue;
+       s.BarWidth = 0.7;
+       s.ShowLabels = true;
+       s.LabelFormat = "0.0";
+       s.EdgeColor = Colors.Black;
+       s.Orientation = BarOrientation.Horizontal;
+   }))
+   // Pie
+   .AddSubPlot(2, 3, 4, ax => ax.Pie(sizes, labels, s =>
+   {
+       s.Explode = [0, 0.1, 0, 0];
+       s.AutoPct = "{0:F1}%";
+       s.StartAngle = 90;
+       s.Shadow = true;
+   }))
+   // Heatmap / contour / surface
+   .AddSubPlot(2, 3, 5, ax => ax.Heatmap(data, s =>
+   {
+       s.ColorMap = ColorMaps.Plasma;
+       s.Normalizer = new LogNormalizer();
+   }))
+   // Sankey
+   .AddSubPlot(2, 3, 6, ax => ax.Sankey(nodes, links, s =>
+   {
+       s.NodeWidth = 24;
+       s.NodePadding = 14;
+       s.Iterations = 20;              // vertical-relaxation passes
+       s.LinkColorMode = SankeyLinkColorMode.Gradient;
+       s.InsideLabels = true;          // when NodeWidth is wide enough
+   }))
+   .Save("series-properties.svg");
 ```
 
 ---
@@ -265,15 +468,27 @@ ax.Sankey(nodes, links, s =>
 After plotting a `Candlestick`, an `OhlcBar` or a price line, add:
 
 ```csharp
-ax.Candlestick(open, high, low, close)
-  .Sma(20)
-  .Ema(50, s => s.Color = Colors.Orange)
-  .BollingerBands(period: 20, stdDev: 2.0)
-  .Rsi(close, 14)
-  .WilliamsR(high, low, close)
-  .Obv(close, volume)
-  .Cci(high, low, close, 20)
-  .ParabolicSar(high, low);
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] close = [.. Enumerable.Range(0, 60).Select(i => 100 + 5 * Math.Sin(i / 6.0) + i * 0.2)];
+double[] open = [.. close.Select((c, i) => i == 0 ? c : close[i - 1])];
+double[] high = [.. close.Select((c, i) => Math.Max(c, open[i]) + 1)];
+double[] low = [.. close.Select((c, i) => Math.Min(c, open[i]) - 1)];
+double[] volume = [.. Enumerable.Range(0, 60).Select(i => 1000.0 + i % 7 * 150)];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Candlestick(open, high, low, close)
+       .Sma(20)
+       .Ema(50, s => s.Color = Colors.Orange)
+       .BollingerBands(period: 20, stdDev: 2.0)
+       .Rsi(close, 14)
+       .WilliamsR(high, low, close)
+       .Obv(close, volume)
+       .Cci(high, low, close, 20)
+       .ParabolicSar(high, low))
+   .Save("indicators.svg");
 ```
 
 The generic form is `ax.Indicator(new MyIndicator(...))`.
@@ -283,18 +498,28 @@ The generic form is `ax.Indicator(new MyIndicator(...))`.
 ## 7. Annotations & references
 
 ```csharp
-ax.Annotate("Peak", x: 5.0, y: 12.3);
-ax.Annotate("Crash", 6.0, 8.0, arrowX: 7.0, arrowY: 9.5);
-ax.AxHLine(0);                                  // horizontal reference line
-ax.AxVLine(Math.PI, c => c.Color = Colors.Red); // keep the ReferenceLine and change its Value to move it later
-ax.AxHSpan(40, 60);                              // shaded horizontal band
-ax.AxVSpan(DateTime.UtcNow.AddDays(-7), DateTime.UtcNow);
-ax.BuyAt(x, y);                                 // trading signal marker
-ax.SellAt(x, y);
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
 
-// Threshold — dashed reference line + shaded breach span + optional label, one call
-ax.Threshold(80.0, Orientation.Horizontal, ThresholdBreach.Above,
-    color: Colors.Red, label: "Alarm");
+double[] x = [1, 2, 3, 4, 5, 6, 7, 8];
+double[] y = [3, 6, 9, 12.3, 10, 8, 9.5, 11];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(x, y)
+       .Annotate("Peak", x: 4.0, y: 12.3)
+       .Annotate("Crash", 6.0, 8.0, arrowX: 7.0, arrowY: 9.5)
+       .AxHLine(0)                                  // horizontal reference line
+       .AxVLine(Math.PI, c => c.Color = Colors.Red) // keep the ReferenceLine and change its Value to move it later
+       .AxHSpan(40, 60)                             // shaded horizontal band
+       .AxVSpan(DateTime.UtcNow.AddDays(-7).ToOADate(), DateTime.UtcNow.ToOADate())   // a date span, as OLE dates
+       .BuyAt(2, 6)                                 // trading signal marker
+       .SellAt(4, 12.3)
+       // Threshold — dashed reference line + shaded breach span + optional label, one call
+       .Threshold(80.0, Orientation.Horizontal, ThresholdBreach.Above,
+           color: Colors.Red, label: "Alarm"))
+   .Save("annotations.svg");
 ```
 `Threshold(value, orientation, breach, color?, label?)` composes an `AxHLine`/`AxVLine` at `value`, a `SpanRegion` covering the breach zone, and an optional label. It uses existing primitives; there is no new series or renderer.
 
@@ -303,6 +528,16 @@ ax.Threshold(80.0, Orientation.Horizontal, ThresholdBreach.Above,
 ## 8. 3-D scenes — camera, lighting, interactivity
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling.ColorMaps;
+
+double[] xs = [.. Enumerable.Range(0, 20).Select(i => i / 4.0)];
+double[] ys = [.. Enumerable.Range(0, 20).Select(j => j / 4.0)];
+var zs = new double[ys.Length, xs.Length];
+for (var j = 0; j < ys.Length; j++)
+    for (var i = 0; i < xs.Length; i++)
+        zs[j, i] = Math.Sin(xs[i]) * Math.Cos(ys[j]);
+
 Plt.Create()
    .WithSize(800, 600)
    .With3DRotation()                           // drag-to-rotate in SVG
@@ -322,24 +557,47 @@ Plt.Create()
 
 **Line plot**
 ```csharp
+using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
 Plt.Create().Plot(x, y).Save("line.svg");
 ```
 
 **Multi-panel dashboard**
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] t = [.. Enumerable.Range(0, 60).Select(i => (double)i)];
+double[] c = [.. t.Select(i => 100 + 5 * Math.Sin(i / 6.0) + i * 0.2)];
+double[] o = [.. c.Select((v, i) => i == 0 ? v : c[i - 1])];
+double[] h = [.. c.Select((v, i) => Math.Max(v, o[i]) + 1)];
+double[] l = [.. c.Select((v, i) => Math.Min(v, o[i]) - 1)];
+string[] days = [.. t.Select(i => $"D{i + 1}")];
+double[] volume = [.. t.Select(i => 1000 + i % 7 * 150)];
+
 Plt.Create()
    .WithSize(1200, 800)
-   .WithGridSpec(2, 2, heightRatios: [3, 1])
+   .WithGridSpec(3, 1, heightRatios: [3, 1, 1])
    .WithTitle("Q1 — ACME")
    .TightLayout()
-   .AddSubPlot(1, 1, 1, ax => ax.Candlestick(o, h, l, c).Sma(20).BollingerBands(20, 2))
-   .AddSubPlot(1, 1, 2, ax => ax.Bar(dates, volume).SetYLabel("Vol"))
-   .AddSubPlot(1, 1, 3, ax => ax.Plot(dates, rsi).AxHLine(70).AxHLine(30))
+   .AddSubPlot(GridPosition.Single(0, 0), ax => ax.Candlestick(o, h, l, c).Sma(20).BollingerBands(20, 2))
+   .AddSubPlot(GridPosition.Single(1, 0), ax => ax.Bar(days, volume).SetYLabel("Vol"))
+   .AddSubPlot(GridPosition.Single(2, 0), ax => ax.Rsi(c, 14).AxHLine(70).AxHLine(30))
    .Save("dashboard.svg");
 ```
 
 **Interactive Sankey**
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Models.Series;
+
+SankeyNode[] nodes = [new("Coal"), new("Gas"), new("Power"), new("Homes"), new("Industry")];
+SankeyLink[] links = [new(0, 2, 40), new(1, 2, 60), new(2, 3, 45), new(2, 4, 55)];
+
 Plt.Create()
    .WithSize(1000, 600)
    .WithSankeyHover()
@@ -355,6 +613,19 @@ Plt.Create()
 
 **Nested pie**
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+var departments = new TreeNode
+{
+    Label = "Revenue",
+    Children =
+    [
+        new TreeNode { Label = "Hardware", Children = [new TreeNode { Label = "Laptops", Value = 40 }, new TreeNode { Label = "Phones", Value = 25 }] },
+        new TreeNode { Label = "Services", Children = [new TreeNode { Label = "Support", Value = 20 }, new TreeNode { Label = "Training", Value = 15 }] },
+    ],
+};
+
 Plt.Create()
    .WithTitle("Revenue by department → product")
    .AddSubPlot(1, 1, 1, ax => ax.NestedPie(departments))

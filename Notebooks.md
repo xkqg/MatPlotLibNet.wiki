@@ -21,16 +21,18 @@ using MatPlotLibNet.Interactive;
 double[] x = [1, 2, 3, 4, 5];
 double[] y = [2, 4, 3, 5, 1];
 
-// Opens a browser window — equivalent to a notebook cell output
-var handle = await Plt.Create()
+var figure = Plt.Create()
     .WithTitle("My Chart")
     .Plot(x, y)
-    .Build()
-    .ShowAsync();
+    .Build();
 
-// Recalculate and push a new frame — like re-running a cell
-y = Recalculate();
-await handle.UpdateAsync(Plt.Create().Plot(x, y).Build());
+// Opens a browser window — equivalent to a notebook cell output
+var handle = await figure.ShowAsync();
+
+// Change the figure and push the new frame — like re-running a cell
+figure.Title = "My Chart, recalculated";
+figure.SubPlots[0].Plot(x, y.Select(value => value * 2).ToArray());
+await handle.UpdateAsync();
 ```
 
 **Which one to reach for:**
@@ -52,18 +54,27 @@ See the [[Package Map]] for full details.
 
 Existing Polyglot Notebooks setups keep working as before:
 
+<!-- a C# cell of a notebook -->
 ```csharp
 #r "nuget: MatPlotLibNet.Notebooks"
 ```
 
+<!-- a C# cell of a notebook -->
 ```csharp
 using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
 
 // Return a Figure — displayed inline automatically
 Plt.Create().WithTitle("My Chart").Plot(x, y).Build()
 ```
 
+<!-- a C# cell of a notebook -->
 ```csharp
+double[] y1 = [2, 4, 3, 5, 1];
+double[] y2 = [1, 3, 5, 4, 2];
+
 // Explicit display — multiple charts in one cell
 Plt.Create().Plot(x, y1).WithTitle("A").Build().Display();
 Plt.Create().Plot(x, y2).WithTitle("B").Build().Display();
@@ -85,6 +96,11 @@ Figure → figure.ToSvg() → <div style="overflow:auto;max-width:100%;">{svg}</
 This is Microsoft's own migration guidance: use the [VS Code Jupyter extension](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter) with an alternative Jupyter kernel. Save the SVG to a file and reference it from a Markdown cell:
 
 ```csharp
+using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
 Plt.Create().Plot(x, y).Save("chart.svg");
 // In a Markdown cell: ![chart](chart.svg)
 ```
@@ -93,8 +109,14 @@ Plt.Create().Plot(x, y).Save("chart.svg");
 This is the simplest fallback for scripts. It has no runtime dependency at all:
 
 ```csharp
-Plt.Create().Plot(x, y).Save("chart.svg");  // open in any browser
-Plt.Create().Plot(x, y).Save("chart.png");  // needs MatPlotLibNet.Skia
+using MatPlotLibNet;
+using MatPlotLibNet.Skia;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+
+Plt.Create().Plot(x, y).Save("chart.svg");                                   // open in any browser
+File.WriteAllBytes("chart.png", Plt.Create().Plot(x, y).Build().ToPng());   // needs MatPlotLibNet.Skia
 ```
 
 ---

@@ -4,7 +4,17 @@
 
 ## Quick start
 
+<!-- example: rrg -->
 ```csharp
+using MatPlotLibNet;
+
+// 104 weekly closes per asset: a seeded random walk stands in for your price data
+var rng = new Random(42);
+double[] btcWeekly = Weekly(40_000, rng);
+double[] ethWeekly = Weekly(3_000, rng);
+double[] bnbWeekly = Weekly(400, rng);
+double[] solWeekly = Weekly(120, rng);
+
 double[][] assetCloses    = [ethWeekly, bnbWeekly, solWeekly];
 double[]   benchmarkClose = btcWeekly;
 string[]   labels         = ["ETH", "BNB", "SOL"];
@@ -12,7 +22,18 @@ string[]   labels         = ["ETH", "BNB", "SOL"];
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
         .RelativeRotation(assetCloses, benchmarkClose, labels))
-    .ToSvg();
+    .Save("rrg.svg");
+
+static double[] Weekly(double price, Random rng)
+{
+    var closes = new double[104];
+    for (var i = 0; i < closes.Length; i++)
+    {
+        price *= 1 + 0.08 * (rng.NextDouble() - 0.45);
+        closes[i] = price;
+    }
+    return closes;
+}
 ```
 
 ## What is an RRG?
@@ -35,7 +56,7 @@ The canonical rotation is clockwise: Leading → Weakening → Lagging → Impro
 
 ## Fluent entry point
 
-```csharp
+```text
 // On AxesBuilder (inside AddSubPlot):
 ax.RelativeRotation(
     assetCloses:     double[][],        // jagged: one row per asset
@@ -67,20 +88,21 @@ When `AbsorptionRatioPerBar` or `EnbPerBar` (or both) are set the renderer switc
 - Each bar gets its own **circle**. The absorption colormap sets its fill (green means low absorption, or safe; red means high absorption, or panic), and its radius scales with ENB.
 - When neither overlay is set, the original behaviour applies: fading coloured trail lines and a single head dot.
 
+<!-- continues: rrg -->
 ```csharp
-// Pre-computed from AbsorptionTimeSeries / EnbCalculator (Ait.RL.Core Layer 3)
-double[] absorption = ...; // length = same as close series
-double[] enb        = ...; // same length
+// Computed elsewhere, one value per bar: the same length as the close series
+double[] absorption = [.. Enumerable.Range(0, 104).Select(bar => 0.2 + 0.6 * (bar % 26) / 26.0)];
+double[] enb        = [.. Enumerable.Range(0, 104).Select(bar => 1.0 + bar % 5)];
 
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
-        .RelativeRotation(assetCloses, bench, labels, s =>
+        .RelativeRotation(assetCloses, benchmarkClose, labels, s =>
         {
             s.AbsorptionRatioPerBar = absorption;
             s.EnbPerBar             = enb;
             s.TailLength            = 12;
         }))
-    .ToSvg();
+    .Save("rrg-overlay.svg");
 ```
 
 **Visual encoding summary:**
@@ -127,6 +149,9 @@ RsMomentum(t) = ln(1 + R_long(t)) − ln(1 + R_short(t))   [then z-score wrapped
 ## Worked example — crypto rotation radar
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling.ColorMaps;
+
 // 104 weekly bars per asset, vs BTC benchmark
 var rng = new Random(42);
 double[] btc = GenerateWalk(104, start: 40_000, drift: 0.005, vol: 0.06, rng);
@@ -149,18 +174,37 @@ Plt.Create()
             s.ShowQuadrantGrid = true;
             s.ColorMap         = ColorMaps.Plasma;
         }))
-    .ToSvg();
+    .Save("crypto-rotation.svg");
+
+// A geometric random walk: each week moves by the drift plus a random step of up to the volatility
+static double[] GenerateWalk(int n, double start, double drift, double vol, Random rng)
+{
+    var closes = new double[n];
+    var price = start;
+    for (var i = 0; i < n; i++)
+    {
+        price *= 1 + drift + vol * (2 * rng.NextDouble() - 1);
+        closes[i] = price;
+    }
+    return closes;
+}
 ```
 
 ## Changing formula
 
+<!-- continues: rrg -->
 ```csharp
-ax.RelativeRotation(assetCloses, bench, labels, s =>
-{
-    s.Formula          = RrgFormula.ZScore;
-    s.ShortPeriod      = 14;
-    s.MomentumLookback = 14;
-});
+using MatPlotLibNet.Models.Series;
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .RelativeRotation(assetCloses, benchmarkClose, labels, s =>
+        {
+            s.Formula          = RrgFormula.ZScore;
+            s.ShortPeriod      = 14;
+            s.MomentumLookback = 14;
+        }))
+    .Save("rrg-zscore.svg");
 ```
 
 ## Minimum data requirements
@@ -177,8 +221,13 @@ With the defaults, DualEma needs at least 62 bars, ZScore needs at least 20 bars
 
 `RelativeRotationSeries` fully round-trips through `ChartSerializer`:
 
+<!-- continues: rrg -->
 ```csharp
-var figure  = Plt.Create().AddSubPlot(...).Build();
+using MatPlotLibNet.Serialization;
+
+var figure  = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.RelativeRotation(assetCloses, benchmarkClose, labels))
+    .Build();
 string json = new ChartSerializer().ToJson(figure);
 var restored = new ChartSerializer().FromJson(json);
 ```

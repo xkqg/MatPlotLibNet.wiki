@@ -1,6 +1,6 @@
 # Chart Types
 
-> **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (25 pages) for copy-paste code examples with rendered output.
+> **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (37 pages) for copy-paste code examples with rendered output.
 
 MatPlotLibNet has **83 series types** across 14 categories — four of them streaming — plus 13 map projections and geographic polygon rendering via `MatPlotLibNet.Geo`. A test reads the assembly and checks that count (`SeriesCountContractTests`). Adding a series makes that test fail, so this number cannot go out of date unnoticed. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for everything the geo package adds.
 
@@ -25,41 +25,73 @@ The fidelity suite renders these charts and compares them pixel for pixel agains
 
 ### Line — `Plot()`
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 4];
+
 Plt.Create().Plot(x, y).Save("line.svg");
-Plt.Create().Plot(x, y, s => { s.Color = Color.Blue; s.LineWidth = 2; s.Label = "Series A"; }).Save("line.svg");
+Plt.Create().Plot(x, y, s => { s.Color = Colors.Blue; s.LineWidth = 2; s.Label = "Series A"; }).Save("line.svg");
 ```
+
+A line can carry its name at its end instead of in the legend: `WithDirectLabel()` after `Plot` on the axes builder.
+See the [examples page](Examples#1190).
 
 ### Scatter — `Scatter()`
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 4];
+
 Plt.Create().Scatter(x, y).Save("scatter.svg");
-Plt.Create().Scatter(x, y, s => { s.MarkerStyle = MarkerStyle.Circle; s.MarkerSize = 8; }).Save("scatter.svg");
+Plt.Create().Scatter(x, y, s => { s.Marker = MarkerStyle.Circle; s.MarkerSize = 8; }).Save("scatter.svg");
 ```
 
 ### Bar — `Bar()`
 ```csharp
+using MatPlotLibNet;
+
 Plt.Create().Bar(["Q1", "Q2", "Q3", "Q4"], [100, 200, 150, 250]).Save("bar.svg");
 ```
 
 ### Histogram — `Hist()`
 ```csharp
-double[] data = /* ... */;
+using MatPlotLibNet;
+
+var random = new Random(42);
+double[] data = [.. Enumerable.Range(0, 500).Select(_ => random.NextDouble() + random.NextDouble())];
+
 Plt.Create().Hist(data, bins: 20).Save("hist.svg");
 ```
 
 ### Pie / Donut
 ```csharp
-Plt.Create().Pie(["A", "B", "C"], [40, 35, 25]).Save("pie.svg");
-Plt.Create().Donut(["A", "B", "C"], [40, 35, 25]).Save("donut.svg");
+using MatPlotLibNet;
+
+Plt.Create().Pie([40, 35, 25], ["A", "B", "C"]).Save("pie.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Donut([40, 35, 25], ["A", "B", "C"])).Save("donut.svg");
 ```
 
 ### Step, Fill, Error Bars, Stem, Box, Violin
 ```csharp
+using MatPlotLibNet;
+
+double[] x    = [1, 2, 3, 4, 5];
+double[] y    = [2, 4, 3, 5, 4];
+double[] y1   = [1, 3, 2, 4, 3];
+double[] y2   = [3, 5, 4, 6, 5];
+double[] yErr = [0.3, 0.4, 0.2, 0.5, 0.3];
+double[][] groups = [[1, 2, 2, 3, 4], [2, 3, 3, 4, 6], [1, 1, 2, 5, 5]];
+
 Plt.Create().Step(x, y).Save("step.svg");
-Plt.Create().Fill(x, y1, y2).Save("fill.svg");       // fill between two lines
-Plt.Create().ErrorBar(x, y, yErr).Save("errbar.svg");
-Plt.Create().Stem(x, y).Save("stem.svg");
-Plt.Create().Box(groups).Save("box.svg");             // groups: double[][]
-Plt.Create().Violin(groups).Save("violin.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.FillBetween(x, y1, y2)).Save("fill.svg");   // fill between two lines
+Plt.Create().ErrorBar(x, y, yErr, yErr).Save("errbar.svg");                        // error below, error above
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Stem(x, y)).Save("stem.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.BoxPlot(groups)).Save("box.svg");         // groups: double[][]
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Violin(groups)).Save("violin.svg");
 ```
 
 ### SignalSeries / SignalXYSeries — High-Performance Large Datasets
@@ -67,6 +99,13 @@ Plt.Create().Violin(groups).Save("violin.svg");
 Use these series for data of 100 k points or more. Viewport slicing is O(1) for a uniform sample rate, or an O(log n) binary search for non-uniform X, and LTTB downsampling follows. The render path makes no gen-2 GC allocations.
 
 ```csharp
+using MatPlotLibNet;
+
+double[] samples     = [.. Enumerable.Range(0, 200_000).Select(i => (i % 441) / 441.0 - 0.5)];
+double[] x           = [.. Enumerable.Range(0, 200_000).Select(i => i * 0.01 + (i % 7) * 0.001)];
+double[] xNonUniform = x;
+double[] y           = [.. Enumerable.Range(0, 200_000).Select(i => (i % 1000) / 1000.0)];
+
 // Uniform sample rate (e.g. audio, sensor data) — O(1) IndexRangeFor
 Plt.Create().Signal(samples, sampleRate: 44100).Save("audio.svg");
 
@@ -83,16 +122,25 @@ QuickPlot.SignalXY(x, y).Save("xy.svg");
 ## Statistical
 
 ```csharp
+using MatPlotLibNet;
+
+double[] data       = [1.2, 2.3, 2.1, 3.4, 2.8, 3.9, 4.1, 2.6, 3.3, 2.9];
+double[][] groups   = [[1, 2, 2, 3, 4], [2, 3, 3, 4, 6], [1, 1, 2, 5, 5]];
+double[][] events   = [[0.5, 1.2, 3.4], [0.8, 2.2, 2.9, 4.1]];
+double[] x          = [1, 2, 3, 4, 5];
+double[] y          = [2.1, 3.9, 6.2, 7.8, 10.1];
+string[] categories = ["red", "blue", "red", "green", "blue", "red"];
+
 Plt.Create().Kde(data).Save("kde.svg");
 Plt.Create().Ecdf(data).Save("ecdf.svg");
 Plt.Create().Rugplot(data).Save("rug.svg");
-Plt.Create().Stripplot(groups, labels).Save("strip.svg");
-Plt.Create().Swarmplot(groups, labels).Save("swarm.svg");
-Plt.Create().Pointplot(groups, labels).Save("point.svg");
+Plt.Create().Stripplot(groups).Save("strip.svg");
+Plt.Create().Swarmplot(groups).Save("swarm.svg");
+Plt.Create().Pointplot(groups).Save("point.svg");
 Plt.Create().Eventplot(events).Save("event.svg");
-Plt.Create().Regression(x, y).Save("regression.svg");   // with LeastSquares fit line
-Plt.Create().Residual(x, y, yFit).Save("residual.svg");
-Plt.Create().Count(categories).Save("count.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Regression(x, y)).Save("regression.svg");   // with LeastSquares fit line
+Plt.Create().Residplot(x, y).Save("residual.svg");                                    // residuals of that fit
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Countplot(categories)).Save("count.svg");
 ```
 
 ---
@@ -105,6 +153,15 @@ Plt.Create().Count(categories).Save("count.svg");
 
 ### Financial dashboard (3-panel)
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] open   = [100, 102, 101, 104, 106, 105, 108, 110, 109, 112, 111, 114, 116, 115, 118, 117, 120, 122, 121, 124, 126, 125];
+double[] close  = [102, 101, 104, 106, 105, 108, 110, 109, 112, 111, 114, 116, 115, 118, 117, 120, 122, 121, 124, 126, 125, 128];
+double[] high   = [.. open.Zip(close, (o, c) => Math.Max(o, c) + 1.5)];
+double[] low    = [.. open.Zip(close, (o, c) => Math.Min(o, c) - 1.5)];
+double[] volume = [.. Enumerable.Range(0, open.Length).Select(i => 1000.0 + 50 * (i % 5))];
+
 FigureTemplates.FinancialDashboard(open, high, low, close, volume,
     title: "ACME Corp",
     configurePricePanel: ax => {
@@ -122,6 +179,13 @@ FigureTemplates.FinancialDashboard(open, high, low, close, volume,
 
 ### Candlestick
 ```csharp
+using MatPlotLibNet;
+
+double[] open  = [100, 102, 101, 104, 106, 105, 108, 110, 109, 112, 111, 114, 116, 115, 118, 117, 120, 122, 121, 124, 126, 125];
+double[] close = [102, 101, 104, 106, 105, 108, 110, 109, 112, 111, 114, 116, 115, 118, 117, 120, 122, 121, 124, 126, 125, 128];
+double[] high  = [.. open.Zip(close, (o, c) => Math.Max(o, c) + 1.5)];
+double[] low   = [.. open.Zip(close, (o, c) => Math.Min(o, c) - 1.5)];
+
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
         .Candlestick(open, high, low, close)
@@ -132,8 +196,15 @@ Plt.Create()
 
 ### OHLC
 ```csharp
+using MatPlotLibNet;
+
+double[] open  = [100, 102, 101, 104, 106];
+double[] close = [102, 101, 104, 106, 105];
+double[] high  = [103, 103, 105, 107, 107];
+double[] low   = [99, 100, 100, 103, 104];
+
 Plt.Create()
-    .AddSubPlot(1, 1, 1, ax => ax.Ohlc(open, high, low, close))
+    .AddSubPlot(1, 1, 1, ax => ax.OhlcBar(open, high, low, close))
     .Save("ohlc.svg");
 ```
 
@@ -145,7 +216,13 @@ Plt.Create()
 
 ### Heatmap
 ```csharp
-double[,] data = /* 2-D array */;
+using MatPlotLibNet;
+
+var data = new double[10, 12];
+for (var r = 0; r < 10; r++)
+    for (var c = 0; c < 12; c++)
+        data[r, c] = r * c;
+
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
         .Heatmap(data)
@@ -156,17 +233,49 @@ Plt.Create()
 
 ### Contour & Filled Contour
 ```csharp
-Plt.Create().Contour(x, y, z).Save("contour.svg");
-Plt.Create().Contourf(x, y, z).Save("contourf.svg");
+using MatPlotLibNet;
+
+double[] x = [.. Enumerable.Range(0, 20).Select(i => i * 0.5)];
+double[] y = [.. Enumerable.Range(0, 15).Select(i => i * 0.5)];
+var z = new double[y.Length, x.Length];
+for (var r = 0; r < y.Length; r++)
+    for (var c = 0; c < x.Length; c++)
+        z[r, c] = (x[c] - 5) * (x[c] - 5) + (y[r] - 3.5) * (y[r] - 3.5);
+
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Contour(x, y, z)).Save("contour.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Contourf(x, y, z)).Save("contourf.svg");
 ```
 
 ### Others
 ```csharp
-Plt.Create().Image(bitmap).Save("image.svg");
-Plt.Create().Hexbin(x, y).Save("hexbin.svg");
-Plt.Create().Pcolormesh(x, y, z).Save("pcolor.svg");
-Plt.Create().Tricontour(x, y, z).Save("tricontour.svg");
-Plt.Create().Tripcolor(x, y, z).Save("tripcolor.svg");
+using MatPlotLibNet;
+
+var bitmap = new double[8, 8];
+for (var r = 0; r < 8; r++)
+    for (var c = 0; c < 8; c++)
+        bitmap[r, c] = (r + c) % 2;
+
+double[] x = [.. Enumerable.Range(0, 20).Select(i => i * 0.5)];
+double[] y = [.. Enumerable.Range(0, 15).Select(i => i * 0.5)];
+var z = new double[y.Length, x.Length];
+for (var r = 0; r < y.Length; r++)
+    for (var c = 0; c < x.Length; c++)
+        z[r, c] = x[c] + y[r];
+
+// Pcolormesh takes the cell EDGES: one more than the cells in each direction.
+double[] xEdges = [.. Enumerable.Range(0, x.Length + 1).Select(i => i * 0.5 - 0.25)];
+double[] yEdges = [.. Enumerable.Range(0, y.Length + 1).Select(i => i * 0.5 - 0.25)];
+
+// Scattered points for the hexbin and the triangulated series.
+double[] px = [0, 1, 2, 0, 1, 2, 0.5, 1.5];
+double[] py = [0, 0, 0, 1, 1, 1, 2, 2];
+double[] pz = [1, 2, 1, 2, 3, 2, 4, 4];
+
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Image(bitmap)).Save("image.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Hexbin(px, py)).Save("hexbin.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Pcolormesh(xEdges, yEdges, z)).Save("pcolor.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Tricontour(px, py, pz)).Save("tricontour.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Tripcolor(px, py, pz)).Save("tripcolor.svg");
 ```
 
 ---
@@ -176,21 +285,42 @@ Plt.Create().Tripcolor(x, y, z).Save("tripcolor.svg");
 There are **twelve 3-D series**. They share a perspective camera, per-face lighting, numeric tick marks along the bounding-box edges, and interactive SVG rotation. A shared cross-series depth queue composites multiple 3-D series on one axes correctly, whatever order you add them in.
 
 ```csharp
+using MatPlotLibNet;
+
+// A grid for the surfaces: z[row, column] over y[row] and x[column].
+double[] x = [.. Enumerable.Range(0, 10).Select(i => i * 0.5)];
+double[] y = [.. Enumerable.Range(0, 10).Select(i => i * 0.5)];
+var z = new double[y.Length, x.Length];
+for (var r = 0; r < y.Length; r++)
+    for (var c = 0; c < x.Length; c++)
+        z[r, c] = x[c] * y[r] / 10;
+
+// Points for the series that take one (x, y, z) per point.
+double[] px = [0, 1, 2, 0, 1, 2, 0.5, 1.5];
+double[] py = [0, 0, 0, 1, 1, 1, 2, 2];
+double[] pz = [1, 2, 1, 2, 3, 2, 4, 4];
+double[] heights = pz;
+double[] u = [1, 0, 1, 0, 1, 0, 1, 0];
+double[] v = [0, 1, 0, 1, 0, 1, 0, 1];
+double[] w = [1, 1, 1, 1, 1, 1, 1, 1];
+var filled = new bool[3, 3, 3];
+filled[1, 1, 1] = true;
+
 // Original 6
-Plt.Create().Surface3D(x, y, z).Save("surface.svg");
-Plt.Create().Wireframe3D(x, y, z).Save("wireframe.svg");
-Plt.Create().Scatter3D(x, y, z).Save("scatter3d.svg");
-Plt.Create().Bar3D(x, y, heights).Save("bar3d.svg");
-Plt.Create().PlanarBar3D(x, y, heights).Save("planar_bars.svg");
-Plt.Create().Stem3D(x, y, z).Save("stem3d.svg");
+Plt.Create().Surface(x, y, z).Save("surface.svg");
+Plt.Create().Wireframe(x, y, z).Save("wireframe.svg");
+Plt.Create().Scatter3D(px, py, pz).Save("scatter3d.svg");
+Plt.Create().Bar3D(px, py, heights).Save("bar3d.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.PlanarBar3D(px, py, heights)).Save("planar_bars.svg");
+Plt.Create().Stem3D(px, py, pz).Save("stem3d.svg");
 
 // v1.3.0 — 6 new series
-Plt.Create().Plot3D(x, y, z).Save("line3d.svg");            // projected polyline
-Plt.Create().Trisurf(x, y, z).Save("trisurf.svg");          // Delaunay triangulated surface
-Plt.Create().Contour3D(x, y, z).Save("contour3d.svg");      // marching-squares contour lines
-Plt.Create().Quiver3D(x, y, z, u, v, w).Save("quiver3d.svg"); // 3D vector field
-Plt.Create().Voxels(filled).Save("voxels.svg");              // face-culled cubes
-Plt.Create().Text3D(x, y, z, "label").Save("text3d.svg");   // 3D annotation
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Plot3D(px, py, pz)).Save("line3d.svg");             // projected polyline
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Trisurf(px, py, pz)).Save("trisurf.svg");           // Delaunay triangulated surface
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Contour3D(x, y, z)).Save("contour3d.svg");          // marching-squares contour lines
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Quiver3D(px, py, pz, u, v, w)).Save("quiver3d.svg"); // 3D vector field
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Voxels(filled)).Save("voxels.svg");                  // face-culled cubes
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Text3D(1, 1, 2, "label")).Save("text3d.svg");       // 3D annotation
 ```
 
 ### Bar3D — solid cuboid bars
@@ -201,10 +331,17 @@ This is the equivalent of matplotlib's `ax.bar3d(...)`. It draws rectangular pri
 
 ![Bar3D grouped — 5 rows](images/threed_bar3d_grouped.png)
 
+<!-- example: bar3d-rows -->
 ```csharp
-record Row(double Y, Color Color);
-Row[] rows = [new(0, Colors.Red), new(1, Colors.Green),
-    new(2, Colors.Blue), new(3, Colors.Cyan), new(4, Colors.Gold)];
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+// One plane per Y, each with its own colour.
+var rows = new Dictionary<double, Color>
+{
+    [0] = Colors.Red, [1] = Colors.Green, [2] = Colors.Blue, [3] = Colors.Cyan, [4] = Colors.Gold,
+};
+double[] xs = [.. Enumerable.Range(0, 20).Select(i => (double)i)];
 
 Plt.Create()
     .WithTitle("3D Bar Chart — Grouped rows")
@@ -216,7 +353,7 @@ Plt.Create()
         foreach (var (y, color) in rows)
         {
             double[] ys = Enumerable.Repeat(y, 20).ToArray();
-            double[] zs = /* ... */;
+            double[] zs = [.. xs.Select(x => 1 + (x + y) % 5)];
             ax.Bar3D(xs, ys, zs, s => { s.Color = color; s.BarWidth = 0.4; });
         }
     })
@@ -229,6 +366,9 @@ Plt.Create()
 
 This is the equivalent of matplotlib's `ax.bar(xs, heights, zs=y, zdir='y')`, also called a "skyscraper plot". Each bar is a flat translucent rectangle in the XZ plane at a fixed Y, so you can read the bars through the rear planes. Use it to compare many series stacked on planes.
 
+It reuses the `rows` and `xs` of the grouped example above:
+
+<!-- continues: bar3d-rows -->
 ```csharp
 Plt.Create()
     .WithTitle("Planar 3D Bars")
@@ -240,7 +380,7 @@ Plt.Create()
         foreach (var (y, color) in rows)
         {
             double[] ys = Enumerable.Repeat(y, 20).ToArray();
-            double[] zs = /* ... */;
+            double[] zs = [.. xs.Select(x => 1 + (x + y) % 5)];
             ax.PlanarBar3D(xs, ys, zs, s =>
             {
                 s.Color    = color;
@@ -263,15 +403,25 @@ Plt.Create()
 ![PlanarBar3D x=0 highlight](images/threed_planar_bars_x0_highlight.png)
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] xs = [-2, -1, 0, 1, 2];
+double[] ys = [1, 1, 1, 1, 1];
+double[] zs = [3, 4, 5, 4, 3];
+var planeColor = Colors.Gold;
 var darkCyan = Color.FromHex("#008B8B");
-ax.PlanarBar3D(xs, ys, zs, s =>
-{
-    s.Color    = planeColor;
-    s.BarWidth = 0.8;
-    s.Alpha    = 0.8;
-    // Per-X override: every bar at x == 0 is dark cyan.
-    s.Colors = xs.Select(x => x == 0 ? darkCyan : planeColor).ToArray();
-});
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.PlanarBar3D(xs, ys, zs, s =>
+    {
+        s.Color    = planeColor;
+        s.BarWidth = 0.8;
+        s.Alpha    = 0.8;
+        // Per-X override: every bar at x == 0 is dark cyan.
+        s.Colors = xs.Select(x => x == 0 ? darkCyan : planeColor).ToArray();
+    }))
+    .Save("planar_bars_x0_highlight.svg");
 ```
 
 See [[Advanced]] for how the library composites several 3-D series by depth.
@@ -281,18 +431,30 @@ See [[Advanced]] for how the library composites several 3-D series by depth.
 Applies to every 3-D series:
 
 ```csharp
+using MatPlotLibNet;
+
+double[] x = [.. Enumerable.Range(0, 41).Select(i => -8 + i * 0.4)];
+double[] y = x;
+var z = new double[y.Length, x.Length];
+for (var r = 0; r < y.Length; r++)
+    for (var c = 0; c < x.Length; c++)
+    {
+        var radius = Math.Sqrt(x[c] * x[c] + y[r] * y[r]);
+        z[r, c] = radius == 0 ? 1 : Math.Sin(radius) / radius;
+    }
+
 Plt.Create()
+    .With3DRotation()
     .AddSubPlot(1, 1, 1, ax => ax
-        .Surface3D(x, y, z)
+        .Surface(x, y, z)
         .SetXLabel("x").SetYLabel("y").SetZLabel("sin(r)/r")
         .SetZLim(-0.3, 1.0)
         .WithCamera(elevation: 35, azimuth: -55, distance: 8)
-        .WithLighting(ambient: 0.4, diffuse: 0.6, dirX: 1.0)
-        .With3DRotation())
+        .WithLighting(dx: 1.0, dy: 0.0, dz: 0.5, ambient: 0.4, diffuse: 0.6))
     .Save("surface3d.svg");
 ```
 
-`distance` controls perspective (orthographic when omitted). `SetZLabel`/`SetZLim` write to `Axes.ZAxis` (`Axis3D`), like `SetXLabel`/`SetYLabel` on 2-D charts. `With3DRotation()` embeds JS for mouse-drag and keyboard rotation (arrow keys + Home reset).
+`distance` controls perspective (orthographic when omitted). `SetZLabel`/`SetZLim` write to `Axes.ZAxis` (`Axis3D`), like `SetXLabel`/`SetYLabel` on 2-D charts. `With3DRotation()` is called on the figure builder and embeds JS for mouse-drag and keyboard rotation (arrow keys + Home reset).
 
 > **Builder placement (v1.1.4+)** — call `WithCamera` / `WithLighting` inside the `AddSubPlot(..., ax => ax...)` lambda. At the `Plt.Create().WithCamera(...)` level they only configure the unused figure-level default axes on multi-subplot figures.
 
@@ -303,16 +465,19 @@ Plt.Create()
 Draws a 3-D polyline through arbitrary `(x, y, z)` points. It is depth-sorted and projected through `Projection3D`.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
 double[] t = Enumerable.Range(0, 200).Select(i => i * 0.1).ToArray();
 double[] x = t.Select(v => Math.Cos(v)).ToArray();
 double[] y = t.Select(v => Math.Sin(v)).ToArray();
 double[] z = t;
 
 Plt.Create()
+    .With3DRotation()
     .AddSubPlot(1, 1, 1, ax => ax
         .Plot3D(x, y, z, s => { s.Color = Colors.Blue; s.Label = "Helix"; })
-        .WithCamera(elevation: 25, azimuth: -60)
-        .With3DRotation())
+        .WithCamera(elevation: 25, azimuth: -60))
     .Save("line3d.svg");
 ```
 
@@ -323,11 +488,19 @@ Plt.Create()
 Triangulates unstructured `(x, y, z)` point clouds with Delaunay triangulation. Each face is depth-sorted, then shaded with `Vec3.FaceNormal` and `Color.Shade()`.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+// An unstructured cloud: 60 points on a spiral, z = x·y.
+double[] x = [.. Enumerable.Range(0, 60).Select(i => i * 0.05 * Math.Cos(i * 0.5))];
+double[] y = [.. Enumerable.Range(0, 60).Select(i => i * 0.05 * Math.Sin(i * 0.5))];
+double[] z = [.. x.Zip(y, (a, b) => a * b)];
+
 Plt.Create()
+    .With3DRotation()
     .AddSubPlot(1, 1, 1, ax => ax
         .Trisurf(x, y, z, s => { s.Color = Colors.Teal; s.Alpha = 0.8; })
-        .WithCamera(elevation: 30, azimuth: -45)
-        .With3DRotation())
+        .WithCamera(elevation: 30, azimuth: -45))
     .Save("trisurf.svg");
 ```
 
@@ -338,11 +511,20 @@ Plt.Create()
 Computes contour lines on a grid via marching squares and projects them into 3-D space at their Z level.
 
 ```csharp
+using MatPlotLibNet;
+
+double[] x = [.. Enumerable.Range(0, 30).Select(i => -3 + i * 0.2)];
+double[] y = x;
+var z = new double[y.Length, x.Length];
+for (var r = 0; r < y.Length; r++)
+    for (var c = 0; c < x.Length; c++)
+        z[r, c] = Math.Exp(-(x[c] * x[c] + y[r] * y[r]) / 2);
+
 Plt.Create()
+    .With3DRotation()
     .AddSubPlot(1, 1, 1, ax => ax
         .Contour3D(x, y, z, s => { s.Levels = 10; })
-        .WithCamera(elevation: 35, azimuth: -55)
-        .With3DRotation())
+        .WithCamera(elevation: 35, azimuth: -55))
     .Save("contour3d.svg");
 ```
 
@@ -353,11 +535,22 @@ Plt.Create()
 Draws arrows in 3-D space, each with a shaft and a cone head. Use it for electromagnetic fields, fluid flow, or gradient vectors.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+// A swirl: at each point on a 4×4 grid in the z = 0 plane, an arrow turning about the z axis and rising.
+double[] x = [.. Enumerable.Range(0, 16).Select(i => (double)(i % 4))];
+double[] y = [.. Enumerable.Range(0, 16).Select(i => (double)(i / 4))];
+double[] z = new double[16];
+double[] u = [.. y.Select(b => -(b - 1.5))];
+double[] v = [.. x.Select(a => a - 1.5)];
+double[] w = [.. Enumerable.Repeat(0.5, 16)];
+
 Plt.Create()
+    .With3DRotation()
     .AddSubPlot(1, 1, 1, ax => ax
         .Quiver3D(x, y, z, u, v, w, s => { s.Color = Colors.Red; s.ArrowLength = 0.3; })
-        .WithCamera(elevation: 25, azimuth: -60)
-        .With3DRotation())
+        .WithCamera(elevation: 25, azimuth: -60))
     .Save("quiver3d.svg");
 ```
 
@@ -368,16 +561,19 @@ Plt.Create()
 Renders a `bool[,,]` voxel grid as face-culled cubes; adjacent filled voxels suppress shared faces. Visible faces are depth-sorted through `DepthQueue3D`.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
 var filled = new bool[5, 5, 5];
 // fill some voxels...
 filled[2, 2, 2] = true;
 filled[2, 2, 3] = true;
 
 Plt.Create()
+    .With3DRotation()
     .AddSubPlot(1, 1, 1, ax => ax
         .Voxels(filled, s => { s.Color = Colors.Orange; s.Alpha = 0.8; })
-        .WithCamera(elevation: 30, azimuth: -50)
-        .With3DRotation())
+        .WithCamera(elevation: 30, azimuth: -50))
     .Save("voxels.svg");
 ```
 
@@ -388,12 +584,22 @@ Plt.Create()
 Places text labels at arbitrary `(x, y, z)` positions, projected to 2-D pixel space.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [.. Enumerable.Range(0, 21).Select(i => -2 + i * 0.2)];
+double[] y = x;
+var z = new double[y.Length, x.Length];
+for (var r = 0; r < y.Length; r++)
+    for (var c = 0; c < x.Length; c++)
+        z[r, c] = Math.Exp(-(x[c] * x[c] + y[r] * y[r]));
+
 Plt.Create()
+    .With3DRotation()
     .AddSubPlot(1, 1, 1, ax => ax
-        .Surface3D(x, y, z)
+        .Surface(x, y, z)
         .Text3D(0, 0, 1.0, "Peak", s => { s.Color = Colors.Red; })
-        .WithCamera(elevation: 35, azimuth: -55)
-        .With3DRotation())
+        .WithCamera(elevation: 35, azimuth: -55))
     .Save("text3d.svg");
 ```
 
@@ -402,6 +608,8 @@ Plt.Create()
 ## Polar
 
 ```csharp
+using MatPlotLibNet;
+
 double[] r = [1, 2, 3, 4, 5];
 double[] theta = Enumerable.Range(0, 5).Select(i => i * Math.PI / 2.5).ToArray();
 
@@ -420,6 +628,9 @@ Plt.Create().PolarBar(speeds, dirs, b => b.BarWidth = 0.7).Save("windrose.svg");
 
 ### Treemap & Sunburst
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
 var tree = new TreeNode
 {
     Label = "Revenue",
@@ -440,6 +651,22 @@ Plt.Create().Sunburst(tree).Save("sunburst.svg");
 Draws hierarchical clustering as the usual "U"-shaped segments. Each internal node is a merge, and its vertical position is the merge distance (`TreeNode.Value`). This follows the convention of SciPy's `scipy.cluster.hierarchy.dendrogram`.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Models.Series;
+using MatPlotLibNet.Styling;
+
+// Four leaves; each internal node's Value is the distance at which its children merged.
+var tree = new TreeNode
+{
+    Label = "root", Value = 3.0,
+    Children =
+    [
+        new TreeNode { Label = "ab", Value = 1.0, Children = [new TreeNode { Label = "a" }, new TreeNode { Label = "b" }] },
+        new TreeNode { Label = "cd", Value = 2.0, Children = [new TreeNode { Label = "c" }, new TreeNode { Label = "d" }] },
+    ],
+};
+
 Plt.Create()
     .Dendrogram(tree, s =>
     {
@@ -458,6 +685,37 @@ Plt.Create()
 Combines a heatmap with optional row and column dendrograms in one subplot, the equivalent of seaborn's `sns.clustermap`. When you supply trees, the rows and columns are reordered to match the dendrogram leaf order, so the cells line up with the tree.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling.ColorMaps;
+
+double[,] data =
+{
+    { 0.9, 0.1, 0.8 },
+    { 0.2, 0.7, 0.3 },
+    { 0.8, 0.2, 0.9 },
+};
+
+// Rows 0 and 2 are alike, so they merge first; columns 0 and 2 likewise.
+var rowTree = new TreeNode
+{
+    Value = 1.2,
+    Children =
+    [
+        new TreeNode { Value = 0.3, Children = [new TreeNode { Value = 0 }, new TreeNode { Value = 2 }] },
+        new TreeNode { Value = 1 },
+    ],
+};
+var colTree = new TreeNode
+{
+    Value = 1.1,
+    Children =
+    [
+        new TreeNode { Value = 0.2, Children = [new TreeNode { Value = 0 }, new TreeNode { Value = 2 }] },
+        new TreeNode { Value = 1 },
+    ],
+};
+
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax.Clustermap(data, s =>
     {
@@ -465,7 +723,7 @@ Plt.Create()
         s.ColumnTree = colTree;        // leaf Value = original column index
         s.RowDendrogramWidth = 0.15;   // fraction of width, default 0.15, clamped [0, 0.9]
         s.ColumnDendrogramHeight = 0.15;
-        s.ColorMap = ColorMaps.RdBu;
+        s.ColorMap = DivergingColorMaps.RdBu;
         s.ShowLabels = true;
         s.LabelFormat = "F2";
     }))
@@ -479,6 +737,15 @@ A leaf's `TreeNode.Value` must be the zero-based index of the original row or co
 Builds an N×N matrix of subplots from N variables, the equivalent of seaborn's `pairplot`. Diagonal cells show the distribution of one variable, as a histogram or a KDE. Off-diagonal cells show `(i, j)` scatters of two variables, optionally coloured by hue group.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series;
+
+double[] petalLength = [1.4, 1.3, 4.7, 4.5, 6.0, 5.1];
+double[] petalWidth  = [0.2, 0.2, 1.4, 1.5, 2.5, 1.9];
+double[] sepalLength = [5.1, 4.9, 7.0, 6.4, 6.3, 5.8];
+double[] sepalWidth  = [3.5, 3.0, 3.2, 3.2, 3.3, 2.7];
+Species[] species    = [Species.Setosa, Species.Setosa, Species.Versicolor, Species.Versicolor, Species.Virginica, Species.Virginica];
+
 double[][] vars = [petalLength, petalWidth, sepalLength, sepalWidth];
 int[]      hue  = species.Select(s => (int)s).ToArray();
 string[]   hLab = ["Setosa", "Versicolor", "Virginica"];
@@ -493,19 +760,34 @@ Plt.Create()
         s.Triangular   = PairGridTriangle.LowerOnly;   // Both (default), LowerOnly, UpperOnly
     }))
     .ToSvg();
+
+enum Species { Setosa, Versicolor, Virginica }
 ```
 
 Diagonal histograms stack one per hue group at `Alpha = 0.6`, and KDE draws one curve per group. Off the diagonal, the dot radius follows `MarkerSize`. `OffDiagonalKind = None` shows the diagonal marginals only. `= Hexbin` draws density grids for exploratory analysis of high-cardinality data, and ignores hue (v1.10). `CellSpacing` defaults to `0.02` and is clamped to `[0, 0.2]`. See the [cookbook entry](../docs/cookbook/pairplot.md).
 
-### Treemap drilldown (v1.1.4, rewritten in v1.7.2 Phase P, default flipped in v1.7.2 Phase W) <a id="treemap-drilldown"></a>
+### Treemap drilldown (v1.1.4, every node visible on first paint since v1.7.2) <a id="treemap-drilldown"></a>
 
 ![Treemap drilldown](images/treemap_drilldown.png)
 
-**Steady pictures (v1.7.2 Phase W).** The interactive view starts pixel-identical to the static SVG: every node at every depth is visible on first paint. Children paint over parents, so where rectangles overlap you see the deepest visible label. Clicking a parent rectangle collapses its subtree; click again to restore it. The visibility model walks the ancestry, so a collapsed subtree keeps its descendants' own collapse state. Multiple subtrees collapse independently. Leaves are not clickable.
+**Steady pictures.** The interactive view starts pixel-identical to the static SVG: every node at every depth is visible on first paint. Children paint over parents, so where rectangles overlap you see the deepest visible label. Clicking a parent rectangle collapses its subtree; click again to restore it. The visibility model walks the ancestry, so a collapsed subtree keeps its descendants' own collapse state. Multiple subtrees collapse independently. Leaves are not clickable.
 
 The drilldown is keyboard-accessible through `tabindex="0"` and ARIA roles. Calling `WithTreemapDrilldown()` embeds the interactive script. Every rect is tagged with `data-treemap-node` / `-depth` / `-parent`, so the script can navigate without re-parsing. For static SVG output with deep trees, call `.WithAutoSize(root)` so the canvas fits every label.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+var catalogue = new TreeNode
+{
+    Label = "Catalogue",
+    Children =
+    [
+        new TreeNode { Label = "Books", Children = [new TreeNode { Label = "Fiction", Value = 120 }, new TreeNode { Label = "Science", Value = 80 }] },
+        new TreeNode { Label = "Music", Children = [new TreeNode { Label = "Jazz", Value = 60 }, new TreeNode { Label = "Classical", Value = 40 }] },
+    ],
+};
+
 Plt.Create()
     .WithTreemapDrilldown()
     .AddSubPlot(1, 1, 1, ax => ax.Treemap(catalogue, s => s.ShowLabels = true))
@@ -519,18 +801,22 @@ role for it (`treegrid`); a treemap has no role at all.
 
 **Why it sits beside the treemap instead of replacing it.** A treemap shows at a glance which items are big, and
 it stops there. NN/g puts its useful depth at two or three levels, and a rectangle too small for its label has
-to fall back to a tooltip. Measured on a live fleet, two of the twenty-three lanes carried every message in an hour.
+to fall back to a tooltip. Measured on one running system, two of its twenty-three lanes carried every message in an hour.
 Drawn as area, that is two rectangles and twenty-one slivers. Drawn as rows, it is a column of numbers you can
 compare exactly. Use the treemap when the question is how a whole divides up. Use the tree grid when you need to
 compare values.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series;
+using MatPlotLibNet.Styling;
+
 TreeGridRow[] rows =
 [
-    new("Cortex.Ingest", ["56.0%", "1450 MB", "34"]) { Depth = 0, Expanded = true, Url = "/?process=cortex" },
+    new("Svc.Ingest", ["56.0%", "1450 MB", "34"]) { Depth = 0, Expanded = true, Url = "/?process=ingest" },
     new("obs-ingest",    ["31.2%",  "—",      "12"]) { Depth = 1 },
     new("metrics-fold",  ["18.7%",  "—",       "9"]) { Depth = 1, Accent = Colors.Orange },
-    new("Ldr.Binance",   ["46.0%",  "920 MB", "27"]) { Depth = 0, Expanded = false, Url = "/?process=binance" },
+    new("Ldr.Billing",   ["46.0%",  "920 MB", "27"]) { Depth = 0, Expanded = false, Url = "/?process=billing" },
 ];
 
 Plt.Create()
@@ -564,6 +850,9 @@ The grid carries no data of its own and adds nothing to the axes range. It fills
 Renders a two-level `TreeNode` as an inner pie with an outer breakdown ring. It wraps `Sunburst(...)` with `InnerRadius = 0`.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
 var departments = new TreeNode
 {
     Label = "Revenue",
@@ -586,6 +875,10 @@ Plt.Create()
 Draws nodes and edges in 2D. Use it for correlation networks (Pearson edge weights), lead-lag flow (TransferEntropy directed edges), Louvain community visualisation (node colour is the community ID), and minimum spanning trees. Three deterministic layouts ship in v1.10 PR 1: `Manual`, `Circular` and `Hierarchical`. `ForceDirected` (Fruchterman–Reingold) follows in PR 2.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series;
+using MatPlotLibNet.Styling.ColorMaps;
+
 GraphNode[] nodes =
 [
     new("AAPL", ColorScalar: 0.2),
@@ -617,6 +910,16 @@ An edge with `IsDirected` gets an arrowhead at the target end (`ArrowHeadBuilder
 Plots a JdK-style 2D scatter of (RS-Ratio, RS-Momentum) for each asset against a benchmark. Each asset gets a fading tail, and a 100/100 quadrant grid splits the plot into Leading, Weakening, Lagging and Improving. There are three RS formulas: `DualEma` (the default, for trending markets), `ZScore` (for mean reversion) and `LogReturn` (for high volatility). The series arrived in v1.11.0, and overlay support in v1.11.2.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling.ColorMaps;
+
+// Sixty daily closes per asset; each drifts at its own rate against the benchmark.
+double[] Closes(double start, double drift) => [.. Enumerable.Range(0, 60).Select(i => start * (1 + drift * i + 0.01 * (i % 7)))];
+double[] btcCloses = Closes(60_000, 0.001);
+double[] ethCloses = Closes(3_000, 0.003);
+double[] bnbCloses = Closes(500, -0.001);
+double[] solCloses = Closes(150, 0.002);
+
 // Basic — three alts vs BTC benchmark
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
@@ -630,6 +933,12 @@ Plt.Create()
     .ToSvg();
 
 // With absorption + ENB overlays (Layer 3 → Layer 2 feedback)
+double[][] assetCloses = [ethCloses, bnbCloses, solCloses];
+double[] bench = btcCloses;
+string[] labels = ["ETH", "BNB", "SOL"];
+double[] absorptionPerBar = [.. Enumerable.Range(0, 60).Select(i => 0.4 + 0.005 * i)];
+double[] enbPerBar = [.. Enumerable.Range(0, 60).Select(i => 2.0 + (i % 10) * 0.1)];
+
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
         .RelativeRotation(assetCloses, bench, labels, s =>
@@ -658,6 +967,11 @@ The v1.1.4 renderer runs an 8-step pipeline: column assignment, node alignment, 
 Minimal example:
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Models.Series;
+using MatPlotLibNet.Styling;
+
 SankeyNode[] nodes = [
     new("Coal",        Color.FromHex("#6B8E23")),
     new("Gas",         Color.FromHex("#4682B4")),
@@ -696,9 +1010,33 @@ Plt.Create()
 ## Vector / Flow
 
 ```csharp
-Plt.Create().Quiver(x, y, u, v).Save("quiver.svg");
-Plt.Create().Barbs(x, y, u, v).Save("barbs.svg");
-Plt.Create().Streamplot(x, y, u, v).Save("stream.svg");
+using MatPlotLibNet;
+
+// A rotating field on a 5×5 grid.
+double[] x = [.. Enumerable.Range(0, 25).Select(i => (double)(i % 5) - 2)];
+double[] y = [.. Enumerable.Range(0, 25).Select(i => (double)(i / 5) - 2)];
+double[] u = [.. y.Select(b => -b)];
+double[] v = x;
+
+// Barbs take a speed and a compass direction (degrees, 0 = north, clockwise) per point.
+double[] speed     = [.. u.Zip(v, (a, b) => 10 * Math.Sqrt(a * a + b * b))];
+double[] direction = [.. u.Zip(v, (a, b) => (450 - Math.Atan2(b, a) * 180 / Math.PI) % 360)];
+
+// Streamplot takes the field on a grid: gu[row, column] over gy[row] and gx[column].
+double[] gx = [-2, -1, 0, 1, 2];
+double[] gy = [-2, -1, 0, 1, 2];
+var gu = new double[gy.Length, gx.Length];
+var gv = new double[gy.Length, gx.Length];
+for (var r = 0; r < gy.Length; r++)
+    for (var c = 0; c < gx.Length; c++)
+    {
+        gu[r, c] = -gy[r];
+        gv[r, c] = gx[c];
+    }
+
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Quiver(x, y, u, v)).Save("quiver.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Barbs(x, y, speed, direction)).Save("barbs.svg");   // wind speed + direction
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Streamplot(gx, gy, gu, gv)).Save("stream.svg");   // u, v on a grid
 ```
 
 ---
@@ -708,15 +1046,28 @@ Plt.Create().Streamplot(x, y, u, v).Save("stream.svg");
 ![Sparkline dashboard](images/sparkline_dashboard.png)
 
 ```csharp
-Plt.Create().Radar(categories, values).Save("radar.svg");
-Plt.Create().Waterfall(labels, deltas).Save("waterfall.svg");
-Plt.Create().Funnel(labels, values).Save("funnel.svg");
-Plt.Create().Gauge(value: 0.72, min: 0, max: 1).Save("gauge.svg");
-Plt.Create().ProgressBar(value: 0.65).Save("progress.svg");
-Plt.Create().Sparkline(timeSeries).Save("sparkline.svg");
-Plt.Create().Table(headers, rows).Save("table.svg");
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series;
+
+string[] categories = ["Speed", "Power", "Range", "Comfort", "Price"];
+double[] values     = [4, 3, 5, 2, 4];
+string[] labels     = ["Start", "Sales", "Costs", "Tax", "End"];
+double[] deltas     = [100, 40, -25, -10, 105];
+double[] timeSeries = [3, 4, 3.5, 5, 4.8, 6, 5.5];
+string[] headers    = ["Name", "Qty"];
+string[][] rows     = [["Apples", "12"], ["Pears", "7"]];
+double[] signal     = [.. Enumerable.Range(0, 4096).Select(i => (i % 100) / 100.0)];
+BarRange[][] ranges = [[new(1, 2), new(4, 1.5)], [new(0.5, 1), new(3, 2.5)]];   // one row per array: (start, width)
+
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Radar(categories, values)).Save("radar.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Waterfall(labels, deltas)).Save("waterfall.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Funnel(labels, values)).Save("funnel.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Gauge(0.72, g => { g.Min = 0; g.Max = 1; })).Save("gauge.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.ProgressBar(0.65)).Save("progress.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Sparkline(timeSeries)).Save("sparkline.svg");
+Plt.Create().Table(rows, t => t.ColumnHeaders = headers).Save("table.svg");
 Plt.Create().Spectrogram(signal, sampleRate: 44100).Save("spec.svg");
-Plt.Create().BrokenBar(yranges, xranges).Save("brokenbar.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.BrokenBarH(ranges)).Save("brokenbar.svg");
 ```
 
 ---
@@ -733,6 +1084,26 @@ extensions for running the screen live.
 The picture is the output of the code below, at 1200×630.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series;
+using MatPlotLibNet.Styling;
+
+// The caller supplies the end of the window; the library never reads the clock itself.
+var now = DateTime.UtcNow;
+double At(int secondsAgo) => now.AddSeconds(-secondsAgo).ToOADate();
+
+double[] clock         = [.. Enumerable.Range(0, 300).Select(i => At(300 - i))];
+double[] latency       = [.. Enumerable.Range(0, 300).Select(i => 180 + (i % 40) * 3.0)];
+double[] decideHistory = [4.1, 3.9, 4.0, 3.7, 3.8, 3.6, 3.8];
+double[] latencyTail   = [240, 251, 262, 270, 288, 301, 312];
+StateSegment[] services =
+[
+    new(At(300), At(200), "up",       Colors.Green),
+    new(At(200), At(140), "degraded", Colors.Orange),
+    new(At(140), At(90),  "no data",  Colors.Gray),
+    new(At(90),  At(0),   "up",       Colors.Green),
+];
+
 Plt.OpsDashboard()
    .WithTitle("Fleet — control room")
    .WithWindow(now, TimeSpan.FromMinutes(5))
@@ -803,13 +1174,22 @@ A number is not a state. Your application decides what counts as bad — the lib
 something is broken — and hands the tile the verdict:
 
 ```csharp
-.AddTile(p99, t =>
-{
-    t.Label = "RFx p99";
-    t.Condition = p99 > 30 ? new OpsCondition(OpsSeverity.Critical)
-                : p99 > 25 ? new OpsCondition(OpsSeverity.Warning)
-                : OpsCondition.Resting;
-})
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double p99 = 27.4;   // your measurement
+
+Plt.OpsDashboard()
+   .WithWindow(DateTime.UtcNow, TimeSpan.FromMinutes(5))
+   .AddTile(p99, t =>
+   {
+       t.Label = "RFx p99";
+       t.Condition = p99 > 30 ? new OpsCondition(OpsSeverity.Critical)
+                   : p99 > 25 ? new OpsCondition(OpsSeverity.Warning)
+                   : OpsCondition.Resting;
+   })
+   .Build()
+   .Save("p99_tile.svg");
 ```
 
 The condition answers two separate questions:
@@ -831,7 +1211,20 @@ the colour alone but never leaves the screen, and a parent whose children have a
 ### Marking a deploy
 
 ```csharp
-.WithEventMarker(deployedAt, m => m.Label = "deploy 1.4.2")
+using MatPlotLibNet;
+
+var now = DateTime.UtcNow;
+var deployedAt = now.AddMinutes(-2);
+double[] clock   = [.. Enumerable.Range(0, 300).Select(i => now.AddSeconds(i - 300).ToOADate())];
+double[] latency = [.. Enumerable.Range(0, 300).Select(i => 180 + (i % 40) * 3.0)];
+
+Plt.OpsDashboard()
+   .WithWindow(now, TimeSpan.FromMinutes(5))
+   .WithEventMarker(deployedAt, m => m.Label = "deploy 1.4.2")
+   .AddTile(latency[^1], t => t.Label = "Bus latency (µs)")
+   .AddTrend(clock, latency, s => s.Label = "latency µs")
+   .Build()
+   .Save("deploy_marker.svg");
 ```
 
 One vertical line on the trend and on every timeline — every panel that has a clock. Set it once, so a reader
@@ -843,13 +1236,21 @@ have no clock and never receive it.
 A threshold line marks which side counts as a breach. The legend shows the live reading beside the series name.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+double[] hours = [0, 1, 2, 3, 4, 5, 6, 7];
+double[] load  = [42, 55, 61, 78, 86, 73, 64, 58];
+
 Plt.Create()
-   .Plot(hours, load, s => s.Label = "CPU load %")
-   .Threshold(80.0, Orientation.Horizontal, ThresholdBreach.Above, color: Colors.Red, label: "Alarm")
-   .SetXLabel("Hour")
-   .SetYLabel("Load %")
-   .WithLegend()          // NOTE: WithLegend replaces the legend record wholesale — call it BEFORE
-   .WithLegendValues()    // WithLegendValues, or the values silently switch off again
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(hours, load, s => s.Label = "CPU load %")
+       .Threshold(80.0, Orientation.Horizontal, ThresholdBreach.Above, color: Colors.Red, label: "Alarm")
+       .SetXLabel("Hour")
+       .SetYLabel("Load %")
+       .WithLegend()          // NOTE: WithLegend replaces the legend record wholesale — call it BEFORE
+       .WithLegendValues())   // WithLegendValues, or the values silently switch off again
    .Save("load.svg");
 ```
 
@@ -907,7 +1308,10 @@ the descent is keyboard-reachable with no script, and you can paste it to a coll
 This package adds **13 map projections**, **`GeoPolygonSeries`** (which renders any closed ring as a styled polygon: choropleth, ocean fill, land fill or a custom shape), and **embedded Natural Earth 110m data** (coastlines and countries, with no external download).
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Geo;
 using MatPlotLibNet.Geo.Projections;
+using MatPlotLibNet.Styling;
 
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
@@ -942,39 +1346,65 @@ All projections implement `IGeoProjection`. `Forward(latitude, longitude)` retur
 ### `GeoPolygonSeries` — render any closed ring
 
 ```csharp
-// Choropleth: colour countries by a metric.
-var ax = Plt.Create()
-    .AddSubPlot(1, 1, 1, ax => ax.WithProjection(new Robinson()));
+using MatPlotLibNet;
+using MatPlotLibNet.Geo;
+using MatPlotLibNet.Geo.Data;
+using MatPlotLibNet.Geo.Projections;
+using MatPlotLibNet.Geo.Series;
+using MatPlotLibNet.Styling;
+using MatPlotLibNet.Styling.ColorMaps;
 
-foreach (var (country, value) in countryData)
-{
-    var poly = NaturalEarth110m.Countries.First(c => c.Properties["NAME"] == country);
-    ax.AddSeries(new GeoPolygonSeries(poly, new Robinson())
+// Choropleth: colour countries by a metric.
+var countryData = new Dictionary<string, double> { ["France"] = 68, ["Germany"] = 84, ["Spain"] = 48 };
+double maxValue = countryData.Values.Max();
+var projection = new Robinson();
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax =>
     {
-        FillColor = ColorMaps.Viridis.GetColor(value / maxValue),
-        EdgeColor = Colors.White,
-        EdgeWidth = 0.3,
-    });
-}
+        ax.WithProjection(projection);
+
+        foreach (var (country, value) in countryData)
+        {
+            var poly = NaturalEarth110m.Countries().First(c => c.Properties["NAME"] == country);
+            ax.AddSeries(new GeoPolygonSeries([poly], projection)
+            {
+                Color       = ColorMaps.Viridis.GetColor(value / maxValue),
+                StrokeColor = Colors.White,
+                StrokeWidth = 0.3,
+            });
+        }
+    })
+    .Save("choropleth.svg");
 ```
 
 ### `NaturalEarth110m` — embedded reference data
 
 The package bundles GeoJSON for the [Natural Earth 110m](https://www.naturalearthdata.com/) cultural and physical datasets. There is no HTTP fetch, no download and no external dependency.
 
-| Property | Contents |
+| Member | Contents |
 |---|---|
-| `NaturalEarth110m.Coastlines` | World coastline rings (134 features) |
-| `NaturalEarth110m.Countries` | World countries with `Properties["NAME"]`, `["ISO_A2"]`, etc. (177 features) |
+| `NaturalEarth110m.Coastlines()` | World coastline rings (134 features) |
+| `NaturalEarth110m.Countries()` | World countries with `Properties["NAME"]`, `["ISO_A2"]`, etc. (177 features) |
 
 ### Convenience extensions
 
 ```csharp
-.WithProjection(IGeoProjection)            // Sets axes coordinate transform
-.Coastlines(projection, color, lineWidth)  // Adds Natural Earth 110m coastlines
-.Borders(projection, color, lineWidth)     // Adds Natural Earth 110m country borders
-.Ocean(projection, color)                  // Fills entire map background
-.Land(projection, color)                   // Fills land masses
+using MatPlotLibNet;
+using MatPlotLibNet.Geo;
+using MatPlotLibNet.Geo.Projections;
+using MatPlotLibNet.Styling;
+
+var projection = new EqualEarth();
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithProjection(projection)                     // Hides the axes chrome for a map
+        .Ocean(projection, new Color(180, 220, 255))    // Fills entire map background
+        .Land(projection, new Color(240, 230, 200))     // Fills land masses
+        .Coastlines(projection, Colors.Black, 0.5)      // Adds Natural Earth 110m coastlines
+        .Borders(projection, Colors.Gray, 0.3))         // Adds Natural Earth 110m country borders
+    .Save("equal_earth.svg");
 ```
 
 Each of these is built on `GeoPolygonSeries`, the lowest-level primitive, so you can mix them with your own `GeoPolygonSeries` calls in the same axes for choropleth or custom-shape rendering.

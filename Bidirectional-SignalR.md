@@ -26,59 +26,50 @@ Each chart has one channel and one reader task, so mutations are serial by const
 
 ## Event hierarchy
 
-The events are records that apply themselves, in three tiers of stacked inheritance. To add an interaction type, write a new subclass. There is no switch, no visitor and no dispatcher registry.
+The events are records that apply themselves, in three tiers of stacked inheritance. To add an interaction that changes the figure, write a new subclass: the session applies every event it has no handler for through the event's own `ApplyTo`, so no switch, visitor or registry grows with it.
 
 ```csharp
-namespace MatPlotLibNet.Interaction;
+using MatPlotLibNet;
+using MatPlotLibNet.Interaction;
+using MatPlotLibNet.Models;
 
-// Tier 1 — root. Carries ChartId + AxesIndex, exposes an abstract mutator.
-public abstract record FigureInteractionEvent(string ChartId, int AxesIndex)
+// The hierarchy, in the namespace MatPlotLibNet.Interaction:
+//
+//   FigureInteractionEvent(ChartId, AxesIndex)        tier 1, the root: an abstract ApplyTo(Figure)
+//   ├── AxisRangeEvent(…, XMin, XMax, YMin, YMax)     tier 2: ONE sealed ApplyTo that overwrites the axis limits
+//   │   ├── ZoomEvent                                 tier 3
+//   │   └── ResetEvent                                tier 3
+//   ├── PanEvent(…, DxData, DyData)                   a different shape: moves the limits by a delta in data units
+//   └── LegendToggleEvent(…, SeriesIndex)             flips the visibility of one series
+
+var figure = Plt.Create()
+    .Plot([0.0, 1.0, 2.0, 3.0], [0.0, 1.0, 4.0, 9.0])
+    .Build();
+
+FigureInteractionEvent[] gestures =
+[
+    new ZoomEvent("live-1", AxesIndex: 0, XMin: 0.5, XMax: 2.5, YMin: 0, YMax: 6),
+    new PanEvent("live-1", AxesIndex: 0, DxData: 0.25, DyData: 0),
+    new LegendToggleEvent("live-1", AxesIndex: 0, SeriesIndex: 0),
+    new ClearLimitsEvent("live-1", AxesIndex: 0),
+];
+
+// Each event applies itself: the loop never looks at its type.
+foreach (var gesture in gestures)
 {
-    public abstract void ApplyTo(Figure figure);
-    protected Axes TargetAxes(Figure figure) => figure.SubPlots[AxesIndex];
+    gesture.ApplyTo(figure);
 }
 
-// Tier 2 — events that directly overwrite axis limits.
-// Factored out because ZoomEvent and ResetEvent share the exact same mutation.
-// ApplyTo is sealed so subclasses cannot accidentally diverge.
-public abstract record AxisRangeEvent(
-    string ChartId, int AxesIndex,
-    double XMin, double XMax, double YMin, double YMax)
-    : FigureInteractionEvent(ChartId, AxesIndex)
-{
-    public sealed override void ApplyTo(Figure figure)
-    {
-        var ax = TargetAxes(figure);
-        ax.XAxis.Min = XMin; ax.XAxis.Max = XMax;
-        ax.YAxis.Min = YMin; ax.YAxis.Max = YMax;
-    }
-}
-
-// Tier 3 — concrete events.
-public sealed record ZoomEvent(/* … */) : AxisRangeEvent(/* … */);
-public sealed record ResetEvent(/* … */) : AxisRangeEvent(/* … */);
-
-// Delta-based — different shape, sibling of AxisRangeEvent.
-public sealed record PanEvent(string ChartId, int AxesIndex, double DxData, double DyData)
-    : FigureInteractionEvent(ChartId, AxesIndex)
+// A new interaction that changes the figure is a new subclass; nothing that exists changes.
+public sealed record ClearLimitsEvent(string ChartId, int AxesIndex) : FigureInteractionEvent(ChartId, AxesIndex)
 {
     public override void ApplyTo(Figure figure)
     {
-        var ax = TargetAxes(figure);
-        if (ax.XAxis.Min is double xMin && ax.XAxis.Max is double xMax)
-        { ax.XAxis.Min = xMin + DxData; ax.XAxis.Max = xMax + DxData; }
-        // … same for Y …
-    }
-}
-
-public sealed record LegendToggleEvent(string ChartId, int AxesIndex, int SeriesIndex)
-    : FigureInteractionEvent(ChartId, AxesIndex)
-{
-    public override void ApplyTo(Figure figure)
-    {
-        var ax = TargetAxes(figure);
-        if (ax.Series[SeriesIndex] is ChartSeries s)
-            s.Visible = !s.Visible;
+        var axes = TargetAxes(figure);
+        axes.XAxis.Min = null;
+        axes.XAxis.Max = null;
+        axes.YAxis.Min = null;
+        axes.YAxis.Max = null;
     }
 }
 ```
@@ -97,14 +88,32 @@ This code lives in `MatPlotLibNet.AspNetCore`.
 ### `FigureRegistry` (public)
 
 ```csharp
-public sealed class FigureRegistry
-{
-    public FigureRegistry(IChartPublisher publisher);
-    public void Register(string chartId, Figure figure);
-    public ValueTask UnregisterAsync(string chartId);
-    public bool Publish(string chartId, FigureInteractionEvent evt);
-}
+using MatPlotLibNet;
+using MatPlotLibNet.AspNetCore;
+using MatPlotLibNet.Interaction;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddMatPlotLibNetSignalR();
+var app = builder.Build();
+
+var registry = app.Services.GetRequiredService<FigureRegistry>();
+var figure = Plt.Create().Plot([0.0, 1.0, 2.0], [0.0, 1.0, 4.0]).Build();
+
+// Register: one session per chart id. Registering the id again replaces the session.
+registry.Register("live-1", figure);
+
+// Publish: the only path that mutates the figure. It queues the event and returns at once;
+// false means no chart is registered under that id.
+bool queued = registry.Publish("live-1", new ZoomEvent("live-1", 0, XMin: 0.5, XMax: 1.5, YMin: 0, YMax: 2));
+Console.WriteLine(queued);
+
+// UnregisterAsync: completes the session's channel, cancels its reader and waits for it to stop.
+await registry.UnregisterAsync("live-1");
 ```
+
+Its other members: a `Register` overload that takes handlers for the notification events (see [Handler registration](#handler-registration)), and `RegisterStreaming(chartId, streamingFigure)`, which publishes a [[Streaming]] figure each time it asks for a render.
 
 - It is a concrete class with no interface. An interface is not worth adding until a second implementation needs one.
 - Inside, it holds a `ConcurrentDictionary<string, ChartSession>`.
@@ -116,16 +125,51 @@ public sealed class FigureRegistry
 There is one session per registered chart. It owns an unbounded `Channel<FigureInteractionEvent>` with `SingleReader = true`, and a background reader task that drains the channel:
 
 ```csharp
+using System.Threading.Channels;
+using MatPlotLibNet;
+using MatPlotLibNet.AspNetCore;
+using MatPlotLibNet.Interaction;
+using MatPlotLibNet.Models;
+
+// The session's drain loop, run here on a channel of its own so the coalescing can be watched.
+var chartId = "live-1";
+var figure = Plt.Create().Plot([0.0, 1.0, 2.0], [0.0, 1.0, 4.0]).Build();
+var publisher = new CountingPublisher();
+var events = Channel.CreateUnbounded<FigureInteractionEvent>(new UnboundedChannelOptions { SingleReader = true });
+var reader = events.Reader;
+using var cts = new CancellationTokenSource();
+var ct = cts.Token;
+
+// A burst of 50 wheel events, all written before the reader wakes.
+for (int i = 0; i < 50; i++)
+    events.Writer.TryWrite(new ZoomEvent(chartId, 0, XMin: 0, XMax: 10 - i * 0.1, YMin: 0, YMax: 4));
+events.Writer.Complete();
+
 while (await reader.WaitToReadAsync(ct))
 {
     var dirty = false;
     while (reader.TryRead(out var evt))
     {
-        evt.ApplyTo(Figure);
+        evt.ApplyTo(figure);
         dirty = true;
     }
     if (dirty)
-        await publisher.PublishSvgAsync(ChartId, Figure, ct);
+        await publisher.PublishSvgAsync(chartId, figure, ct);
+}
+
+Console.WriteLine($"50 events, {publisher.Published} publish");   // 50 events, 1 publish
+
+sealed class CountingPublisher : IChartPublisher
+{
+    public int Published { get; private set; }
+
+    public Task PublishAsync(string chartId, Figure figure, CancellationToken ct = default) => Task.CompletedTask;
+
+    public Task PublishSvgAsync(string chartId, Figure figure, CancellationToken ct = default)
+    {
+        Published++;
+        return Task.CompletedTask;
+    }
 }
 ```
 
@@ -133,64 +177,92 @@ The outer `WaitToReadAsync` wakes once per batch. The inner `TryRead` drains tha
 
 ### Hub methods
 
+`ChartHub`, mapped by `app.MapChartHub()`, is what the browser script calls. Each gesture method is one line on the
+server, `_registry.Publish(evt.ChartId, evt)`. A .NET client calls the same methods:
+
 ```csharp
-public sealed class ChartHub : Hub<IChartHubClient>
-{
-    private readonly FigureRegistry _registry;
-    public ChartHub(FigureRegistry registry) => _registry = registry;
+using MatPlotLibNet.Interaction;
+using Microsoft.AspNetCore.SignalR.Client;
 
-    public Task Subscribe(string chartId)   => Groups.AddToGroupAsync(Context.ConnectionId, chartId);
-    public Task Unsubscribe(string chartId) => Groups.RemoveFromGroupAsync(Context.ConnectionId, chartId);
+await using var connection = new HubConnectionBuilder()
+    .WithUrl("http://localhost:5000/charts-hub")
+    .Build();
 
-    public void OnZoom(ZoomEvent evt)                 => _registry.Publish(evt.ChartId, evt);
-    public void OnPan(PanEvent evt)                   => _registry.Publish(evt.ChartId, evt);
-    public void OnReset(ResetEvent evt)               => _registry.Publish(evt.ChartId, evt);
-    public void OnLegendToggle(LegendToggleEvent evt) => _registry.Publish(evt.ChartId, evt);
-}
+connection.On<string, string>("UpdateChartSvg", (chartId, svg) => Console.WriteLine($"{chartId}: {svg.Length} characters"));
+
+await connection.StartAsync();
+await connection.InvokeAsync("Subscribe", "live-1");          // joins the chart's SignalR group
+
+await connection.InvokeAsync("OnZoom", new ZoomEvent("live-1", 0, XMin: 0, XMax: 5, YMin: -1, YMax: 1));
+await connection.InvokeAsync("OnPan", new PanEvent("live-1", 0, DxData: 0.5, DyData: 0));
+await connection.InvokeAsync("OnReset", new ResetEvent("live-1", 0, XMin: 0, XMax: 10, YMin: -1, YMax: 1));
+await connection.InvokeAsync("OnLegendToggle", new LegendToggleEvent("live-1", 0, SeriesIndex: 0));
 ```
 
 The four new methods return `void` instead of `async Task`. The channel write is synchronous, so the hub call never awaits rendering. Subscribe and Unsubscribe are unchanged from v1.1.x.
 
 ## Notification events (v1.2.2)
 
-The events in v1.2.0 and v1.2.1 **mutate** the figure, which triggers a re-render and a broadcast. v1.2.2 adds two events that do not. `BrushSelectEvent` observes a Shift+drag rubber-band selection. `HoverEvent` queries the server for tooltip content at a cursor position. Both go to handlers you register on `ChartSession`, and neither re-renders.
+The events in v1.2.0 and v1.2.1 **mutate** the figure, which triggers a re-render and a broadcast. v1.2.2 adds two events that do not. `BrushSelectEvent` observes a Shift+drag rubber-band selection. `HoverEvent` queries the server for tooltip content at a cursor position. Both go to handlers you register with the chart through `FigureRegistry.Register`, and neither re-renders.
 
 ### Stacked hierarchy — the tier-2 split
 
 A tier-2 abstract record groups the non-mutating events, in the same way `AxisRangeEvent` groups the mutation events:
 
 ```csharp
-public abstract record FigureNotificationEvent(string ChartId, int AxesIndex)
-    : FigureInteractionEvent(ChartId, AxesIndex)
+using MatPlotLibNet;
+using MatPlotLibNet.Interaction;
+
+// FigureNotificationEvent(ChartId, AxesIndex)        tier 2: ApplyTo is a sealed override with an empty body
+// ├── BrushSelectEvent(…, X1, Y1, X2, Y2)            the corners of a Shift+drag selection, in data units
+// ├── HoverEvent(…, X, Y, CallerConnectionId)        the cursor position; the server stamps the connection id
+// └── DataCursorEvent(…, Annotation)                 a clicked data point
+
+var figure = Plt.Create().Plot([0.0, 1.0, 2.0], [0.0, 1.0, 4.0]).Build();
+
+FigureNotificationEvent[] notifications =
+[
+    new BrushSelectEvent("live-1", AxesIndex: 0, X1: 0.5, Y1: 0.0, X2: 1.5, Y2: 2.0),
+    new HoverEvent("live-1", AxesIndex: 0, X: 1.0, Y: 1.0),
+];
+
+foreach (var notification in notifications)
 {
-    public sealed override void ApplyTo(Figure figure) { /* intentionally empty */ }
+    notification.ApplyTo(figure);   // does nothing: a notification never mutates the figure
 }
 
-public sealed record BrushSelectEvent(
-    string ChartId, int AxesIndex,
-    double X1, double Y1, double X2, double Y2)
-    : FigureNotificationEvent(ChartId, AxesIndex);
-
-public sealed record HoverEvent(
-    string ChartId, int AxesIndex,
-    double X, double Y,
-    string? CallerConnectionId = null)
-    : FigureNotificationEvent(ChartId, AxesIndex);
+Console.WriteLine(figure.SubPlots[0].XAxis.Min is null);   // True: the limits are untouched
 ```
 
-The `sealed override` matters: notification events **cannot** override `ApplyTo` to mutate the figure. `ChartSession.DrainAsync` branches on a single `is FigureNotificationEvent` test. Mutation events apply their change and publish; notification events only run their handler.
+The `sealed override` matters: notification events **cannot** override `ApplyTo` to mutate the figure. `ChartSession.DrainAsync` switches on the event's type: one case per notification event that has a handler (brush-select, hover, data cursor) runs that handler, a notification event with no handler registered is dropped, and every other event is a mutation, which applies itself and marks the batch for one publish.
 
 ### Handler registration
 
 A `Register` overload takes a `ChartSessionOptions` builder:
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.AspNetCore;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddMatPlotLibNetSignalR();
+var app = builder.Build();
+app.MapChartHub();
+
+var figure = Plt.Create()
+    .Plot([0.0, 1.0, 2.0, 3.0], [0.0, 1.0, 4.0, 9.0])
+    .WithServerInteraction("live-1", i => i.EnableBrushSelect().EnableHover().EnableDataCursor())
+    .Build();
+
 var registry = app.Services.GetRequiredService<FigureRegistry>();
 registry.Register("live-1", figure, opts => opts
-    .OnBrushSelect(async evt =>
+    .OnBrushSelect(evt =>
     {
         // Fire-and-forget observation — log, filter, trigger downstream work.
         Console.WriteLine($"User selected [{evt.X1}..{evt.X2}] × [{evt.Y1}..{evt.Y2}]");
+        return ValueTask.CompletedTask;
     })
     .OnHover(async evt =>
     {
@@ -203,13 +275,29 @@ registry.Register("live-1", figure, opts => opts
         // The reader clicked a point. Fire-and-forget, like brush-select: a click asks about the data.
         await OpenDetailPanelAsync(evt.Annotation.SeriesLabel, evt.Annotation.DataX, evt.Annotation.DataY);
     }));
+
+app.Run();
+
+// Your own lookups; these stand-ins answer at once.
+static Task<double> LookupValueAtAsync(double x, double y) => Task.FromResult(x * x + y);
+
+static Task OpenDetailPanelAsync(string? series, double x, double y)
+{
+    Console.WriteLine($"{series}: ({x}, {y})");
+    return Task.CompletedTask;
+}
 ```
 
 The click has to be opted into on the figure as well, because a branch nobody asked for is weight in every
 chart that does not want it:
 
 ```csharp
-figure.WithServerInteraction("live-1", i => i.EnableZoom().EnablePan().EnableDataCursor());
+using MatPlotLibNet;
+
+var figure = Plt.Create()
+    .Plot([0.0, 1.0, 2.0], [0.0, 1.0, 4.0])
+    .WithServerInteraction("live-1", i => i.EnableZoom().EnablePan().EnableDataCursor())
+    .Build();
 ```
 
 All three handlers run on the session's drain task, so the same single-reader guarantee holds and no locking is needed. The brush-select handler is a `Func<BrushSelectEvent, ValueTask>` and returns no value; so is the data-cursor handler, a `Func<DataCursorEvent, ValueTask>`. The hover handler is a `Func<HoverEvent, ValueTask<string?>>`; return `null` when there is no tooltip.
@@ -223,13 +311,21 @@ same event with the exact data point instead, because it runs the nearest-point 
 A hover response targets a single client. Earlier versions broadcast everything via `Clients.Group(chartId)`. `ICallerPublisher.SendTooltipAsync(connectionId, chartId, html)` uses `Clients.Client(connectionId).ReceiveTooltipContent(...)` instead, which keeps `ChartSession` independent of `IHubContext`. The server stamps `HoverEvent.CallerConnectionId` itself, from `Context.ConnectionId`, so clients cannot spoof another user's connection.
 
 ```csharp
-public void OnHover(HoverEventPayload payload)
-{
-    var evt = new HoverEvent(
-        payload.ChartId, payload.AxesIndex, payload.X, payload.Y,
-        CallerConnectionId: Context.ConnectionId);
-    _registry.Publish(evt.ChartId, evt);
-}
+using MatPlotLibNet.AspNetCore;
+using Microsoft.AspNetCore.SignalR.Client;
+
+await using var connection = new HubConnectionBuilder()
+    .WithUrl("http://localhost:5000/charts-hub")
+    .Build();
+
+// Only the connection that hovered receives the answer.
+connection.On<string, string>("ReceiveTooltipContent", (chartId, html) => Console.WriteLine($"{chartId}: {html}"));
+
+await connection.StartAsync();
+
+// The payload carries no connection id. ChartHub.OnHover builds the HoverEvent and sets
+// CallerConnectionId: Context.ConnectionId itself, so a client cannot name another one.
+await connection.InvokeAsync("OnHover", new HoverEventPayload("live-1", AxesIndex: 0, X: 2.5, Y: 0.7));
 ```
 
 The test `SignalRInteractionTestsV122.OnHover_ReturnsTooltip_ToCallerOnly_NotToOtherSubscribers` verifies this: it connects two clients, and only the hovering one gets `ReceiveTooltipContent`.
@@ -239,6 +335,11 @@ The test `SignalRInteractionTestsV122.OnHover_ReturnsTooltip_ToCallerOnly_NotToO
 ## Fluent opt-in
 
 ```csharp
+using MatPlotLibNet;
+
+double[] xs = Enumerable.Range(0, 200).Select(i => i * 0.05).ToArray();
+double[] ys = xs.Select(Math.Sin).ToArray();
+
 var figure = Plt.Create()
     .WithTitle("Bidirectional demo")
     .Plot(xs, ys)
@@ -249,8 +350,8 @@ var figure = Plt.Create()
         .EnableLegendToggle())
     .Build();
 
-// equivalent, shorter:
-var figure = Plt.Create()
+// everything, shorter: All() also opts into brush-select, hover and the data cursor
+var everything = Plt.Create()
     .Plot(xs, ys)
     .WithServerInteraction("live-1", i => i.All())
     .Build();
@@ -260,19 +361,29 @@ What `WithServerInteraction` does:
 
 1. It sets `Figure.ChartId = "live-1"`.
 2. It sets `Figure.ServerInteraction = true`.
-3. For each event type you opted in to, it flips the matching `EnableZoomPan` or `EnableLegendToggle` flag, so existing flag-checking code keeps working.
-4. `SvgTransform.Render` branches on `ServerInteraction`. When it is `true`, it emits `SvgSignalRInteractionScript` and skips the local `SvgInteractivityScript` and `SvgLegendToggleScript`. The two paths are mutually exclusive, so nothing is handled twice.
+3. For each event type you opted in to, it sets the matching figure flag: zoom, pan or reset sets `EnableZoomPan`, legend toggle sets `EnableLegendToggle`, brush-select sets `EnableSelection`, hover sets `EnableRichTooltips`, and the data cursor sets `EnableDataCursor`. The last three decide which branches the dispatcher script carries.
+4. `SvgTransform` branches on `ServerInteraction`. When it is `true`, it emits `SvgSignalRInteractionScript` and skips the local scripts it replaces: zoom and pan, legend toggle and drag, rich tooltips, and selection. The two paths are mutually exclusive, so nothing is handled twice.
 
-`ServerInteractionBuilder` is a small public class with fluent `EnableZoom()` / `EnablePan()` / `EnableReset()` / `EnableLegendToggle()` / `All()` methods that return `this`.
+`ServerInteractionBuilder` is a small public class with fluent `EnableZoom()` / `EnablePan()` / `EnableReset()` / `EnableLegendToggle()` / `EnableBrushSelect()` / `EnableHover()` / `EnableDataCursor()` / `All()` methods that return `this`.
 
 ## DI registration
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.AspNetCore;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddMatPlotLibNetSignalR();   // v1.2.0: now also registers FigureRegistry
 
 var app = builder.Build();
 app.MapChartHub();                             // unchanged
+
+var figure = Plt.Create()
+    .Plot([0.0, 1.0, 2.0, 3.0], [0.0, 1.0, 4.0, 9.0])
+    .WithServerInteraction("live-1", i => i.All())
+    .Build();
 
 // register a live figure
 var registry = app.Services.GetRequiredService<FigureRegistry>();
@@ -287,30 +398,51 @@ When `Figure.ServerInteraction == true`, `SvgTransform` emits `SvgSignalRInterac
 
 1. It finds the JS-side `HubConnection` via `window.__mpl_signalr_connection`. If there is none, the script does nothing and raises no error.
 2. It reads `data-chart-id` off the root `<svg>` element.
-3. It wires these listeners:
-   - On `wheel`, it computes new x and y limits relative to the cursor and calls `connection.invoke('OnZoom', { chartId, axesIndex: 0, xMin, xMax, yMin, yMax })`.
-   - On `pointerdown`, `pointermove` and `pointerup`, it computes a delta in data space and calls `connection.invoke('OnPan', { chartId, axesIndex: 0, dxData, dyData })`.
-   - On `keydown` with `Home`, it calls `connection.invoke('OnReset', { chartId, axesIndex: 0, xMin, xMax, yMin, yMax })`, using the initial limits baked in at render time.
-   - On `click` on any ancestor with `data-series-index`, it calls `connection.invoke('OnLegendToggle', { chartId, axesIndex: 0, seriesIndex })`.
+3. It wires these listeners. Each one works on the axes under the pointer, and converts the pointer to data with the range that axes was drawn with:
+   - On `wheel`, it zooms about the data point under the cursor and calls `connection.invoke('OnZoom', { chartId, axesIndex, xMin, xMax, yMin, yMax })`.
+   - On `pointerdown`, `pointermove` and `pointerup` without Shift, it computes a delta in data space and calls `connection.invoke('OnPan', { chartId, axesIndex, dxData, dyData, inView })`; `inView` is the range on screen, so an axes that scales itself pans from what the reader sees.
+   - On `keydown` with `Home`, it calls `connection.invoke('OnReset', { chartId, axesIndex, xMin, xMax, yMin, yMax })` for every axes, with the range that axes was first drawn with.
+   - On `click` on a legend entry (an element with `data-legend-index`), it calls `connection.invoke('OnLegendToggle', { chartId, axesIndex, seriesIndex })`. A click on a plotted line never toggles it.
+   - When opted in: a Shift+drag calls `OnBrushSelect` with the corners in data units (`Escape` cancels it), a pointer move calls `OnHover` with at most one request in flight, and a click on a plotted series calls `OnDataCursor` with the series' name and the data point under the click.
 
-The host page creates the `HubConnection` and exposes it as `window.__mpl_signalr_connection`:
+The host page creates the `HubConnection` and exposes it as `window.__mpl_signalr_connection` before it mounts the first SVG: the script reads the global each time it sends an event, and registers its hover-tooltip handler on the connection when it runs.
+
+The script travels inside the SVG, and a browser never runs a `<script>` that arrives through `innerHTML`. So the page mounts every SVG, the first one and each update, with a function that puts the markup in place and re-creates its script elements, such as `mplMountSvg` below. With a plain `innerHTML` the chart is drawn, but the script never runs and no gesture reaches the server.
 
 ```html
 <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
 <script>
+    // Mounts a chart's SVG markup in host and runs the scripts inside it. A <script> that arrives through
+    // innerHTML never runs, so each one is replaced by a fresh copy, which the browser runs as it is inserted.
+    function mplMountSvg(host, svgMarkup) {
+        host.innerHTML = svgMarkup;
+        host.querySelectorAll('script').forEach(function (inert) {
+            var live = document.createElementNS(inert.namespaceURI, 'script');
+            for (var i = 0; i < inert.attributes.length; i++)
+                live.setAttribute(inert.attributes[i].name, inert.attributes[i].value);
+            live.textContent = inert.textContent;
+            inert.parentNode.replaceChild(live, inert);
+        });
+    }
+
+    const host = document.getElementById('host');
     const conn = new signalR.HubConnectionBuilder()
         .withUrl('/charts-hub')
         .withAutomaticReconnect()
         .build();
     window.__mpl_signalr_connection = conn;
     conn.on('UpdateChartSvg', (id, svg) => {
-        if (id === 'live-1') document.getElementById('host').innerHTML = svg;
+        if (id === 'live-1') mplMountSvg(host, svg);
     });
-    conn.start().then(() => conn.invoke('Subscribe', 'live-1'));
+    conn.start()
+        .then(() => conn.invoke('Subscribe', 'live-1'))
+        .then(() => fetch('/api/chart/live.svg'))
+        .then(resp => resp.text())
+        .then(svg => mplMountSvg(host, svg));
 </script>
 ```
 
-If you replace the SVG DOM wholesale, re-expose the connection on the global in your `UpdateChartSvg` callback. The script re-runs on every mount.
+Mounted this way, the script runs again on every mount and wires the new SVG. The hover tooltip is one element per chart and its handler is registered once per connection, so a redraw never leaves a second tooltip on screen.
 
 ## Samples
 
@@ -357,14 +489,14 @@ The Blazor equivalent, at route `/interactive`. It uses a raw `<div>`, a `<scrip
 | Native controls (Avalonia 12 + Uno) | Done | v1.3.0 — see [[Interactive Controls]] |
 | 3-D round 2 (6 new series) | Done | v1.3.0 — see [[Chart Types]] |
 | MathText completion | Done | v1.3.0 — see [[Advanced]] |
-| Server-mode adapter for native controls | Done | v1.3.0 — `.WithServerInteraction(hubConnection)` |
+| Server-mode adapter for native controls | Done | v1.3.0 — `.WithServerInteraction((method, payload) => hub.SendAsync(method, payload))` on the control |
 | Legend toggle in native controls | Done | v1.3.0 — `LegendToggleModifier` hit-testing |
 | Rubber-band selection visual | Done | v1.3.0 — `BrushSelectState` overlay |
 | Hover tooltip in native controls | Done | v1.3.0 — `NearestPointFinder` local lookup |
 
 ### Still deferred
 
-- **Pluggable `IFigureInteractionHandler`**: a per-chart handler interface beyond the six built-in `IInteractionModifier` implementations. v1.2.2 added per-chart callbacks via `ChartSessionOptions` instead.
+- **Pluggable `IFigureInteractionHandler`**: a per-chart handler interface beyond the built-in `IInteractionModifier` implementations. v1.2.2 added per-chart callbacks via `ChartSessionOptions` instead.
 - **Multi-viewer sync as a designed feature**: today it is a side-effect of SignalR group fan-out, with last-writer-wins. A designed feature would need per-viewer interaction cursors and conflict resolution.
 
 See [[Roadmap]] for the full list.

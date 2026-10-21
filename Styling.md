@@ -7,9 +7,15 @@
 MatPlotLibNet ships with built-in themes that mirror matplotlib style sheets.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 4];
+
 Plt.Create().WithTheme(Theme.Default).Plot(x, y).Save("default.svg");
 Plt.Create().WithTheme(Theme.Dark).Plot(x, y).Save("dark.svg");
-Plt.Create().WithTheme(Theme.Solarized).Plot(x, y).Save("solarized.svg");
+Plt.Create().WithTheme(Theme.Solarize).Plot(x, y).Save("solarized.svg");
 ```
 
 ### Theme.ColorBlindSafe
@@ -17,6 +23,12 @@ Plt.Create().WithTheme(Theme.Solarized).Plot(x, y).Save("solarized.svg");
 This theme uses the Okabe-Ito 8-color palette, which is colorblind-safe for deuteranopia, protanopia, and tritanopia. The background is white and the text is black.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [12, 15, 14, 18, 21];
+
 Plt.Create()
     .WithTheme(Theme.ColorBlindSafe)
     .Plot(x, y, s => s.Label = "Revenue")
@@ -26,6 +38,8 @@ Plt.Create()
 The same colors are also available as a colormap (`"okabe_ito"` / `"okabe_ito_r"`):
 
 ```csharp
+using MatPlotLibNet.Styling.ColorMaps;
+
 var map = ColorMaps.Get("okabe_ito");
 ```
 
@@ -34,11 +48,19 @@ var map = ColorMaps.Get("okabe_ito");
 These two themes reproduce the matplotlib look in pure .NET; no Python runtime is required. `Theme.MatplotlibClassic` mimics matplotlib's pre-2.0 look (white background, `bgrcmyk` 7-color cycle, DejaVu Sans 12pt). `Theme.MatplotlibV2` mimics the modern default (white background, soft-black `#262626` text, `tab10` 10-color cycle, DejaVu Sans 10pt). Both ship with the grid hidden by default, matching matplotlib's `plt.grid(False)`.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 4];
+double[] y2 = [1, 3, 2, 4, 3];
+
 Plt.Create()
     .WithTheme(Theme.MatplotlibV2)
-    .Plot(x, y, s => s.Label = "Series 1")
-    .Plot(x, y2, s => s.Label = "Series 2")
-    .WithLegend()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, y, s => s.Label = "Series 1")
+        .Plot(x, y2, s => s.Label = "Series 2")
+        .WithLegend())
     .Save("matplotlib_v2.svg");
 ```
 
@@ -49,6 +71,12 @@ See [[MatplotlibThemes]] for the full color cycles, comparison table, and implem
 This theme targets WCAG AAA: white and black give a 21:1 contrast ratio. It uses a bold 13pt font, a thick 1.5px dark grid, and an 8-color high-chroma cycle.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 4];
+
 Plt.Create()
     .WithTheme(Theme.HighContrast)
     .Plot(x, y)
@@ -58,6 +86,12 @@ Plt.Create()
 ### Custom Theme
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 4];
+
 var theme = Theme.CreateFrom(Theme.Dark)
     .WithBackground(Color.FromHex("#1a1a2e"))
     .WithFont(f => f with { Family = "Consolas", Size = 14 })
@@ -75,11 +109,13 @@ Four themes have backgrounds designed for a wall display rather than a report: `
 Every theme also defines its own alarm colours, so a state mark never takes a colour from the series cycle:
 
 ```csharp
+using MatPlotLibNet.Styling;
+
 var theme = Theme.OpsNight;
-theme.Alarm.Resting;    // nothing wrong — the neutral shade
-theme.Alarm.Warning;    // out of band
-theme.Alarm.Critical;   // acted on now
-theme.Alarm.Unknown;    // no information (a hatch, never a colour)
+Color resting  = theme.Alarm.Resting;    // nothing wrong — the neutral shade
+Color warning  = theme.Alarm.Warning;    // out of band
+Color critical = theme.Alarm.Critical;   // acted on now
+Color unknown  = theme.Alarm.Unknown;    // no information (a hatch, never a colour)
 
 var custom = Theme.CreateFrom(Theme.Dark)
     .WithAlarmPalette(new AlarmPalette(Colors.Gray, Colors.Orange, Colors.Crimson, Colors.DarkGray))
@@ -97,18 +133,32 @@ In these themes, colour is reserved for states that need attention. See [[Chart 
 A `PropCycler` cycles Color, LineStyle, MarkerStyle, and LineWidth at the same time across series. Each property cycles at its own length, and the series index wraps around at the least common multiple (LCM) of those lengths. When `PropCycler` is null, the theme's `CycleColors[]` is used instead.
 
 ```csharp
+using MatPlotLibNet;
 using MatPlotLibNet.Styling;
 
+double[] x = [0, 1, 2, 3, 4];
+double[][] y =
+[
+    [1, 2, 3, 4, 5],
+    [2, 3, 4, 5, 6],
+    [3, 4, 5, 6, 7],
+    [4, 5, 6, 7, 8],
+];
+
 var cycler = new PropCyclerBuilder()
-    .WithColors(Color.Blue, Color.Orange, Color.Green, Color.Red)
+    .WithColors(Colors.Blue, Colors.Orange, Colors.Green, Colors.Red)
     .WithLineStyles(LineStyle.Solid, LineStyle.Dashed)
     .WithMarkerStyles(MarkerStyle.Circle, MarkerStyle.Square)
     .WithLineWidths(2.0, 1.5)
     .Build();
 
-// Apply to a figure
-Plt.Create()
+// A cycler travels in a theme: embed it once and reuse the theme across figures
+var theme = Theme.CreateFrom(Theme.Dark)
     .WithPropCycler(cycler)
+    .Build();
+
+Plt.Create()
+    .WithTheme(theme)
     .AddSubPlot(1, 1, 1, ax =>
     {
         for (int i = 0; i < 4; i++)
@@ -116,11 +166,6 @@ Plt.Create()
         ax.WithLegend();
     })
     .Save("cycler.svg");
-
-// Embed in a theme for reuse across figures
-var theme = Theme.CreateFrom(Theme.Dark)
-    .WithPropCycler(cycler)
-    .Build();
 ```
 
 ---
@@ -146,7 +191,11 @@ and pick colours so that every pair inside a sequence stays apart under the comm
 and in grayscale as well. Pick the one whose number matches how many things you are drawing.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
 using MatPlotLibNet.Styling.ColorMaps;
+
+double[,] data = { { 1, 2, 3 }, { 4, 5, 6 }, { 7, 8, 9 } };
 
 // Apply to a heatmap
 Plt.Create()
@@ -163,13 +212,13 @@ var reversed = ColorMapRegistry.Get("viridis_r");
 // Custom gradient with positioned stops
 var custom = LinearColorMap.FromPositions("my_map",
 [
-    (0.0, Color.FromHex("#000080")),
-    (0.3, Color.FromHex("#FFFFFF")),
-    (1.0, Color.FromHex("#800000")),
+    new ColorStop(0.0, Color.FromHex("#000080")),
+    new ColorStop(0.3, Color.FromHex("#FFFFFF")),
+    new ColorStop(1.0, Color.FromHex("#800000")),
 ]);
 
 // Discrete categorical colormap (no interpolation)
-var discrete = new ListedColorMap("my_cat", [Color.Blue, Color.Red, Color.Green]);
+var discrete = new ListedColorMap("my_cat", [Colors.Blue, Colors.Red, Colors.Green]);
 ```
 
 ### Colormappable Series
@@ -179,32 +228,53 @@ These are all the series that support `IColorMap` (via `IColormappable`): `Heatm
 `ScatterSeries` supports per-point colormap coloring via the `C` scalar array:
 
 ```csharp
-ax.Scatter(x, y, s =>
-{
-    s.C        = values;          // scalar per point
-    s.ColorMap = ColorMaps.Viridis;
-    s.VMin     = 0;
-    s.VMax     = 100;
-    s.Normalizer = new PowerNormNormalizer(gamma: 0.5);
-});
+using MatPlotLibNet;
+using MatPlotLibNet.Styling.ColorMaps;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 4];
+double[] values = [5, 30, 55, 80, 100];
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.Scatter(x, y, s =>
+    {
+        s.C        = values;          // scalar per point
+        s.ColorMap = ColorMaps.Viridis;
+        s.VMin     = 0;
+        s.VMax     = 100;
+        s.Normalizer = new PowerNormNormalizer(gamma: 0.5);
+    }))
+    .Save("scatter_colormap.svg");
 ```
 
 ### Normalizers
 
 ```csharp
-LinearNormalizer.Instance               // (v - min) / (max - min) — default
-new LogNormalizer()                     // log scale mapping
-new TwoSlopeNormalizer(center: 0.0)    // diverging, center at value
-new BoundaryNormalizer(double[] bounds) // discrete boundaries
-new SymLogNormalizer(linthresh: 1.0)   // symmetric log — linear near zero, log beyond
-new PowerNormNormalizer(gamma: 0.5)    // power-law: gamma < 1 expands low values
-new CenteredNormNormalizer(vcenter: 0) // maps chosen center to 0.5
-NoNormNormalizer.Instance              // pass-through — data already in [0, 1]
+using MatPlotLibNet.Styling.ColorMaps;
+
+INormalizer[] normalizers =
+[
+    LinearNormalizer.Instance,                         // (v - min) / (max - min) — default
+    new LogNormalizer(),                               // log scale mapping
+    new TwoSlopeNormalizer(center: 0.0),               // diverging, center at value
+    new BoundaryNormalizer([0.0, 10.0, 50.0, 100.0]),  // discrete boundaries
+    new SymLogNormalizer(linthresh: 1.0),              // symmetric log — linear near zero, log beyond
+    new PowerNormNormalizer(gamma: 0.5),               // power-law: gamma < 1 expands low values
+    new CenteredNormNormalizer(vcenter: 0),            // maps chosen center to 0.5
+    NoNormNormalizer.Instance,                         // pass-through — data already in [0, 1]
+];
 ```
 
 ### Extreme Values (Under / Over / Bad)
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+using MatPlotLibNet.Styling.ColorMaps;
+
+double[,] data = { { -5, 2, 3 }, { 4, double.NaN, 6 }, { 7, 8, 15 } };
+Color[] stops = [Color.FromHex("#000080"), Color.FromHex("#FFFFFF"), Color.FromHex("#800000")];
+
 var cm = new LinearColorMap("custom", stops)
 {
     UnderColor = Color.FromHex("#222222"),  // values below VMin
@@ -213,7 +283,12 @@ var cm = new LinearColorMap("custom", stops)
 };
 
 // ColorBar extension slots show under/over colors
-.WithColorBar(cb => cb with { Extend = ColorBarExtend.Both })
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Heatmap(data)
+        .WithColorMap(cm)
+        .WithColorBar(cb => cb with { Extend = ColorBarExtend.Both }))
+    .Save("extremes.svg");
 ```
 
 ---
@@ -223,6 +298,13 @@ var cm = new LinearColorMap("custom", stops)
 ### Log Scale
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Rendering.TickFormatters;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [1, 10, 100, 1_000, 10_000];
+
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
         .SetYScale(AxisScale.Log)
@@ -234,8 +316,21 @@ Plt.Create()
 ### Date Axis (manual override)
 
 ```csharp
-ax.SetXTickLocator(new AutoDateLocator())
-  .SetXTickFormatter(new AutoDateFormatter());
+using MatPlotLibNet;
+using MatPlotLibNet.Rendering.TickFormatters;
+using MatPlotLibNet.Rendering.TickLocators;
+
+DateTime[] dates = [.. Enumerable.Range(0, 30).Select(day => DateTime.Today.AddDays(day))];
+double[] y = [.. Enumerable.Range(0, 30).Select(day => (double)(day % 7))];
+
+var locator = new AutoDateLocator();
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(dates, y)
+        .SetXTickLocator(locator)
+        .SetXTickFormatter(new AutoDateFormatter(locator)))
+    .Save("date_axis.svg");
 ```
 
 See [[Advanced#date-axes]] for the automatic date axis workflow.
@@ -245,14 +340,25 @@ See [[Advanced#date-axes]] for the automatic date axis workflow.
 ## Spines
 
 ```csharp
-// Hide top and right (publication style)
-ax.HideTopSpine().HideRightSpine();
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
 
-// Move x-axis to y = 0
-ax.WithSpines(s => s with
-{
-    Bottom = s.Bottom with { Position = SpinePosition.Data(0) }
-});
+double[] x = [-2, -1, 0, 1, 2];
+double[] y = [-4, -1, 0, 1, 4];
+
+Plt.Create()
+    .AddSubPlot(1, 2, 1, ax => ax
+        .Plot(x, y)
+        // Hide top and right (publication style)
+        .HideTopSpine().HideRightSpine())
+    .AddSubPlot(1, 2, 2, ax => ax
+        .Plot(x, y)
+        // Move x-axis to y = 0
+        .WithSpines(s => s with
+        {
+            Bottom = s.Bottom with { Position = SpinePosition.Data, PositionValue = 0 }
+        }))
+    .Save("spines.svg");
 ```
 
 ---
@@ -262,25 +368,33 @@ ax.WithSpines(s => s with
 Grid lines are **on by default** with all built-in themes, matching matplotlib's default: solid `#B0B0B0` lines at width 0.8.
 
 ```csharp
-// Default — major grid on both axes
-ax.Plot(x, y);
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
 
-// Customize color and style
-ax.WithGrid(g => g with
-{
-    Color     = Color.FromHex("#444444"),
-    LineStyle = LineStyle.Dashed,
-    LineWidth = 0.5
-});
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 4];
 
-// Only X-axis grid lines
-ax.WithGrid(g => g with { Axis = GridAxis.X });
+Plt.Create()
+    // Default — major grid on both axes
+    .AddSubPlot(2, 3, 1, ax => ax.Plot(x, y))
 
-// Add minor grid lines
-ax.WithGrid(g => g with { Which = GridWhich.Both });
+    // Customize color and style
+    .AddSubPlot(2, 3, 2, ax => ax.Plot(x, y).WithGrid(g => g with
+    {
+        Color     = Color.FromHex("#444444"),
+        LineStyle = LineStyle.Dashed,
+        LineWidth = 0.5
+    }))
 
-// Turn off entirely
-ax.ShowGrid(false);
+    // Only X-axis grid lines
+    .AddSubPlot(2, 3, 3, ax => ax.Plot(x, y).WithGrid(g => g with { Axis = GridAxis.X }))
+
+    // Add minor grid lines
+    .AddSubPlot(2, 3, 4, ax => ax.Plot(x, y).WithGrid(g => g with { Which = GridWhich.Both }))
+
+    // Turn off entirely
+    .AddSubPlot(2, 3, 5, ax => ax.Plot(x, y).ShowGrid(false))
+    .Save("grids.svg");
 ```
 
 `GridWhich` controls tick level: `Major` (default), `Minor`, `Both`. `GridAxis` controls which axis: `X`, `Y`, `Both` (default).
@@ -293,42 +407,77 @@ ax.ShowGrid(false);
 `TextStyle` is a nullable partial font override. Apply it to a theme `Font` via `ApplyTo(Font)`:
 
 ```csharp
+using MatPlotLibNet.Styling;
+
 var style = new TextStyle { FontSize = 18, FontWeight = FontWeight.Bold, Color = Colors.Navy };
-var font = style.ApplyTo(Theme.DefaultFont);
+var font = style.ApplyTo(Theme.Default.DefaultFont);
 ```
 
 ### Title and Axis Label Styling
 
 ```csharp
-ax.WithTitle("Revenue 2026", ts => ts with { FontSize = 22, Color = Colors.DarkBlue })
-  .SetXLabel("Quarter", ts => ts with { FontSize = 14 })
-  .SetYLabel("USD (M)", ts => ts with { FontSize = 14, FontSlant = FontSlant.Italic });
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
 
-// Title alignment
-ax.TitleLoc = TitleLocation.Left;   // Left / Center (default) / Right
+double[] x = [1, 2, 3, 4];
+double[] y = [12, 15, 14, 18];
+
+var figure = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, y)
+        .WithTitle("Revenue 2026", ts => ts with { FontSize = 22, Color = Css4Colors.DarkBlue })
+        .SetXLabel("Quarter", ts => ts with { FontSize = 14 })
+        .SetYLabel("USD (M)", ts => ts with { FontSize = 14, FontSlant = FontSlant.Italic }))
+    .Build();
+
+// Title alignment, set on the built axes
+figure.SubPlots[0].TitleLoc = TitleLocation.Left;   // Left / Center (default) / Right
+figure.Save("titles.svg");
 ```
 
 ### Legend Configuration
 
 ```csharp
-ax.WithLegend(l => l with
-{
-    NCols       = 2,
-    Title       = "Series",
-    FontSize    = 11,
-    FrameOn     = true,
-    FrameAlpha  = 0.9,
-    FancyBox    = true,
-    Shadow      = true,
-    EdgeColor   = Colors.Gray,
-    MarkerScale = 1.2,
-    Position    = LegendPosition.LowerRight
-});
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 4];
+double[] y2 = [1, 3, 2, 4, 3];
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, y, s => s.Label = "North")
+        .Plot(x, y2, s => s.Label = "South")
+        .WithLegend(l => l with
+        {
+            NCols       = 2,
+            Title       = "Series",
+            FontSize    = 11,
+            FrameOn     = true,
+            FrameAlpha  = 0.9,
+            FancyBox    = true,
+            Shadow      = true,
+            EdgeColor   = Colors.Gray,
+            MarkerScale = 1.2,
+            Position    = LegendPosition.LowerRight
+        }))
+    .Save("legend.svg");
 ```
 
 ### Tick Customization
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 4];
+
+var figure = Plt.Create().Plot(x, y).Build();
+var ax = figure.SubPlots[0];
+
 ax.XAxis.MajorTicks = ax.XAxis.MajorTicks with
 {
     Direction  = TickDirection.In,   // In / Out (default) / InOut
@@ -336,33 +485,87 @@ ax.XAxis.MajorTicks = ax.XAxis.MajorTicks with
     Width      = 1.2,
     Color      = Colors.DarkGray,
     LabelSize  = 11,
-    LabelColor = Colors.DimGray,
+    LabelColor = Css4Colors.DimGray,
     Pad        = 5
 };
+
+figure.Save("ticks.svg");
 ```
+
+A right-hand or top axis takes the same settings through `figure.SubPlots[0].SecondaryYAxis!.MajorTicks` and
+`SecondaryXAxis!.MajorTicks`; the [examples page](Examples#1190) shows one with its ticks turned inward.
 
 ### Spine Styling
 
 ```csharp
-ax.WithSpines(s => s with
-{
-    Top   = s.Top   with { Visible = false },
-    Right = s.Right with { Visible = false },
-    Left  = s.Left  with { Color = Colors.Navy, LineStyle = LineStyle.Solid },
-    Bottom = s.Bottom with { LineWidth = 1.5 }
-});
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 4];
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, y)
+        .WithSpines(s => s with
+        {
+            Top   = s.Top   with { Visible = false },
+            Right = s.Right with { Visible = false },
+            Left  = s.Left  with { Color = Colors.Navy, LineStyle = LineStyle.Solid },
+            Bottom = s.Bottom with { LineWidth = 1.5 }
+        }))
+    .Save("spine_styling.svg");
 ```
+
+### Axis Colour
+
+`SetYAxisColor` and `SetXAxisColor` colour an axis' spine, tick marks, tick labels and title in one call, so an axis
+reads as belonging to the line drawn in that colour. They exist on the axes builder (left and bottom axis) and on
+`WithSecondaryYAxis` / `WithSecondaryXAxis` (right and top axis); everything else on the axis is kept, and the colour
+survives `ToJson` / `FromJson`. Keep an axis title that names the series and its unit, so the colour is never the only
+thing that tells a reader which axis a line belongs to.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] hour = [0, 6, 12, 18, 24];
+double[] temperature = [12, 11, 21, 17, 13];
+double[] humidity = [88, 90, 52, 63, 81];
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(hour, temperature, s => s.Color = Colors.Crimson)
+        .SetYLabel("Temperature (°C)")
+        .SetYAxisColor(Colors.Crimson)
+        .WithSecondaryYAxis(right => right
+            .Plot(hour, humidity, s => s.Color = Colors.SteelBlue)
+            .SetYLabel("Relative humidity (%)")
+            .SetYAxisColor(Colors.SteelBlue)))
+    .Save("axis_color.svg");
+```
+
+The result, with both lines named at their ends, is pictured on the [examples page](Examples#1190).
 
 ### ColorBar Orientation and Shrink
 
 ```csharp
-ax.WithColorBar(cb => cb with
-{
-    Orientation = ColorBarOrientation.Horizontal,
-    Shrink      = 0.8,
-    DrawEdges   = true,
-    Label       = "Intensity"
-});
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[,] data = { { 1, 2, 3 }, { 4, 5, 6 }, { 7, 8, 9 } };
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Heatmap(data)
+        .WithColorBar(cb => cb with
+        {
+            Orientation = ColorBarOrientation.Horizontal,
+            Shrink      = 0.8,
+            DrawEdges   = true,
+            Label       = "Intensity"
+        }))
+    .Save("colorbar_horizontal.svg");
 ```
 
 ---
@@ -371,29 +574,38 @@ ax.WithColorBar(cb => cb with
 Fill a bar, area, or pie slice with a hatch pattern instead of (or on top of) a solid fill.
 
 ```csharp
+using MatPlotLibNet;
 using MatPlotLibNet.Styling;
 
-// Bar series with cross hatch
-ax.Bar(categories, values, s =>
-{
-    s.Color      = Colors.SteelBlue;
-    s.Hatch      = HatchPattern.Cross;
-    s.HatchColor = Colors.White;
-});
+string[] categories = ["A", "B", "C", "D"];
+double[] values = [4, 7, 3, 5];
+double[] x = [0, 1, 2, 3, 4];
+double[] y1 = [1, 3, 2, 4, 3];
+double[] y2 = [0, 1, 0.5, 1.5, 1];
 
-// Area series with forward-diagonal lines
-ax.Area(x, y1, y2, s =>
-{
-    s.Hatch      = HatchPattern.ForwardDiagonal;
-    s.HatchColor = Colors.DarkGray;
-});
+Plt.Create()
+    // Bar series with cross hatch
+    .AddSubPlot(1, 3, 1, ax => ax.Bar(categories, values, s =>
+    {
+        s.Color      = Colors.SteelBlue;
+        s.Hatch      = HatchPattern.Cross;
+        s.HatchColor = Colors.White;
+    }))
 
-// Pie with per-slice hatches
-ax.Pie(values, s =>
-{
-    s.Hatches = [HatchPattern.Horizontal, HatchPattern.Vertical,
-                 HatchPattern.DiagonalCross, HatchPattern.Dots];
-});
+    // Area series with forward-diagonal lines
+    .AddSubPlot(1, 3, 2, ax => ax.FillBetween(x, y1, y2, s =>
+    {
+        s.Hatch      = HatchPattern.ForwardDiagonal;
+        s.HatchColor = Colors.DarkGray;
+    }))
+
+    // Pie with per-slice hatches
+    .AddSubPlot(1, 3, 3, ax => ax.Pie(values, categories, s =>
+    {
+        s.Hatches = [HatchPattern.Horizontal, HatchPattern.Vertical,
+                     HatchPattern.DiagonalCross, HatchPattern.Dots];
+    }))
+    .Save("hatches.svg");
 ```
 
 **Available patterns:** `None`, `ForwardDiagonal` (/), `BackDiagonal` (\\), `Horizontal` (-), `Vertical` (|), `Cross` (+), `DiagonalCross` (x), `Dots` (.), `Stars` (*).
@@ -406,12 +618,23 @@ Series with hatch support: `BarSeries`, `HistogramSeries`, `AreaSeries`, `Stacke
 Control how the zero baseline is positioned in a stacked area chart.
 
 ```csharp
+using MatPlotLibNet;
 using MatPlotLibNet.Styling;
 
-ax.StackedArea(x, ySets, s =>
-{
-    s.Baseline = StackedBaseline.Wiggle;   // Byron-Wattenberg stream graph
-});
+double[] x = [0, 1, 2, 3, 4];
+double[][] ySets =
+[
+    [1, 2, 3, 2, 1],
+    [2, 1, 2, 3, 2],
+    [1, 3, 1, 2, 3],
+];
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.StackPlot(x, ySets, s =>
+    {
+        s.Baseline = StackedBaseline.Wiggle;   // Byron-Wattenberg stream graph
+    }))
+    .Save("streamgraph.svg");
 ```
 
 | Value | Description |
@@ -425,11 +648,20 @@ ax.StackedArea(x, ySets, s =>
 
 ## AreaSeries Enhancements
 ```csharp
-ax.Area(x, y1, y2, s =>
-{
-    s.EdgeColor = Colors.DarkBlue;          // separate stroke for boundary lines
-    s.StepMode  = DrawStyle.StepsPre;       // step interpolation (Pre/Mid/Post)
-});
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [0, 1, 2, 3, 4];
+double[] y1 = [1, 3, 2, 4, 3];
+double[] y2 = [0, 1, 0.5, 1.5, 1];
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.FillBetween(x, y1, y2, s =>
+    {
+        s.EdgeColor = Css4Colors.DarkBlue;      // separate stroke for boundary lines
+        s.StepMode  = DrawStyle.StepsPre;       // step interpolation (Pre/Mid/Post)
+    }))
+    .Save("area_steps.svg");
 ```
 
 `StepMode` uses the same `DrawStyle` enum as `LineSeries`: `Default` (smooth), `StepsPre`, `StepsMid`, `StepsPost`.
@@ -438,12 +670,24 @@ ax.Area(x, y1, y2, s =>
 
 ## SurfaceSeries Enhancements
 ```csharp
-ax.Surface(z, s =>
-{
-    s.EdgeColor = Colors.Black.WithAlpha(40);  // wireframe stroke (null = default)
-    s.RowStride = 2;   // render every 2nd row — faster for large grids
-    s.ColStride = 2;   // render every 2nd column
-});
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [.. Enumerable.Range(0, 40).Select(i => i * 0.25)];
+double[] y = [.. Enumerable.Range(0, 40).Select(i => i * 0.25)];
+var z = new double[y.Length, x.Length];
+for (int row = 0; row < y.Length; row++)
+    for (int col = 0; col < x.Length; col++)
+        z[row, col] = Math.Sin(x[col]) * Math.Cos(y[row]);
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.Surface(x, y, z, s =>
+    {
+        s.EdgeColor = Colors.Black.WithAlpha(40);  // wireframe stroke (null = default)
+        s.RowStride = 2;   // render every 2nd row — faster for large grids
+        s.ColStride = 2;   // render every 2nd column
+    }))
+    .Save("surface.svg");
 ```
 
 ---
@@ -452,6 +696,12 @@ ax.Surface(z, s =>
 Render a single colorbar shared across all subplots, positioned outside the plot area.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[,] dataA = { { 1, 2, 3 }, { 4, 5, 6 } };
+double[,] dataB = { { 6, 5, 4 }, { 3, 2, 1 } };
+
 Plt.Create()
     .WithColorBar(cb => cb with
     {
@@ -473,16 +723,37 @@ The colorbar picks up its colormap and range from the first `IColorBarDataProvid
 Add a second X-axis at the top of a subplot, independent of the primary X-axis.
 
 ```csharp
-ax.TwinY();
-ax.PlotXSecondary(x2, y, s => { s.Color = Colors.Red; s.Label = "Secondary"; });
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+double[] x = [1, 2, 3, 4];
+double[] y = [10, 20, 15, 25];
+double[] x2 = [100, 200, 300, 400];
+double[] celsius = [-10, 5, 20, 35, 50];
+double[] power = [1.8, 1.4, 1.0, 1.3, 1.9];
+
+// On the Axes model
+var figure = new Figure();
+var axes = figure.AddSubPlot();
+axes.Plot(x, y);
+axes.TwinY();
+var secondary = axes.PlotXSecondary(x2, y);
+secondary.Color = Colors.Red;
+secondary.Label = "Secondary";
+figure.Save("twin_y.svg");
 
 // Or via AxesBuilder
-ax.WithSecondaryXAxis(b =>
-{
-    b.SetXLabel("Temperature (°C)");
-    b.SetXLim(-10, 50);
-    b.PlotXSecondary(celsius, power, s => s.Color = Colors.OrangeRed);
-});
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, y)
+        .WithSecondaryXAxis(b =>
+        {
+            b.SetXLabel("Temperature (°C)");
+            b.SetXLim(-10, 50);
+            b.PlotXSecondary(celsius, power, s => s.Color = Css4Colors.OrangeRed);
+        }))
+    .Save("secondary_x.svg");
 ```
 
 Top-edge ticks and label are rendered automatically. The secondary X range is computed from `XSecondarySeries` data.
@@ -490,10 +761,18 @@ Top-edge ticks and label are rendered automatically. The secondary X range is co
 ---
 
 ## SaveOptions
-Pass rendering options when saving a figure to disk.
+`Save` takes a `SaveOptions` record with a resolution, SVG prettifying, an SVG decimal precision, a title and an
+author. It is accepted and read by no export yet: the file is the same with or without it. A PNG is drawn at the
+figure's `WithSize` in pixels, so a larger `WithSize` is the way to a larger PNG. The [[Roadmap]] lists this under
+what is still to come.
 
 ```csharp
 using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4];
+double[] y = [12, 15, 14, 18];
+
+var fig = Plt.Create().Plot(x, y).Build();
 
 fig.Save("output.svg", new SaveOptions
 {
@@ -503,6 +782,7 @@ fig.Save("output.svg", new SaveOptions
     Title               = "Annual Revenue",
     Author              = "Finance Team"
 });
+```
 
 ---
 
@@ -511,7 +791,19 @@ fig.Save("output.svg", new SaveOptions
 
 Labels on `AxHLine` / `AxVLine` are now rendered automatically.
 
+<!-- example: annotations -->
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+double[] x = [0, 10, 20, 30, 40, 50];
+double[] y = [20, 60, 110, 150, 90, 70];
+
+var figure = new Figure();
+var ax = figure.AddSubPlot();
+ax.Plot(x, y);
+
 var line = ax.AxHLine(50.0);
 line.Label = "Mean";
 line.Color = Colors.Red;
@@ -523,6 +815,7 @@ line.Color = Colors.Red;
 
 Control how the arrow connects the annotation text to its target.
 
+<!-- continues: annotations -->
 ```csharp
 var ann = ax.Annotate("Peak", 42.0, 150.0);
 ann.ArrowTargetX = 45.0;
@@ -542,6 +835,7 @@ ann.ArrowHeadSize   = 10;
 
 ### Arrow Head Styles
 
+<!-- continues: annotations -->
 ```csharp
 ann.ArrowStyle = ArrowStyle.Wedge;      // wider filled arrowhead
 ann.ArrowStyle = ArrowStyle.CurveB;     // open curved head at target
@@ -553,14 +847,15 @@ ann.ArrowStyle = ArrowStyle.None;       // no arrowhead (line only)
 
 Wrap annotation text in a styled box.
 
+<!-- continues: annotations -->
 ```csharp
-var ann = ax.Annotate("Note", 1.5, 1.5);
-ann.BoxStyle        = BoxStyle.Round;
-ann.BoxPadding      = 6;
-ann.BoxCornerRadius = 8;
-ann.BoxFaceColor    = Colors.White;
-ann.BoxEdgeColor    = Colors.Gray;
-ann.BoxLineWidth    = 1.5;
+var note = ax.Annotate("Note", 1.5, 1.5);
+note.BoxStyle        = BoxStyle.Round;
+note.BoxPadding      = 6;
+note.BoxCornerRadius = 8;
+note.BoxFaceColor    = Colors.White;
+note.BoxEdgeColor    = Colors.Gray;
+note.BoxLineWidth    = 1.5;
 ```
 
 | `BoxStyle` | Shape |
@@ -574,6 +869,12 @@ ann.BoxLineWidth    = 1.5;
 ### Fluent API — Annotation with Arrow
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] x = [0, 10, 20, 30, 40, 50];
+double[] y = [20, 60, 110, 150, 90, 70];
+
 // Single call sets text, position, and arrow target:
 Plt.Create()
    .Plot(x, y)
@@ -587,9 +888,13 @@ Plt.Create()
 
 ### Span Region Border and Label
 
+<!-- continues: annotations -->
 ```csharp
 var span = ax.AxHSpan(1.0, 2.0);
 span.Label     = "Support zone";
 span.LineStyle = LineStyle.Dashed;
 span.LineWidth = 1.5;
 span.EdgeColor = Colors.DarkGray;
+
+figure.Save("annotations.svg");
+```

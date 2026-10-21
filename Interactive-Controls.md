@@ -1,10 +1,10 @@
 # Interactive Controls
 
-Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 10 interaction modifiers. They need no browser, no WebView and no SignalR.
+Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 15 interaction modifiers. They need no browser, no WebView and no SignalR.
 
 > **All listed interactions are enabled by one switch**: `FigureBuilder.WithBrowserInteraction()` in browser hosts, or the `IsInteractive` property of the Avalonia, Uno and WPF controls in native hosts. The library decides which scripts and handlers to wire. There is no per-feature toggle.
 
-## Interaction Gestures (v1.4.1, legend drag added v1.7.2 Phase S)
+## Interaction Gestures (v1.4.1, legend drag added in v1.7.2)
 
 | Gesture | Modifier | What it does |
 |---|---|---|
@@ -19,7 +19,7 @@ Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 10
 | Home | (on 3D axes) | Reset the camera to the default (30°, -60°) |
 | Home / Escape | (on 2D axes) | Reset the axes |
 | Click legend item | | Toggle the series' visibility (`Enter` or `Space` from the keyboard) |
-| **Press-and-hold legend item, drag, release** | | **Reposition the legend group** (v1.7.2 Phase S; client-only, so the new position is lost when the server re-renders) |
+| **Press-and-hold legend item, drag, release** | (browser only) | **Reposition the legend group** in an SVG made with `WithBrowserInteraction()`; the move stays in the page, so a server re-render loses it. The native controls do not move the legend |
 | Click a data point | | Pin an annotation to it, and raise `DataPointClicked` with the point |
 | Hover | | Show a tooltip for the nearest point, and say which point it is |
 | Mouse move | (passive) | Draw crosshair lines at the data coordinates |
@@ -57,7 +57,7 @@ Native event (Avalonia / Uno / WinUI)
 AvaloniaInputAdapter / UnoInputAdapter   ← platform-specific, ~30 lines each
     │
     ▼
-InteractionController                    ← core, composes 6 modifiers
+InteractionController                    ← core, composes 15 modifiers
     │
     ▼
 IInteractionModifier (first match wins)  ← core, one per gesture
@@ -82,26 +82,35 @@ Action<FigureInteractionEvent> sink           ← server mode (opt-in)
 
 ### Modifiers (priority order)
 
-| # | Modifier | Gesture | Event | Guard |
-|---|---|---|---|---|
-| 1 | `LegendToggleModifier` | Click on legend item | `LegendToggleEvent` | Hit-test in legend bounds |
-| 2 | `ResetModifier` | Double-click or Home / Escape | `ResetEvent` | `ClickCount >= 2` or key match |
-| 3 | `BrushSelectModifier` | Shift + left-drag | `BrushSelectEvent` | `Button == Left && Shift` |
-| 4 | `PanModifier` | Left-drag (no Shift) | `PanEvent` | `Button == Left && !Shift` |
-| 5 | `ZoomModifier` | Scroll wheel | `ZoomEvent` | Scroll inside plot area |
-| 6 | `HoverModifier` | Mouse move, no button | `HoverEvent` | `Button == None` in plot area |
+| # | Modifier | Gesture | Event |
+|---|---|---|---|
+| 1 | `LegendToggleModifier` | Click on a legend item | `LegendToggleEvent` |
+| 2 | `ResetModifier` | Double-click, or Home / Escape | `ResetEvent` |
+| 3 | `Rotate3DModifier` | Right-drag, arrow keys or Home on 3D axes | `Rotate3DEvent` |
+| 4 | `RectangleZoomModifier` | Ctrl + left-drag | `RectangleZoomEvent` |
+| 5 | `BrushSelectModifier` | Shift + left-drag | `BrushSelectEvent` |
+| 6 | `SpanSelectModifier` | Alt + left-drag | `SpanSelectEvent` |
+| 7 | `TrendlineDrawingModifier` | Left clicks while the toolbar's trendline tool is active | `AddTrendlineEvent` |
+| 8 | `LevelDrawingModifier` | Left click while the toolbar's level tool is active | `AddHorizontalLevelEvent` |
+| 9 | `FibonacciDrawingModifier` | Left clicks while the toolbar's Fibonacci tool is active | `AddFibonacciRetracementEvent` |
+| 10 | `DrawingToolSelectionModifier` | Delete on a selected drawing | `RemoveDrawingToolEvent` |
+| 11 | `DataCursorModifier` | Left click within ten pixels of a data point | `DataCursorEvent` |
+| 12 | `PanModifier` | Left-drag | `PanEvent` |
+| 13 | `ZoomModifier` | Scroll wheel | `ZoomEvent` |
+| 14 | `CrosshairModifier` | Every mouse move | — (draws the crosshair in the control) |
+| 15 | `HoverModifier` | Mouse move | `HoverEvent` |
 
-The first matching modifier wins. Modifiers 1–4 are mutually exclusive: only one of them captures at a time. Modifiers 5–6 are passive and process events independently.
+A press, a scroll or a key goes to the first modifier in this order that claims it, and only to that one: a click that misses every data point falls through the data cursor to the pan. The crosshair and the hover are passive and see every move, whichever modifier holds the drag.
 
 ### ChartLayout
 
-`ChartLayout` converts pixel positions to data-space coordinates. It is built from `ChartRenderer.ComputeLayout()` after each render pass.
+`ChartLayout` converts pixel positions to data-space coordinates. It is built from `ChartRenderer.ComputeLayout()` after each render pass, and it converts with the range and the scale the renderer draws: an axes that scales itself, explicit limits, and log and symlog axes all read the value under the pointer in data units.
 
 | Method | Purpose |
 |---|---|
 | `HitTestAxes(pixelX, pixelY)` | Finds which subplot contains the point |
 | `PixelToData(pixelX, pixelY, axesIndex)` | Converts pixel coordinates to data coordinates |
-| `GetDataRange(axesIndex)` | Returns the current axis limits (XMin, XMax, YMin, YMax) |
+| `GetDataRange(axesIndex)` | Returns the range the axes shows (XMin, XMax, YMin, YMax), in data units |
 | `HitTestLegendItem(pixelX, pixelY, axesIndex)` | Finds which legend entry was clicked |
 
 ### Event hierarchy
@@ -109,30 +118,60 @@ The first matching modifier wins. Modifiers 1–4 are mutually exclusive: only o
 ```
 FigureInteractionEvent (abstract)
 ├── AxisRangeEvent (abstract, sealed ApplyTo)
-│   ├── ZoomEvent        ← sets axis limits
-│   └── ResetEvent       ← restores original limits
-├── PanEvent             ← translates axis limits by delta
-├── LegendToggleEvent    ← flips series visibility
+│   ├── ZoomEvent                     ← sets axis limits
+│   ├── RectangleZoomEvent            ← sets axis limits to the drawn box
+│   └── ResetEvent                    ← restores original limits
+├── PanEvent                          ← translates axis limits by delta
+├── LegendToggleEvent                 ← flips series visibility
+├── Rotate3DEvent                     ← turns the 3D camera
+├── AddTrendlineEvent                 ← adds a drawn trendline
+├── AddHorizontalLevelEvent           ← adds a drawn level
+├── AddFibonacciRetracementEvent      ← adds a drawn retracement
+├── RemoveDrawingToolEvent            ← removes a drawing
 └── FigureNotificationEvent (abstract, sealed no-op ApplyTo)
-    ├── BrushSelectEvent ← rectangular selection (fire-and-forget)
-    └── HoverEvent       ← data-space position (fire-and-forget)
+    ├── BrushSelectEvent              ← rectangular selection (fire-and-forget)
+    ├── SpanSelectEvent               ← X-range selection (fire-and-forget)
+    ├── DataCursorEvent               ← a clicked data point (fire-and-forget)
+    └── HoverEvent                    ← data-space position (fire-and-forget)
 ```
 
 ## Custom event sink (server mode)
 
-For SignalR-connected charts, construct the controller with a custom sink:
+For SignalR-connected charts, construct the controller with a custom sink. `SignalREventSink.Create` sends each
+event to the `ChartHub` method that takes it (`OnZoom`, `OnPan`, `OnReset`, and so on):
 
+<!-- example: server-sink -->
 ```csharp
-var ctrl = InteractionController.Create(figure, layout, evt =>
-{
-    hubConnection.SendAsync("ApplyEvent", evt);
-});
+using MatPlotLibNet;
+using MatPlotLibNet.Interaction;
+using MatPlotLibNet.Rendering.Svg;
+using Microsoft.AspNetCore.SignalR.Client;
+
+var hubConnection = new HubConnectionBuilder()
+    .WithUrl("https://localhost:5001/charts-hub")
+    .Build();
+await hubConnection.StartAsync();
+
+var figure = Plt.Create()
+    .WithServerInteraction("sales", i => i.All())
+    .Plot([1.0, 2.0, 3.0], [2.0, 4.0, 3.0])
+    .Build();
+
+// The layout a control computes after each render pass.
+var layout = ChartLayout.Create(figure, ChartServices.Renderer.ComputeLayout(figure, new SvgRenderContext()));
+
+var ctrl = InteractionController.Create(figure, layout,
+    SignalREventSink.Create((method, payload) => hubConnection.SendAsync(method, payload)));
 ```
 
-Or use the built-in extension method:
+Or use the built-in extension method on the control, which builds that sink for you:
 
+<!-- continues: server-sink -->
 ```csharp
-chartControl.WithServerInteraction(hubConnection);
+using MatPlotLibNet.Avalonia;
+
+var chartControl = new MplChartControl { Figure = figure };
+chartControl.WithServerInteraction((method, payload) => hubConnection.SendAsync(method, payload));
 ```
 
 ## Rubber-band visual
@@ -149,11 +188,22 @@ Clicking a data point pins an annotation to it, and it also tells your applicati
 to `DataPointClicked` on the control to open a detail panel, select a row in a grid beside the chart, or navigate:
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Avalonia;
+
+string[] myRows = ["January", "February", "March"];
+
+var chartControl = new MplChartControl
+{
+    Figure = Plt.Create().Plot([1.0, 2.0, 3.0], [2.0, 4.0, 3.0]).Build(),
+    IsInteractive = true,
+};
+
 chartControl.DataPointClicked += point =>
 {
     // point.SeriesLabel, point.DataX, point.DataY, point.PixelX, point.PixelY, point.AxesIndex,
     // and point.PointIndex / point.SeriesIndex: where the point sits in the arrays you passed in.
-    ShowDetail(myRows[point.PointIndex]);
+    Console.WriteLine($"Detail for {myRows[point.PointIndex]}");
 };
 ```
 

@@ -100,7 +100,7 @@ benefits from it automatically.
 
 | Benefit | Detail |
 |---|---|
-| Zero client cost | the browser swaps `innerHTML` — no canvas redraw, no layout recalculation |
+| Zero client cost | the page swaps in the new SVG markup — no canvas redraw, no layout recalculation |
 | Inline SVG | part of the DOM: CSS-styleable, screen-reader accessible, prints as vector |
 | Consistent | every client sees the same chart, no browser rendering differences |
 | Bandwidth | a typical chart is 5–15 KB; SignalR pushes only what changed |

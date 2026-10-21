@@ -1,8 +1,9 @@
-﻿**MatPlotLibNet 1.18.2**
+﻿**MatPlotLibNet 1.19.0**
 
 - [[Home]]
 - [[Getting Started]]
 - [[Fluent Cheatsheet]]
+- [[Examples]] — each release in code
 - [[Package Map]]
   - [[MatPlotLibNet]] — the core package
 - [[Chart Types]]

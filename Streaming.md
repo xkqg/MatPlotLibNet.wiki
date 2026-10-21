@@ -6,7 +6,7 @@
 
 ```csharp
 using MatPlotLibNet;
-using MatPlotLibNet.Models.Streaming;
+using MatPlotLibNet.Models.Series.Streaming;
 
 // 1. Build a streaming figure
 StreamingLineSeries? series = null;
@@ -72,14 +72,23 @@ Data source (any thread)     Render timer          UI thread
 A line chart backed by a ring buffer. The default capacity is 10,000.
 
 ```csharp
-var series = ax.StreamingPlot(capacity: 10_000, configure: s =>
-{
-    s.Color = Colors.Blue;
-    s.LineWidth = 2.0;
-    s.Label = "Sensor A";
-});
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series.Streaming;
+using MatPlotLibNet.Styling;
 
-series.AppendPoint(timestamp, value);
+StreamingLineSeries? series = null;
+using var sf = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => series = ax.StreamingPlot(capacity: 10_000, configure: s =>
+    {
+        s.Color = Colors.Blue;
+        s.LineWidth = 2.0;
+        s.Label = "Sensor A";
+    }))
+    .BuildStreaming();
+
+double timestamp = DateTime.Now.ToOADate();
+double value = 21.5;
+series!.AppendPoint(timestamp, value);
 ```
 
 ### StreamingScatterSeries
@@ -87,11 +96,20 @@ series.AppendPoint(timestamp, value);
 A scatter plot backed by a ring buffer. The default capacity is 10,000.
 
 ```csharp
-var series = ax.StreamingScatter(configure: s =>
-{
-    s.Color = Colors.Orange;
-    s.MarkerSize = 4;
-});
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series.Streaming;
+using MatPlotLibNet.Styling;
+
+StreamingScatterSeries? series = null;
+using var sf = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => series = ax.StreamingScatter(configure: s =>
+    {
+        s.Color = Colors.Orange;
+        s.MarkerSize = 4;
+    }))
+    .BuildStreaming();
+
+series!.AppendPoint(1.0, 0.5);
 ```
 
 ### StreamingSignalSeries
@@ -99,12 +117,22 @@ var series = ax.StreamingScatter(configure: s =>
 Stores Y values only. X is computed from `SampleRate` plus an offset. Optimized for oscilloscope, audio and telemetry data. The default capacity is 100,000.
 
 ```csharp
-var signal = ax.StreamingSignal(capacity: 100_000, sampleRate: 44100.0, configure: s =>
-{
-    s.Color = Colors.Green;
-});
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series.Streaming;
+using MatPlotLibNet.Styling;
 
-signal.AppendSample(amplitude);
+StreamingSignalSeries? signal = null;
+using var sf = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => signal = ax.StreamingSignal(capacity: 100_000, sampleRate: 44100.0, configure: s =>
+    {
+        s.Color = Colors.Green;
+    }))
+    .BuildStreaming();
+
+double amplitude = 0.25;
+double[] buffer = Enumerable.Range(0, 441).Select(i => Math.Sin(2 * Math.PI * 440 * i / 44100.0)).ToArray();
+
+signal!.AppendSample(amplitude);
 signal.AppendSamples(buffer); // batch append
 ```
 
@@ -113,8 +141,16 @@ signal.AppendSamples(buffer); // batch append
 Four parallel ring buffers, one each for open, high, low and close (O/H/L/C). Raises the `BarAppended` event, which streaming indicators use to attach themselves. The default capacity is 5,000.
 
 ```csharp
-var candles = ax.StreamingCandlestick(capacity: 5000);
-candles.AppendBar(open: 100, high: 110, low: 95, close: 105);
+using MatPlotLibNet;
+using MatPlotLibNet.Data;
+using MatPlotLibNet.Models.Series.Streaming;
+
+StreamingCandlestickSeries? candles = null;
+using var sf = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => candles = ax.StreamingCandlestick(capacity: 5000))
+    .BuildStreaming();
+
+candles!.AppendBar(open: 100, high: 110, low: 95, close: 105);
 candles.AppendBar(new OhlcBar(105, 115, 100, 110));
 ```
 
@@ -125,6 +161,13 @@ candles.AppendBar(new OhlcBar(105, 115, 100, 110));
 Control how axes auto-scale when streaming data arrives.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Streaming;
+
+using var sf = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.StreamingPlot())
+    .BuildStreaming();
+
 sf.DefaultConfig = new StreamingAxesConfig(
     new AxisScaleMode.SlidingWindow(100.0),  // X: show last 100 units
     new AxisScaleMode.AutoScale());           // Y: fit all visible data
@@ -144,10 +187,21 @@ sf.DefaultConfig = new StreamingAxesConfig(
 There are 11 incremental technical indicators, all O(1) per append. They attach to a `StreamingCandlestickSeries` through its `BarAppended` event. Each indicator writes its output to its own `StreamingLineSeries`, so the renderer needs no changes. The abstract base class is `StreamingIndicator` (renamed from `StreamingIndicatorBase` in v1.13.0).
 
 ```csharp
-var candles = ax.StreamingCandlestick(5000);
-candles.WithStreamingSma(axes, 20);            // auto-appends SMA line
-candles.WithStreamingBollinger(axes, 20, 2.0); // auto-appends 3 band lines
-candles.WithStreamingRsi(axes, 14);            // auto-appends RSI line
+using MatPlotLibNet;
+using MatPlotLibNet.Indicators.Streaming;
+using MatPlotLibNet.Models.Series.Streaming;
+
+StreamingCandlestickSeries? candles = null;
+using var sf = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => candles = ax.StreamingCandlestick(5000))
+    .BuildStreaming();
+
+// An indicator draws its lines on the axes the candles live on.
+var axes = sf.Figure.SubPlots[0];
+var bars = candles!;
+bars.WithStreamingSma(axes, 20);            // auto-appends SMA line
+bars.WithStreamingBollinger(axes, 20, 2.0); // auto-appends 3 band lines
+bars.WithStreamingRsi(axes, 14);            // auto-appends RSI line
 ```
 
 | Indicator | Output | Complexity |
@@ -204,12 +258,32 @@ figure through it meant handing it `null` and the same figure again to fake a ch
 ### Server-push (ASP.NET Core)
 
 ```csharp
-services.AddMatPlotLibNetSignalR();
+using MatPlotLibNet;
+using MatPlotLibNet.AspNetCore;
+using MatPlotLibNet.Models.Series.Streaming;
+using MatPlotLibNet.Models.Streaming;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddMatPlotLibNetSignalR();
+
+var app = builder.Build();
+app.MapChartHub();
+
+StreamingLineSeries? series = null;
+var figure = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => series = ax.StreamingPlot())
+    .Build();
 
 // In a background service:
 var sf = new StreamingFigure(figure);
-registry.RegisterStreaming("dashboard-1", sf);
+app.Services.GetRequiredService<FigureRegistry>().RegisterStreaming("dashboard-1", sf);
 // sf.RenderRequested auto-publishes SVG to all connected clients
+
+series!.AppendPoint(0, 21.5);
+
+app.Run();
 ```
 
 ---
@@ -219,13 +293,48 @@ registry.RegisterStreaming("dashboard-1", sf);
 Connect `IObservable<T>` sources to a streaming series. No dependency on System.Reactive is needed:
 
 ```csharp
+using MatPlotLibNet;
 using MatPlotLibNet.Data;
+using MatPlotLibNet.Models.Series.Streaming;
 
-IObservable<StreamingPoint> sensorStream = ...;  // StreamingPoint(double X, double Y)
-using var subscription = series.SubscribeTo(sensorStream);
+StreamingLineSeries? series = null;
+StreamingCandlestickSeries? candles = null;
+using var sf = Plt.Create()
+    .AddSubPlot(2, 1, 1, ax => series = ax.StreamingPlot())
+    .AddSubPlot(2, 1, 2, ax => candles = ax.StreamingCandlestick())
+    .BuildStreaming();
 
-IObservable<OhlcBar> priceStream = ...;
-using var ohlcSub = candles.SubscribeTo(priceStream);
+// Any IObservable<T> will do: an Rx Subject<T>, a SignalR stream, a device driver. Feed<T> below is the smallest one.
+var sensorStream = new Feed<StreamingPoint>();  // StreamingPoint(double X, double Y)
+using var subscription = series!.SubscribeTo(sensorStream);
+
+var priceStream = new Feed<OhlcBar>();
+using var ohlcSub = candles!.SubscribeTo(priceStream);
+
+sensorStream.Push(new StreamingPoint(0, 21.5));
+priceStream.Push(new OhlcBar(100, 110, 95, 105));
+
+sealed class Feed<T> : IObservable<T>
+{
+    private readonly List<IObserver<T>> _observers = [];
+
+    public void Push(T value)
+    {
+        foreach (var observer in _observers.ToArray())
+            observer.OnNext(value);
+    }
+
+    public IDisposable Subscribe(IObserver<T> observer)
+    {
+        _observers.Add(observer);
+        return new Subscription(() => _observers.Remove(observer));
+    }
+
+    private sealed class Subscription(Action leave) : IDisposable
+    {
+        public void Dispose() => leave();
+    }
+}
 ```
 
 ---
@@ -235,11 +344,23 @@ using var ohlcSub = candles.SubscribeTo(priceStream);
 For Blazor and other web scenarios, `SvgDiffEngine` computes a minimal patch between two renders. The patch is typically 10x smaller than the full SVG:
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Rendering.Svg;
+
+double[] x = [0, 1, 2, 3];
+string previousSvg = Plt.Create().Plot(x, [0, 1, 4, 9]).ToSvg();
+string currentSvg = Plt.Create().Plot(x, [0, 1, 4, 10]).ToSvg();
+
 var patch = SvgDiffEngine.Compute(previousSvg, currentSvg);
 if (patch.IsFullReplace)
-    SendFullSvg(currentSvg);
+{
+    Console.WriteLine($"send the full SVG: {currentSvg.Length} characters");
+}
 else
-    SendPatches(patch.Patches); // only changed series groups
+{
+    foreach (var entry in patch.Patches) // only changed series groups
+        Console.WriteLine($"send series {entry.SeriesIndex}: {entry.NewContent.Length} characters");
+}
 ```
 
 ---

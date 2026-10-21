@@ -47,8 +47,9 @@ double[] y = [2, 4, 3, 5, 1];
 Plt.Create()
     .WithTitle("My First Chart")
     .WithTheme(Theme.Dark)
-    .Plot(x, y, s => { s.Color = Color.Blue; s.Label = "Data"; })
-    .WithLegend()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, y, s => { s.Color = Colors.Blue; s.Label = "Data"; })
+        .WithLegend())
     .Save("chart.svg");
 ```
 

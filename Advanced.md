@@ -9,23 +9,29 @@
 Plot time-series data with automatic tick placement. The `DateTime[]` overload sets the X axis to `AxisScale.Date` automatically.
 
 ```csharp
+using MatPlotLibNet;
+
 DateTime[] dates = Enumerable.Range(0, 365)
     .Select(i => new DateTime(2025, 1, 1).AddDays(i))
     .ToArray();
 double[] values = dates.Select((_, i) => Math.Sin(i / 30.0)).ToArray();
 
 Plt.Create()
-    .Plot(dates, values)
-    .WithXLabel("Date")
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(dates, values)
+        .SetXLabel("Date"))
     .Save("dates.svg");   // ticks: "Jan 2025", "Feb 2025", …
 ```
 
 The same call works for sub-day data:
 
 ```csharp
+using MatPlotLibNet;
+
 DateTime[] hours = Enumerable.Range(0, 48)
     .Select(i => DateTime.Today.AddHours(i))
     .ToArray();
+double[] measurements = hours.Select((_, i) => 20 + 5 * Math.Sin(i / 4.0)).ToArray();
 
 Plt.Create().Plot(hours, measurements).Save("hourly.svg");
 // ticks: "00:00", "06:00", "12:00", …
@@ -34,8 +40,23 @@ Plt.Create().Plot(hours, measurements).Save("hourly.svg");
 `AutoDateLocator` chooses the tick interval from years, months, weeks, days, hours, minutes, and seconds. To set the locator and formatter yourself:
 
 ```csharp
-ax.SetXTickLocator(new AutoDateLocator())
-  .SetXTickFormatter(new AutoDateFormatter());
+using MatPlotLibNet;
+using MatPlotLibNet.Rendering.TickFormatters;
+using MatPlotLibNet.Rendering.TickLocators;
+
+DateTime[] dates = Enumerable.Range(0, 30)
+    .Select(i => new DateTime(2025, 1, 1).AddDays(i))
+    .ToArray();
+double[] values = dates.Select((_, i) => Math.Cos(i / 5.0)).ToArray();
+
+var locator = new AutoDateLocator();
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(dates, values)
+        .SetXTickLocator(locator)
+        .SetXTickFormatter(new AutoDateFormatter(locator)))   // the formatter reads the interval the locator chose
+    .Save("dates_custom.svg");
 ```
 
 ---
@@ -47,13 +68,19 @@ ax.SetXTickLocator(new AutoDateLocator())
 You can use a small subset of LaTeX syntax in any title, axis label, annotation, or legend entry. Wrap the math in `$...$`.
 
 ```csharp
+using MatPlotLibNet;
+
+double[] x = Enumerable.Range(0, 50).Select(i => i * 0.2).ToArray();
+double[] y = x.Select(v => 2.0 * v + Math.Sin(v)).ToArray();
+
+// Verbatim strings (@"...") keep the backslashes: in a plain string "\a", "\b" and "\t" are escape characters.
 Plt.Create()
-    .WithTitle("$\alpha$ vs $\beta$ correlation")
+    .WithTitle(@"$\alpha$ vs $\beta$ correlation")
     .AddSubPlot(1, 1, 1, ax =>
     {
         ax.WithTitle("R$^{2}$ = 0.97");
-        ax.SetYLabel("$\sigma$ (Pa)");
-        ax.SetXLabel("Time $\Delta t$ (ms)");
+        ax.SetYLabel(@"$\sigma$ (Pa)");
+        ax.SetXLabel(@"Time $\Delta t$ (ms)");
         ax.Plot(x, y);
     })
     .Save("math.svg");
@@ -97,11 +124,17 @@ Math text also supports accents (`\hat`, `\bar`, `\tilde`, `\dot`, `\vec`), font
 Constrained layout computes the figure margins from the measured text extents instead of using hardcoded defaults.
 
 ```csharp
+using MatPlotLibNet;
+
+double[] x = [2000, 2005, 2010, 2015, 2020];
+double[] y1 = [282, 295, 309, 321, 331];
+double[] y2 = [10.3, 13.0, 15.0, 18.2, 21.1];
+
 // TightLayout() and ConstrainedLayout() are equivalent
 Plt.Create()
     .TightLayout()
     .AddSubPlot(2, 2, 1, ax => { ax.SetYLabel("Population (millions)"); ax.Plot(x, y1); })
-    .AddSubPlot(2, 2, 2, ax => { ax.SetYLabel("GDP ($\times 10^{9}$)");  ax.Plot(x, y2); })
+    .AddSubPlot(2, 2, 2, ax => { ax.SetYLabel(@"GDP ($\times 10^{9}$)");  ax.Plot(x, y2); })
     .Save("constrained.svg");
 ```
 
@@ -114,6 +147,14 @@ It measures the Y-tick label widths, the axis label sizes, and the subplot title
 Four `LegendPosition` values place the legend box *outside* the plot area: `OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom`. The constrained-layout engine measures the legend box with `LegendMeasurer`, which uses the same formulas as the renderer at draw time, and widens the matching figure margin by the box width plus a 16 px gap. The `[10, 140]` right-margin clamp is dynamic: for `OutsideRight` it rises to at least `legendBoxWidth + 40`, so a wide legend never clips.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] x = Enumerable.Range(0, 100).Select(i => i * 0.1).ToArray();
+double[] sin = x.Select(Math.Sin).ToArray();
+double[] cos = x.Select(Math.Cos).ToArray();
+double[] decay = x.Select(v => Math.Exp(-v / 5) * Math.Cos(v)).ToArray();
+
 Plt.Create()
     .WithSize(900, 500)
     .TightLayout()
@@ -137,26 +178,45 @@ Dense pies, sunbursts, Sankeys, and bar charts can stack their labels on top of 
 - For each overlapping pair, it applies a **minimum-translation vector (MTV)** shift along the axis with the smaller overlap, weighted by each label's priority.
 - It clamps every label rectangle back inside the plot bounds on each pass.
 - It stops at convergence or after 20 iterations.
-- When a label has moved more than `leaderThreshold` pixels from its original anchor, it records a **leader-line anchor** so the caller can draw a connector back with `CalloutBoxRenderer.DrawLeaderLine(ctx, anchor, finalPoint, color)`.
+- When a label has moved more than `leaderThreshold` pixels from its original anchor, it records a **leader-line anchor** (`LeaderLineStart`) so the caller can draw a connector from that anchor to the label's final position.
 
 `PieSeriesRenderer`, `SunburstSeriesRenderer`, `SankeySeriesRenderer`, and `BarSeriesRenderer` use the engine automatically. `TreemapSeriesRenderer` uses a per-cell measured-fit check instead: each label is constrained to its own cell rectangle, so labels in different cells cannot collide.
 
 You can also call the engine directly:
 
 ```csharp
-var candidates = myAnchors.Select(a =>
-    new LabelCandidate(a.Point, a.Text, font)).ToList();
+using MatPlotLibNet;
+using MatPlotLibNet.Rendering;
+using MatPlotLibNet.Rendering.Layout;
+using MatPlotLibNet.Rendering.Svg;
+using MatPlotLibNet.Styling;
+
+var font = new Font { Size = 12 };
+
+// Three labels that all want to sit at nearly the same spot.
+LabelCandidate[] candidates =
+[
+    new(new Point(200, 150), "North", font),
+    new(new Point(204, 152), "North-east", font),
+    new(new Point(198, 155), "East", font, Priority: LabelPriority.High),
+];
+var plotBounds = new Rect(0, 0, 400, 300);
+
 var placements = LabelLayoutEngine.Place(
     candidates,
     plotBounds,
     ChartServices.FontMetrics,
     leaderThreshold: 6.0);
+
+var ctx = new SvgRenderContext();
 foreach (var p in placements)
 {
     if (p.LeaderLineStart is { } anchor)
-        CalloutBoxRenderer.DrawLeaderLine(ctx, anchor, p.FinalPoint, Colors.Black);
+        ctx.DrawLine(anchor, p.FinalPoint, new StrokeStyle(Colors.Black, 0.5, LineStyle.Solid));
     ctx.DrawText(p.Text, p.FinalPoint, p.Font, p.Alignment);
 }
+
+Console.WriteLine(ctx.GetOutput());
 ```
 
 ---
@@ -168,32 +228,63 @@ foreach (var p in placements)
 ### GridSpec — Unequal Subplot Sizes
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] x = Enumerable.Range(0, 40).Select(i => i * 0.25).ToArray();
+double[] y = x.Select(Math.Sin).ToArray();
+string[] cats = ["Q1", "Q2", "Q3", "Q4"];
+double[] vals = [12, 18, 9, 15];
+
 Plt.Create()
     .WithGridSpec(2, 2, heightRatios: [2.0, 1.0], widthRatios: [3.0, 1.0])
     .AddSubPlot(GridPosition.Single(0, 0), ax => ax.Plot(x, y).WithTitle("Main"))
     .AddSubPlot(GridPosition.Single(0, 1), ax => ax.Scatter(x, y))
-    .AddSubPlot(GridPosition.Span(1, 2, 0, 2), ax => ax.Bar(cats, vals))
+    .AddSubPlot(new GridPosition(RowStart: 1, RowEnd: 2, ColStart: 0, ColEnd: 2), ax => ax.Bar(cats, vals))   // the whole bottom row
     .Save("gridspec.svg");
 ```
 
 ### Shared Axes
 
 ```csharp
-.AddSubPlot(2, 1, 1, ax => ax.ShareX("group1").Plot(x, y1))
-.AddSubPlot(2, 1, 2, ax => ax.ShareX("group1").Plot(x, y2))
+using MatPlotLibNet;
+
+double[] x = Enumerable.Range(0, 40).Select(i => i * 0.25).ToArray();
+double[] y1 = x.Select(Math.Sin).ToArray();
+double[] y2 = x.Select(Math.Cos).ToArray();
+
+Plt.Create()
+    .AddSubPlot(2, 1, 1, ax => ax.ShareX("group1").Plot(x, y1))
+    .AddSubPlot(2, 1, 2, ax => ax.ShareX("group1").Plot(x, y2))
+    .Save("shared_x.svg");
 ```
 
 ### Inset Axes
 
 ```csharp
-ax.Plot(x, y)
-  .AddInset(0.6, 0.6, 0.35, 0.35, inset => inset
-      .Plot(xZoom, yZoom).WithTitle("Detail"));
+using MatPlotLibNet;
+
+double[] x = Enumerable.Range(0, 200).Select(i => i * 0.05).ToArray();
+double[] y = x.Select(v => Math.Sin(3 * v) * Math.Exp(-v / 4)).ToArray();
+double[] xZoom = x.Where(v => v <= 1.0).ToArray();
+double[] yZoom = y.Take(xZoom.Length).ToArray();
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, y)
+        .AddInset(0.6, 0.6, 0.35, 0.35, inset => inset
+            .Plot(xZoom, yZoom).WithTitle("Detail")))
+    .Save("inset.svg");
 ```
 
 ### Custom Spacing
 
 ```csharp
+using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4];
+double[] y = [3, 1, 4, 1];
+
 Plt.Create()
     .WithSubPlotSpacing(s => s with { MarginLeft = 80, HorizontalGap = 20 })
     .AddSubPlot(1, 2, 1, ax => ax.Plot(x, y))
@@ -206,7 +297,11 @@ Plt.Create()
 ## Animations (Browser / SignalR)
 
 ```csharp
+using MatPlotLibNet;
 using MatPlotLibNet.Animation;
+using MatPlotLibNet.Interactive;
+
+double[] x = Enumerable.Range(0, 100).Select(i => i * 0.1).ToArray();
 
 var animation = new AnimationBuilder(frameCount: 60, frame =>
     Plt.Create()
@@ -218,10 +313,10 @@ var animation = new AnimationBuilder(frameCount: 60, frame =>
     Loop = true
 };
 
-var handle = await Plt.Create().Plot(x, y).Build().ShowAsync();
-await handle.AnimateAsync(animation);
+var handle = await Plt.Create().Plot(x, x.Select(Math.Sin).ToArray()).Build().ShowAsync();
 
-// Stop after 10 seconds
+// A looping animation plays until it is cancelled: stop it after 10 seconds.
+// Without Loop, AnimateAsync returns after the last frame.
 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
 await handle.AnimateAsync(animation, cts.Token);
 ```
@@ -233,8 +328,11 @@ await handle.AnimateAsync(animation, cts.Token);
 Export frames directly to an animated GIF (requires `MatPlotLibNet.Skia`).
 
 ```csharp
+using MatPlotLibNet;
 using MatPlotLibNet.Animation;
 using MatPlotLibNet.Skia;
+
+double[] x = Enumerable.Range(0, 100).Select(i => i * 0.1).ToArray();
 
 var animation = new AnimationBuilder(60, frame =>
     Plt.Create()
@@ -260,10 +358,21 @@ The output is a GIF89a file with a NETSCAPE2.0 loop extension. Colors are quanti
 
 ### Cross-series depth composition
 
-Every 3-D axes runs one shared depth queue (`DepthQueue3D`) for all 3-D series on that axes. Each series (`Bar3D`, `PlanarBar3D`, `Surface3D`, and the others) pushes its drawable primitives into the queue as closures, each with a centroid depth. After all series have rendered, the axes renderer sorts the queue back to front once and invokes the closures in that order. Matplotlib's `ax.bar3d` sorts each call's faces independently, so there the draw order can visibly break the compositing. Here the insertion order does not affect the output.
+Every 3-D axes runs one shared depth queue (`DepthQueue3D`) for all 3-D series on that axes. Each series (`Bar3D`, `PlanarBar3D`, `Surface`, and the others) pushes its drawable primitives into the queue as closures, each with a centroid depth. After all series have rendered, the axes renderer sorts the queue back to front once and invokes the closures in that order. Matplotlib's `ax.bar3d` sorts each call's faces independently, so there the draw order can visibly break the compositing. Here the insertion order does not affect the output.
 
 ```csharp
-// These two samples produce the SAME output regardless of loop order —
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] xs = [1, 2, 3, 4, 5];
+double[] ysRow0 = [0, 0, 0, 0, 0];
+double[] ysRow1 = [1, 1, 1, 1, 1];
+double[] ysRow4 = [4, 4, 4, 4, 4];
+double[] zs0 = [3, 5, 2, 6, 4];
+double[] zs1 = [2, 4, 6, 3, 5];
+double[] zs4 = [5, 2, 4, 6, 3];
+
+// The output is the SAME whatever order these calls are made in —
 // the shared depth queue handles cross-series sort.
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax =>
@@ -277,7 +386,7 @@ Plt.Create()
 
 ### Matplotlib face shading
 
-3-D series with `WithLighting(...)` use matplotlib's `_shade_colors` formula: `k = 0.65 + 0.35 · dot(n̂, l̂)`, mapping the signed dot product from `[−1, 1]` to `[0.3, 1.0]`. There is no Lambertian `max(0, dot)` clamp: a back-facing face darkens to 0.3× its base brightness instead of going to zero, and its hue is preserved.
+Surfaces and 3-D bars lit with `WithLighting(...)` shade each face with matplotlib's `_shade_colors` formula: `k = 0.65 + 0.35 · dot(n̂, l̂)`, mapping the signed dot product from `[−1, 1]` to `[0.3, 1.0]`, and multiply the face colour by `k`. This is not Lambertian shading, which clamps the dot product with `max(0, dot)`: a face turned away from the light darkens to 0.3× its base brightness instead of going black, and its hue is preserved. Only the light's direction enters the formula.
 
 ### SVG vs PNG rendering parity
 
@@ -289,11 +398,21 @@ A 3-D axes rendered to SVG is byte-identical in layout to the same axes rendered
 
 ### Camera
 
+<!-- example: surface -->
 ```csharp
+using MatPlotLibNet;
+
+double[] x = Enumerable.Range(0, 25).Select(i => -3 + i * 0.25).ToArray();
+double[] y = x;
+var z = new double[y.Length, x.Length];
+for (int r = 0; r < y.Length; r++)
+    for (int c = 0; c < x.Length; c++)
+        z[r, c] = Math.Exp(-(x[c] * x[c] + y[r] * y[r]) / 4);
+
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax =>
     {
-        ax.Surface3D(x, y, z);
+        ax.Surface(x, y, z);
         ax.WithCamera(elevation: 35, azimuth: -55, distance: 8);
     })
     .Save("surface3d.svg");
@@ -305,17 +424,25 @@ Plt.Create()
 
 ### Lighting
 
+<!-- continues: surface -->
 ```csharp
-ax.WithLighting(ambient: 0.4, diffuse: 0.6, dirX: 1.0, dirY: 0.5, dirZ: -1.0);
+// x, y and z as in the camera example above
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Surface(x, y, z)
+        .WithLighting(dx: 1.0, dy: 0.5, dz: -1.0, ambient: 0.4, diffuse: 0.6))   // light direction, then the two terms
+    .Save("surface_lit.svg");
 ```
 
-This is Lambertian shading with an ambient and a diffuse term. Face normals are computed per quad, and the shaded color replaces the series fill color on each face.
+A face normal is computed per quad, and the face is shaded with the matplotlib formula above: the shaded color replaces the series fill color on each face. The `ambient` and `diffuse` terms are kept with the axes and survive a JSON round trip, but the shading of surfaces and bars reads only the light's direction, so today they do not change the picture.
 
 ### Interactive SVG Rotation
 
+<!-- continues: surface -->
 ```csharp
+// x, y and z as in the camera example above
 Plt.Create()
-    .AddSubPlot(1, 1, 1, ax => ax.Surface3D(x, y, z))
+    .AddSubPlot(1, 1, 1, ax => ax.Surface(x, y, z))
     .With3DRotation()
     .Save("interactive.svg");
 ```
@@ -333,6 +460,19 @@ Plt.Create()
 Every Sankey node rect carries a `data-sankey-node-id` attribute, and every link path carries `data-sankey-link-source` and `data-sankey-link-target`. The script uses those attributes to run a breadth-first search (BFS) in both directions from the hovered node and dims everything outside the reachable set.
 
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Models.Series;
+
+SankeyNode[] nodes = [new("Coal"), new("Gas"), new("Power"), new("Homes"), new("Industry")];
+SankeyLink[] links =
+[
+    new(SourceIndex: 0, TargetIndex: 2, Value: 40),
+    new(SourceIndex: 1, TargetIndex: 2, Value: 30),
+    new(SourceIndex: 2, TargetIndex: 3, Value: 45),
+    new(SourceIndex: 2, TargetIndex: 4, Value: 25),
+];
+
 Plt.Create()
     .WithSankeyHover()                           // embeds the script
     .AddSubPlot(1, 1, 1, ax => ax
@@ -353,10 +493,23 @@ Plt.Create()
 
 **Server:**
 ```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.AspNetCore;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddMatPlotLibNetSignalR();
 
+var app = builder.Build();
+app.MapChartHub();                               // the hub the clients below connect to: /charts-hub
+
 // Push update anywhere in your app
+var publisher = app.Services.GetRequiredService<IChartPublisher>();
+var figure = Plt.Create().Plot([1.0, 2.0, 3.0], [21.5, 22.1, 21.8]).Build();
 await publisher.PublishSvgAsync("sensor-1", figure);
+
+app.Run();
 ```
 
 **Blazor client:**
@@ -372,9 +525,15 @@ await publisher.PublishSvgAsync("sensor-1", figure);
 ### Interactive Popup (no server)
 
 ```csharp
+using MatPlotLibNet;
 using MatPlotLibNet.Interactive;
 
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 4];
+
 var handle = await Plt.Create().Plot(x, y).Build().ShowAsync();
+
 // Recalculate and push update
+handle.Figure.Title = "Recalculated";
 await handle.UpdateAsync();
 ```
