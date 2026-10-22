@@ -91,6 +91,19 @@ string spec = Plt.Create()
 That is the fastest way to learn the format. Build the chart you want with the fluent API, print its JSON, and
 give that JSON to the model.
 
+The document carries everything the figure draws: every setting of every series, the axes, legend, colour bar, grid
+and spines, the theme, a colour map built in code, and a missing value, written `"NaN"` (the infinities
+`"Infinity"` and `"-Infinity"`). A spec read back draws the picture the figure drew.
+
+### A chart built in one call travels as its parts
+
+`Pareto`, `Ridgeline`, `CalendarHeatmap`, `BumpChart` and the other verbs that build a chart in one call add
+ordinary series (bars, lines, areas, a heatmap, a scatter) with the ticks and limits the chart needs. Their JSON is
+those parts and names no verb: a Pareto chart is a bar series and a line on the right-hand axis, a ridgeline one area
+for each ridge with the group names as the Y axis' ticks. The server renders such a document like any other, and a
+spec that names a verb as its `type` (`"type": "pareto"`) is refused like any type the server does not list. To hand a
+model one of these charts, build it in C# and print its JSON, as above.
+
 ## It refuses before it renders
 
 `FromJson` is a round-trip reader for the library's own writer. It drops an unknown series type, skips an unknown
@@ -108,6 +121,10 @@ validates the spec first, and the error message names the field:
 | `xData` of 3, `yData` of 1 | `The series at $.subPlots[0].series[0] has 3 'xData' values and 1 'yData' values; they must match.` |
 | no `width` | rendered at the library default, 800×600 |
 | `"width": 16000` | `'width' must be between 1 and 4000 … the picture goes into a context window.` |
+| `"dpi": 600` on an 800×600 spec | `'dpi' 600 draws the picture 5000 by 3750 pixels (width and height times dpi / 96); the ceiling is 4000 by 4000 …` |
+
+A spec's `dpi` sizes the PNG it renders, as `WithDpi` does in code: 800×600 at 192 dpi is a 1600×1200 PNG with the same
+layout. SVG and PDF ignore it.
 
 Colour names go through the library's own CSS4 table, and `#f00` is expanded, so a model may write `"red"`,
 `"CornflowerBlue"` or `#6495ED`.
@@ -171,8 +188,9 @@ count, the ceiling and the way around it: call `save_chart`, then read the file.
 process, and it installs a glyph-path provider, so text is drawn with the library's own embedded font everywhere.
 The SVG is self-contained and identical to the PNG, but the text in it is not machine-readable.
 
-**Seven chart types are not available through the spec.** The JSON reader for `sankey`, `sunburst`, `treemap`,
-`polarbar`, `polarline`, `polarscatter` and `treegrid` builds a fixed placeholder instead of reading the document.
+**Eight chart types are not available through the spec.** The JSON reader for `sankey`, `sunburst`, `treemap`,
+`polarbar`, `polarline`, `polarscatter`, `treegrid` and `dendrogram` builds a fixed placeholder instead of reading the
+document.
 So the server refuses these types by name instead of drawing the placeholder's fixed data. `list_chart_types`
 names them and gives the reason.
 

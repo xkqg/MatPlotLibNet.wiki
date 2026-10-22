@@ -1,4 +1,4 @@
-﻿**MatPlotLibNet 1.19.0**
+﻿**MatPlotLibNet 1.20.0**
 
 - [[Home]]
 - [[Getting Started]]

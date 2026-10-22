@@ -277,6 +277,10 @@ Plt.Create()
     .Save("inset.svg");
 ```
 
+An inset built here keeps its series, its title, its axis labels and limits, its spines and its grid. Its legend, tick
+locators and formatters, scales, overlays and colour bar are not carried over yet, so a chart drawn in an inset by one
+of the one-call verbs loses the names it writes on its axes; the [[Roadmap]] lists it.
+
 ### Custom Spacing
 
 ```csharp
@@ -348,7 +352,7 @@ animation.SaveGif("wave.gif");          // save to file
 byte[] gif = animation.ToGif();         // or get bytes (e.g. for Blazor download)
 ```
 
-The output is a GIF89a file with a NETSCAPE2.0 loop extension. Colors are quantized to a uniform 252-color palette (a 6×7×6 RGB cube), and each frame's data is LZW-compressed. There is no FFmpeg dependency.
+Each frame is drawn at its figure's dpi, so `WithDpi(192)` on the frames doubles the GIF's width and height. The output is a GIF89a file with a NETSCAPE2.0 loop extension. Colors are quantized to a uniform 252-color palette (a 6×7×6 RGB cube), and each frame's data is LZW-compressed. There is no FFmpeg dependency.
 
 ---
 

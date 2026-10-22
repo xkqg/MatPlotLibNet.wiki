@@ -31,7 +31,7 @@ double[] y = [2, 4, 3, 5, 1];
 
 Plt.Create()
    .WithSize(900, 600)                       // px — intrinsic / viewBox size
-   .WithDpi(150)                              // kept with the figure and its JSON; no export reads it yet
+   .WithDpi(150)                              // a PNG is drawn at 150 dpi: 900 × 600 becomes 1406 × 938 pixels
    .WithTitle("Q1 Report")
    .WithTheme(Theme.MatplotlibV2)             // or MatplotlibClassic, HighContrast, ColorBlindSafe
    .WithBackground(Colors.White)
@@ -377,6 +377,22 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 | **Field** | `Quiver(x, y, u, v)`, `Streamplot(x, y, u, v)`, `Barbs(x, y, speed, dir)`, `QuiverKey(x, y, u, label)` |
 | **Special** | `Gauge(value)`, `ProgressBar(value)`, `Sparkline(values)`, `Bubble(x, y, sizes)`, `Funnel(labels, values)`, `Regression(x, y)`, `Residplot(x, y)`, `Pointplot(datasets)`, `Spectrogram(signal)`, `Table(cellData)` |
 
+### Charts in one call — by the data they take
+
+These verbs build a whole chart from the series above. They live in four classes in the namespace `MatPlotLibNet`, and
+the class is the shape of the data: names, a sample, x positions or the cells of a grid. Optional inputs come before
+the last argument, `configure`.
+
+| Data | Verbs |
+|---|---|
+| **Names** (`CategoricalAxesExtensions`) | `Lollipop(categories, values)`, `Dumbbell(categories, from, to)`, `Pareto(categories, counts)`, `SlopeGraph(categories, from, to)`, `DotPlot(categories, groups)`, `ParallelCoordinates(dimensions, rows)`, `Marimekko(columns, segments)` |
+| **A sample** (`DistributionAxesExtensions`) | `Ridgeline(groups, bandwidth?)`, `QQPlot(sample)`, `KaplanMeier(groups)` |
+| **x positions** (`XYAxesExtensions`) | `BumpChart(x, ranks)`, `ControlChart(x, values, limits?)`, `StreamGraph(x, layers, baseline?)` |
+| **Cells** (`GridAxesExtensions`) | `CalendarHeatmap(dates, values, firstDayOfWeek?)`, `Spy(matrix, threshold?)` |
+
+A group of named values is a `BarGroup(label, values)`, a sample a `NamedSample(label, values)`, a survival arm a
+`SurvivalGroup(label, durations, observed)`. Each verb is shown with its picture on the [examples page](Examples#1200).
+
 ---
 
 ## 5. Configuring a series — common properties
@@ -521,7 +537,7 @@ Plt.Create()
            color: Colors.Red, label: "Alarm"))
    .Save("annotations.svg");
 ```
-`Threshold(value, orientation, breach, color?, label?)` composes an `AxHLine`/`AxVLine` at `value`, a `SpanRegion` covering the breach zone, and an optional label. It uses existing primitives; there is no new series or renderer.
+`Threshold(value, orientation, breach, color?, label?)` composes an `AxHLine`/`AxVLine` at `value`, a `SpanRegion` covering the breach zone up to the edge of the plot, and an optional label. It uses existing primitives; there is no new series or renderer. A line across the plot widens the automatic range, as matplotlib's `axhline` does, so a threshold beyond the data is still drawn; beyond a limit you set, it is not.
 
 ---
 

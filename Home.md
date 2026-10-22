@@ -1,17 +1,26 @@
 ﻿# MatPlotLibNet Wiki
 
 **Matplotlib-inspired charting for .NET.** MatPlotLibNet renders charts on the server as SVG, PNG, PDF or
-animated GIF. It ships an **MCP server**, so an AI agent can render charts with it. It has 83 series types, 13 map
+animated GIF. It ships an **MCP server**, so an AI agent can render charts with it. It has 83 series types, fifteen charts built from them in one call, 13 map
 projections with embedded Natural Earth data, 30 themes, LaTeX-style MathText, O(1) streaming with 58 technical
 indicators, a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines, a service-topology panel and one shared trend window), and
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.19.0 is the current release.** A line can carry its name at its end, in its own colour, instead of in the
-legend (`WithDirectLabel()`), and `SetYAxisColor` / `SetXAxisColor` colour an axis to match its line in one call, on
-the left, bottom, right and top axis alike. The right-hand and top axes now take their own tick settings, get room of
-their own in the layout and keep their colours through JSON, and a line on them hides when its legend entry is clicked
-and reports values in its own axis' units when the line itself is clicked. Every new call is shown in code on the [examples page](Examples#1190).
+**1.20.0 is the current release.** Fifteen charts that took a page of code are one call each on the axes builder:
+`Pareto`, `Ridgeline`, `CalendarHeatmap`, `QQPlot`, `ControlChart`, `KaplanMeier`, `StreamGraph`, `Marimekko`, `Spy`
+and six more take the data as you hold it (names, groups, samples, dates, a matrix) and build the chart from the series
+the library already has. Underneath them, a figure written to JSON now comes back as the picture it was, its theme and
+a colour map built in code included, so the MCP server and every transport carry it whole. NaN is the one missing
+value: a line breaks at a gap, as in matplotlib, and nothing is drawn at NaN. Bars on a log axis reach the bottom edge,
+horizontal bars lie along their values, a waterfall marks its totals, and `WithDpi` and `SaveOptions` reach the file.
+Every new call is shown in code on the [examples page](Examples#1200).
+
+**1.19.0** let a line carry its name at its end, in its own colour, instead of in the legend (`WithDirectLabel()`),
+and `SetYAxisColor` / `SetXAxisColor` colour an axis to match its line in one call, on the left, bottom, right and top
+axis alike. The right-hand and top axes take their own tick settings, get room of their own in the layout and keep
+their colours through JSON, and a line on them hides when its legend entry is clicked and reports values in its own
+axis' units when the line itself is clicked. Its calls are on the [examples page](Examples#1190).
 
 **1.18.2** made a state timeline answer the pointer: hovering a segment names the event
 and the stretch it covers, clicking it tells your application which segment it was, and a reference line can be
@@ -20,23 +29,6 @@ nothing until the first zoom; a timeline pans and zooms along time only; and sta
 together. The WPF chart control also keeps panning and zooming the figure it was last handed, where before it went on
 acting on the first one, and the package says which Windows version a project has to target to use it. There is a
 [complete WPF example](https://xkqg.github.io/MatPlotLibNet/cookbook/wpf-timeline.html) of a replay timeline.
-
-**1.18.1** was the release where WPF gained a streaming chart control. `MplStreamingChartControl` joins the
-three its siblings already had: bind a `StreamingFigure` to it once and the chart follows the data, where the
-ordinary control needed a new figure for every frame because a dependency property only notices a changed
-reference. The same release makes `StreamingFigure.MinRenderInterval` mean what it says — the clock behind it was
-started once when the figure was built, so asking for a calmer chart quietly kept giving you thirty frames a
-second — and a clustermap draws the row and column labels it is given, each beside the row or column it names.
-
-**1.18.0** brought charts inside a [Verso](https://www.versonotebooks.com/) notebook
-cell. Verso is the open-source notebook built to replace Polyglot Notebooks, and `MatPlotLibNet.Verso` is an
-extension you install from its Extensions panel: after that, a cell that ends on a figure — or on the builder
-that makes one, without `.Build()` — shows the chart instead of a line of type names. A chart fills the width of
-the cell, and one taller than the cell can show gets a scroll box rather than being squeezed into a size nobody
-chose. The package carries the extension and nothing else, because a notebook loads an extension in its own
-context and a second copy of the charting library there would be a different `Figure` from the cell's.
-`MatPlotLibNet.Notebooks` stands still at the version it reached — the runtime under Polyglot Notebooks has
-ended — and notebook work belongs in [[Verso]] now.
 
 [NuGet](https://www.nuget.org/profiles/xkqg) ·
 [Changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md) ·
@@ -64,7 +56,7 @@ Plt.Create()
 | [[Getting Started]] | install, first chart, output formats, subplots |
 | [[Fluent Cheatsheet]] | one page: `Plt` · `FigureBuilder` · `AxesBuilder` |
 | [[Examples]] | what each release added, in code that compiles |
-| [[Chart Types]] | all 83 series with code — including the [control room](Chart-Types#control-room) |
+| [[Chart Types]] | all 83 series with code — including the [control room](Chart-Types#control-room) and the [charts in one call](Chart-Types#charts-in-one-call) |
 | [[Package Map]] | which of the 14 NuGet + 3 npm packages you need |
 | [[Styling]] · [[MatplotlibThemes]] | themes, colours, fonts, layout |
 | [[Advanced]] | animation, geo projections, MathText, DI |
@@ -101,7 +93,7 @@ rendered in .NET. Only a picture or a chart definition leaves the process.
 ## Quality bar
 
 Every class passes a strict per-class coverage gate of at least 90 % line and branch coverage. That is currently
-729 classes at 99.6 % line and 97.9 % branch coverage, across 12,441 tests. A separate fidelity suite compares
+810 classes at 99.7 % line and 98.6 % branch coverage, across 19,557 tests. A separate fidelity suite compares
 rendering with images drawn by matplotlib; it is run by hand, not by CI.
 
 If you have a question or something is missing, open a

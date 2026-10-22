@@ -48,7 +48,7 @@ get their own table. The first column takes the axis label, and shows dates when
 | | |
 |---|---|
 | **All the data, not only what is drawn** | A line with `MaxDisplayPoints` draws a downsampled path, and a streaming series draws its viewport. Both put every point they hold into the table |
-| **Per-series column names** | Each series type defines its own columns: an XY series has x and y, an OHLC series has a date and four prices, a heatmap is long-form row/column/value, a histogram has its bins, and a treemap is its tree flattened with the depth kept as a column |
+| **Per-series column names** | Each series type defines its own columns: an XY series has x and y, an OHLC series has a date and four prices, a heatmap is long-form row/column/value (a row or column the axis names is written as that name), a histogram has its bins, and a treemap is its tree flattened with the depth kept as a column |
 | **A caption that matches the picture** | The caption is `figure.AccessibleName()` (the alt text, else the title, else the tile labels), joined with the subplot title and the series label. The SVG `<title>` uses the same rule |
 | **Typed cells** | `DataCell` is Empty, Number or Text. A jagged row (for example an OHLC row with no volume) has an empty cell instead of a sentinel number |
 | **Columns that know their axis** | `ChartDataColumn` carries a `DataAxis`. The series marks its `start` and `end` columns as x coordinates, only the axes know whether x should be shown as dates, and the composition resolves the two |
@@ -79,6 +79,20 @@ The data table matters most on a control-room dashboard. Three rules apply there
 | normal   | 2026-09-12 07:55 | 2026-09-12 07:57    |
 | degraded | 2026-09-12 07:57 | 2026-09-12 07:58:20 |
 ```
+
+### A chart built in one call
+
+`Pareto`, `BumpChart`, `Ridgeline` and the other verbs that build a chart in one call add ordinary series, so the table
+holds those series and nothing more, and the table names what the axis names. A lollipop, a dumbbell, a slope graph,
+a dot plot and parallel coordinates stand on the centres of the slots their axis names, so each row is keyed by that
+name, under the axis title or `category`: a Pareto chart is one table (`category`, `Count`, `Cumulative %`) and a dot
+plot one table with a column per group. The names come from the axis, by the rule the picture writes them with, so a
+line on the centres of named bars joins the bars' table and a line between the names keeps its numbers. A ridgeline
+is one table with a column per group, named by the group, of each ridge's height above its baseline (the tallest
+reaches 1). A calendar heatmap's table names each cell's weekday and numbers its week column; it holds no dates,
+because the chart is a heatmap of its cells. A Marimekko chart's table keeps its column edges (the widths are the
+data) and names its segments, not its columns. The tick labels are inside the picture, which a screen reader
+announces by its alt text, so say what the chart is in `WithAltText` and `WithDescription`.
 
 ### Where to put it
 

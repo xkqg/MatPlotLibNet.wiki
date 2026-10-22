@@ -2,7 +2,7 @@
 
 > **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (37 pages) for copy-paste code examples with rendered output.
 
-MatPlotLibNet has **83 series types** across 14 categories — four of them streaming — plus 13 map projections and geographic polygon rendering via `MatPlotLibNet.Geo`. A test reads the assembly and checks that count (`SeriesCountContractTests`). Adding a series makes that test fail, so this number cannot go out of date unnoticed. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for everything the geo package adds.
+MatPlotLibNet has **83 series types** across 14 categories — four of them streaming — plus 13 map projections and geographic polygon rendering via `MatPlotLibNet.Geo`. A test reads the assembly and checks that count (`SeriesCountContractTests`). Adding a series makes that test fail, so this number cannot go out of date unnoticed. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for everything the geo package adds. Fifteen more charts, from a Pareto chart to a calendar heatmap, are built in one call from these series and are not series types of their own; see [Charts in one call](#charts-in-one-call).
 
 ---
 
@@ -16,6 +16,40 @@ The fidelity suite renders these charts and compares them pixel for pixel agains
 | [![Hexbin density](images/gallery_hexbin.png)](images/gallery_hexbin.png) **Hexbin** (2-D binning) | [![Stem plot](images/gallery_stem.png)](images/gallery_stem.png) **Stem** (sampled signal) | [![Waterfall chart](images/gallery_waterfall.png)](images/gallery_waterfall.png) **Waterfall** (finance) |
 | [![Sankey diagram](images/gallery_sankey.png)](images/gallery_sankey.png) **Sankey** (flow) | [![Radar chart](images/gallery_radar.png)](images/gallery_radar.png) **Radar** (5 axes) | [![Streamplot](images/gallery_streamplot.png)](images/gallery_streamplot.png) **Streamplot** (vector field) |
 | [![Polar scatter](images/gallery_polar_scatter.png)](images/gallery_polar_scatter.png) **Polar scatter** | [![Treemap](images/gallery_treemap.png)](images/gallery_treemap.png) **Treemap** (squarified) | [![Pie chart](images/gallery_pie.png)](images/gallery_pie.png) **Pie** (with labels) |
+
+---
+
+## Charts in one call
+
+Fifteen charts are one call each on the axes builder. Each verb builds its chart from the series on this page, one
+series for each thing it draws, so they are not counted among the 83: a Pareto chart is a bar series and a line on a
+right-hand axis, a ridgeline one area for each ridge. The verbs are extension methods in the namespace
+`MatPlotLibNet`, in four classes named for the data they take. Their last argument, `configure`, styles the series
+after the verb has set them up. Each one is shown with its picture on the [examples page](Examples#1200).
+
+| Data | Class | Verbs |
+|---|---|---|
+| values keyed by names | `CategoricalAxesExtensions` | `Lollipop`, `Dumbbell`, `Pareto`, `SlopeGraph`, `DotPlot`, `ParallelCoordinates`, `Marimekko` |
+| a sample to estimate from | `DistributionAxesExtensions` | `Ridgeline`, `QQPlot`, `KaplanMeier` |
+| values over x positions | `XYAxesExtensions` | `BumpChart`, `ControlChart`, `StreamGraph` |
+| the cells of a grid | `GridAxesExtensions` | `CalendarHeatmap`, `Spy` |
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series;
+
+string[] kinds = ["Dents", "Scratches", "Stains", "Cracks"];
+double[] counts = [98, 142, 45, 67];
+double[] lastYear = [104, 120, 51, 70];
+
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Pareto(kinds, counts)).Save("pareto.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Lollipop(kinds, counts)).Save("lollipop.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Dumbbell(kinds, new BarGroup("Last year", lastYear), new BarGroup("This year", counts))).Save("dumbbell.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.DotPlot(kinds, [new BarGroup("This year", counts), new BarGroup("Last year", lastYear)])).Save("dots.svg");
+```
+
+Written to JSON, a composed chart is its parts, so the MCP server and every transport carry it and read it back as the
+same picture; it is not sorted, estimated or laid out again.
 
 ---
 
@@ -53,8 +87,14 @@ Plt.Create().Scatter(x, y, s => { s.Marker = MarkerStyle.Circle; s.MarkerSize = 
 ### Bar — `Bar()`
 ```csharp
 using MatPlotLibNet;
+using MatPlotLibNet.Models.Series;
 
 Plt.Create().Bar(["Q1", "Q2", "Q3", "Q4"], [100, 200, 150, 250]).Save("bar.svg");
+
+// Horizontal: the values run along X and the names stand on the Y axis, the first at the bottom as matplotlib's barh puts it.
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.Bar(["Q1", "Q2", "Q3", "Q4"], [100, 200, 150, 250], s => s.Orientation = BarOrientation.Horizontal))
+    .Save("barh.svg");
 ```
 
 ### Histogram — `Hist()`
@@ -872,7 +912,7 @@ Plt.Create()
 
 ### Network Graph <a id="network-graph"></a>
 
-Draws nodes and edges in 2D. Use it for correlation networks (Pearson edge weights), lead-lag flow (TransferEntropy directed edges), Louvain community visualisation (node colour is the community ID), and minimum spanning trees. Three deterministic layouts ship in v1.10 PR 1: `Manual`, `Circular` and `Hierarchical`. `ForceDirected` (Fruchterman–Reingold) follows in PR 2.
+Draws nodes and edges in 2D. Use it for correlation networks (Pearson edge weights), lead-lag flow (TransferEntropy directed edges), Louvain community visualisation (node colour is the community ID), and minimum spanning trees. Four layouts place the nodes: `Manual` keeps the coordinates you give, `Circular` and `Hierarchical` are fixed arithmetic, and `ForceDirected` (Fruchterman–Reingold) pulls connected nodes together, starting from positions drawn with a seed, so the same graph and seed give the same picture.
 
 ```csharp
 using MatPlotLibNet;
@@ -1060,7 +1100,7 @@ double[] signal     = [.. Enumerable.Range(0, 4096).Select(i => (i % 100) / 100.
 BarRange[][] ranges = [[new(1, 2), new(4, 1.5)], [new(0.5, 1), new(3, 2.5)]];   // one row per array: (start, width)
 
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Radar(categories, values)).Save("radar.svg");
-Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Waterfall(labels, deltas)).Save("waterfall.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Waterfall(labels, deltas, w => w.TotalIndices = [0, 4])).Save("waterfall.svg");   // Start and End are totals: they stand on zero
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Funnel(labels, values)).Save("funnel.svg");
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Gauge(0.72, g => { g.Min = 0; g.Max = 1; })).Save("gauge.svg");
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.ProgressBar(0.65)).Save("progress.svg");
@@ -1233,7 +1273,9 @@ have no clock and never receive it.
 
 ### Thresholds on a chart
 
-A threshold line marks which side counts as a breach. The legend shows the live reading beside the series name.
+A threshold line marks which side counts as a breach, and the zone on that side is shaded up to the edge of the plot.
+A threshold beyond the data widens the axis so its line and zone are drawn. The legend shows the live reading beside
+the series name.
 
 ```csharp
 using MatPlotLibNet;
@@ -1249,8 +1291,8 @@ Plt.Create()
        .Threshold(80.0, Orientation.Horizontal, ThresholdBreach.Above, color: Colors.Red, label: "Alarm")
        .SetXLabel("Hour")
        .SetYLabel("Load %")
-       .WithLegend()          // NOTE: WithLegend replaces the legend record wholesale — call it BEFORE
-       .WithLegendValues())   // WithLegendValues, or the values silently switch off again
+       .WithLegend()
+       .WithLegendValues())   // the reading beside the name; the order of the two calls does not matter
    .Save("load.svg");
 ```
 

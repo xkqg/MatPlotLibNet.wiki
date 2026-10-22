@@ -100,6 +100,10 @@ var theme = Theme.CreateFrom(Theme.Dark)
 Plt.Create().WithTheme(theme).Plot(x, y).Save("custom.svg");
 ```
 
+A figure's theme travels with it: `ToJson` writes it as data, property by property, and `FromJson`, the MCP server and
+every transport read it back, so a theme made with `ThemeBuilder` comes back whole too. A figure on the default theme
+writes no theme at all.
+
 ---
 
 ### Operator themes and the alarm palette
@@ -131,6 +135,14 @@ In these themes, colour is reserved for states that need attention. See [[Chart 
 ![PropCycler — four series cycling color and line style](images/prop_cycler.png)
 
 A `PropCycler` cycles Color, LineStyle, MarkerStyle, and LineWidth at the same time across series. Each property cycles at its own length, and the series index wraps around at the least common multiple (LCM) of those lengths. When `PropCycler` is null, the theme's `CycleColors[]` is used instead.
+
+All four are drawn. A series that leaves its line style, width or marker at what a new series holds (solid, 1.5
+points, no marker; a scatter holds a circle) takes the cycler's entry for its place; a series that sets another value
+keeps its own, as a series with a colour of its own does. A value equal to the default cannot be told from one left
+alone, so under a cycler of dashes a series cannot be forced back to solid by setting solid. The entries reach lines,
+steps, scatters, the outline of an area, error-bar widths, density curves, ECDFs, regression, signal, polar and 3-D
+lines, both secondary axes and every legend swatch. A cycler that lists only colours changes nothing else, and no
+built-in theme has a cycler.
 
 ```csharp
 using MatPlotLibNet;
@@ -221,6 +233,11 @@ var custom = LinearColorMap.FromPositions("my_map",
 var discrete = new ListedColorMap("my_cat", [Colors.Blue, Colors.Red, Colors.Green]);
 ```
 
+A map that ships goes into JSON by its name. A map built in code, like the two above, goes in as what it is made of:
+its colours, their positions, and its under, over and bad colours, so it comes back from `FromJson`, the MCP server and
+every transport as itself. A map of a type you write yourself is code; it travels only by a name registered with
+`ColorMapRegistry.Register`, which the reader has to register too.
+
 ### Colormappable Series
 
 These are all the series that support `IColorMap` (via `IColormappable`): `HeatmapSeries`, `ImageSeries`, `Histogram2DSeries`, `ContourSeries`, `ContourfSeries`, `SurfaceSeries`, `ScatterSeries`, `PcolormeshSeries`, `HexbinSeries`, `SpectrogramSeries`, `TripcolorSeries`, `TricontourSeries`, `HierarchicalSeries`.
@@ -291,6 +308,8 @@ Plt.Create()
     .Save("extremes.svg");
 ```
 
+The missing cell (NaN) is drawn in the bad colour, as in matplotlib; a map without a `BadColor` leaves it transparent.
+
 ---
 
 ## Axis Formatting
@@ -312,6 +331,11 @@ Plt.Create()
         .Plot(x, y))
     .Save("logscale.svg");
 ```
+
+A log axis has no place for 0, so a mark that stands on 0 (a bar, a histogram bin, a filled area, a stacked area, a
+box or a violin) runs from the bottom edge of the plot, as matplotlib's log scale clips it (`nonpositive='clip'`), and
+the axis starts a margin below the lowest value such marks reach, so the shortest one shows. A point at 0 or below is
+left out, and a line breaks there.
 
 ### Date Axis (manual override)
 
@@ -632,7 +656,7 @@ double[][] ySets =
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax.StackPlot(x, ySets, s =>
     {
-        s.Baseline = StackedBaseline.Wiggle;   // Byron-Wattenberg stream graph
+        s.Baseline = StackedBaseline.Wiggle;   // matplotlib's baseline='wiggle'
     }))
     .Save("streamgraph.svg");
 ```
@@ -640,9 +664,13 @@ Plt.Create()
 | Value | Description |
 |---|---|
 | `Zero` (default) | Stack grows upward from y=0 |
-| `Symmetric` | Stack centered at y=0 — useful for symmetric data |
-| `Wiggle` | Byron-Wattenberg baseline minimizes perceived slope (stream graph) |
-| `WeightedWiggle` | Like Wiggle but weighted by layer magnitude |
+| `Symmetric` | Stack centered at y=0 (ThemeRiver) |
+| `Wiggle` | matplotlib's `wiggle`: the middles of the layers stay as near to zero as the stack allows, the lower layers weighing more |
+| `WeightedWiggle` | matplotlib's `weighted_wiggle`, the streamgraph layout: also follows each layer's slope, weighted by its size |
+
+Both wiggles are matplotlib's own formulas. A missing value (NaN) leaves a gap at its own point only.
+`StreamGraph(x, layers, baseline)` on the axes builder draws each layer as an area of its own, with its own legend
+entry; a `StackPlot` layer's name does not reach the legend.
 
 ---
 
@@ -761,10 +789,17 @@ Top-edge ticks and label are rendered automatically. The secondary X range is co
 ---
 
 ## SaveOptions
-`Save` takes a `SaveOptions` record with a resolution, SVG prettifying, an SVG decimal precision, a title and an
-author. It is accepted and read by no export yet: the file is the same with or without it. A PNG is drawn at the
-figure's `WithSize` in pixels, so a larger `WithSize` is the way to a larger PNG. The [[Roadmap]] lists this under
-what is still to come.
+`Save` takes a `SaveOptions` record, and each format uses what it can:
+
+| Setting | What it does |
+|---|---|
+| `Dpi` | sizes a PNG: a figure is laid out in pixels at 96 dpi, and the PNG is drawn with dpi / 96 pixels for each, so 500 × 350 at 150 dpi is 781 × 547. Left at 96 it leaves the figure's own `WithDpi` in force; any other value overrides it for that save. An SVG, a PDF page and JSON have no pixels and ignore it. |
+| `PrettifySvg` | writes the SVG indented, one element to a line |
+| `SvgDecimalPrecision` | rounds positions and sizes in the SVG to 0 to 15 decimals, half away from zero; stroke widths, opacities and text keep their digits |
+| `Title`, `Author` | the title and creator in the SVG's metadata, the PDF's document information and the PNG's text chunks |
+
+A GIF follows the dpi of each frame's figure. A format that cannot use a setting ignores it, so the same options can be
+handed to any save. `WithDpi` on the figure builder sets the resolution once for every PNG of the figure.
 
 ```csharp
 using MatPlotLibNet;
@@ -776,12 +811,13 @@ var fig = Plt.Create().Plot(x, y).Build();
 
 fig.Save("output.svg", new SaveOptions
 {
-    Dpi                 = 150,
     PrettifySvg         = true,
     SvgDecimalPrecision = 1,
     Title               = "Annual Revenue",
     Author              = "Finance Team"
 });
+
+fig.Save("output.png", new SaveOptions { Dpi = 150, Title = "Annual Revenue" });   // needs MatPlotLibNet.Skia
 ```
 
 ---
@@ -789,7 +825,9 @@ fig.Save("output.svg", new SaveOptions
 ## Annotations
 ### Reference Line Labels
 
-Labels on `AxHLine` / `AxVLine` are now rendered automatically.
+Labels on `AxHLine` / `AxVLine` are now rendered automatically. A line beyond the data widens the automatic range, as
+matplotlib's `axhline` does, so it is drawn inside the plot; beyond a limit you set (or a zoom), neither the line nor its
+label is drawn.
 
 <!-- example: annotations -->
 ```csharp
