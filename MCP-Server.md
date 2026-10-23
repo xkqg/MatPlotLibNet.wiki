@@ -182,17 +182,16 @@ while the structured form writes it out in full as `2026-09-12T12:00:00.000`, wh
 ceiling is refused, because a table is text and text takes up the model's context. The message gives the row
 count, the ceiling and the way around it: call `save_chart`, then read the file.
 
-## Two things worth knowing
+## One thing worth knowing
 
 **The SVG this server writes carries glyph outlines, not `<text>`.** The PNG backend is loaded in the same
 process, and it installs a glyph-path provider, so text is drawn with the library's own embedded font everywhere.
 The SVG is self-contained and identical to the PNG, but the text in it is not machine-readable.
 
-**Eight chart types are not available through the spec.** The JSON reader for `sankey`, `sunburst`, `treemap`,
-`polarbar`, `polarline`, `polarscatter`, `treegrid` and `dendrogram` builds a fixed placeholder instead of reading the
-document.
-So the server refuses these types by name instead of drawing the placeholder's fixed data. `list_chart_types`
-names them and gives the reason.
+No chart types are not available through the spec. `sankey`, `sunburst`, `treemap`, `polarbar`, `polarline`,
+`polarscatter`, `treegrid` and `dendrogram` used to have a JSON reader that built a fixed placeholder instead of
+reading the document, and were refused by name for it; each now reads its own document back, and `list_chart_types`
+lists all of them like any other type.
 
 ---
 
