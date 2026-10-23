@@ -49,6 +49,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | Missing values | NaN is the one missing value: a line breaks at a gap, nothing is drawn at NaN, and ranges, colour maps and JSON leave it out or carry it. See [[Examples]]. |
 | **Done** | Save settings that reach the file | `WithDpi` and `SaveOptions` reach the file: a PNG is drawn at the figure's dpi, and a title and an author go into the SVG, the PDF and the PNG. See [[Styling]]. |
 | **Done** | Charts in one call | Fifteen verbs, from `Pareto` and `Ridgeline` to `CalendarHeatmap` and `Spy`, draw a chart from the data as you hold it. See [[Examples]]. |
+| **Done** | Every series kind and every axes setting back from JSON | A Sankey's nodes and links, a treemap's, sunburst's, dendrogram's and clustermap's trees, a tree grid's rows, a polar chart's data, a streaming chart's current points and a planar 3-D bar's data all come back from JSON as themselves, not a placeholder. An axes' Z axis, its 3-D pane colours and its tooltip switch come back too. See [[MCP Server]]. |
 | **Later** | A legend placed where it covers the least data | `LegendPosition.Best` is the upper right corner; it does not look at the data, as matplotlib's `loc='best'` does. |
 | **Later** | Annotations in the theme's text size | An annotation is drawn at size 10 whatever the theme, and cannot be moved by a number of pixels from its point. |
 | **Later** | Colour bar ticks at round numbers | A colour bar puts its ticks at fifths of its range, so a range of 0 to 11 reads 0.0, 2.2, 4.4, 6.6, 8.8 and 11.0 where matplotlib's locator gives 0, 2, 4, 6, 8 and 10. |
@@ -61,9 +62,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Later** | A relative rotation graph that always shows its centre | The plot ranges over the tail points only, so with data away from 100 it shows one quadrant and no crosshair. |
 | **Later** | An inset built with the builder that keeps its axes settings | `AddInset` copies the series, title, labels, limits, spines and grid; the legend, tick locators, scales, overlays and colour bar stay behind. |
 | **Later** | A PNG saved without the Skia package | Without `MatPlotLibNet.Skia`, `Save("chart.png")` writes SVG text into the file. |
-| **Later** | Every chart type back from JSON | Eight chart types come back from JSON as a placeholder, and two are written and never read back. |
-| **Later** | The 3-D, polar and interaction settings of an axes kept in JSON | An axes' Z axis, its 3-D panes, a light that is not directional and its tooltip switch are not written to JSON. |
-| **Later** | Live series back from JSON | A streaming series is written to JSON and dropped when the JSON is read. |
+| **Later** | A map's polygons back from JSON | `MatPlotLibNet.Geo`'s `GeoPolygonSeries` writes its own discriminator, but nothing is registered to answer it, so a map is dropped whole on the way back — the one series this release's JSON-round-trip work left out, because its projection carries its own construction parameters (a Lambert's two standard parallels, an orthographic's centre point) that need a shape of their own in the wire format first. |
 | **Later** | Series that refuse input that does not fit when they are built | Some series take data they cannot draw and throw only when the figure is drawn. |
 | **Later** | Series that draw without the axes around them | A KPI tile in a mosaic built by hand draws ticks and a frame; only `Plt.OpsDashboard()` hides them. |
 | **Later** | A legend entry that fits a state timeline | A state timeline's legend swatch wears one colour, which none of its segments wears. |
@@ -321,6 +320,25 @@ Fifteen verbs on the axes builder draw a chart from the data as you hold it: `Lo
 series for each thing it draws, so the count of series types stays 83, and written to JSON a composed chart is its
 parts. See [[Examples]] and [[Chart Types]].
 
+### Every series kind and every axes setting back from JSON
+
+Polar lines, polar points, polar bars, Sankey diagrams, sunbursts, treemaps, dendrograms and tree grids used to write
+their settings to JSON but not their data, and come back as a fixed placeholder — one bar, one point, a single node —
+instead of the data in the document; the MCP server refused all of them for that reason. A clustermap's row and
+column trees were not written either, and a planar 3-D bar was written and never read back. Each now carries its
+data in its own shape — a Sankey's nodes and links, a tree's recursive structure shared by the treemap, sunburst,
+dendrogram and clustermap, a tree grid's flat rows, a streaming series' current ring-buffer snapshot — and round-trips
+under test.
+
+A streaming line and a streaming scatter used to share one type name in the wire format, so the registry could
+restore only one of the two; a streaming candlestick and a streaming signal had no registered factory at all. Each
+streaming kind now writes and reads its own name, carrying its capacity and its current points, bars or samples so a
+restored stream starts from the picture it was, not empty.
+
+The JSON of an axes used to carry its camera and a directional light, but not its Z axis, its 3-D panes or its
+tooltip switch. A 3-D surface with `SetZLabel("Altitude")` and `SetZLim(0, 10)` now comes back with both. See
+[[MCP Server]].
+
 ## What is still to come
 
 ### A legend placed where it covers the least data
@@ -425,28 +443,13 @@ is written as an SVG, so without `MatPlotLibNet.Skia` a file named `chart.png` h
 PNG and PDF exports register themselves when its assembly loads (see [[Getting Started]]). Whether an extension
 nothing claims should be refused instead is a decision about what `Save` promises, and it waits for that decision.
 
-### Every chart type back from JSON
+### A map's polygons back from JSON
 
-Polar lines, polar points, polar bars, Sankey diagrams, sunbursts, treemaps, dendrograms and tree grids write their
-settings to JSON but not their data, and come back as a fixed placeholder — one bar, one point, a single node —
-instead of the data in the document; the MCP server refuses all of them for that reason. A
-clustermap's row and column trees are not written either. Planar 3-D bars and the map polygons are written and never
-read back. Each needs its data in the wire format — a tree or a list of links has a shape of its own — and a
-round-trip test, which is why it was not done in passing.
-
-### The 3-D, polar and interaction settings of an axes kept in JSON
-
-The JSON of an axes carries its camera and a directional light, but not its Z axis, its 3-D panes, a light of another
-kind or its tooltip switch. A 3-D surface with `SetZLabel("Altitude")` and `SetZLim(0, 10)` comes back without both
-and draws a different picture. An axes takes its polar or 3-D coordinate system back from the polar or 3-D series on
-it, so one made polar by hand with no such series comes back flat. It waits for these settings in the axes' JSON, each
-read back over its default so that older JSON still reads.
-
-### Live series back from JSON
-
-A streaming series is written to JSON with its label and its label placement, and reading the JSON drops it: its ring
-buffer and capacity are not part of the wire format, and a live line and a live scatter share one type name. It waits
-for a wire format of its own, which is a decision about what a live series sends rather than a fix.
+`MatPlotLibNet.Geo`'s `GeoPolygonSeries` writes its own discriminator (`geo_polygon`) and its settings, but nothing
+is registered to answer that discriminator, so a map is dropped whole when the JSON is read — the one series the
+rest of this work left out. Its projection is the reason: `IGeoProjection` has 13 implementations, several with
+their own construction parameters (`LambertConformal`'s two standard parallels, `Orthographic`'s centre point), and
+those need a shape of their own in the wire format before the series itself can be rebuilt. It waits for that shape.
 
 ### Series that refuse input that does not fit when they are built
 
