@@ -8,8 +8,109 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
+| [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
 | [1.19.0](#1190) | A line named where it ends instead of in the legend, an axis coloured to match its line in one call, and secondary axes that take their tick settings, keep their colours through JSON, answer a legend click and report their own values. |
+
+## 1.21.0
+
+Every chart type and every axes setting now comes back from JSON as itself. A treemap's, sunburst's, dendrogram's
+and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's
+current points and a planar 3-D bar's data all used to come back as a placeholder or a plain series; the
+[MCP server](https://github.com/xkqg/MatPlotLibNet/wiki/MCP-Server) lists and accepts all eight chart types it had
+refused by name. An axes' Z axis, its 3-D pane colours and its tooltip switch now travel through JSON too. The one
+series this release does not reach is `MatPlotLibNet.Geo`'s `GeoPolygonSeries`, whose projection carries
+construction parameters of its own that need a shape in the wire format first.
+
+### Fixed
+
+**A treemap's tree comes back whole.** The same holds for a sunburst's and a dendrogram's tree, a clustermap's row
+and column trees, a Sankey's nodes and links, a polar chart's `r` and `theta`, and a tree grid's rows: each now
+travels through JSON as itself.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+var root = new TreeNode
+{
+    Label = "Root",
+    Children =
+    [
+        new TreeNode
+        {
+            Label = "Fruit",
+            Value = 60,
+            Children =
+            [
+                new TreeNode { Label = "Apples", Value = 35 },
+                new TreeNode { Label = "Pears", Value = 25 },
+            ],
+        },
+        new TreeNode { Label = "Vegetables", Value = 40 },
+    ],
+};
+
+var figure = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.Treemap(root))
+    .Build();
+
+var copy = ChartServices.Serializer.FromJson(figure.ToJson());
+Console.WriteLine(copy.ToSvg() == figure.ToSvg());
+```
+
+It prints `True`. Before this release the reader ignored the document's tree and built one node labelled "Root",
+so the copy drew a single blank rectangle, and the MCP server refused the spec by name rather than draw it wrong.
+
+**A streaming chart reads back as the same streaming chart.** A `StreamingLineSeries`, `StreamingScatterSeries`,
+`StreamingCandlestickSeries` and `StreamingSignalSeries` each write a snapshot of their current points under their
+own name now; the same holds for a planar 3-D bar's data and settings.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series.Streaming;
+
+StreamingLineSeries? series = null;
+
+var figure = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => { series = ax.StreamingPlot(capacity: 500); })
+    .Build();
+
+for (var i = 0; i < 20; i++)
+{
+    series!.AppendPoint(i, Math.Sin(i * 0.3));
+}
+
+var copy = ChartServices.Serializer.FromJson(figure.ToJson());
+Console.WriteLine(copy.ToSvg() == figure.ToSvg());
+```
+
+It prints `True`. Before this release the four streaming kinds shared one wire name, or had none at all, so the
+copy came back with no streaming behaviour and none of its points.
+
+**An axes' Z axis, 3-D pane colours and tooltip switch travel too.**
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+var figure = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Scatter3D([1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0])
+        .SetZLabel("Depth")
+        .WithPane3D(p => p with { FloorColor = Colors.Black })
+        .WithTooltips())
+    .Build();
+
+var copy = ChartServices.Serializer.FromJson(figure.ToJson());
+Console.WriteLine(copy.SubPlots[0].ZAxis.Label);
+Console.WriteLine(copy.SubPlots[0].EnableTooltips);
+Console.WriteLine(copy.ToSvg() == figure.ToSvg());
+```
+
+It prints `Depth`, `True` and `True`. Before this release these were drawn from but never written, so the copy came
+back with the library's default Z axis label, tooltips switched off and the theme's default pane colours
+regardless of what the figure set.
 
 ## 1.20.0
 

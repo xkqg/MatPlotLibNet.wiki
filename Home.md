@@ -7,14 +7,22 @@ indicators, a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.20.0 is the current release.** Fifteen charts that took a page of code are one call each on the axes builder:
+**1.21.0 is the current release.** Every chart type and every axes setting now comes back from JSON as itself. A
+treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree
+grid's rows, a streaming chart's current points and a planar 3-D bar's data all used to come back as a placeholder
+or a plain series; the MCP server lists and accepts all eight chart types it had refused by name. An axes' Z axis,
+its 3-D pane colours and its tooltip switch now travel through JSON too. The one series this release does not reach
+is `MatPlotLibNet.Geo`'s `GeoPolygonSeries`, whose projection needs a wire shape of its own first. Every fix is shown
+in code on the [examples page](Examples#1210).
+
+**1.20.0** gave fifteen charts that took a page of code one call each on the axes builder:
 `Pareto`, `Ridgeline`, `CalendarHeatmap`, `QQPlot`, `ControlChart`, `KaplanMeier`, `StreamGraph`, `Marimekko`, `Spy`
 and six more take the data as you hold it (names, groups, samples, dates, a matrix) and build the chart from the series
-the library already has. Underneath them, a figure written to JSON now comes back as the picture it was, its theme and
+the library already has. Underneath them, a figure written to JSON came back as the picture it was, its theme and
 a colour map built in code included, so the MCP server and every transport carry it whole. NaN is the one missing
 value: a line breaks at a gap, as in matplotlib, and nothing is drawn at NaN. Bars on a log axis reach the bottom edge,
 horizontal bars lie along their values, a waterfall marks its totals, and `WithDpi` and `SaveOptions` reach the file.
-Every new call is shown in code on the [examples page](Examples#1200).
+Its calls are shown in code on the [examples page](Examples#1200).
 
 **1.19.0** let a line carry its name at its end, in its own colour, instead of in the legend (`WithDirectLabel()`),
 and `SetYAxisColor` / `SetXAxisColor` colour an axis to match its line in one call, on the left, bottom, right and top
