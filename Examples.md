@@ -8,9 +8,104 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
+| [1.22.0](#1220) | Series that share one colour instead of each taking the next one: a Kaplan-Meier curve's confidence band and censor marks, and two new verbs, `Raincloud` (a half violin, a box and a group's raw points in one colour) and `Horizon` (a signed series folded into bands of two hues). |
 | [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
 | [1.19.0](#1190) | A line named where it ends instead of in the legend, an axis coloured to match its line in one call, and secondary axes that take their tick settings, keep their colours through JSON, answer a legend click and report their own values. |
+
+## 1.22.0
+
+Several series can now share one colour from the theme's cycle instead of each taking the next one. A verb that
+draws several series as one group asks the axes for a fresh colour group and sets it on each series it adds; every
+renderer and the legend's swatch read the group, and a series with no group still takes the theme's next colour
+exactly as before.
+
+### Added
+
+**A Kaplan-Meier curve's confidence band and censor marks.** The same `KaplanMeier` call from 1.20.0 now also draws
+a Greenwood confidence band around each curve and a mark at every time a subject left without an event, both in
+the curve's own colour — no new argument to pass.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series;
+
+SurvivalGroup[] arms =
+[
+    new("Treatment", [6, 7, 10, 15, 19, 25, 32, 34], [true, true, false, true, false, true, false, false]),
+    new("Placebo", [1, 2, 3, 4, 5, 8, 8, 11], [true, true, true, false, true, true, true, true]),
+];
+
+Plt.Create()
+    .WithSize(600, 400)
+    .WithTitle("Time to relapse")
+    .AddSubPlot(1, 1, 1, ax => ax
+        .KaplanMeier(arms)
+        .SetXLabel("Weeks"))
+    .Save("relapse_kaplan_meier_band.svg");
+```
+
+![The same two step curves as 1.20.0, now each inside a shaded band, with a + mark at every censoring time](images/relapse_kaplan_meier_band.png)
+
+The shaded band around each curve is its Greenwood confidence interval, widest where the fewest subjects are still
+at risk; the `+` marks (at week 19 and 32 on the treatment curve, week 4 on the placebo curve) stand at the curve's
+own level at the moment a subject left without an event. Curve, band and marks share one colour group, so they read
+as the one group's survival estimate.
+
+**A raincloud.** `Raincloud` draws a half violin, a narrow box and every group's raw, jittered points side by side
+at the group's own index, all three sharing one colour. A group is a `NamedSample`, exactly as `Ridgeline` takes
+them.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series;
+
+NamedSample[] routes =
+[
+    new("Highway", [22, 24, 23, 26, 25, 28, 24, 23, 27, 25, 30, 26]),
+    new("Backroads", [18, 29, 15, 35, 20, 32, 17, 24, 21, 30, 16, 27]),
+];
+
+Plt.Create()
+    .WithSize(600, 400)
+    .WithTitle("Commute time by route")
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Raincloud(routes)
+        .SetYLabel("Minutes"))
+    .Save("routes_raincloud.svg");
+```
+
+![A half violin, a box and jittered points for each of two routes, all in one blue, one legend swatch labelled Samples](images/routes_raincloud.png)
+
+Highway's box runs 22 to 30 minutes with a median of 25; Backroads spreads wider, 15 to 35 with a median of 22.5 —
+the shorter route on average, but the less predictable one. Only the violin carries a label ("Samples"), so one
+legend swatch names the trio rather than standing, falsely, for two differently coloured groups; the routes
+themselves are named along the X axis. The callback receives `RaincloudParts` (`Violin`, `Box`, `Points`).
+
+**A horizon chart.** `Horizon` folds a signed series into a stack of bands so a long series fits a short strip: each
+band is a slice of the series' own peak, in a deeper shade of its band's colour.
+
+```csharp
+using MatPlotLibNet;
+
+double[] day = [.. Enumerable.Range(0, 60).Select(i => (double)i)];
+double[] anomaly = [.. day.Select(d => 40 * Math.Sin(d / 5.0))];
+
+Plt.Create()
+    .WithSize(700, 160)
+    .WithTitle("Temperature anomaly")
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Horizon(day, anomaly, bands: 4)
+        .SetXLabel("Day"))
+    .Save("anomaly_horizon.svg");
+```
+
+![A thin strip of four stacked blue bands for the positive swing and four stacked orange bands for the negative one](images/anomaly_horizon.png)
+
+The series peaks within a hair of 40, so four bands fold it into steps of 10 each; the non-negative part folds in
+blue and the negative part in orange, two separate colour groups, so the one signed series reads as two hues
+instead of one. The callback receives `HorizonParts` (`Positive`, `Negative`), each the bands of its side, lowest
+first.
 
 ## 1.21.0
 
@@ -59,6 +154,8 @@ var copy = ChartServices.Serializer.FromJson(figure.ToJson());
 Console.WriteLine(copy.ToSvg() == figure.ToSvg());
 ```
 
+![A teal Root tile holding a purple Fruit tile split into Apples and Pears, beside a yellow Vegetables tile](images/catalog_treemap_roundtrip.png)
+
 It prints `True`. Before this release the reader ignored the document's tree and built one node labelled "Root",
 so the copy drew a single blank rectangle, and the MCP server refused the spec by name rather than draw it wrong.
 
@@ -85,6 +182,8 @@ var copy = ChartServices.Serializer.FromJson(figure.ToJson());
 Console.WriteLine(copy.ToSvg() == figure.ToSvg());
 ```
 
+![A sine wave from 0 to 20 on the X axis, one full up-and-down swing between -1 and 1](images/signal_streaming_roundtrip.png)
+
 It prints `True`. Before this release the four streaming kinds shared one wire name, or had none at all, so the
 copy came back with no streaming behaviour and none of its points.
 
@@ -107,6 +206,8 @@ Console.WriteLine(copy.SubPlots[0].ZAxis.Label);
 Console.WriteLine(copy.SubPlots[0].EnableTooltips);
 Console.WriteLine(copy.ToSvg() == figure.ToSvg());
 ```
+
+![Three points on 3-D axes with a black floor pane and a Depth label on the Z axis](images/depth_scatter3d_roundtrip.png)
 
 It prints `Depth`, `True` and `True`. Before this release these were drawn from but never written, so the copy came
 back with the library's default Z axis label, tooltips switched off and the theme's default pane colours

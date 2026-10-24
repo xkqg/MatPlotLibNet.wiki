@@ -48,8 +48,11 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | A spine's line style kept in JSON | A spine's line style travels with its colour and width; a spine written without one reads back solid. See [[Styling]]. |
 | **Done** | Missing values | NaN is the one missing value: a line breaks at a gap, nothing is drawn at NaN, and ranges, colour maps and JSON leave it out or carry it. See [[Examples]]. |
 | **Done** | Save settings that reach the file | `WithDpi` and `SaveOptions` reach the file: a PNG is drawn at the figure's dpi, and a title and an author go into the SVG, the PDF and the PNG. See [[Styling]]. |
-| **Done** | Charts in one call | Fifteen verbs, from `Pareto` and `Ridgeline` to `CalendarHeatmap` and `Spy`, draw a chart from the data as you hold it. See [[Examples]]. |
+| **Done** | Charts in one call | Seventeen verbs, from `Pareto` and `Ridgeline` to `Raincloud` and `Horizon`, draw a chart from the data as you hold it. See [[Examples]]. |
 | **Done** | Every series kind and every axes setting back from JSON | A Sankey's nodes and links, a treemap's, sunburst's, dendrogram's and clustermap's trees, a tree grid's rows, a polar chart's data, a streaming chart's current points and a planar 3-D bar's data all come back from JSON as themselves, not a placeholder. An axes' Z axis, its 3-D pane colours and its tooltip switch come back too. See [[MCP Server]]. |
+| **Done** | Series that share one colour | A series' `ColorGroup` puts it in the same rendered colour as every other series holding the group, as long as the run is contiguous; a Kaplan-Meier curve's band and censor marks, a `Raincloud`'s violin/box/points and a `Horizon`'s folds all use it. See [[Examples]]. |
+| **Done** | Raincloud | `Raincloud` draws a half violin, a narrow box and a group's raw, jittered points side by side, all sharing one colour, with one legend entry for the group. See [[Examples]]. |
+| **Done** | Horizon chart | `Horizon` folds a signed series into bands of two hues, one for its non-negative part and one for its negative part. See [[Examples]]. |
 | **Later** | A legend placed where it covers the least data | `LegendPosition.Best` is the upper right corner; it does not look at the data, as matplotlib's `loc='best'` does. |
 | **Later** | Annotations in the theme's text size | An annotation is drawn at size 10 whatever the theme, and cannot be moved by a number of pixels from its point. |
 | **Later** | Colour bar ticks at round numbers | A colour bar puts its ticks at fifths of its range, so a range of 0 to 11 reads 0.0, 2.2, 4.4, 6.6, 8.8 and 11.0 where matplotlib's locator gives 0, 2, 4, 6, 8 and 10. |
@@ -68,11 +71,8 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Later** | A legend entry that fits a state timeline | A state timeline's legend swatch wears one colour, which none of its segments wears. |
 | **Later** | A Marimekko chart's table that names its columns | The table keeps each column's edges and names its segments; the column names stand under the centres of the columns, where no point of the chart stands, so no row is named by them. |
 | **Later** | A calendar heatmap's table that gives each day's date | The table names each cell's weekday and numbers its week column; the chart travels as a heatmap of its cells, which does not keep the dates it was laid out from. |
-| **Later** | Series that share one colour | A fan chart's bands, a survival curve's confidence band and censor marks, and a horizon chart's folds are several series in one colour; today each series takes the next colour. |
 | **Later** | Violin density from a kernel estimate | A violin's outline counts the observations in a window around each of 21 heights; it is not a density estimate. |
-| **Later** | Raincloud | A half violin, a box and the raw points for each group, all in the group's colour. |
-| **Later** | Horizon chart | A series folded into bands of one hue; it needs series that share one colour. |
-| **Later** | A survival chart's risk table and log-rank test | `KaplanMeier` draws the curves; the number at risk under the plot and a test between the groups are not drawn. |
+| **Later** | A survival chart's risk table and log-rank test | `KaplanMeier` draws the curve, its confidence band and its censor marks; the number at risk under the plot and a test between the groups are not drawn. |
 | **Later** | More control charts | The run rules beyond the first, the moving-range chart, and charts of subgroups (X-bar and R, p, c). |
 | **Later** | A Q-Q plot against other distributions | `QQPlot` compares a sample with the normal distribution only. |
 | **Later** | Parallel coordinates in each axis's own units | Each column is scaled to 0..1; an axis per column with its own ticks needs a scale per column. |
@@ -313,12 +313,12 @@ nothing there. See [[Styling]].
 
 ### Charts in one call
 
-Fifteen verbs on the axes builder draw a chart from the data as you hold it: `Lollipop`, `Dumbbell`, `Pareto`,
-`SlopeGraph`, `DotPlot`, `ParallelCoordinates` and `Marimekko` from values keyed by names; `Ridgeline`, `QQPlot` and
-`KaplanMeier` from samples; `BumpChart`, `ControlChart` and `StreamGraph` from values over x; `CalendarHeatmap` and
-`Spy`, matplotlib's spy plot, from the cells of a grid. Each builds its chart from series the library already has, one
-series for each thing it draws, so the count of series types stays 83, and written to JSON a composed chart is its
-parts. See [[Examples]] and [[Chart Types]].
+Seventeen verbs on the axes builder draw a chart from the data as you hold it: `Lollipop`, `Dumbbell`, `Pareto`,
+`SlopeGraph`, `DotPlot`, `ParallelCoordinates` and `Marimekko` from values keyed by names; `Ridgeline`, `QQPlot`,
+`KaplanMeier` and `Raincloud` from samples; `BumpChart`, `ControlChart`, `StreamGraph` and `Horizon` from values over
+x; `CalendarHeatmap` and `Spy`, matplotlib's spy plot, from the cells of a grid. Each builds its chart from series
+the library already has, one series for each thing it draws, so the count of series types stays 83, and written to
+JSON a composed chart is its parts. See [[Examples]] and [[Chart Types]].
 
 ### Every series kind and every axes setting back from JSON
 
@@ -338,6 +338,29 @@ restored stream starts from the picture it was, not empty.
 The JSON of an axes used to carry its camera and a directional light, but not its Z axis, its 3-D panes or its
 tooltip switch. A 3-D surface with `SetZLabel("Altitude")` and `SetZLim(0, 10)` now comes back with both. See
 [[MCP Server]].
+
+### Series that share one colour
+
+A verb that draws several series as one group — a Kaplan-Meier curve alongside its confidence band and censor
+marks, or a raincloud's violin, box and points — asks the axes for a fresh colour group
+(`AxesBuilder.NextColorGroup()`, derived fresh each time from the highest group already held, never stored) and
+sets it on each series it adds back to back. `SeriesSlotExtensions.ColorSlots` folds a contiguous run of one group
+into one rendered colour slot, which every renderer and the legend's swatch read; a series with no group still
+takes the theme's next colour exactly as before, and a series' own position in the legend's hit-test order is
+unaffected by the group it shares.
+
+### Raincloud
+
+`Raincloud` draws a half violin, a narrow box and every group's raw, jittered points side by side at the group's
+own index, all three sharing one colour group. Only the violin carries a label, so one legend entry names the trio
+rather than a swatch per group falsely standing for several differently coloured groups; the groups themselves are
+named along the X axis. See [[Examples]].
+
+### Horizon chart
+
+`Horizon` folds a signed series into a stack of bands, each at a fraction of the series' own peak and a deeper
+shade of its band's colour group. The non-negative and the negative parts of the series fold into two separate
+colour groups, so a signed series reads as two hues instead of one. See [[Examples]].
 
 ## What is still to come
 
@@ -488,15 +511,6 @@ keep the dates it was laid out from. A reader works a date out from the week num
 shown, which the table does not say. It waits for the dates to travel with the cells, either as names that a
 heatmap's cells can carry or as a series of the calendar's own.
 
-### Series that share one colour
-
-Every series takes the next colour of the theme's cycle, so a chart made of several series cannot keep them in one
-colour that follows the theme. A colour fixed when the chart is built stays when the theme changes: a raincloud built
-by hand with one colour per group kept matplotlib's blue, orange and green under ggplot, which hands out `#E24A33`,
-`#348ABD` and `#988ED5`. A fan chart's bands, a Kaplan-Meier curve's confidence band and censor marks, and a horizon
-chart's folds all need several series in one colour. It waits for a way to give several series one place in the
-cycle.
-
 ### Violin density from a kernel estimate
 
 A violin's half-width at each of 21 heights is the share of the sample within a twentieth of the range above and
@@ -504,24 +518,12 @@ below it. On 12 observations that outline has 3 to 6 bumps and pinches to no wid
 density estimate draws one smooth hump. The density curve and the ridgeline already use a Gaussian kernel estimate;
 moving the violin to it changes the picture of every violin, so it waits to be made as its own change.
 
-### Raincloud
-
-A raincloud shows each group as a half violin, a box and the raw points beside it, all in the group's colour. The
-parts exist (`Violin` with `Side` and `Positions`, `BoxPlot` with `Positions`, `Scatter`), and a raincloud built from
-them comes back from JSON as the same picture. It is not a one-call chart because the three parts are three series,
-and the library cannot yet give several series one colour that follows the theme; the violin's outline is also a count
-in a window, not a density estimate. It waits for the two rows above.
-
-### Horizon chart
-
-A horizon chart cuts a series into bands and folds them on top of each other in shades of one hue, so a long series
-fits a short strip. Each band is a series in a shade of one colour, so it waits for series that share one colour.
-
 ### A survival chart's risk table and log-rank test
 
 A Kaplan-Meier chart is read with the number of subjects still at risk under the plot, at regular times, and with a
-log-rank test that says whether the curves differ by more than chance. `KaplanMeier` draws the curves only. The table
-needs text lined up with the X axis under the plot, and the test a statistic the library does not compute yet.
+log-rank test that says whether the curves differ by more than chance. `KaplanMeier` draws the curve, its Greenwood
+confidence band and its censor marks, but not the risk table or the test. The table needs text lined up with the X
+axis under the plot, and the test a statistic the library does not compute yet.
 
 ### More control charts
 
@@ -819,4 +821,5 @@ its way to a reader who does not see it; see [[Accessibility]].
 ### A one-call connected scatter or fan chart
 
 A connected scatter is already one call, `Plot` with a marker on each point, so it gets no verb of its own; its arrows
-are a row above. A fan chart is a set of bands in one colour, which waits for series that share one colour.
+are a row above. A fan chart is a set of bands in one colour; the mechanism for that (`ColorGroup`) now exists, but
+no verb asks for a fan chart yet.

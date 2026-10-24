@@ -1,13 +1,19 @@
 ﻿# MatPlotLibNet Wiki
 
 **Matplotlib-inspired charting for .NET.** MatPlotLibNet renders charts on the server as SVG, PNG, PDF or
-animated GIF. It ships an **MCP server**, so an AI agent can render charts with it. It has 83 series types, fifteen charts built from them in one call, 13 map
+animated GIF. It ships an **MCP server**, so an AI agent can render charts with it. It has 83 series types, seventeen charts built from them in one call, 13 map
 projections with embedded Natural Earth data, 30 themes, LaTeX-style MathText, O(1) streaming with 58 technical
 indicators, a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines, a service-topology panel and one shared trend window), and
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.21.0 is the current release.** Every chart type and every axes setting now comes back from JSON as itself. A
+**1.22.0 is the current release.** Several series can now share one colour from the theme's cycle instead of each
+taking the next one. A Kaplan-Meier curve draws a confidence band and censor marks in its own colour, and two new
+verbs use the same mechanism: `Raincloud` (a half violin, a box and a group's raw points in one colour) and
+`Horizon` (a signed series folded into bands of two hues). Every new call is shown in code on the
+[examples page](Examples#1220).
+
+**1.21.0** made every chart type and every axes setting come back from JSON as itself. A
 treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree
 grid's rows, a streaming chart's current points and a planar 3-D bar's data all used to come back as a placeholder
 or a plain series; the MCP server lists and accepts all eight chart types it had refused by name. An axes' Z axis,
