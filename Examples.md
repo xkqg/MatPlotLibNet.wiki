@@ -150,7 +150,7 @@ var figure = Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax.Treemap(root))
     .Build();
 
-var copy = ChartServices.Serializer.FromJson(figure.ToJson());
+var copy = ChartSerializerDefault.Current.FromJson(figure.ToJson());
 Console.WriteLine(copy.ToSvg() == figure.ToSvg());
 ```
 
@@ -178,7 +178,7 @@ for (var i = 0; i < 20; i++)
     series!.AppendPoint(i, Math.Sin(i * 0.3));
 }
 
-var copy = ChartServices.Serializer.FromJson(figure.ToJson());
+var copy = ChartSerializerDefault.Current.FromJson(figure.ToJson());
 Console.WriteLine(copy.ToSvg() == figure.ToSvg());
 ```
 
@@ -201,7 +201,7 @@ var figure = Plt.Create()
         .WithTooltips())
     .Build();
 
-var copy = ChartServices.Serializer.FromJson(figure.ToJson());
+var copy = ChartSerializerDefault.Current.FromJson(figure.ToJson());
 Console.WriteLine(copy.SubPlots[0].ZAxis.Label);
 Console.WriteLine(copy.SubPlots[0].EnableTooltips);
 Console.WriteLine(copy.ToSvg() == figure.ToSvg());
@@ -677,7 +677,7 @@ var figure = Plt.Create()
         .WithColorBar())
     .Build();
 
-var copy = ChartServices.Serializer.FromJson(figure.ToJson());
+var copy = ChartSerializerDefault.Current.FromJson(figure.ToJson());
 Console.WriteLine(copy.ToSvg() == figure.ToSvg());
 ```
 
@@ -979,7 +979,7 @@ label placement now travel with it; JSON written by an earlier version reads as 
 ```csharp
 using MatPlotLibNet.Models.Series;
 
-var copy = ChartServices.Serializer.FromJson(figure.ToJson());
+var copy = ChartSerializerDefault.Current.FromJson(figure.ToJson());
 var axes = copy.SubPlots[0];
 
 Console.WriteLine(axes.Spines.Right.Color?.ToHex());                         // #4682B4

@@ -158,7 +158,7 @@ var figure = Plt.Create()
     .Build();
 
 // The layout a control computes after each render pass.
-var layout = ChartLayout.Create(figure, ChartServices.Renderer.ComputeLayout(figure, new SvgRenderContext()));
+var layout = ChartLayout.Create(figure, ChartRendererDefault.Current.ComputeLayout(figure, new SvgRenderContext()));
 
 var ctrl = InteractionController.Create(figure, layout,
     SignalREventSink.Create((method, payload) => hubConnection.SendAsync(method, payload)));

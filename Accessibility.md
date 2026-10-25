@@ -280,6 +280,6 @@ var figure = Plt.Create()
     .Plot(x, y)
     .Build();
 
-string json = ChartServices.Serializer.ToJson(figure);   // includes altText / description
-Figure restored = ChartServices.Serializer.FromJson(json); // restores both properties
+string json = ChartSerializerDefault.Current.ToJson(figure);   // includes altText / description
+Figure restored = ChartSerializerDefault.Current.FromJson(json); // restores both properties
 ```

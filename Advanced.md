@@ -174,7 +174,7 @@ Without `TightLayout()` or `ConstrainedLayout()` the legend clips at the figure 
 
 Dense pies, sunbursts, Sankeys, and bar charts can stack their labels on top of each other. [`LabelLayoutEngine`](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet/Rendering/Layout/LabelLayoutEngine.cs) is an iterative pair-wise repulsion solver that spreads them apart:
 
-- It computes each label's bounding rectangle with `ChartServices.FontMetrics`. That is the same provider the renderer uses, so layout and drawing agree byte for byte.
+- It computes each label's bounding rectangle with `FontMetricsDefault.Current`. That is the same provider the renderer uses, so layout and drawing agree byte for byte.
 - For each overlapping pair, it applies a **minimum-translation vector (MTV)** shift along the axis with the smaller overlap, weighted by each label's priority.
 - It clamps every label rectangle back inside the plot bounds on each pass.
 - It stops at convergence or after 20 iterations.
@@ -205,7 +205,7 @@ var plotBounds = new Rect(0, 0, 400, 300);
 var placements = LabelLayoutEngine.Place(
     candidates,
     plotBounds,
-    ChartServices.FontMetrics,
+    FontMetricsDefault.Current,
     leaderThreshold: 6.0);
 
 var ctx = new SvgRenderContext();
@@ -396,7 +396,7 @@ Surfaces and 3-D bars lit with `WithLighting(...)` shade each face with matplotl
 
 A 3-D axes rendered to SVG is byte-identical in layout to the same axes rendered to PNG:
 
-- **Text measurement** is unified: `SvgRenderContext` and `SkiaRenderContext` both delegate to `ChartServices.FontMetrics`, which delegates in turn to `SkiaFontMetrics` (bundled DejaVu Sans glyph widths), so there is no font-fallback drift.
+- **Text measurement** is unified: `SvgRenderContext` and `SkiaRenderContext` both delegate to `FontMetricsDefault.Current`, which delegates in turn to `SkiaFontMetrics` (bundled DejaVu Sans glyph widths), so there is no font-fallback drift.
 - **Glyph rendering** in SVG emits text as `<path>` elements with real glyph outlines from Skia, which matches matplotlib's `svg.fonttype='path'`, so the text renders identically whatever fonts are installed.
 - **Figure-level spacing** (`TightLayout` / `ConstrainedLayout`) runs once via a shared `ChartRenderer.PrepareSpacing` helper used by both the SVG and PNG transform paths.
 
