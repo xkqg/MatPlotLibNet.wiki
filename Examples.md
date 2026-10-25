@@ -8,10 +8,38 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
+| [1.23.0](#1230) | Technical indicators take one `OhlcvBars` value instead of separate high/low/close/open/volume arrays. |
 | [1.22.0](#1220) | Series that share one colour instead of each taking the next one: a Kaplan-Meier curve's confidence band and censor marks, and two new verbs, `Raincloud` (a half violin, a box and a group's raw points in one colour) and `Horizon` (a signed series folded into bands of two hues). |
 | [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
 | [1.19.0](#1190) | A line named where it ends instead of in the legend, an axis coloured to match its line in one call, and secondary axes that take their tick settings, keep their colours through JSON, answer a legend click and report their own values. |
+
+## 1.23.0
+
+A technical indicator that reads a candle's open, high, low, close and volume used to take those as separate
+array parameters; it now takes one `OhlcvBars` value, built with the factory that names the columns the
+indicator actually uses.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Indicators;
+
+double[] close = [.. Enumerable.Range(0, 60).Select(i => 100 + 5 * Math.Sin(i / 6.0) + i * 0.2)];
+double[] open  = [.. close.Select((c, i) => i == 0 ? c : close[i - 1])];
+double[] high  = [.. close.Select((c, i) => Math.Max(c, open[i]) + 1)];
+double[] low   = [.. close.Select((c, i) => Math.Min(c, open[i]) - 1)];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Candlestick(open, high, low, close)
+       .WilliamsR(OhlcvBars.Hlc(high, low, close)))
+   .Save("williams_r_ohlcv_bars.svg");
+```
+
+The chart is identical to the one `WilliamsR(high, low, close)` drew before — `OhlcvBars.Hlc` wraps the same
+three arrays, checking they are the same length before the indicator ever sees them. An indicator that only reads
+two of the five columns (`ForceIndex`, `Vpin`) takes `OhlcvBars.Cv(close, volume)`; one that reads four
+(`KlingerVolumeOscillator`, `TwiggsMoneyFlow`) takes `OhlcvBars.Hlcv(high, low, close, volume)`.
 
 ## 1.22.0
 
