@@ -500,9 +500,9 @@ Plt.Create()
        .Ema(50, s => s.Color = Colors.Orange)
        .BollingerBands(period: 20, stdDev: 2.0)
        .Rsi(close, 14)
-       .WilliamsR(high, low, close)
+       .WilliamsR(MatPlotLibNet.Indicators.OhlcvBars.Hlc(high, low, close))
        .Obv(close, volume)
-       .Cci(high, low, close, 20)
+       .Cci(MatPlotLibNet.Indicators.OhlcvBars.Hlc(high, low, close), 20)
        .ParabolicSar(high, low))
    .Save("indicators.svg");
 ```
