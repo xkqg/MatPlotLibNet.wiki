@@ -499,15 +499,16 @@ Plt.Create()
        .Sma(20)
        .Ema(50, s => s.Color = Colors.Orange)
        .BollingerBands(period: 20, stdDev: 2.0)
-       .Rsi(close, 14)
-       .WilliamsR(MatPlotLibNet.Indicators.OhlcvBars.Hlc(high, low, close))
        .Obv(close, volume)
        .Cci(MatPlotLibNet.Indicators.OhlcvBars.Hlc(high, low, close), 20)
        .ParabolicSar(high, low))
    .Save("indicators.svg");
 ```
 
-The generic form is `ax.Indicator(new MyIndicator(...))`.
+The generic form is `ax.Indicator(new MyIndicator(...))`. A **bounded** indicator (`Rsi`, `WilliamsR`, `Stochastic`,
+`Adx`, `AroonOscillator` and others that pin `axes.YAxis.Min`/`Max` to their own fixed scale) does not belong on
+this same panel — it would pin the price axes to its own range and erase the candlesticks. Give it its own
+subplot instead, the way row 2 of the dashboard below does.
 
 ---
 

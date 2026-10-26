@@ -8,7 +8,7 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
-| [1.23.0](#1230) | Technical indicators take one `OhlcvBars` value instead of separate high/low/close/open/volume arrays. |
+| [1.23.0](#1230) | A third and fourth Y axis, stacked outward two to a side, each keeping any series kind through JSON and its own share of zoom/pan/Home; technical indicators take one `OhlcvBars` value instead of separate high/low/close/open/volume arrays. |
 | [1.22.0](#1220) | Series that share one colour instead of each taking the next one: a Kaplan-Meier curve's confidence band and censor marks, and two new verbs, `Raincloud` (a half violin, a box and a group's raw points in one colour) and `Horizon` (a signed series folded into bands of two hues). |
 | [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
@@ -30,16 +30,70 @@ double[] high  = [.. close.Select((c, i) => Math.Max(c, open[i]) + 1)];
 double[] low   = [.. close.Select((c, i) => Math.Min(c, open[i]) - 1)];
 
 Plt.Create()
-   .AddSubPlot(1, 1, 1, ax => ax
-       .Candlestick(open, high, low, close)
-       .WilliamsR(OhlcvBars.Hlc(high, low, close)))
+   .WithSize(800, 500)
+   .AddSubPlot(2, 1, 1, ax => ax.Candlestick(open, high, low, close))
+   .AddSubPlot(2, 1, 2, ax => ax.WilliamsR(OhlcvBars.Hlc(high, low, close)))
+   .TightLayout()
    .Save("williams_r_ohlcv_bars.svg");
 ```
 
+![A candlestick chart of a sine-drift close price, with a Williams %R panel beneath it](images/williams_r_ohlcv_bars.png)
+
+`WilliamsR` pins its own axes to [-100, 0] — a candlestick and a bounded oscillator never share one Y-scale, so
+they take their own subplot each, the panel below reading the same `OhlcvBars.Hlc` the top one plots directly.
 The chart is identical to the one `WilliamsR(high, low, close)` drew before — `OhlcvBars.Hlc` wraps the same
 three arrays, checking they are the same length before the indicator ever sees them. An indicator that only reads
 two of the five columns (`ForceIndex`, `Vpin`) takes `OhlcvBars.Cv(close, volume)`; one that reads four
-(`KlingerVolumeOscillator`, `TwiggsMoneyFlow`) takes `OhlcvBars.Hlcv(high, low, close, volume)`.
+(`KlingerVolumeOscillator`, `TwiggsMoneyFlow`) takes `OhlcvBars.Hlcv(high, low, close, volume)`. Underneath, the
+close to a hundred chart verbs the fluent API builds from now live one-per-file as extension members on `Axes`
+instead of sharing one class — a file-layout refactor only; no call in this example, or any other, changed shape
+because of it.
+
+**Four Y axes, two to a side.** `WithOutwardYAxis` stacks one more Y axis past the one before it, on either side —
+two to the left of the main axis and two to the right, each with its own range, ticks and series, the way
+matplotlib moves a twin's spine outward (`ax.spines['right'].set_position(('outward', N))`). `WithSecondaryYAxis`
+still reaches the first right-hand axis; `WithOutwardYAxis(AxisSide.Right, ...)` reaches the one past it, and
+`WithOutwardYAxis(AxisSide.Left, ...)` the one past the main axis on the left.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+double[] hour = [0, 4, 8, 12, 16, 20, 24];
+double[] temperature = [12, 10, 14, 21, 23, 17, 13];
+double[] humidity    = [88, 92, 75, 52, 47, 63, 81];
+double[] windSpeed   = [8, 6, 9, 14, 18, 11, 7];
+double[] pressure    = [1013, 1015, 1012, 1008, 1006, 1010, 1014];
+
+Plt.Create()
+    .WithSize(800, 450)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(hour, temperature, s => { s.Label = "Temperature"; s.Color = Colors.Crimson; })
+        .SetYLabel("Temperature (°C)")
+        .SetYAxisColor(Colors.Crimson)
+        .SetXLabel("Hour of the day")
+        .WithSecondaryYAxis(right => right
+            .Plot(hour, humidity, s => { s.Label = "Humidity"; s.Color = Colors.SteelBlue; })
+            .SetYLabel("Relative humidity (%)")
+            .SetYAxisColor(Colors.SteelBlue))
+        .WithOutwardYAxis(AxisSide.Right, outer => outer
+            .Plot(hour, windSpeed, s => { s.Label = "Wind speed"; s.Color = Colors.ForestGreen; })
+            .SetYLabel("Wind speed (km/h)"))
+        .WithOutwardYAxis(AxisSide.Left, left => left
+            .Plot(hour, pressure, s => { s.Label = "Pressure"; s.Color = Css4Colors.DarkOrange; })
+            .SetYLabel("Pressure (hPa)"))
+        .WithLegend())
+    .TightLayout()
+    .Save("four_axes.svg");
+```
+
+![Four Y axes around one plot: Pressure stacked past Temperature on the left, Wind speed stacked past Humidity on the right, each in its own colour](images/four_axes.png)
+
+Temperature and Humidity sit where a secondary axis always has, against the plot's own edges; Pressure and Wind
+speed stack past them. A series on any of the four axes keeps its own legend entry, its own colour slot, and
+restores through JSON whatever kind it is — a bar or an area works here exactly as a line does. Zoom, pan and Home
+move all four axes' own ranges together, each by its own proportional amount.
 
 ## 1.22.0
 
@@ -1017,52 +1071,6 @@ Console.WriteLine(((LineSeries)axes.SecondarySeries[0]).LabelPlacement);     // 
 
 It prints `#4682B4` twice and `LineEnd`. A top axis made with `WithSecondaryXAxis`, with its label, limits and series,
 survives the trip as well; before this release it was lost on the way.
-
-**Four Y axes, two to a side.** `WithOutwardYAxis` stacks one more Y axis past the one before it, on either side —
-two to the left of the main axis and two to the right, each with its own range, ticks and series, the way
-matplotlib moves a twin's spine outward (`ax.spines['right'].set_position(('outward', N))`). `WithSecondaryYAxis`
-still reaches the first right-hand axis; `WithOutwardYAxis(AxisSide.Right, ...)` reaches the one past it, and
-`WithOutwardYAxis(AxisSide.Left, ...)` the one past the main axis on the left.
-
-```csharp
-using MatPlotLibNet;
-using MatPlotLibNet.Models;
-using MatPlotLibNet.Styling;
-
-double[] hour = [0, 4, 8, 12, 16, 20, 24];
-double[] temperature = [12, 10, 14, 21, 23, 17, 13];
-double[] humidity    = [88, 92, 75, 52, 47, 63, 81];
-double[] windSpeed   = [8, 6, 9, 14, 18, 11, 7];
-double[] pressure    = [1013, 1015, 1012, 1008, 1006, 1010, 1014];
-
-Plt.Create()
-    .WithSize(800, 450)
-    .AddSubPlot(1, 1, 1, ax => ax
-        .Plot(hour, temperature, s => { s.Label = "Temperature"; s.Color = Colors.Crimson; })
-        .SetYLabel("Temperature (°C)")
-        .SetYAxisColor(Colors.Crimson)
-        .SetXLabel("Hour of the day")
-        .WithSecondaryYAxis(right => right
-            .Plot(hour, humidity, s => { s.Label = "Humidity"; s.Color = Colors.SteelBlue; })
-            .SetYLabel("Relative humidity (%)")
-            .SetYAxisColor(Colors.SteelBlue))
-        .WithOutwardYAxis(AxisSide.Right, outer => outer
-            .Plot(hour, windSpeed, s => { s.Label = "Wind speed"; s.Color = Colors.ForestGreen; })
-            .SetYLabel("Wind speed (km/h)"))
-        .WithOutwardYAxis(AxisSide.Left, left => left
-            .Plot(hour, pressure, s => { s.Label = "Pressure"; s.Color = Css4Colors.DarkOrange; })
-            .SetYLabel("Pressure (hPa)"))
-        .WithLegend())
-    .TightLayout()
-    .Save("four_axes.svg");
-```
-
-![Four Y axes around one plot: Pressure stacked past Temperature on the left, Wind speed stacked past Humidity on the right, each in its own colour](images/four_axes.png)
-
-Temperature and Humidity sit where a secondary axis always has, against the plot's own edges; Pressure and Wind
-speed stack past them. A series on any of the four axes keeps its own legend entry, its own colour slot, and
-restores through JSON whatever kind it is — a bar or an area works here exactly as a line does. Zoom, pan and Home
-move all four axes' own ranges together, each by its own proportional amount.
 
 **Colour the top axis, and the title makes room for it.** A second X axis along the top reads the same measurements in
 another unit. Its numbers and title now get room of their own, and the axes title stands above them.

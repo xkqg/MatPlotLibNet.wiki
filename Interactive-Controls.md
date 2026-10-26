@@ -4,7 +4,7 @@ Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 15
 
 > **All listed interactions are enabled by one switch**: `FigureBuilder.WithBrowserInteraction()` in browser hosts, or the `IsInteractive` property of the Avalonia, Uno and WPF controls in native hosts. The library decides which scripts and handlers to wire. There is no per-feature toggle.
 
-## Interaction Gestures (v1.4.1, legend drag added in v1.7.2)
+## Interaction Gestures (v1.4.1, legend drag added in v1.7.2, secondary/outward axes added in v1.23.0)
 
 | Gesture | Modifier | What it does |
 |---|---|---|
@@ -23,6 +23,10 @@ Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 15
 | Click a data point | | Pin an annotation to it, and raise `DataPointClicked` with the point |
 | Hover | | Show a tooltip for the nearest point, and say which point it is |
 | Mouse move | (passive) | Draw crosshair lines at the data coordinates |
+
+Pan, zoom, rectangle zoom and reset move every axis on the figure, not only the primary one: a `WithSecondaryYAxis`
+or any `WithOutwardYAxis` slot gets its own proportional share of the same drag or wheel event, whether a server
+answers the gesture or a native control does.
 
 ## Quick start
 
