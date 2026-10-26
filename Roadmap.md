@@ -108,6 +108,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Later** | Light with a strength of its own | The ambient and diffuse arguments of `WithLighting` change nothing in the picture yet. |
 | **Later** | More kinds of series on a second axis | The right-hand and top axes carry lines and points; a bar or an area there is not kept. |
 | **Later** | Zoom and pan on a second axis | Zoom and pan change the main X and Y axes; the right-hand and top axes keep their range. |
+| **Later** | A third and fourth Y axis, outward-stacked two to a side | `Axes.SecondaryYAxis` is one nullable `Axis?` slot (`TwinX()` creates it); a chart with more than two scales — a third metric, a fourth — has nowhere to put the extra ones without renormalizing them onto an axis that is not theirs, the way matplotlib's own `ax.spines['right'].set_position(('outward', N))` pattern avoids. `SecondaryYAxis`/`SecondaryXAxis` touch 10 files today (`Axes.cs`, `AxesBuilder.cs`, `CategoricalAxesExtensions.cs`, `ChartSerializer.cs`, `CartesianSecondaryYAxisPart.cs`, `CartesianSecondaryXAxisPart.cs`, `CartesianAxesPart.cs`, `CartesianAxesRenderer.cs`, `ConstrainedLayoutEngine.cs`) — concentrated, not sprawling. Owner, 2026-10-25: 4 axes, 2 left and 2 right. |
 | **Later** | Home that returns to the first view in the native controls | After a zoom and a repaint, Home returns to the view on screen, not the one first drawn. |
 | **Later** | The MAUI view on a par with the others | It draws and streams a chart, and does not pan, zoom or select, nor draw a hatch. |
 | **Later** | Streaming forms of more indicators | 11 of the 58 indicators have a streaming form that follows each new bar. |
@@ -733,6 +734,16 @@ A wheel zoom, a drag pan, a rectangle zoom and Home change the main X and Y axes
 native control does. The right-hand and top axes keep the range they had, so a line on the right-hand axis does not
 follow a vertical zoom. It waits for a rule for what a gesture does to two scales at once, such as matplotlib's, where
 a gesture moves every axes under the pointer, the main one and its twin alike.
+
+### A third and fourth Y axis, outward-stacked two to a side
+
+`Axes.SecondaryYAxis` is one nullable `Axis?` slot, created by `TwinX()`; the right-hand axis a chart gets when it
+needs a second scale. A chart with more than two scales — a third metric, a fourth — has nowhere to put the extra
+ones today without renormalizing them onto an axis that is not theirs, the way matplotlib avoids it: `ax.twinx()`
+called again, with the new axis's spine moved outward past the one before it
+(`ax.spines['right'].set_position(('outward', N))`). It waits for the same move here: `SecondaryYAxis` and
+`SecondaryXAxis` generalized from one slot to a stacked list per side, two to the left of the primary axis and two
+to the right of it.
 
 ### Home that returns to the first view in the native controls
 
