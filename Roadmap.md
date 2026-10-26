@@ -115,7 +115,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Later** | Transfer entropy over time | A rolling window, a continuous estimator and a conditional form beside the scalar that ships. |
 | **Later** | A handler of your own for a chart's gestures | One interface a chart's events go to, beyond the callbacks a chart session takes today. |
 | **Later** | Several viewers as a designed feature | Viewers of one chart that see each other's gestures by design, not as a side effect where the last one wins. |
-| **Later** | One verb per side that stacks a Y axis, not three | `WithSecondaryYAxis` (right slot 0), `WithOutwardYAxis(AxisSide.Right, ...)` (right slot 1+) and the primary `Axes.YAxis` (not in any list) are three different things a caller reaches for depending on how many axes already stand on that side. A single `WithAddRightYAxis`/`WithAddLeftYAxis`, called as many times as there are axes wanted, would let the container (primary axis included, as its own slot 0) stack each call past the one before it on its own — no "second" or "third" in a verb name, nothing for the caller to count. |
+| **Later** | One verb per side that stacks a Y axis, not three | `WithSecondaryYAxis` (right slot 0), `WithOutwardYAxis(AxisSide.Right, ...)` (right slot 1+) and the primary `Axes.YAxis` (not in any list) are three different things a caller reaches for depending on how many axes already stand on that side. A single `WithAddRightYAxis`/`WithAddLeftYAxis`, called as many times as there are axes wanted, would let the container (primary axis included, as its own slot 0) stack each call past the one before it on its own — no "second" or "third" in a verb name, nothing for the caller to count, and the layout's own margin falls out as the sum of every axis' band in the container, counted once. |
 | **Later** | The Windows heads tested by CI | The WPF, Uno and MAUI suites run on Windows by hand or before a push, never on the CI runners. |
 | **Later** | The matplotlib comparison run by CI | The suite that compares the output with images matplotlib drew is run by hand. Its waterfall test draws other values than its reference script and passes only on a wide tolerance. |
 
@@ -794,7 +794,9 @@ primary axis' own band was added in beside the container rather than being the c
 A single `WithAddRightYAxis`/`WithAddLeftYAxis` per side, with the primary axis modelled as that container's own
 slot 0, would retire all three distinctions at once: call it once for the first axis past the primary, again for
 the next, and the container stacks each past the one before it on its own — no "second" or "third" anywhere, and
-the offset bug above has no special case left to omit. It also moves the primary axes' own drawing (today a
+the offset bug above has no special case left to omit. The margin the layout reserves for that side is then just
+the sum of every axis' own band in the container, counted once however many axes it holds, instead of one rule for
+the primary axis and a second, separately-summed rule for the rest. It also moves the primary axes' own drawing (today a
 different code path than `CartesianSecondaryLeftYAxisPart`/`CartesianSecondaryYAxisPart`) onto the same part
 classes the secondary axes already use — a wider change across serialization, the MCP server and existing tests,
 and a design question of its own, not a drive-by.
