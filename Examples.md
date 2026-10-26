@@ -1018,6 +1018,52 @@ Console.WriteLine(((LineSeries)axes.SecondarySeries[0]).LabelPlacement);     // 
 It prints `#4682B4` twice and `LineEnd`. A top axis made with `WithSecondaryXAxis`, with its label, limits and series,
 survives the trip as well; before this release it was lost on the way.
 
+**Four Y axes, two to a side.** `WithOutwardYAxis` stacks one more Y axis past the one before it, on either side —
+two to the left of the main axis and two to the right, each with its own range, ticks and series, the way
+matplotlib moves a twin's spine outward (`ax.spines['right'].set_position(('outward', N))`). `WithSecondaryYAxis`
+still reaches the first right-hand axis; `WithOutwardYAxis(AxisSide.Right, ...)` reaches the one past it, and
+`WithOutwardYAxis(AxisSide.Left, ...)` the one past the main axis on the left.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+double[] hour = [0, 4, 8, 12, 16, 20, 24];
+double[] temperature = [12, 10, 14, 21, 23, 17, 13];
+double[] humidity    = [88, 92, 75, 52, 47, 63, 81];
+double[] windSpeed   = [8, 6, 9, 14, 18, 11, 7];
+double[] pressure    = [1013, 1015, 1012, 1008, 1006, 1010, 1014];
+
+Plt.Create()
+    .WithSize(800, 450)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(hour, temperature, s => { s.Label = "Temperature"; s.Color = Colors.Crimson; })
+        .SetYLabel("Temperature (°C)")
+        .SetYAxisColor(Colors.Crimson)
+        .SetXLabel("Hour of the day")
+        .WithSecondaryYAxis(right => right
+            .Plot(hour, humidity, s => { s.Label = "Humidity"; s.Color = Colors.SteelBlue; })
+            .SetYLabel("Relative humidity (%)")
+            .SetYAxisColor(Colors.SteelBlue))
+        .WithOutwardYAxis(AxisSide.Right, outer => outer
+            .Plot(hour, windSpeed, s => { s.Label = "Wind speed"; s.Color = Colors.ForestGreen; })
+            .SetYLabel("Wind speed (km/h)"))
+        .WithOutwardYAxis(AxisSide.Left, left => left
+            .Plot(hour, pressure, s => { s.Label = "Pressure"; s.Color = Css4Colors.DarkOrange; })
+            .SetYLabel("Pressure (hPa)"))
+        .WithLegend())
+    .TightLayout()
+    .Save("four_axes.svg");
+```
+
+![Four Y axes around one plot: Pressure stacked past Temperature on the left, Wind speed stacked past Humidity on the right, each in its own colour](images/four_axes.png)
+
+Temperature and Humidity sit where a secondary axis always has, against the plot's own edges; Pressure and Wind
+speed stack past them. A series on any of the four axes keeps its own legend entry, its own colour slot, and
+restores through JSON whatever kind it is — a bar or an area works here exactly as a line does. Zoom, pan and Home
+move all four axes' own ranges together, each by its own proportional amount.
+
 **Colour the top axis, and the title makes room for it.** A second X axis along the top reads the same measurements in
 another unit. Its numbers and title now get room of their own, and the axes title stands above them.
 
