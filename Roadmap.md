@@ -28,6 +28,9 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | GraphQL | `MatPlotLibNet.GraphQL`: charts as HotChocolate queries and subscriptions. See [[Package Map]]. |
 | **Done** | 3-D and polar axes | Surfaces, bars and points in 3-D under a camera that turns, and charts on polar axes. See [[Advanced]]. |
 | **Done** | Axes, scales and ticks | Linear, log, symlog, date and broken axes, limits drawn exactly as set, reversed ones too, a second axis on the right or on top, and tick locators and formatters of your own. See [[Styling]]. |
+| **Done** | A third and fourth Y axis, outward-stacked two to a side | `WithOutwardYAxis` stacks a second axis past the first on either side — four scales total, two left and two right, each with its own range, ticks and series. See [[Styling]]. |
+| **Done** | More kinds of series on a second axis | A secondary axis restores through the same registry the primary one does, so any registered kind — a bar, an area — survives there too, not only lines and points. See [[MCP Server]]. |
+| **Done** | Zoom and pan on a second axis | A wheel zoom, a drag pan, a rectangle zoom and Home move every outward-stacked axis' own range, each by its own proportional amount, whether the server answers them or a native control does. See [[Bidirectional SignalR]] and [[Interactive Controls]]. |
 | **Done** | Layout | GridSpec, mosaic layouts, insets, and a constrained layout that makes room for titles, ticks and legends. See [[Advanced]]. |
 | **Done** | [[Notebooks]] | Charts inline in Polyglot Notebooks and Jupyter; the package stands still at the version it reached. |
 | **Done** | MathText | LaTeX-style math in any label: Greek letters, sub- and superscripts, fractions, roots, operator limits and matrices. See [[Advanced]]. |
@@ -106,9 +109,6 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Later** | Step-through SVG | One SVG file with a slider or a play button that steps through frames without a server. |
 | **Later** | A live chart that sends its own gestures | `MplLiveChart` shows the server's redraws; the page still has to hand its script a SignalR connection. |
 | **Later** | Light with a strength of its own | The ambient and diffuse arguments of `WithLighting` change nothing in the picture yet. |
-| **Later** | More kinds of series on a second axis | The right-hand and top axes carry lines and points; a bar or an area there is not kept. |
-| **Later** | Zoom and pan on a second axis | Zoom and pan change the main X and Y axes; the right-hand and top axes keep their range. |
-| **Later** | A third and fourth Y axis, outward-stacked two to a side | `Axes.SecondaryYAxis` is one nullable `Axis?` slot (`TwinX()` creates it); a chart with more than two scales — a third metric, a fourth — has nowhere to put the extra ones without renormalizing them onto an axis that is not theirs, the way matplotlib's own `ax.spines['right'].set_position(('outward', N))` pattern avoids. `SecondaryYAxis`/`SecondaryXAxis` touch 10 files today (`Axes.cs`, `AxesBuilder.cs`, `CategoricalAxesExtensions.cs`, `ChartSerializer.cs`, `CartesianSecondaryYAxisPart.cs`, `CartesianSecondaryXAxisPart.cs`, `CartesianAxesPart.cs`, `CartesianAxesRenderer.cs`, `ConstrainedLayoutEngine.cs`) — concentrated, not sprawling. Owner, 2026-10-25: 4 axes, 2 left and 2 right. |
 | **Later** | Home that returns to the first view in the native controls | After a zoom and a repaint, Home returns to the view on screen, not the one first drawn. |
 | **Later** | The MAUI view on a par with the others | It draws and streams a chart, and does not pan, zoom or select, nor draw a hatch. |
 | **Later** | Streaming forms of more indicators | 11 of the 58 indicators have a streaming form that follows each new bar. |
@@ -179,6 +179,24 @@ Linear, log, symlog and date scales, a broken axis that leaves out a stretch of 
 or on top, and the tick locators and formatters that decide where the marks go and what they say. A limit you set is
 the range drawn, as in matplotlib, and the plot area clips what lies outside it; a reversed limit draws the axis upside
 down with all of its ticks. See [[Styling]] and [[Advanced]].
+
+### A third and fourth Y axis, outward-stacked two to a side
+
+`WithOutwardYAxis` stacks one more Y axis past the one before it on either side — four scales total, two to the left
+of the primary axis and two to the right, each with its own range, ticks, series and legend entries, the way
+matplotlib moves a twin's spine outward (`ax.spines['right'].set_position(('outward', N))`). See [[Styling]].
+
+### More kinds of series on a second axis
+
+A secondary axis — the right-hand one or an outward-stacked one beyond it — restores through the same registry the
+primary axis does, so any registered kind survives there, a bar or an area included, not only lines and points.
+See [[MCP Server]].
+
+### Zoom and pan on a second axis
+
+A wheel zoom, a drag pan, a rectangle zoom and Home move every outward-stacked axis' own range, each by its own
+proportional amount rather than a copy of the main axes' — whether the server answers the gesture or a native
+control does. See [[Bidirectional SignalR]] and [[Interactive Controls]].
 
 ### Layout
 
@@ -721,29 +739,6 @@ connection to the script.
 light's direction alone, with matplotlib's formula; the ambient and diffuse strengths are written to JSON and into the SVG,
 and read by nothing. Giving them a meaning changes the colour of every lit chart, so it waits for a decision about the
 look rather than a fix made in passing.
-
-### More kinds of series on a second axis
-
-The right-hand and top axes take lines and points, and the right-hand axis a live line. Their builders offer nothing
-else, reading JSON keeps nothing else on them, and the MCP server refuses anything else there. It waits for someone who
-needs a bar or an area against a second scale.
-
-### Zoom and pan on a second axis
-
-A wheel zoom, a drag pan, a rectangle zoom and Home change the main X and Y axes, whether the server answers them or a
-native control does. The right-hand and top axes keep the range they had, so a line on the right-hand axis does not
-follow a vertical zoom. It waits for a rule for what a gesture does to two scales at once, such as matplotlib's, where
-a gesture moves every axes under the pointer, the main one and its twin alike.
-
-### A third and fourth Y axis, outward-stacked two to a side
-
-`Axes.SecondaryYAxis` is one nullable `Axis?` slot, created by `TwinX()`; the right-hand axis a chart gets when it
-needs a second scale. A chart with more than two scales — a third metric, a fourth — has nowhere to put the extra
-ones today without renormalizing them onto an axis that is not theirs, the way matplotlib avoids it: `ax.twinx()`
-called again, with the new axis's spine moved outward past the one before it
-(`ax.spines['right'].set_position(('outward', N))`). It waits for the same move here: `SecondaryYAxis` and
-`SecondaryXAxis` generalized from one slot to a stacked list per side, two to the left of the primary axis and two
-to the right of it.
 
 ### Home that returns to the first view in the native controls
 
