@@ -787,7 +787,7 @@ that side: `WithSecondaryYAxis` for the first one on the right, `WithOutwardYAxi
 one after it, and the primary `Axes.YAxis` itself is a field of its own, in neither list. A caller has to know
 which of the three applies; the library has to know it too, in two places that can drift apart (fixed 2026-10-26:
 the render part's own offset computation for the first left-stacked slot forgot the primary axis' band entirely,
-drawing its ticks on top of the primary's — `Axes.LeftYAxes`/`RightYAxes` hold every OUTWARD-stacked slot, nearest-
+drawing its ticks on top of the primary's — `Axes.LeftYAxes`/`RightYAxes` hold every slot on their side, nearest-
 to-plot first, and `AxisStackingExtensions.StackedOffsets` turns that list into each slot's pixel offset, but the
 primary axis' own band was added in beside the container rather than being the container's own first entry).
 
