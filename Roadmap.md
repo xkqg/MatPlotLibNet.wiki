@@ -115,6 +115,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Later** | Transfer entropy over time | A rolling window, a continuous estimator and a conditional form beside the scalar that ships. |
 | **Later** | A handler of your own for a chart's gestures | One interface a chart's events go to, beyond the callbacks a chart session takes today. |
 | **Later** | Several viewers as a designed feature | Viewers of one chart that see each other's gestures by design, not as a side effect where the last one wins. |
+| **Later** | The primary Y axis as the first slot of its own stacking container | `Axes.LeftYAxes`/`RightYAxes` hold every outward-stacked axis, but the primary Y axis is a field of its own outside either list, so its band is a special case wherever a left-stacked slot's offset is computed, instead of simply being slot 0 of the same container every other slot already stacks through. |
 | **Later** | The Windows heads tested by CI | The WPF, Uno and MAUI suites run on Windows by hand or before a push, never on the CI runners. |
 | **Later** | The matplotlib comparison run by CI | The suite that compares the output with images matplotlib drew is run by hand. Its waterfall test draws other values than its reference script and passes only on a wide tolerance. |
 
@@ -778,6 +779,20 @@ application that wants to handle them in one place, waits for an event those cal
 Two people watching one chart see each other's zoom and pan because SignalR sends every change to the whole group, and
 the last change wins. A designed form needs a cursor per viewer and a rule for conflicting changes, and waits for a
 setting where several people drive one chart.
+
+### The primary Y axis as the first slot of its own stacking container
+
+`Axes.LeftYAxes` and `RightYAxes` each hold every outward-stacked slot on their side, nearest-to-plot first, and
+`AxisStackingExtensions.StackedOffsets` turns that one list into each slot's own pixel offset past the plot edge —
+the same rule, read by the layout engine and the render part alike, whatever the list's length. The primary Y axis
+draws past the plot's own left edge too, the same way the first left-stacked slot draws past the one before it, but
+it lives as `Axes.YAxis`, a field of its own, not an entry in `LeftYAxes` — so computing the first left-stacked
+slot's offset needs the primary axis' band added in beside the container, rather than the container simply having
+one more slot in it (fixed 2026-10-26 this way: a plain add-in at the call site, not a change to the container
+itself). Modelling the primary axis as `LeftYAxes`'s own slot 0 would retire that one special case; it would also
+move the primary X/Y axes' own drawing code (today a different code path than `CartesianSecondaryLeftYAxisPart`/
+`CartesianSecondaryYAxisPart`) onto the same part classes the secondary axes already use, which is a wider change
+across serialization, the MCP server and existing tests — a design question of its own, not a drive-by.
 
 ### The Windows heads tested by CI
 
