@@ -216,7 +216,7 @@ bars.WithStreamingRsi(axes, 14);            // auto-appends RSI line
 | `StreamingStochastic` | 2 series: %K, %D | O(1) amortized |
 | `StreamingWilliamsR` | Rolling min/max | O(1) amortized |
 | `StreamingCci` | Mean deviation | O(n/period) |
-| `StreamingVwap` | Cumulative price*vol / vol | O(1) |
+| `StreamingVwap` | Cumulative price*vol / vol; `AnchorHere()` restarts it at the next bar | O(1) |
 
 ---
 

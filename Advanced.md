@@ -277,9 +277,10 @@ Plt.Create()
     .Save("inset.svg");
 ```
 
-An inset built here keeps its series, its title, its axis labels and limits, its spines and its grid. Its legend, tick
-locators and formatters, scales, overlays and colour bar are not carried over yet, so a chart drawn in an inset by one
-of the one-call verbs loses the names it writes on its axes; the [[Roadmap]] lists it.
+An inset is built where it stands: the callback gets a builder over the inset itself, so its legend, tick locators and
+formatters (an `ITickFormatter` of your own among them), scales, overlays and colour bar are the ones you set, and a chart
+drawn in an inset by one of the one-call verbs keeps the names it writes on its axes. Its grid is the theme's grid of the
+figure it is drawn under, and an inset can hold an inset.
 
 ### Custom Spacing
 
@@ -390,7 +391,7 @@ Plt.Create()
 
 ### Matplotlib face shading
 
-Surfaces and 3-D bars lit with `WithLighting(...)` shade each face with matplotlib's `_shade_colors` formula: `k = 0.65 + 0.35 · dot(n̂, l̂)`, mapping the signed dot product from `[−1, 1]` to `[0.3, 1.0]`, and multiply the face colour by `k`. This is not Lambertian shading, which clamps the dot product with `max(0, dot)`: a face turned away from the light darkens to 0.3× its base brightness instead of going black, and its hue is preserved. Only the light's direction enters the formula.
+Surfaces and 3-D bars lit with `WithLighting(dx, dy, dz, ambient, diffuse)` shade each face by `k = ambient + diffuse · (dot(n̂, l̂) + 1) / 2`, held to `[0, 1]`, and multiply the face colour by `k`. At the defaults, 0.3 and 0.7, that is matplotlib's `_shade_colors` formula, `k = 0.65 + 0.35 · dot(n̂, l̂)`, which maps the signed dot product from `[−1, 1]` to `[0.3, 1.0]`. This is not Lambertian shading, which clamps the dot product with `max(0, dot)`: a face turned away from the light darkens to `ambient` times its base brightness instead of going black, and its hue is preserved. A light of your own (`ILightSource`) shades a 3-D bar as it shades a surface.
 
 ### SVG vs PNG rendering parity
 

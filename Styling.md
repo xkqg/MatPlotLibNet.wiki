@@ -128,6 +128,23 @@ var custom = Theme.CreateFrom(Theme.Dark)
 
 In these themes, colour is reserved for states that need attention. See [[Chart Types#control-room]] for the tiles that use the alarm palette.
 
+### The neutral grey
+
+Reference lines, levels, Fibonacci lines, trendlines, waterfall connectors, the stem baseline, a dumbbell's connector and the
+outlines of a map wear one grey, `Theme.NeutralColor`. A theme that sets none derives it from its plot: the library's grey
+where that stands at 3 : 1 or more against the plot (the contrast WCAG asks of a graphic), otherwise the nearest grey that does,
+so Nord, Dracula, Monokai, Gruvbox and OpsPanel, where the old grey stood at 2.3 to 2.9 : 1, get a grey of their own. Name one
+with `WithNeutralColor`; a colour set on the line itself always wins. This is not the alarm palette's `Resting`, which is the
+fill of a status that is fine.
+
+```csharp
+using MatPlotLibNet.Styling;
+
+var theme = Theme.CreateFrom(Theme.Dark)
+    .WithNeutralColor(Color.FromHex("#9AA0A6"))
+    .Build();
+```
+
 ---
 
 ## PropCycler
@@ -282,6 +299,9 @@ INormalizer[] normalizers =
 ];
 ```
 
+A colour bar follows its series' normaliser: a tick stands where the colour of its value is drawn, so under a log normaliser the
+ticks crowd towards the top of the bar as the colours do, and a banded normaliser has its ticks on the band boundaries.
+
 ### Extreme Values (Under / Over / Bad)
 
 ```csharp
@@ -389,7 +409,10 @@ Plt.Create()
 
 ## Grid Lines
 
-Grid lines are **on by default** with all built-in themes, matching matplotlib's default: solid `#B0B0B0` lines at width 0.8.
+Grid lines are **on by default** with all built-in themes, matching matplotlib's default: solid `#B0B0B0` lines at width 0.8
+(under `Theme.MatplotlibClassic`, when shown, matplotlib classic's own: black, dotted, 0.5). `WithGrid` is kept as a change over
+the grid of whichever theme the figure is drawn under, so a theme set later keeps your change and takes the rest from the
+theme, and a second `WithGrid` adds to the first. A polar chart's rings and spokes and a 3-D chart's walls follow the same grid.
 
 ```csharp
 using MatPlotLibNet;

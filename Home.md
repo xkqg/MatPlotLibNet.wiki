@@ -1,13 +1,24 @@
 ﻿# MatPlotLibNet Wiki
 
 **Matplotlib-inspired charting for .NET.** MatPlotLibNet renders charts on the server as SVG, PNG, PDF or
-animated GIF. It ships an **MCP server**, so an AI agent can render charts with it. It has 83 series types, seventeen charts built from them in one call, 13 map
-projections with embedded Natural Earth data, 30 themes, LaTeX-style MathText, O(1) streaming with 58 technical
+animated GIF. It ships an **MCP server**, so an AI agent can render charts with it. It has 83 series types, twenty charts built from them in one call, 13 map
+projections with embedded Natural Earth data, 30 themes, LaTeX-style MathText, O(1) streaming with 59 technical
 indicators, a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines, a service-topology panel and one shared trend window), and
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.24.0 is the current release.** Every Y axis of a chart now belongs to one container, so a chart can have as many as
+**1.25.0 is the current release.** A value a chart works out now has one owner that every reader asks: a colour bar puts
+its ticks where the chart's normaliser puts the colours, a theme owns the neutral grey that reference lines and outlines
+wear, a grid you changed with `WithGrid` stays a change over whichever theme the figure is drawn under, an inset is built
+where it stands, the ambient and diffuse strength of a light reach the surfaces and bars it lights, and a relative rotation
+graph always shows its centre. `Save("chart.png")` without the Skia package is refused instead of writing SVG under a raster
+name. The statistics grew too: `ProbabilityPlot` draws a Q-Q plot against an exponential, uniform, log-normal or Student t
+distribution, `RiskTable` writes the number at risk and the log-rank test under a survival curve, `ShewhartChart` draws the
+other control charts and flags Nelson's eight tests, and `Vwap` can be anchored at a bar and `VolumeProfile` shows where the
+volume traded. A violin is drawn from the Gaussian density, and the tables of a Marimekko chart and a calendar heatmap name
+their columns and their dates. Every new call is shown in code on the [examples page](Examples#1250).
+
+**1.24.0** let a chart carry any number of Y axes. Every Y axis of a chart now belongs to one container, so a chart can have as many as
 it needs: `WithAddRightYAxis` and `WithAddLeftYAxis` each stack one more axis on their side, with its own range, ticks,
 colour, series and legend entry, and the four scales 1.23.0 stopped at are no limit any more. The older second-axis
 verbs keep working and are marked obsolete. A Y axis title stands the same distance from its tick labels on the left and
@@ -110,7 +121,7 @@ Also: [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) ·
 | **Blazor / ASP.NET Core** | `<MplChart>` and `<MplLiveChart>`, SignalR push, a REST endpoint — wired with standard DI |
 | **WPF / MAUI / Avalonia / Uno** | native controls, no WebView: the WPF, Avalonia and Uno controls draw through SkiaSharp and pan, zoom and brush-select; the MAUI view draws through Microsoft.Maui.Graphics and has no gestures |
 | **Data scientist** | inline SVG in notebooks, plotting straight from `Microsoft.Data.Analysis.DataFrame` |
-| **Trading / finance** | candlestick, OHLC, 58 indicators, drawing tools, backtest panels, RRG |
+| **Trading / finance** | candlestick, OHLC, 59 indicators, drawing tools, backtest panels, RRG |
 | **Ops / control room** | `Plt.OpsDashboard()` — KPI tiles, state timelines, a service-topology panel, one shared trend window |
 | **Backend / headless** | render SVG, PNG, PDF or GIF server-side with zero UI dependencies |
 | **Angular / React / Vue** | TypeScript clients on the same hub and the same chart definitions |

@@ -74,7 +74,8 @@ string json = Plt.Create().Plot(x, y).ToJson();
 
 `MatPlotLibNet.Skia` registers `.png` and `.pdf` itself when its assembly loads, which is the first time your code
 touches one of its types (`figure.ToPng()`, `SkiaFonts`, and so on). A program that only calls `Save("chart.png")`
-touches none, so register the Skia transforms once at startup:
+touches none, so register the Skia transforms once at startup. Without them `Save("chart.png")` and `Save("chart.pdf")`
+throw an `InvalidOperationException` that names the package; they never write SVG text under a raster name:
 
 ```csharp
 using MatPlotLibNet;
@@ -222,7 +223,7 @@ var      ci    = df.ConfidenceBand("x", "y", coefs, evalX);
 | Problem | Cause | Fix |
 |---|---|---|
 | SVG renders blank / axes only | Data arrays empty, all-NaN, or X range too narrow | Check your data before plotting; verify `x.Length > 0` |
-| `Save("chart.png")` writes SVG text into the `.png` file | `MatPlotLibNet.Skia` not installed, or its transforms not registered | `dotnet add package MatPlotLibNet.Skia` and register transforms (see above) |
+| `Save("chart.png")` or `Save("chart.pdf")` throws `InvalidOperationException` ("needs the exporters of MatPlotLibNet.Skia, which is not loaded") | `MatPlotLibNet.Skia` not installed, or no member of it used and its transforms not registered | `dotnet add package MatPlotLibNet.Skia` and register transforms (see above) |
 | Legend labels missing | Series added without `.Label` | Set `s.Label = "..."` in the configure lambda |
 | Subplots overlap | No spacing configured | Add `.TightLayout()` or `.WithSubPlotSpacing(...)` |
 | `ShowAsync()` hangs | `MatPlotLibNet.Interactive` not installed | `dotnet add package MatPlotLibNet.Interactive` |

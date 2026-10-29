@@ -24,7 +24,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | Blazor and ASP.NET Core | `<MplChart>` and `<MplLiveChart>`, a SignalR hub, REST endpoints, and clients for Angular, React and Vue. See [[Package Map]]. |
 | **Done** | The chart types | 83 series types: lines and bars, statistical, financial, grid, 3-D, polar, hierarchical, flow and the control room's. See [[Chart Types]]. |
 | **Done** | PNG, PDF and GIF | `MatPlotLibNet.Skia`: the same figure as a PNG, a PDF of one page or several, and an animated GIF. See [[Getting Started]]. |
-| **Done** | Technical indicators | 58 indicators computed from a price series and drawn on it, from a moving average to transfer entropy. See [[Chart Types]]. |
+| **Done** | Technical indicators | 59 indicators computed from a price series and drawn on it, from a moving average to transfer entropy. See [[Chart Types]]. |
 | **Done** | GraphQL | `MatPlotLibNet.GraphQL`: charts as HotChocolate queries and subscriptions. See [[Package Map]]. |
 | **Done** | 3-D and polar axes | Surfaces, bars and points in 3-D under a camera that turns, and charts on polar axes. See [[Advanced]]. |
 | **Done** | Axes, scales and ticks | Linear, log, symlog, date and broken axes, limits drawn exactly as set, reversed ones too, a second axis on the right or on top, and tick locators and formatters of your own. See [[Styling]]. |
@@ -51,7 +51,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | A spine's line style kept in JSON | A spine's line style travels with its colour and width; a spine written without one reads back solid. See [[Styling]]. |
 | **Done** | Missing values | NaN is the one missing value: a line breaks at a gap, nothing is drawn at NaN, and ranges, colour maps and JSON leave it out or carry it. See [[Examples]]. |
 | **Done** | Save settings that reach the file | `WithDpi` and `SaveOptions` reach the file: a PNG is drawn at the figure's dpi, and a title and an author go into the SVG, the PDF and the PNG. See [[Styling]]. |
-| **Done** | Charts in one call | Seventeen verbs, from `Pareto` and `Ridgeline` to `Raincloud` and `Horizon`, draw a chart from the data as you hold it. See [[Examples]]. |
+| **Done** | Charts in one call | Twenty verbs, from `Pareto` and `Ridgeline` to `Raincloud` and `Horizon`, draw a chart from the data as you hold it. See [[Examples]]. |
 | **Done** | Every series kind and every axes setting back from JSON | A Sankey's nodes and links, a treemap's, sunburst's, dendrogram's and clustermap's trees, a tree grid's rows, a polar chart's data, a streaming chart's current points and a planar 3-D bar's data all come back from JSON as themselves, not a placeholder. An axes' Z axis, its 3-D pane colours and its tooltip switch come back too. See [[MCP Server]]. |
 | **Done** | Series that share one colour | A series' `ColorGroup` puts it in the same rendered colour as every other series holding the group, as long as the run is contiguous; a Kaplan-Meier curve's band and censor marks, a `Raincloud`'s violin/box/points and a `Horizon`'s folds all use it. See [[Examples]]. |
 | **Done** | Raincloud | `Raincloud` draws a half violin, a narrow box and a group's raw, jittered points side by side, all sharing one colour, with one legend entry for the group. See [[Examples]]. |
@@ -75,18 +75,21 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | Bars stacked on both sides of zero | Layers at or above zero grow up from zero and layers below it grow down, so a Likert scale is a stacked bar chart. See [[Examples]]. |
 | **Done** | Map regions coloured by value | `Choropleth` colours each country by a value through a colour map, with a colour bar. See [[Chart Types]]. |
 | **Done** | Bubble, flow and cartogram maps | `Points`, `Bubbles`, `HexBins`, `Flows`, `Cartogram` and `Dorling` put data on a projection. See [[Chart Types]]. |
-| **Later** | A colour bar that follows the normaliser | A colour bar spaces its gradient and its ticks evenly in the value, whatever normaliser the series has. |
-| **Later** | A neutral colour the theme owns | Reference lines, levels, trendlines and the connectors of the composed charts share one fixed grey, below 3 : 1 on five themes. |
-| **Later** | A grid changed with WithGrid that follows the theme after JSON | A changed grid is written as it draws under the theme of that moment, so a theme set later does not restyle it. |
-| **Later** | A relative rotation graph that always shows its centre | The plot ranges over the tail points only, so with data away from 100 it shows one quadrant and no crosshair. |
-| **Later** | An inset built with the builder that keeps its axes settings | `AddInset` copies the series, title, labels, limits, spines and grid; the legend, tick locators, scales, overlays and colour bar stay behind. |
-| **Later** | A PNG saved without the Skia package | Without `MatPlotLibNet.Skia`, `Save("chart.png")` writes SVG text into the file. |
-| **Later** | A Marimekko chart's table that names its columns | The table keeps each column's edges and names its segments; the column names stand under the centres of the columns, where no point of the chart stands, so no row is named by them. |
-| **Later** | A calendar heatmap's table that gives each day's date | The table names each cell's weekday and numbers its week column; the chart travels as a heatmap of its cells, which does not keep the dates it was laid out from. |
-| **Later** | Violin density from a kernel estimate | A violin's outline counts the observations in a window around each of 21 heights; it is not a density estimate. |
-| **Later** | A survival chart's risk table and log-rank test | `KaplanMeier` draws the curve, its confidence band and its censor marks; the number at risk under the plot and a test between the groups are not drawn. |
-| **Later** | More control charts | The run rules beyond the first, the moving-range chart, and charts of subgroups (X-bar and R, p, c). |
-| **Later** | A Q-Q plot against other distributions | `QQPlot` compares a sample with the normal distribution only. |
+| **Done** | A PNG saved without the Skia package | Without `MatPlotLibNet.Skia`, `Save("chart.png")` and `Save("chart.pdf")` are refused and name the package, instead of writing SVG text under a raster name. See [[Getting Started]]. |
+| **Done** | An inset built with the builder that keeps its axes settings | `AddInset` configures the inset where it stands, so its legend, tick locators and formatters, scales, overlays and colour bar are the ones you set. See [[Advanced]]. |
+| **Done** | A grid changed with WithGrid that follows the theme after JSON | `WithGrid` is kept as a change over the theme's grid, so a theme set later or after JSON is read restyles the rest of the grid and keeps the change. See [[Styling]]. |
+| **Done** | A neutral colour the theme owns | Reference lines, levels, trendlines and the connectors of the composed charts wear a grey that each theme holds and that reaches 3 : 1 against its plot. See [[Styling]]. |
+| **Done** | A colour bar that follows the normaliser | A colour bar puts its ticks where the series' normaliser puts their colours, and a banded normaliser has them on its band boundaries. See [[Examples]]. |
+| **Done** | Light with a strength of its own | The ambient and diffuse arguments of `WithLighting` set how strongly a surface or a 3-D bar is lit. See [[Advanced]]. |
+| **Done** | A relative rotation graph that always shows its centre | The range of a relative rotation graph holds 100/100, so the four quadrants and the crosshair stay in view. See [[RelativeRotationSeries]]. |
+| **Done** | A Marimekko chart's table that names its columns | The table has a row for each column with its name, its two edges and the height of each segment's cell. See [[Accessibility]]. |
+| **Done** | A calendar heatmap's table that gives each day's date | The table has a date for every cell, kept as the date of the first cell. See [[Accessibility]]. |
+| **Done** | Violin density from a kernel estimate | A violin's outline is the sample's Gaussian kernel density, the estimator the density plot and the ridgeline use. See [[Chart Types]]. |
+| **Done** | A Q-Q plot against other distributions | `ProbabilityPlot` compares a sample with an exponential, uniform, log-normal or Student t distribution, or one of your own. See [[Examples]]. |
+| **Done** | A survival chart's risk table and log-rank test | `RiskTable` writes the number at risk under the curve and the log-rank test between the groups. See [[Examples]]. |
+| **Done** | More control charts | `ShewhartChart` draws the moving-range, X-bar, R, p and c charts and marks the points Nelson's eight tests flag. See [[Examples]]. |
+| **Done** | Anchored VWAP | `Vwap(bars, anchor)` counts the volume-weighted price from a bar you pick; the streaming form restarts with `AnchorHere()`. See [[Chart Types]]. |
+| **Done** | Volume profile | `VolumeProfile` draws the volume traded at each price as bars beside the price chart. See [[Chart Types]]. |
 | **Later** | Parallel coordinates in each axis's own units | Each column is scaled to 0..1; an axis per column with its own ticks needs a scale per column. |
 | **Later** | A waterfall's target | A budget marker beside each step; totals are marked with `TotalIndices`. |
 | **Later** | Two plots matplotlib has | `fill_betweenx`, and `matshow`, whose square cells need an aspect setting. |
@@ -102,18 +105,15 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Later** | Icicle chart | A hierarchy in rows by depth; a layout beside the treemap and sunburst. |
 | **Later** | Ternary plot | Three parts that sum to one, on triangular axes. |
 | **Later** | Piper diagram | Two ternary triangles and a diamond; it needs ternary axes first. |
-| **Later** | Anchored VWAP | The volume-weighted price counted from a bar you pick; `Vwap` and its streaming form start at the first bar. |
-| **Later** | Volume profile | Volume per price as bars beside the price; a bar on a second axis is not kept. |
 | **Later** | Renko | Bricks of a fixed price step, in columns that rise and fall. |
 | **Later** | Kagi | One line that thickens and thins at each reversal; a line has one width. |
 | **Later** | Point and Figure | Columns of X and O boxes; markers are sized in points, so boxes do not tile. |
 | **Later** | Linked selection | Choose points in one chart and see the same rows lit in the others. |
 | **Later** | Step-through SVG | One SVG file with a slider or a play button that steps through frames without a server. |
 | **Later** | A live chart that sends its own gestures | `MplLiveChart` shows the server's redraws; the page still has to hand its script a SignalR connection. |
-| **Later** | Light with a strength of its own | The ambient and diffuse arguments of `WithLighting` change nothing in the picture yet. |
 | **Later** | Home that returns to the first view in the native controls | After a zoom and a repaint, Home returns to the view on screen, not the one first drawn. |
 | **Later** | The MAUI view on a par with the others | It draws and streams a chart, and does not pan, zoom or select, nor draw a hatch. |
-| **Later** | Streaming forms of more indicators | 11 of the 58 indicators have a streaming form that follows each new bar. |
+| **Later** | Streaming forms of more indicators | 11 of the 59 indicators have a streaming form that follows each new bar. |
 | **Later** | Transfer entropy over time | A rolling window, a continuous estimator and a conditional form beside the scalar that ships. |
 | **Later** | A handler of your own for a chart's gestures | One interface a chart's events go to, beyond the callbacks a chart session takes today. |
 | **Later** | Several viewers as a designed feature | Viewers of one chart that see each other's gestures by design, not as a side effect where the last one wins. |
@@ -160,7 +160,7 @@ a PDF of one page or of several figures as pages, and an animated GIF from a seq
 
 ### Technical indicators
 
-58 indicators computed from a price series and drawn on its axes, from moving averages, Bollinger bands and the RSI to
+59 indicators computed from a price series and drawn on its axes, from moving averages, Bollinger bands and the RSI to
 volatility estimators, Ehlers' filters and Schreiber's transfer entropy. A contract test counts them by reflection, so
 the number cannot drift from the assembly. See [[Chart Types]] and [[Streaming]].
 
@@ -339,10 +339,11 @@ nothing there. See [[Styling]].
 
 ### Charts in one call
 
-Seventeen verbs on the axes builder draw a chart from the data as you hold it: `Lollipop`, `Dumbbell`, `Pareto`,
+Twenty verbs on the axes builder draw a chart from the data as you hold it: `Lollipop`, `Dumbbell`, `Pareto`,
 `SlopeGraph`, `DotPlot`, `ParallelCoordinates` and `Marimekko` from values keyed by names; `Ridgeline`, `QQPlot`,
-`KaplanMeier` and `Raincloud` from samples; `BumpChart`, `ControlChart`, `StreamGraph` and `Horizon` from values over
-x; `CalendarHeatmap` and `Spy`, matplotlib's spy plot, from the cells of a grid. Each builds its chart from series
+`ProbabilityPlot`, `KaplanMeier`, `RiskTable` and `Raincloud` from samples; `BumpChart`, `ControlChart`,
+`ShewhartChart`, `StreamGraph` and `Horizon` from values over x; `CalendarHeatmap` and `Spy`, matplotlib's spy plot, from
+the cells of a grid. Each builds its chart from series
 the library already has, one series for each thing it draws, so the count of series types stays 83, and written to
 JSON a composed chart is its parts. See [[Examples]] and [[Chart Types]].
 
@@ -579,101 +580,146 @@ puts a bubble at the centre of each country. A place the projection cannot place
 globe, is left out, and a call that is refused leaves the axes as it was. The cartogram is a non-contiguous one; the
 contiguous methods are iterative field algorithms. See [[Chart Types]].
 
-## What is still to come
+### A PNG saved without the Skia package
 
-### A colour bar that follows the normaliser
-
-A colour bar's gradient and its ticks are linear in the value, whatever normaliser the series has. A series with a log, a
-power-law or a symmetric normaliser is drawn in its own colours, and the bar beside it spaces the same colours evenly. It
-waits for a bar that places its gradient and its ticks through the series' normaliser.
-
-### A neutral colour the theme owns
-
-Reference lines, levels, Fibonacci lines, trendlines, waterfall connectors, the stem baseline, the dumbbell connector
-and the parallel-coordinates axis lines share one grey, `#808080`. Against the plot it stands at 3 : 1 or more (the
-contrast WCAG asks of a graphic) on 25 of the 30 shipped themes, and below that on Nord (2.55), Dracula (2.32), Monokai
-(2.77), Gruvbox (2.94) and OpsPanel (2.70). No single grey reaches more than 26 of the 30, so a fixed grey cannot serve
-light and dark themes alike. It waits for a neutral colour that each theme holds, read when the chart is drawn.
-
-### A grid changed with WithGrid that follows the theme after JSON
-
-A grid changed with `WithGrid` is written to JSON as the grid it draws under the figure's theme when the JSON is
-written, and read back as that grid, so a theme set on the figure read back does not restyle it. A dot plot's guide
-lines are such a grid: 20 of the 30 shipped themes draw a dot plot differently when the theme is set after the JSON is
-read than when it is given to the builder. It waits for the JSON to carry only the fields the change touched, laid over
-the theme's own grid when read; that changes the JSON of every figure that uses `WithGrid`.
-
-### A relative rotation graph that always shows its centre
-
-A relative rotation graph is read against its centre, where RS-Ratio and RS-Momentum are both 100 and the four
-quadrants meet; in the graphs StockCharts describes, the axes cross at 100. `RelativeRotationSeries` ranges its axes
-over the points of the tails alone, the last `TailLength` valid points of each asset, so when every asset stands on one
-side of 100 the centre is outside the plot: the plot shows one quadrant, the quadrants on the other sides have no
-area, and the crosshair, which is drawn only where the plot shows 100, is missing. Whether the range should always
-include the centre is a design choice and not a defect: it keeps the four quadrants in view, and it spends the room of
-the plot on empty space when the assets are clustered far from 100. Either way it changes every relative rotation
-picture whose data stand on one side of 100, so it waits for that choice, and then to be made as one change for all
-of them.
+The core draws SVG and JSON and nothing else, and `Save` picks the export by the file's extension. With
+`MatPlotLibNet.Skia` loaded, the PNG and PDF exports register themselves. Without it, `Save("chart.png")` and
+`Save("chart.pdf")` throw an `InvalidOperationException` that names the package, and `Save("chart.gif")` throws one that
+sends you to an animation's `SaveGif`. The file is never opened, so a file that was there stays, and no SVG text is
+written under a raster name. Any other extension still writes SVG, and an export you register yourself for an extension
+replaces the refusal. See [[Getting Started]].
 
 ### An inset built with the builder that keeps its axes settings
 
-The axes builder's `AddInset` builds the inset on an axes of its own and then copies the series, the title, the axis
-labels and limits, the spines and the grid across. The legend, the tick locators and formatters, the scales, the
-overlays and the colour bar stay behind, so a chart drawn in an inset by one of the one-call verbs loses the names it
-writes on its axes. An inset read from JSON keeps all of them. It waits for the builder to set up the inset's own axes
-instead of copying from another.
+The axes builder's `AddInset` hands its callback a builder over the inset itself, so the inset is configured where it
+stands and nothing is copied across from another axes. Its legend, tick locators and formatters (an `ITickFormatter` of
+your own among them), scales, overlays and colour bar are the ones you set, and a chart drawn in an inset by one of the
+one-call verbs keeps the names it writes on its axes, as an inset read from JSON always did. The inset's grid is a
+change over the grid of the theme the figure is drawn under, where it had been frozen under the default theme, and an
+inset can hold an inset. See [[Advanced]].
 
-### A PNG saved without the Skia package
+### A grid changed with WithGrid that follows the theme after JSON
 
-The core draws SVG and nothing else. `Save` picks the export by the file's extension, and an extension no export claims
-is written as an SVG, so without `MatPlotLibNet.Skia` a file named `chart.png` holds SVG text. With the package, the
-PNG and PDF exports register themselves when its assembly loads (see [[Getting Started]]). Whether an extension
-nothing claims should be refused instead is a decision about what `Save` promises, and it waits for that decision.
+`WithGrid` is kept as a value: a change over the grid of whichever theme the figure is drawn under, holding the colour,
+width, line style, alpha or visibility the author set and nothing else, and a second `WithGrid` adds to the first. The
+JSON carries that change (`gridChange`) next to the grid as it resolved, so a theme set on a figure read back restyles
+everything the author left alone and keeps what they changed; JSON written before reads back as the grid it drew.
+`ShowGrid(false)` under a theme that draws a grid now hides it, where it was drawn anyway. A polar chart's rings and
+spokes and a 3-D chart's walls follow the same grid in colour, width and line style, where they were a fixed light grey
+half a pixel wide, and a dotted or dashed polar ring is a closed polyline, since a circle has no dash. The classic
+theme's grid, when shown, is matplotlib classic's own: black, dotted, 0.5. See [[Styling]].
+
+### A neutral colour the theme owns
+
+`Theme.NeutralColor` is the grey that reference lines, levels, Fibonacci lines, trendlines, waterfall connectors, the
+stem baseline, a dumbbell's connector and the outlines of a map wear. A theme that sets none derives it from its plot:
+the library's grey where that stands at 3 : 1 or more against the plot (the contrast WCAG asks of a graphic), otherwise
+the nearest grey that does. Nord, Dracula, Monokai, Gruvbox and OpsPanel, where the old grey stood at 2.3 to 2.9 : 1,
+get #8D8D8D, #949494, #868686, #828282 and #787878. `ThemeBuilder.WithNeutralColor` sets one by hand. A dumbbell's
+connector and a map's outline take no colour slot, so the next series takes the colour it would have taken without them.
+The JSON carries `neutralColor` and `wearsNeutral` when they are set. See [[Styling]].
+
+### A colour bar that follows the normaliser
+
+A colour bar places each tick where the series' normaliser draws the colour of its value, not at the value's share of
+the range. Under a log normaliser a heatmap of 1 to 1000 had its tick 200 at 0.199 of the bar while its cells are drawn
+in the colour at 0.767; the tick now stands there, the ticks crowd towards the top of the bar as the colours do, and a
+tick that would stand within one label of the one before it is left out. A normaliser that bands its colours has its
+ticks on the band boundaries and a gradient in bands. A spectrogram's bar names the range of its magnitudes where it
+read 0 to 1. A linear bar draws as it did. See [[Examples]].
+
+### Light with a strength of its own
+
+`WithLighting(dx, dy, dz, ambient, diffuse)` uses all five numbers. The intensity of a face is `ambient + diffuse · (dot
++ 1) / 2`, held to 0 to 1, where `dot` is the cosine of the angle between the face's normal and the light: a face
+towards the light gets the sum of the two, one facing away only the ambient. At the defaults, 0.3 and 0.7, that is
+matplotlib's own shading. Surfaces and 3-D bars share the one rule, so a light of your own (`ILightSource`) shades a bar
+as it shades a surface, where the bar ignored it. The scene group no longer carries the `data-light-*`,
+`data-face-normal` and `data-base-color` attributes, which no script read. See [[Advanced]].
+
+### A relative rotation graph that always shows its centre
+
+With the quadrant grid on, `RelativeRotationSeries` ranges its axes over the tails of the assets and over the centre,
+where RS-Ratio and RS-Momentum are both 100 and the four quadrants meet. When every asset stands on one side of 100 the
+plot still shows the quadrants and the crosshair, where it had ended before the centre. The price is room: assets
+clustered far from 100 leave most of the plot empty, which is what keeping the four quadrants in view costs. Without the
+quadrant grid the range is the tails' alone. See [[RelativeRotationSeries]].
 
 ### A Marimekko chart's table that names its columns
 
-The table beside a `Marimekko` chart lists the points the chart draws. Its x values are the edges of the columns, with a
-column of numbers for each segment: for three channels and two brands it reads x, Brand A, y2, Brand B, y2 over eight
-rows, the edges at 0, 47.6, 85.7 and 100. The names of the columns, Retail, Online and Wholesale, stand under the
-centres of the columns in the picture, and no point of the chart stands on a centre, so no row of the table is named
-by them: a reader of the table alone cannot tell which edges bound which channel. Naming them needs a row for each
-column, which the chart's own points do not give. It waits for a form of the table that has one.
+The table beside a `Marimekko` chart has a row for each column of the chart, named: the column's name, the edge it
+begins at and the edge it ends at (in percent of the whole, so the two give its share), and then, for each segment, the
+height of its cell as a share of the column. For three channels and two brands that is three rows, where the table had
+listed the points the chart draws, x, Brand A, y2, Brand B, y2 over eight rows. A column with no share has no width and
+no name, so it is no row and the columns after it keep their own names. A column the segments would all repeat, the
+edges they stand between, is written once. See [[Accessibility]].
 
 ### A calendar heatmap's table that gives each day's date
 
-The table beside a `CalendarHeatmap` has a row for each cell and three columns: row, the weekday (Mon, Tue and so on);
-column, the number of the week, counted from 0; and value. The date of the cell is not in it. `CalendarHeatmap` lays
-the days out in a grid and hands the grid to a heatmap, so the chart travels as a heatmap of its cells, which does not
-keep the dates it was laid out from. A reader works a date out from the week number, the weekday and the first day
-shown, which the table does not say. It waits for the dates to travel with the cells, either as names that a
-heatmap's cells can carry or as a series of the calendar's own.
+The table beside a `CalendarHeatmap` has a row for each cell: the weekday (Mon, Tue and so on), the number of the week
+counted from 0, the date (`yyyy-MM-dd`) and the value. The heatmap keeps `FirstCellDate`, the date of the cell in row 0,
+column 0, which `CalendarHeatmap` sets, and works the date of every other cell out from its column and row, so the dates
+travel in the JSON as that one field (`firstCellDate`). A cell that pads the grid at the start or the end of the span
+keeps the date it stands for and has no value; a date that cannot be written, one before the year 100, is left empty. See [[Accessibility]].
 
 ### Violin density from a kernel estimate
 
-A violin's half-width at each of 21 heights is the share of the sample within a twentieth of the range above and
-below it. On 12 observations that outline has 3 to 6 bumps and pinches to no width inside the body, where a kernel
-density estimate draws one smooth hump. The density curve and the ridgeline already use a Gaussian kernel estimate;
-moving the violin to it changes the picture of every violin, so it waits to be made as its own change.
-
-### A survival chart's risk table and log-rank test
-
-A Kaplan-Meier chart is read with the number of subjects still at risk under the plot, at regular times, and with a
-log-rank test that says whether the curves differ by more than chance. `KaplanMeier` draws the curve, its Greenwood
-confidence band and its censor marks, but not the risk table or the test. The table needs text lined up with the X
-axis under the plot, and the test a statistic the library does not compute yet.
-
-### More control charts
-
-`ControlChart` draws the individuals chart of an I-MR pair and marks a value beyond a control limit, the first of the
-Western Electric rules. The run rules 2 to 8 (Western Electric, Nelson), the moving-range chart that pairs with it,
-and the charts of subgroups (X-bar and R, p, c) are each a verb or a setting of their own. They wait for someone who
-needs them.
+A violin's width at each of 100 heights is the Gaussian kernel density of the sample there, with Silverman's bandwidth,
+scaled so that the widest point is the violin's width. On 12 observations the outline it replaces, a count of the
+observations in a window, had 3 to 6 bumps and pinched to no width inside the body; the density is one smooth hump. A
+sample without spread is a spike, as matplotlib draws it. There is no kernel or bandwidth to choose. Every violin and
+raincloud picture changes. See [[Chart Types]].
 
 ### A Q-Q plot against other distributions
 
-`QQPlot` compares a sample with the standard normal distribution. Another distribution (an exponential, Student's t,
-one fitted to the data) needs its quantile function, which the library does not have; it waits for the one someone
-needs.
+`ProbabilityPlot(sample, reference)` draws the Q-Q plot against the distribution a `QQReference` names: `Normal`,
+`Exponential`, `Uniform`, `LogNormal(sigma)`, `FittedLogNormal(sample)`, `StudentT(degreesOfFreedom)`, or `Of(name,
+quantile)` with the quantile function of one of your own. It follows scipy's `probplot`: the sorted sample against the
+reference's quantiles at Filliben's plotting positions, and the least-squares line, checked against scipy for the
+exponential, uniform, log-normal and Student t. The X axis names a reference other than the normal one, and a reference
+whose quantile is not a finite number at a plotting position is refused by name. `QQPlot` is `ProbabilityPlot` against
+the normal and draws the picture it always did. See [[Examples]].
+
+### A survival chart's risk table and log-rank test
+
+`RiskTable(groups)` is an axes you stack under `KaplanMeier` and share the X axis with. For each group and each time it
+writes the number of subjects still at risk (followed to that time or longer, the count the curve is estimated with),
+directly under that time on the curve, and below the rows one line with the log-rank test of whether the groups'
+survival differs: `Log-rank χ²(1) = 16.79, p < 0.0001`. The test is the Mantel-Cox form that R's `survdiff` and
+lifelines compute; Freireich's trial gives 16.79 on one degree of freedom, as they give it. With no event in any group
+the line says there is nothing to compare, and a single group has no test. `times` chooses the columns, by default the
+automatic ticks from 0 to the longest follow-up. Axes that share a scale now share its sticky edges as well as its
+range, which is what puts a count under its time. See [[Examples]].
+
+### More control charts
+
+`ShewhartChart(data, rules, limits)` draws the parts of a control chart for the data a `ControlChartData` names:
+`Individuals` (what `ControlChart` draws), `MovingRange`, `XBar`, `Range`, `P` and `C`, each with its own estimator.
+Subgroups are of 2 to 10 observations, with A2, D3 and D4 tabulated for those; the p and c charts take binomial and
+Poisson limits, and a lower limit that would fall below 0 stands at 0. `ControlRules` is a flags enum numbered as Nelson
+numbers his tests: a point beyond a limit, nine on one side of the centre, six rising or falling, fourteen alternating,
+two of three beyond two sigma, four of five beyond one sigma, fifteen within one sigma and eight beyond one sigma. A
+pattern is flagged at the point that completes it and at each later point that keeps it, and the zones stand on the
+limits drawn, given or estimated. `ControlChart` is unchanged. See [[Examples]].
+
+### Anchored VWAP
+
+`Vwap(bars, anchor)` averages the typical price, (high + low + close) / 3, weighted by volume, from the bar you pick: an
+earnings day, a swing, a gap. Before the anchor there is no value and the line starts at the anchor bar; at the default
+anchor, 0, it is the cumulative VWAP to the bit. `StreamingVwap.AnchorHere()` forgets the sums so that the average
+restarts at the next bar, `AxesBuilder.Vwap` draws it, and the DataFrame bridge takes the anchor too. An anchor outside
+the bars is refused, and arrays of different lengths are refused instead of cut to the shorter. See [[Chart Types]].
+
+### Volume profile
+
+`VolumeProfile(bars, bins)` cuts the range of the closes into equal price bins (12 by default) and adds each bar's
+volume to the bin its close falls in; a bin takes the closes from its lower edge up to, but not including, its upper
+edge, and the last bin includes its upper edge. `AxesBuilder.VolumeProfile` draws the bins as horizontal bars on the
+secondary X axis, as thick as the bins and growing from the right edge of the plot, the longest covering a quarter of
+its width, and they come back from JSON with the chart. A bar whose close or volume is missing is skipped. It is the
+library's 59th indicator. See [[Chart Types]].
+
+## What is still to come
 
 ### Parallel coordinates in each axis's own units
 
@@ -758,17 +804,6 @@ axes are new.
 A water chemist's chart of two ternary triangles and a diamond between them. It needs the ternary axes of the row
 above first.
 
-### Anchored VWAP
-
-The volume-weighted average price counted from a bar you pick, such as an earnings day, drawn on the chart. `Vwap` and
-its streaming form always count from the first bar.
-
-### Volume profile
-
-The volume traded at each price, drawn as bars beside the price chart. A histogram has no orientation, and the
-right-hand axis carries lines and points only, so the bars cannot stand on the price axis yet (see More kinds of
-series on a second axis).
-
 ### Renko
 
 A brick for every fixed step the price moves, in columns that rise and fall, with time left out. It waits for a series
@@ -802,13 +837,6 @@ runs inside it, and the component's connection lives in .NET where the script ca
 offer a JavaScript SignalR connection as the bidirectional sample does. It waits for the component to hand its
 connection to the script.
 
-### Light with a strength of its own
-
-`WithLighting(dx, dy, dz, ambient, diffuse)` takes five numbers and uses three. Surfaces and bars are shaded by the
-light's direction alone, with matplotlib's formula; the ambient and diffuse strengths are written to JSON and into the SVG,
-and read by nothing. Giving them a meaning changes the colour of every lit chart, so it waits for a decision about the
-look rather than a fix made in passing.
-
 ### Home that returns to the first view in the native controls
 
 In the WPF, Avalonia and Uno controls, Home, Escape and a double-click go back to the view the chart had when it was last
@@ -827,7 +855,7 @@ where the rest is. It waits for that, and for someone who needs gestures on MAUI
 
 ### Streaming forms of more indicators
 
-11 of the 58 indicators — the moving averages, RSI, MACD, Bollinger, ATR, Stochastic, Williams %R, CCI, OBV and VWAP —
+11 of the 59 indicators — the moving averages, RSI, MACD, Bollinger, ATR, Stochastic, Williams %R, CCI, OBV and VWAP —
 have a streaming form that updates once per new bar. The rest are computed over the whole series again. It waits for a
 request for a particular indicator on a live chart.
 

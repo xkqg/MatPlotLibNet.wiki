@@ -430,8 +430,8 @@ the last argument, `configure`.
 | Data | Verbs |
 |---|---|
 | **Names** (`CategoricalAxesExtensions`) | `Lollipop(categories, values)`, `Dumbbell(categories, from, to)`, `Pareto(categories, counts)`, `SlopeGraph(categories, from, to)`, `DotPlot(categories, groups)`, `ParallelCoordinates(dimensions, rows)`, `Marimekko(columns, segments)` |
-| **A sample** (`DistributionAxesExtensions`) | `Ridgeline(groups, bandwidth?)`, `QQPlot(sample)`, `KaplanMeier(groups)` |
-| **x positions** (`XYAxesExtensions`) | `BumpChart(x, ranks)`, `ControlChart(x, values, limits?)`, `StreamGraph(x, layers, baseline?)` |
+| **A sample** (`DistributionAxesExtensions`) | `Ridgeline(groups, bandwidth?)`, `QQPlot(sample)`, `ProbabilityPlot(sample, reference)`, `KaplanMeier(groups)`, `RiskTable(groups, times?)`, `Raincloud(groups)` |
+| **x positions** (`XYAxesExtensions`) | `BumpChart(x, ranks)`, `ControlChart(x, values, limits?)`, `ShewhartChart(data, rules, limits?)`, `StreamGraph(x, layers, baseline?)`, `Horizon(x, values)` |
 | **Cells** (`GridAxesExtensions`) | `CalendarHeatmap(dates, values, firstDayOfWeek?)`, `Spy(matrix, threshold?)` |
 
 A group of named values is a `BarGroup(label, values)`, a sample a `NamedSample(label, values)`, a survival arm a

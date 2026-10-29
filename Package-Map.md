@@ -73,7 +73,7 @@ df.Hist("returns", bins: 40, hue: "sector").Save("hist.svg");
 | Group | Methods |
 |---|---|
 | Price | `Sma`, `Ema`, `Rsi`, `BollingerBands`, `Obv`, `Macd`, `DrawDown` |
-| Candle | `Adx`, `AdxFull`, `Atr`, `Cci`, `WilliamsR`, `Stochastic`, `ParabolicSar`, `KeltnerChannels`, `Vwap` |
+| Candle | `Adx`, `AdxFull`, `Atr`, `Cci`, `WilliamsR`, `Stochastic`, `ParabolicSar`, `KeltnerChannels`, `Vwap` (with an `anchor`) |
 
 **Polynomial regression** (`DataFrameNumericsExtensions`):
 

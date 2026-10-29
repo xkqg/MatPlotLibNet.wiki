@@ -54,6 +54,10 @@ The 100/100 centrepoint divides the chart into four quadrants:
 
 The canonical rotation is clockwise: Leading → Weakening → Lagging → Improving → Leading. It describes how assets rotate in a typical market cycle.
 
+While `ShowQuadrantGrid` is on, the range of the plot always includes the 100/100 centre, so when every asset leads, or every
+asset lags, the four quadrants and the crosshair are still in view; the price is some empty room when the assets stand far
+from 100.
+
 ## Fluent entry point
 
 ```text

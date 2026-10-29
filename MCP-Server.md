@@ -95,6 +95,11 @@ The document carries everything the figure draws: every setting of every series,
 and spines, the theme, a colour map built in code, and a missing value, written `"NaN"` (the infinities
 `"Infinity"` and `"-Infinity"`). A spec read back draws the picture the figure drew.
 
+Four fields are new and each is written only when it is set: `gridChange` (what the author changed over the theme's grid, next
+to the grid as it resolved), `neutralColor` on a theme, `wearsNeutral` on a series that wears the theme's neutral grey, and
+`firstCellDate` on a calendar heatmap. A server that does not know them refuses them by name, and a figure that sets none
+writes the file it wrote before.
+
 ### A chart built in one call travels as its parts
 
 `Pareto`, `Ridgeline`, `CalendarHeatmap`, `BumpChart` and the other verbs that build a chart in one call add

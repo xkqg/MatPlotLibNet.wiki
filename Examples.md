@@ -8,12 +8,473 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
+| [1.25.0](#1250) | A Q-Q plot against an exponential, uniform, log-normal or Student t distribution, or your own (`ProbabilityPlot`); the number at risk and the log-rank test under a survival curve (`RiskTable`); the other control charts and Nelson's eight tests (`ShewhartChart`); an anchored VWAP and a volume profile; a colour bar whose ticks stand where the normaliser puts the colours, a theme-owned neutral grey, a grid change that follows the theme, an inset built where it stands, a light with a strength of its own, and a relative rotation graph that shows its centre; `Save` to `.png` or `.pdf` without the Skia package refused instead of writing SVG. |
 | [1.24.0](#1240) | Any number of Y axes on either side from two verbs, `WithAddRightYAxis` and `WithAddLeftYAxis`, each axis with its own range, ticks, colour, series and legend entry; a Y axis title the same 4 px from its tick labels on both sides, changed with `WithYAxisTitleGap`; the older second-axis and outward-axis verbs marked obsolete; a legend that stands where it covers the fewest marks, annotations in the theme's text size that can be moved by pixels or out of the way of the data, bar value labels beyond the bar's end, and turned tick labels given room beside the plot; bars stacked on both sides of zero and polar bars that stack on one radial scale, colour bar ticks at round numbers, a filled contour that follows the limits, the layers of a stack plot named in the legend, series refused when they are built and not when they are drawn, and maps coloured by a value, with points, bubbles, hexagon bins, flows, a cartogram and a Dorling map, that come back from JSON. |
 | [1.23.0](#1230) | A third and fourth Y axis, stacked outward two to a side, each keeping any series kind through JSON and its own share of zoom/pan/Home; technical indicators take one `OhlcvBars` value instead of separate high/low/close/open/volume arrays. |
 | [1.22.0](#1220) | Series that share one colour instead of each taking the next one: a Kaplan-Meier curve's confidence band and censor marks, and two new verbs, `Raincloud` (a half violin, a box and a group's raw points in one colour) and `Horizon` (a signed series folded into bands of two hues). |
 | [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
 | [1.19.0](#1190) | A line named where it ends instead of in the legend, an axis coloured to match its line in one call, and secondary axes that take their tick settings, keep their colours through JSON, answer a legend click and report their own values. |
+
+## 1.25.0
+
+A value a chart works out now has one owner that every reader asks. A colour bar puts its ticks where the chart's normaliser
+puts the colours, a theme owns the grey that reference lines and outlines wear, a grid you changed stays a change over
+whichever theme the figure is drawn under, an inset is built where it stands, the strength of a light reaches the surfaces
+and bars it lights, and a relative rotation graph always shows its centre. Fifteen rows of the [roadmap](Roadmap) are done in
+the release, and `Save("chart.png")` without the Skia package no longer writes SVG under a raster name.
+
+The statistics grew with it: a Q-Q plot against other distributions, the number at risk and the log-rank test under a survival
+curve, the other control charts with Nelson's tests, and an anchored VWAP and a volume profile beside the price.
+
+### Added
+
+**A Q-Q plot against another distribution.** `ProbabilityPlot(sample, reference)` is `QQPlot` for a distribution you choose.
+`QQReference` names it: `Normal`, `Exponential`, `Uniform`, `LogNormal(sigma)`, `FittedLogNormal(sample)`,
+`StudentT(degreesOfFreedom)`, or `Of(name, quantile)` with the quantile function of your own. Waiting times between arrivals
+are the textbook case for an exponential reference:
+
+```csharp
+using MatPlotLibNet;
+
+double[] waits = [2.1, 0.4, 5.6, 1.3, 0.9, 3.8, 0.2, 1.7, 2.6, 0.6, 8.4, 1.1,
+                  0.7, 4.2, 1.9, 0.3, 3.1, 1.5, 0.8, 2.3];
+
+Plt.Create()
+    .WithTitle("Minutes between arrivals against the exponential distribution")
+    .WithSize(700, 500)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .ProbabilityPlot(waits, QQReference.Exponential, parts => parts.Points.Alpha = 0.8)
+        .SetYLabel("Minutes between arrivals"))
+    .Save("probability_plot.svg");
+```
+
+![Twenty waiting times against the exponential quantiles: blue points along a red line, the longest wait, 8.4 minutes, above it](images/probability_plot.png)
+
+The points stand along the red least-squares line, and the longest wait, 8.4 minutes, stands above it. A sample that follows
+the reference lies on the line up to location and scale: the line climbs about 2.3 minutes for each unit of the exponential's
+quantile, which is the scale, and starts near 0, which is the location. The X axis is titled "Theoretical quantiles
+(exponential)"; a reference whose quantile is not a finite number at a plotting position is refused by name. `QQPlot` is
+`ProbabilityPlot` against `QQReference.Normal` and draws the picture it always did.
+
+**The number at risk and the log-rank test.** `RiskTable(groups)` is an axes you stack under `KaplanMeier` and share the X axis
+with. For each group and each time it writes how many subjects are still at risk, directly under that time on the curve, and
+below the rows one line that tests whether the groups' survival differs.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Models.Series;
+
+SurvivalGroup[] arms =
+[
+    new("Treatment", [6, 7, 10, 15, 19, 25, 32, 34], [true, true, false, true, false, true, false, false]),
+    new("Placebo", [1, 2, 3, 4, 5, 8, 8, 11], [true, true, true, false, true, true, true, true]),
+];
+
+Plt.Create()
+    .WithTitle("Time to relapse")
+    .WithSize(800, 600)
+    .WithGridSpec(2, 1, heightRatios: [4, 1])
+    .AddSubPlot(GridPosition.Single(0, 0), ax => ax.KaplanMeier(arms).WithLegend(), key: "survival")
+    .AddSubPlot(GridPosition.Single(1, 0), ax => ax.ShareX("survival").RiskTable(arms).SetXLabel("Weeks"))
+    .Save("risk_table.svg");
+```
+
+![A survival curve for two arms with the number at risk under it, and the line "Log-rank χ²(1) = 7.85, p = 0.0051"](images/risk_table.png)
+
+The treatment arm has 8 subjects at risk at week 0 and 2 at week 30, the placebo arm 8 at week 0 and 1 at week 10, none from
+week 15. The line under the rows is the Mantel-Cox log-rank test, the one R's `survdiff` and lifelines compute:
+`Log-rank χ²(1) = 7.85, p = 0.0051`. With no event in any group it says there is nothing to compare, and one group has no
+test. `times` chooses the columns; without it they are the ticks the automatic locator gives from 0 to the longest follow-up.
+The callback receives `RiskTableParts` (the count annotations, the test line and the `LogRankResult`). The counts stand
+exactly under their times because axes that share a scale now share its margins as well as its range (see Changed).
+
+**Other control charts, and Nelson's tests.** `ShewhartChart(data, rules, limits)` draws a marked line, the centre line, the
+two limits and the flagged points for what a `ControlChartData` plots: `Individuals` (what `ControlChart` draws), `MovingRange`,
+`XBar`, `Range`, `P` and `C`. `ControlRules` is a flags enum numbered as Nelson numbers his eight tests, combined with `|`.
+Here the limits are those of an earlier period, and the process drifts up from the eleventh subgroup:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Rendering.TickLocators;
+
+// Twenty subgroups of five fills; from the eleventh on the process drifts up by half a gram.
+double[][] subgroups = [.. Enumerable.Range(0, 20).Select(i =>
+    Enumerable.Range(0, 5).Select(j => 50 + ((i * 7 + j * 3) % 9 - 4) * 0.25 + (i >= 10 ? 0.5 : 0)).ToArray())];
+
+Plt.Create()
+    .WithTitle("Fill weight, mean of five")
+    .WithSize(800, 450)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .ShewhartChart(ControlChartData.XBar(subgroups), ControlRules.Nelson1 | ControlRules.Nelson2,
+            new ControlLimits(Center: 50, Lower: 49.2, Upper: 50.8),
+            parts => { parts.Values.Label = "subgroup mean"; parts.Violations.Label = "out of control"; })
+        .SetXLabel("Subgroup")
+        .SetXTickLocator(new MultipleLocator(5))
+        .SetYLabel("Weight (g)")
+        .WithLegend())
+    .Save("xbar_chart.svg");
+```
+
+![An X-bar chart: a blue line of twenty subgroup means between the dashed limits UCL 50.8 and LCL 49.2, with the subgroups 12, 19 and 20 marked in orange](images/xbar_chart.png)
+
+Subgroup 12 is beyond the upper limit (test 1). The run above the centre line, from subgroup 11 on, reaches nine points at
+subgroup 19, and test 2 flags that point and each later one, so 19 and 20 are marked too. A value on a limit is not beyond it.
+The subgroup charts take subgroups of 2 to 10 values, with the constants A2, D3 and D4 tabulated for those sizes; the p and c
+charts take binomial and Poisson limits and stop a lower limit at 0. `ControlChart` draws what it always did.
+
+**Anchored VWAP and the volume profile.** `Vwap(bars, anchor)` averages the typical price, (high + low + close) / 3, weighted
+by volume, from the bar you pick: before it there is no value, and at anchor 0 it is the cumulative VWAP.
+`VolumeProfile(bars, bins)` adds each bar's volume to the price bin its close falls in and draws the bins as horizontal bars on
+the secondary X axis.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Indicators;
+
+var random = new Random(7);
+int bars = 60;
+double[] close = new double[bars], high = new double[bars], low = new double[bars], volume = new double[bars];
+double price = 100;
+for (int i = 0; i < bars; i++)
+{
+    price += (random.NextDouble() - 0.5) * 2;
+    close[i] = price;
+    high[i] = price + random.NextDouble();
+    low[i] = price - random.NextDouble();
+    volume[i] = 1000 + random.Next(2000);
+}
+
+double[] index = [.. Enumerable.Range(0, bars).Select(i => (double)i)];
+Plt.Create()
+    .WithTitle("Volume by price, and the VWAP since bar 30")
+    .WithSize(900, 500)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(index, close, line => line.Label = "Close")
+        .Vwap(OhlcvBars.Hlcv(high, low, close, volume), anchor: 30, vwap => vwap.Label = "VWAP from bar 30")
+        .VolumeProfile(OhlcvBars.Cv(close, volume))
+        .SetXLabel("Bar")
+        .SetYLabel("Price")
+        .WithLegend())
+    .Save("volume_profile.svg");
+```
+
+![A price line over sixty bars, an orange VWAP that starts at bar 30, and green volume bars growing from the right edge](images/volume_profile.png)
+
+The orange line starts at bar 30, the anchor, and stands near 102.8 at the end. The green bars grow from the right edge of the
+plot and are as thick as the twelve price bins; the top axis counts volume, 0 at the right edge, and the longest bar, which
+stands against its 20 000 mark, covers a quarter of the plot's width. The streaming form is `StreamingVwap`, whose
+`AnchorHere()` makes the average restart at the next bar, and `df.Vwap(highCol, lowCol, closeCol, volumeCol, anchor)` is the
+DataFrame bridge. The library has 59 indicators now.
+
+**A neutral grey that the theme owns.** `Theme.NeutralColor` is the grey of reference lines, levels, Fibonacci lines,
+trendlines, waterfall connectors, the stem baseline, a dumbbell's connector and the outlines of a map. A theme that sets none
+derives it from its plot: the library's grey where it stands at 3 : 1 or more against the plot, else the nearest grey that does.
+Nord, Dracula, Monokai, Gruvbox and OpsPanel, where the old grey stood at 2.3 to 2.9 : 1, get their own. `ThemeBuilder` has
+`WithNeutralColor(color)` to set one by hand. A dumbbell's connector and a map's outline take no colour slot, so the next series
+has the colour it would have had without them. See [[Styling]].
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] weekNumber = [1, 2, 3, 4, 5, 6, 7, 8];
+double[] throughput = [3.1, 3.9, 3.4, 4.8, 5.2, 4.9, 6.3, 6.8];
+
+Plt.Create()
+    .WithTheme(Theme.Nord)
+    .WithTitle("Reference lines under Nord")
+    .WithSize(700, 450)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(weekNumber, throughput, s => s.Label = "Throughput")
+        .AxHLine(5.0, line => line.Label = "Target")
+        .AxHLine(3.0, line => line.Label = "Floor")
+        .SetXLabel("Week")
+        .WithLegend())
+    .Save("neutral_colour.svg");
+```
+
+![A line chart on Nord's dark background with two dashed grey reference lines, Target at 5 and Floor at 3](images/neutral_colour.png)
+
+The two dashed lines are the neutral grey of the Nord theme, #8D8D8D, which stands at 3 : 1 against its plot; the grey fixed
+before this release, #808080, stood at 2.55 : 1. Under `Theme.Default` they are #808080 as ever.
+
+**The date of a calendar's first cell.** `HeatmapSeries.FirstCellDate` holds the date of the cell in row 0, column 0, which
+`CalendarHeatmap` sets; the date of every other cell follows from its column and row. See Changed for the table.
+
+### Changed
+
+**A colour bar puts its ticks where the colours are.** The bar beside a heatmap under a log normaliser used to space its ticks
+evenly in the value, so the tick 200 on a bar of 1 to 1000 stood at 0.199 of the bar while its cells are drawn in the colour at
+0.767. The tick now stands where the colour is, the ticks crowd towards the top of the bar as the colours do, and a tick that
+would stand within one label of the one before it is left out. A normaliser that bands its colours has its ticks on the band
+boundaries. A spectrogram's bar names the range of its magnitudes, not 0 to 1. A linear bar draws as it did.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling.ColorMaps;
+
+double[,] counts = new double[6, 8];
+for (int r = 0; r < 6; r++)
+    for (int c = 0; c < 8; c++)
+        counts[r, c] = Math.Pow(10, 2 + (r * 8 + c) / 48.0);
+
+Plt.Create()
+    .WithTitle("Requests per cell, 100 to 1000 on a log scale")
+    .WithSize(700, 450)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Heatmap(counts)
+        .WithColorMap("plasma")
+        .WithNormalizer(new LogNormalizer())
+        .WithColorBar(cb => cb with { Label = "requests" }))
+    .Save("heatmap_log_colorbar.svg");
+```
+
+![A heatmap in the plasma colour map, 100 to 1000, with a colour bar whose ticks 100, 200, 300, 400, 500, 700 and 900 crowd towards the top](images/heatmap_log_colorbar.png)
+
+The bar's ticks are 100, 200, 300, 400, 500, 700 and 900, and the gaps between them shrink towards the top as the colours of
+a log normaliser do; 100 stands at the bottom of the bar, where the darkest cell's colour is.
+
+**Saving to `.png`, `.pdf` or `.gif` without an exporter is refused.** `Save("chart.png")` in a program that does not use
+`MatPlotLibNet.Skia` used to write an SVG document under the raster name and report success. It now throws an
+`InvalidOperationException` that names the package, before the file is opened, so a file that was there stays. A `.gif` is an
+animation's format, and its message sends you to `SaveGif`. Any other extension still writes SVG.
+
+```csharp
+using MatPlotLibNet;
+
+double[] x = [1, 2, 3];
+double[] y = [1, 4, 9];
+
+try
+{
+    Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Plot(x, y)).Save("chart.png");
+}
+catch (InvalidOperationException refusal)
+{
+    Console.WriteLine(refusal.Message);
+}
+```
+
+Without the package this prints that a .png file needs the exporters of `MatPlotLibNet.Skia`, which is not loaded; with it
+referenced and one of its members called (for example `figure.ToPng()`), the file is written.
+
+**The strength of a light reaches what it lights.** `WithLighting(dx, dy, dz, ambient, diffuse)` used two constants and shaded
+every face by the light's direction alone; the ambient and diffuse arguments changed nothing. The intensity is now
+`ambient + diffuse · (dot + 1) / 2`, held to 0 to 1, which at the defaults, 0.3 and 0.7, is matplotlib's own shading. A light of
+your own (`ILightSource`) shades a 3-D bar as it shades a surface. The scene group no longer carries `data-light-*`,
+`data-face-normal` and `data-base-color` attributes: no script read them. See [[Advanced]].
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] barColumn = [0, 1, 2, 0, 1, 2];
+double[] barRow = [0, 0, 0, 1, 1, 1];
+double[] barHeight = [3, 5, 2, 4, 6, 1];
+
+Plt.Create()
+    .WithTitle("A light with no ambient part: ambient 0, diffuse 1")
+    .WithSize(640, 500)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithCamera(elevation: 25, azimuth: -60)
+        .WithLighting(dx: -0.4, dy: -0.8, dz: 0.45, ambient: 0.0, diffuse: 1.0)
+        .Bar3D(barColumn, barRow, barHeight, s => { s.Color = Colors.Tomato; s.BarWidth = 0.6; }))
+    .Save("light_direct.svg");
+
+Plt.Create()
+    .WithTitle("A light with no direct part: ambient 1, diffuse 0")
+    .WithSize(640, 500)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithCamera(elevation: 25, azimuth: -60)
+        .WithLighting(dx: -0.4, dy: -0.8, dz: 0.45, ambient: 1.0, diffuse: 0.0)
+        .Bar3D(barColumn, barRow, barHeight, s => { s.Color = Colors.Tomato; s.BarWidth = 0.6; }))
+    .Save("light_ambient.svg");
+```
+
+![Six tomato-coloured bars; the faces turned away from the light are almost black](images/light_direct.png)
+
+![The same six bars, every face in the same tomato colour](images/light_ambient.png)
+
+With no ambient part, the faces turned away from the light are almost black and the top faces are lit; with no direct part, every
+face has the same colour and the bars look flat. The defaults, 0.3 and 0.7, are in between, and are matplotlib's own shading.
+
+**A grid you changed stays a change.** `WithGrid` is kept as a change over the theme's grid, so a figure written under one theme
+and read back under another keeps your change and takes the rest of the grid from the theme; a second `WithGrid` adds to the
+first. `ShowGrid(false)` under a theme that draws a grid hides it, where it was drawn anyway. The rings and spokes of a polar
+chart and the walls of a 3-D chart follow the same grid in colour, width and line style, where they were a fixed light grey
+half a pixel wide, and under matplotlib's classic theme a shown grid is classic's own: black, dotted, 0.5. See [[Styling]].
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+double[] gridAngle = [.. Enumerable.Range(0, 100).Select(i => i * 2 * Math.PI / 100)];
+double[] gridRadius = [.. gridAngle.Select(a => 1 + Math.Cos(3 * a))];
+
+Plt.Create()
+    .WithTitle("A polar chart on a dashed crimson grid")
+    .WithSize(600, 600)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .PolarPlot(gridRadius, gridAngle, s => { s.Color = Colors.Blue; s.LineWidth = 2; })
+        .WithGrid(g => g with { Color = Colors.Crimson, LineStyle = LineStyle.Dashed }))
+    .Save("polar_grid.svg");
+```
+
+![A three-petalled blue curve on a polar axes whose rings and spokes are dashed crimson lines](images/polar_grid.png)
+
+The rings and the spokes are both dashed and crimson: a polar grid follows `WithGrid` in colour, width and line style, where it
+had been a fixed light grey half a pixel wide, and a dashed ring is a closed polyline, since a circle has no dash.
+
+**An inset is built where it stands.** `AddInset` gives its callback a builder over the inset itself, so the legend, tick locators
+and formatters (an `ITickFormatter` of your own among them), scales, overlays and colour bar you set stay, the grid is the
+theme's of the figure it is drawn under, and an inset can hold an inset. See [[Advanced]].
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+double[] signalX = [.. Enumerable.Range(0, 50).Select(i => i / 5.0)];
+double[] signalY = [.. signalX.Select(v => Math.Sin(3 * v) * Math.Exp(-v / 4))];
+double[] zoomX = [.. signalX.Where(v => v <= 1.5)];
+double[] zoomY = [.. zoomX.Select(v => Math.Sin(3 * v) * Math.Exp(-v / 4))];
+
+Plt.Create()
+    .WithTitle("An inset that keeps its legend")
+    .WithSize(750, 450)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(signalX, signalY, s => s.Label = "Full signal")
+        .WithLegend(LegendPosition.LowerLeft)
+        .AddInset(0.5, 0.45, 0.45, 0.45, inset => inset
+            .Plot(zoomX, zoomY, s => { s.Label = "Detail"; s.Color = Colors.Crimson; })
+            .WithLegend()))
+    .Save("inset_legend.svg");
+```
+
+![A damped sine wave with the legend "Full signal" at the lower left and an inset of its first 1.5 units, whose own legend reads "Detail"](images/inset_legend.png)
+
+The inset has a legend of its own, "Detail", beside the main chart's "Full signal". The legend, tick locators and formatters,
+scales, overlays and colour bar of an inset are the ones its callback sets.
+
+**The tables of two charts say more.** The table of a `Marimekko` chart has a row for each column, with its name, the edge it
+begins at, the edge it ends at and the height of each segment's cell, where it listed the points the chart draws. The table of a
+`CalendarHeatmap` has the date of every cell. See [[Accessibility]].
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Models.Series;
+
+DateTime[] days = [new(2025, 1, 6), new(2025, 1, 7), new(2025, 1, 8), new(2025, 1, 13)];
+double[] commits = [3, 0, 5, 2];
+
+var calendar = Plt.Create().AddSubPlot(1, 1, 1, ax => ax.CalendarHeatmap(days, commits)).Build();
+Console.WriteLine(Csv(calendar));
+
+var marimekko = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.Marimekko(
+        ["Retail", "Online"],
+        [new BarGroup("Brand A", [30, 15]), new BarGroup("Brand B", [20, 25])]))
+    .Build();
+Console.WriteLine(Csv(marimekko));
+
+static string Csv(Figure figure) => string.Join("\n", figure.ToDataTables().Select(table => table.ToCsv().TrimEnd()));
+```
+
+The calendar's table starts with these rows, a date for every cell and the padding cells of the first and last week with no value:
+
+```text
+row,column,date,value
+Mon,0,2025-01-06,3
+Mon,1,2025-01-13,2
+Tue,0,2025-01-07,0
+Tue,1,2025-01-14,NaN
+Wed,0,2025-01-08,5
+```
+
+The Marimekko chart's table has a row for each column, in percent of the whole (Retail is 50 of 90, Online 40 of 90), and
+each segment's cell as a share of its column:
+
+```text
+category,left,right,Brand A,Brand B
+Retail,0,55.55555555555556,60,40
+Online,55.55555555555556,100,37.5,62.5
+```
+
+**The violin reads the Gaussian density.** A violin's width at a height is the sample's Gaussian kernel density there
+(Silverman's bandwidth, the estimator of the density plot and the ridgeline) at 100 heights, scaled so that the widest point is
+the violin's width. On twelve observations the outline it replaces had five bumps and pinched to nothing; the density is one
+hump. A sample without spread is a spike. Every violin and raincloud picture changes.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[][] twelve = [[2.1, 2.4, 2.6, 2.9, 3.0, 3.1, 3.4, 3.6, 3.8, 4.2, 5.1, 6.3]];
+
+Plt.Create()
+    .WithTitle("A violin of twelve observations")
+    .WithSize(500, 450)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Violin(twelve, s => { s.Color = Colors.RebeccaPurple; s.Alpha = 0.6; })
+        .SetYLabel("Value"))
+    .Save("violin_density.svg");
+```
+
+![A purple violin of twelve observations: one smooth hump, widest near 3, a thin tail up to 6.3](images/violin_density.png)
+
+The outline is one smooth hump, widest near 3 where most of the observations stand, with a thin tail up to the largest, 6.3.
+The outline it replaces counted the observations in a window and had several bumps on a sample this small.
+
+**A regression band uses the exact Student t quantile.** A 90 % band was drawn as wide as a 95 % one, because the quantile came
+from a table of five values; it is computed now, at every degree of freedom.
+
+**Axes that share a scale share its margins.** An axes that shares X or Y with another read only its own series for its margins
+and sticky edges, so one value could stand at two pixels: a count 3.3 px off its curve on a risk table. Both axes now range, pad
+and clamp from the same series. A figure that shares a scale with an axes that has sticky edges (bars, an area, a histogram) and
+has none itself loses its margin on that side.
+
+**A relative rotation graph shows its centre.** With the quadrant grid on, the range holds 100/100 where every asset leads or every
+asset lags, so the four quadrants and the crosshair stay in view. See [[RelativeRotationSeries]].
+
+```csharp
+using MatPlotLibNet;
+
+int rotationWeeks = 80;
+var rotationNoise = new Random(3);
+double[] rotationBenchmark = new double[rotationWeeks];
+double rotationLevel = 100;
+for (int week = 0; week < rotationWeeks; week++)
+{
+    rotationLevel *= 1 + (rotationNoise.NextDouble() - 0.5) * 0.004;
+    rotationBenchmark[week] = rotationLevel;
+}
+
+double[] Leader(double pull) =>
+    [.. rotationBenchmark.Select((b, week) => b * (1 + pull * Math.Pow(week / (double)rotationWeeks, 2)))];
+
+Plt.Create()
+    .WithTitle("Three assets that all lead their benchmark")
+    .WithSize(800, 650)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .SetXLabel("RS-Ratio")
+        .SetYLabel("RS-Momentum")
+        .RelativeRotation([Leader(0.6), Leader(0.4), Leader(0.25)], rotationBenchmark, ["Alpha", "Beta", "Gamma"],
+            s => s.TailLength = 12))
+    .Save("rrg_centre.svg");
+```
+
+![A relative rotation graph of three assets in the upper right quadrant, with the 100/100 centre and the three other quadrants in the lower left corner](images/rrg_centre.png)
+
+All three assets lead, so their tails stand above 100 on both axes, yet the plot reaches 100 on both: the centre where the four
+quadrants meet is in the lower left corner, and the crosshair and the tinted quadrants are drawn. Before, the range ended at
+the tails and the plot showed one quadrant and no crosshair.
+
+**`Vwap(prices, volumes)` refuses arrays of different lengths** instead of cutting to the shorter, as every other indicator has
+since 1.24.0.
 
 ## 1.24.0
 

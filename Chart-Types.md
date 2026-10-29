@@ -21,18 +21,23 @@ The fidelity suite renders these charts and compares them pixel for pixel agains
 
 ## Charts in one call
 
-Fifteen charts are one call each on the axes builder. Each verb builds its chart from the series on this page, one
+Twenty charts are one call each on the axes builder. Each verb builds its chart from the series on this page, one
 series for each thing it draws, so they are not counted among the 83: a Pareto chart is a bar series and a line on a
 right-hand axis, a ridgeline one area for each ridge. The verbs are extension methods in the namespace
 `MatPlotLibNet`, in four classes named for the data they take. Their last argument, `configure`, styles the series
-after the verb has set them up. Each one is shown with its picture on the [examples page](Examples#1200).
+after the verb has set them up. Each one is shown with its picture on the examples pages ([1.20.0](Examples#1200), [1.22.0](Examples#1220) and [1.25.0](Examples#1250)).
 
 | Data | Class | Verbs |
 |---|---|---|
 | values keyed by names | `CategoricalAxesExtensions` | `Lollipop`, `Dumbbell`, `Pareto`, `SlopeGraph`, `DotPlot`, `ParallelCoordinates`, `Marimekko` |
-| a sample to estimate from | `DistributionAxesExtensions` | `Ridgeline`, `QQPlot`, `KaplanMeier` |
-| values over x positions | `XYAxesExtensions` | `BumpChart`, `ControlChart`, `StreamGraph` |
+| a sample to estimate from | `DistributionAxesExtensions` | `Ridgeline`, `QQPlot`, `ProbabilityPlot`, `KaplanMeier`, `RiskTable`, `Raincloud` |
+| values over x positions | `XYAxesExtensions` | `BumpChart`, `ControlChart`, `ShewhartChart`, `StreamGraph`, `Horizon` |
 | the cells of a grid | `GridAxesExtensions` | `CalendarHeatmap`, `Spy` |
+
+`ProbabilityPlot(sample, reference)` is `QQPlot` against the distribution a `QQReference` names (exponential, uniform,
+log-normal, Student t or your own quantile function), `RiskTable(groups)` writes the number at risk and the log-rank test under
+a `KaplanMeier` chart, and `ShewhartChart(data, rules, limits)` draws the moving-range, X-bar, R, p and c charts and flags
+Nelson's eight tests.
 
 ```csharp
 using MatPlotLibNet;
@@ -133,6 +138,9 @@ Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Stem(x, y)).Save("stem.svg");
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.BoxPlot(groups)).Save("box.svg");         // groups: double[][]
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Violin(groups)).Save("violin.svg");
 ```
+
+A violin's width at a height is the sample's Gaussian kernel density there, with Silverman's bandwidth (the estimator `Kde`
+and `Ridgeline` use), scaled so that the widest point is the violin's width; a sample without spread is a spike.
 
 ### SignalSeries / SignalXYSeries — High-Performance Large Datasets
 
@@ -367,7 +375,7 @@ Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Text3D(1, 1, 2, "label")).Save("text3d
 
 ![Bar3D single series](images/threed_bar3d_interactive.png)
 
-This is the equivalent of matplotlib's `ax.bar3d(...)`. It draws rectangular prisms with matplotlib-exact per-face shading (`0.65 + 0.35·dot(n̂, l̂)`), depth-sorted across all bars so occlusion is correct at any camera angle. Multiple `Bar3D` calls on one axes stack into a grid:
+This is the equivalent of matplotlib's `ax.bar3d(...)`. It draws rectangular prisms with matplotlib-exact per-face shading (`ambient + diffuse·(dot(n̂, l̂) + 1)/2`, which is `0.65 + 0.35·dot(n̂, l̂)` at the defaults), depth-sorted across all bars so occlusion is correct at any camera angle. Multiple `Bar3D` calls on one axes stack into a grid:
 
 ![Bar3D grouped — 5 rows](images/threed_bar3d_grouped.png)
 

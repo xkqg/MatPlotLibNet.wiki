@@ -89,9 +89,10 @@ name, under the axis title or `category`: a Pareto chart is one table (`category
 plot one table with a column per group. The names come from the axis, by the rule the picture writes them with, so a
 line on the centres of named bars joins the bars' table and a line between the names keeps its numbers. A ridgeline
 is one table with a column per group, named by the group, of each ridge's height above its baseline (the tallest
-reaches 1). A calendar heatmap's table names each cell's weekday and numbers its week column; it holds no dates,
-because the chart is a heatmap of its cells. A Marimekko chart's table keeps its column edges (the widths are the
-data) and names its segments, not its columns. The tick labels are inside the picture, which a screen reader
+reaches 1). A calendar heatmap's table names each cell's weekday, numbers its week column and gives its date
+(`yyyy-MM-dd`), worked out from the date of the first cell the heatmap keeps. A Marimekko chart's table has a row for each
+column, with its name, the edge it begins at, the edge it ends at (the widths are the data) and the height of each segment's
+cell. The tick labels are inside the picture, which a screen reader
 announces by its alt text, so say what the chart is in `WithAltText` and `WithDescription`.
 
 ### Where to put it
