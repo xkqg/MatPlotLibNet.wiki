@@ -140,6 +140,7 @@ var v2WithGrid = Theme.CreateFrom(Theme.MatplotlibV2)
 | Foreground text  | pure black          | soft black `#262626`  | pure black      |
 | Font size        | 12pt                | 10pt                  | 13pt (default)  |
 | Grid default     | off                 | off                   | **on**          |
+| Legend default   | upper right         | best (least covered)  | best (least covered) |
 | Use case         | retro / classic     | modern Jupyter look   | MatPlotLibNet's own default |
 
 `Theme.Default` already uses `tab10`. Choose `MatplotlibV2` when you want the full matplotlib look: it has a different font stack, soft-black text, and a grid that is hidden by default.

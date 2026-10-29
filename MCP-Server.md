@@ -118,10 +118,33 @@ validates the spec first, and the error message names the field:
 | `"x": [...]` | `Unknown field 'x' at $.subPlots[0].series[0]. describe_chart_schema lists the fields a spec accepts.` |
 | `"scale": "logarithmic"` | `'logarithmic' … is not an accepted value; accepted: Linear, Log, SymLog, Logit, Date.` |
 | `"color": "reddish"` | `'reddish' … is not a colour the library knows: use a CSS4 colour name or #RRGGBB.` |
-| `xData` of 3, `yData` of 1 | `The series at $.subPlots[0].series[0] has 3 'xData' values and 1 'yData' values; they must match.` |
+| `xData` of 3, `yData` of 1 | `The 'line' series at $.subPlots[0].series[0] was refused: Array lengths must match. Got 3 and 1.` |
+| a `surface` of 2 rows over 3 `yData` and 3 `xData` | `The 'surface' series at $.subPlots[0].series[0] was refused: Array lengths must match. The values have 2 rows and 3 columns; the axes give 3 y and 3 x values.` |
+| `"type": "lien"` on a series of a left axis past the primary one | `'lien' at $.subPlots[0].leftYAxes[1].series[0].type is not a chart type this server lists — did you mean 'line'?` |
+| `"leftYAxes": [null]`, or `null` in any other list of objects | `The entry at $.subPlots[0].leftYAxes[0] is null; it must be an object.` |
 | no `width` | rendered at the library default, 800×600 |
 | `"width": 16000` | `'width' must be between 1 and 4000 … the picture goes into a context window.` |
 | `"dpi": 600` on an 800×600 spec | `'dpi' 600 draws the picture 5000 by 3750 pixels (width and height times dpi / 96); the ceiling is 4000 by 4000 …` |
+
+The check covers every axis and every series of a subplot, not only the first two. A subplot holds its Y axes past the
+primary one as lists: `extraRightYAxes` for the right axes past the first, `leftYAxes` for the left axes past the
+primary, each outward from the plot, and `rightYAxesOverflow` and `leftYAxesOverflow`, which continue them in the same
+order for a chart with more axes than 1.23.0 allowed. The primary axes, those four lists, the top axis, the Z axis and
+the series of each are all seats, and every seat is checked the way the primary one is: a chart type that does not
+exist, a misspelled scale or a label over 512 characters is refused wherever it stands, and the refusal names the seat
+by its path. Before, such a spec was refused on the primary axes and silently accepted on a left axis, on a right axis
+past the first, on a top-axis series and on a Z axis: the chart rendered without that series, or on a linear axis. A
+`null` entry in any list of objects of a spec (series, Y axes, subplots, insets, annotations, reference lines, spans,
+trendlines, levels, breaks) is refused with its path, instead of failing without a name. `describe_chart_schema` lists
+the axis seats and the series seats, and explains the fields of a Y axis entry and `yAxisTitleGap`, the gap in pixels
+between each Y axis title and its tick labels, 4 when absent.
+
+Whether a series fits its own data (arrays that pair, a grid with a row for each y value and a column for each x value, a
+count of at least one) is the library's rule and not the server's: the server builds the series with the library, on a
+scratch axes, and names the place it stands with the library's own words, so a rule the library gains is a rule here too.
+A stacked-area spec (`xData` and the layers, no `yData`) is accepted, and a signal given `xData` alone is read as the empty
+signal it is. A map from `MatPlotLibNet.Geo` is not a chart type of a spec, and `packageData`, the field a package writes
+for its own series, is not read by this server: a spec leaves it out.
 
 A spec's `dpi` sizes the PNG it renders, as `WithDpi` does in code: 800×600 at 192 dpi is a 1600×1200 PNG with the same
 layout. SVG and PDF ignore it.

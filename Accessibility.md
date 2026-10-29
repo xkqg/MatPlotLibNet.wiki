@@ -67,12 +67,12 @@ The data table matters most on a control-room dashboard. Three rules apply there
 ```
 **Order service — gateway**
 
-| label   | value | target | caption             | trend                 |
-| ---     | ---   | ---    | ---                 | ---                   |
-| Buses   | 15    |        | all 15 normal       |                       |
-| RFx p99 | 28.1  | 25     | target 25 ms · +3.1 | 24.1, 24.8, 25.3, 26… |
+| label       | value | target | caption             | trend                 |
+| ---         | ---   | ---    | ---                 | ---                   |
+| Buses       | 15    |        | all 15 normal       |                       |
+| Request p99 | 28.1  | 25     | target 25 ms · +3.1 | 24.1, 24.8, 25.3, 26… |
 
-**Order service — gateway — Exchange feed**
+**Order service — gateway — Price feed**
 
 | state    | start            | end                 |
 | ---      | ---              | ---                 |

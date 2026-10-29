@@ -480,7 +480,7 @@ SankeyLink[] links =
 Plt.Create()
     .WithSankeyHover()                           // embeds the script
     .AddSubPlot(1, 1, 1, ax => ax
-        .HideAllAxes()                           // bare canvas — no cartesian axes
+        .HideAllAxes()                           // optional: a Sankey draws no axes of its own
         .Sankey(nodes, links, s =>
         {
             s.Iterations = 20;                   // minimise link crossings

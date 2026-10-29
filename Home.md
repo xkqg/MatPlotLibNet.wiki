@@ -7,18 +7,34 @@ indicators, a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.22.0 is the current release.** Several series can now share one colour from the theme's cycle instead of each
-taking the next one. A Kaplan-Meier curve draws a confidence band and censor marks in its own colour, and two new
-verbs use the same mechanism: `Raincloud` (a half violin, a box and a group's raw points in one colour) and
-`Horizon` (a signed series folded into bands of two hues). Every new call is shown in code on the
-[examples page](Examples#1220).
+**1.24.0 is the current release.** Every Y axis of a chart now belongs to one container, so a chart can have as many as
+it needs: `WithAddRightYAxis` and `WithAddLeftYAxis` each stack one more axis on their side, with its own range, ticks,
+colour, series and legend entry, and the four scales 1.23.0 stopped at are no limit any more. The older second-axis
+verbs keep working and are marked obsolete. A Y axis title stands the same distance from its tick labels on the left and
+on the right, 4 px by default, and `WithYAxisTitleGap` sets another; the left title no longer runs off the edge of the
+figure. The MCP server checks every axis of a chart spec, and one event that fails no longer ends a live chart's
+session. Thirteen more rows of the [roadmap](Roadmap) are done in the same release: colour bar ticks at round numbers, one
+radial scale for polar charts, polar bars that stack, bars stacked on both sides of zero, a filled contour that follows its
+limits, the layers of a stack plot named in the legend, series refused when they are built and not when they are drawn, and
+maps that are coloured by a value, carry points, bubbles, hexagon bins, flows, a cartogram and a Dorling map, and come back
+from JSON. Every new call is shown in code on the [examples page](Examples#1240).
+
+**1.23.0** let a chart carry a third and a fourth Y axis, two to a side, and moved the technical indicators that read a
+candle's open, high, low, close and volume from separate array parameters to one `OhlcvBars` value. A series on a
+second axis keeps any kind through JSON, and zoom, pan and Home move every stacked axis' own range. Its calls are on
+the [examples page](Examples#1230).
+
+**1.22.0** let several series share one colour from the theme's cycle instead of each taking the next one. A
+Kaplan-Meier curve draws a confidence band and censor marks in its own colour, and two new verbs use the same
+mechanism: `Raincloud` (a half violin, a box and a group's raw points in one colour) and `Horizon` (a signed series
+folded into bands of two hues). Every new call is shown in code on the [examples page](Examples#1220).
 
 **1.21.0** made every chart type and every axes setting come back from JSON as itself. A
 treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree
 grid's rows, a streaming chart's current points and a planar 3-D bar's data all used to come back as a placeholder
 or a plain series; the MCP server lists and accepts all eight chart types it had refused by name. An axes' Z axis,
 its 3-D pane colours and its tooltip switch now travel through JSON too. The one series this release does not reach
-is `MatPlotLibNet.Geo`'s `GeoPolygonSeries`, whose projection needs a wire shape of its own first. Every fix is shown
+is `MatPlotLibNet.Geo`'s `GeoPolygonSeries`, whose projection needed a wire shape of its own first; 1.24.0 gave it one. Every fix is shown
 in code on the [examples page](Examples#1210).
 
 **1.20.0** gave fifteen charts that took a page of code one call each on the axes builder:
@@ -107,7 +123,7 @@ rendered in .NET. Only a picture or a chart definition leaves the process.
 ## Quality bar
 
 Every class passes a strict per-class coverage gate of at least 90 % line and branch coverage. That is currently
-810 classes at 99.7 % line and 98.6 % branch coverage, across 19,557 tests. A separate fidelity suite compares
+896 classes at 99.7 % line and 98.7 % branch coverage, across 22,297 tests. A separate fidelity suite compares
 rendering with images drawn by matplotlib; it is run by hand, not by CI.
 
 If you have a question or something is missing, open a

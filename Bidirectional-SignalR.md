@@ -173,7 +173,7 @@ sealed class CountingPublisher : IChartPublisher
 }
 ```
 
-The outer `WaitToReadAsync` wakes once per batch. The inner `TryRead` drains that batch. `PublishSvgAsync` fires once per batch, and that is what coalesces the events. `DisposeAsync` completes the writer, cancels the reader and awaits shutdown.
+The outer `WaitToReadAsync` wakes once per batch. The inner `TryRead` drains that batch. `PublishSvgAsync` fires once per batch, and that is what coalesces the events. An event the session cannot apply costs the chart only that event: one that names a subplot the figure does not have is dropped, one that throws is counted, and the reader goes on with the next, so the hub keeps answering. `DisposeAsync` completes the writer, cancels the reader and awaits shutdown.
 
 ### Hub methods
 

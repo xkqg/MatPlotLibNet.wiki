@@ -224,7 +224,7 @@ Plt.Create()
        .WithSpines(s => s with { Left = s.Left with { LineWidth = 2 } }))
    .Save("spines.svg");
 
-// a Sankey or Treemap canvas: no spines, no ticks, no labels
+// a bare canvas: no spines, no ticks, no labels (a Sankey or a Treemap draws without axes on its own)
 Plt.Create()
    .AddSubPlot(1, 1, 1, ax => ax.HideAllAxes().Plot(x, y))
    .Save("bare.svg");
@@ -251,7 +251,7 @@ Plt.Create()
    .Save("legend.svg");
 ```
 
-**Legend positions:** there are 11 inside positions (`UpperRight`, `UpperLeft`, `LowerRight`, `LowerLeft`, `Right`, `CenterLeft`, `CenterRight`, `LowerCenter`, `UpperCenter`, `Center`, `Best`) and 4 outside positions (`OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom`). Constrained layout reserves space for the outside positions.
+**Legend positions:** there are 11 inside positions (`UpperRight`, `UpperLeft`, `LowerRight`, `LowerLeft`, `Right`, `CenterLeft`, `CenterRight`, `LowerCenter`, `UpperCenter`, `Center`, `Best`) and 4 outside positions (`OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom`). Constrained layout reserves space for the outside positions. `Best`, the default, looks at the marks the chart drew and takes the place that covers the fewest, as matplotlib's `loc='best'` does; the classic theme puts a legend that names no position in the upper right.
 
 **Order-independent `WithLegend` (v1.13.0 fix):** `WithLegend(position, visible)` updates only `Visible` and `Position`. Every other property is preserved, whatever the call order. `.WithLegendValues().WithLegend(LegendPosition.UpperRight)` and the reverse order give the same result.
 
@@ -284,7 +284,7 @@ Plt.Create()
 ```
 `InsetBounds(X, Y, Width, Height)` is a `readonly record struct`. Its values are fractions (0-1) of the parent axes.
 
-### Sharing & secondary axes
+### Sharing & extra Y axes
 ```csharp
 using MatPlotLibNet;
 
@@ -295,10 +295,53 @@ double[] volume = [1200, 900, 1500, 1100, 1300];
 Plt.Create()
    .AddSubPlot(2, 1, 1, ax => ax
        .Plot(t, price)
-       .WithSecondaryYAxis(y2 => y2.Plot(t, volume).SetYLabel("Volume")), key: "time-axis")
+       .WithAddRightYAxis(y2 => y2.Plot(t, volume).SetYLabel("Volume")), key: "time-axis")
    .AddSubPlot(2, 1, 2, ax => ax.ShareX("time-axis").Step(t, volume))   // follows the X range of the keyed panel
    .Save("shared.svg");
 ```
+
+Every Y axis of a subplot belongs to one container, and the primary Y axis is the first axis of its left side. Call
+`WithAddRightYAxis` or `WithAddLeftYAxis` once for each further axis; each call stacks one more axis outward past the
+ones already on that side, with no cap:
+```csharp
+using MatPlotLibNet;
+
+double[] t = [1, 2, 3, 4, 5];
+double[] price = [101, 103, 102, 106, 108];
+double[] volume = [1200, 900, 1500, 1100, 1300];
+double[] rate = [2.1, 2.3, 2.2, 2.6, 2.8];
+double[] queue = [4, 9, 7, 12, 10];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(t, price).SetYLabel("Price")                                 // the primary axis, first on the left
+       .WithAddRightYAxis(y2 => y2.Plot(t, volume).SetYLabel("Volume"))   // right, nearest the plot
+       .WithAddRightYAxis(y3 => y3.Plot(t, rate).SetYLabel("Rate (%)"))   // right, stacked past the one before
+       .WithAddLeftYAxis(y4 => y4.Plot(t, queue).SetYLabel("Queue"))      // left, next to the primary axis
+       .WithYAxisTitleGap(6))                                             // px between a title and its tick labels
+   .Save("many-axes.svg");
+```
+
+| Call | Returns | Purpose |
+|---|---|---|
+| `WithAddRightYAxis(Action<YAxisSlotBuilder>)` | `AxesBuilder` | Stacks one more Y axis on the right, past every right axis already there. A null callback throws `ArgumentNullException`. |
+| `WithAddLeftYAxis(Action<YAxisSlotBuilder>)` | `AxesBuilder` | The same on the left, past the primary Y axis and every left axis already added. |
+| `WithYAxisTitleGap(double pixels)` | `AxesBuilder` | The blank gap between every Y axis title and its tick labels, and between two stacked axes, on both sides. 4 by default, matplotlib's `axes.labelpad`; a negative, NaN or infinite value throws. |
+
+The callback's `YAxisSlotBuilder` has the same verbs for every axis: `SetYLabel`, `SetYLim`, `SetYAxisColor`, `Plot`,
+`Scatter`, `StreamingPlot` and `WithDirectLabel`. A scale, a tick locator or minor ticks are settings of the axis
+itself, reached through `axes.YAxes.Right[0].Axis`, `axes.YAxes.Left[1].Axis` and so on. These members are obsolete,
+compile as before and name their replacement in the compiler warning:
+
+| Obsolete | Use instead |
+|---|---|
+| `WithSecondaryYAxis(...)` | `WithAddRightYAxis(...)`. The old verb configures the first right axis and never stacks; the new one adds an axis on every call |
+| `WithOutwardYAxis(AxisSide, ...)` | `WithAddRightYAxis(...)` or `WithAddLeftYAxis(...)` |
+| `SecondaryAxisBuilder`, `OutwardYAxisBuilder` | `YAxisSlotBuilder` |
+| `Axes.SecondaryYAxis`, `Axes.SecondarySeries` | `Axes.YAxes.Right[0].Axis`, `Axes.YAxes.Right[0].Series` |
+| `Axes.TwinX()`, `Axes.AddOutwardYAxis(side)` | `Axes.YAxes.Right.FirstOrAdd()`, `Axes.YAxes.Right.Add()` or `Axes.YAxes.Left.Add()` |
+| `Axes.RightYAxes`, `Axes.LeftYAxes` | `Axes.YAxes.Right`, `Axes.YAxes.Left` (slot 0 of the left side is the primary axis) |
+| `PlotSecondary(x, y)`, `ScatterSecondary(x, y)` | `WithAddRightYAxis(right => right.Plot(x, y))`, `right.Scatter(x, y)` |
 
 ### Direct labels & axis colours
 ```csharp
@@ -314,7 +357,7 @@ Plt.Create()
        .Plot(t, price, s => { s.Label = "Price"; s.Color = Colors.Navy; })
        .WithDirectLabel()                    // the name at the end of the line, not in the legend
        .SetYAxisColor(Colors.Navy)           // spine, ticks, tick labels and title in one colour
-       .WithSecondaryYAxis(y2 => y2
+       .WithAddRightYAxis(y2 => y2
            .Plot(t, volume, s => { s.Label = "Volume"; s.Color = Colors.Coral; })
            .WithDirectLabel()
            .SetYAxisColor(Colors.Coral)))   // SetXAxisColor does the same for the bottom axis and WithSecondaryXAxis
@@ -362,7 +405,7 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 
 | Family | Methods |
 |---|---|
-| **XY line/scatter** | `Plot(x, y)`, `Scatter(x, y)`, `DensityScatter(x, y)` (markers coloured by how crowded they are), `ErrorBar(x, y, yErrLow, yErrHi)`, `Step(x, y)`, `FillBetween(x, y, y2)`, `StackPlot(x, ySets)` |
+| **XY line/scatter** | `Plot(x, y)`, `Scatter(x, y)`, `DensityScatter(x, y)` (markers coloured by how crowded they are), `ErrorBar(x, y, yErrLow, yErrHi)`, `Step(x, y)`, `FillBetween(x, y, y2)`, `StackPlot(x, ySets)` (name the layers with `Labels` and each is a legend entry) |
 | **Signal / realtime** | `SignalXY(x, y)` (monotonic X, fast), `Signal(y, sampleRate, xStart)` (sample rate and offset) |
 | **Categorical** | `Bar(cats, vals)`, `GroupedBar(cats, groups)` (several bars per category in one call), `BrokenBarH(ranges)`, `Gantt(tasks, starts, ends)`, `Waterfall(cats, vals)`, `Eventplot(positions)`, `Countplot(values)` |
 | **Distribution** | `Hist(data, bins)`, `BoxPlot(datasets)`, `Violin(datasets)`, `Kde(data)`, `Ecdf(data)`, `Rugplot(data)`, `Stripplot(datasets)`, `Swarmplot(datasets)` |
@@ -370,7 +413,8 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 | **Circular** | `Pie(sizes, labels)`, `Donut(sizes, labels)` |
 | **Hierarchical** | `Treemap(root)`, `Sunburst(root)`, `NestedPie(root)` — all take `TreeNode root` |
 | **Flow** | `Sankey(nodes, links)` with `SankeyNode[]` and `SankeyLink[]` |
-| **Polar** | `PolarPlot(r, θ)`, `PolarScatter(r, θ)`, `PolarBar(r, θ)`, `PolarHeatmap(data, θBins, rBins)`, `Radar(cats, vals)` |
+| **Polar** | `PolarPlot(r, θ)`, `PolarScatter(r, θ)`, `PolarBar(r, θ)` (with `SetBarMode(BarMode.Stacked)` the bars of the axes stack), `PolarHeatmap(data, θBins, rBins)`, `Radar(cats, vals)` |
+| **Map** (`MatPlotLibNet.Geo`) | `WithProjection(p)`, then `Land(color)`, `Ocean(color)`, `Borders()`, `Coastlines()`, `Choropleth(values, colorMap)`, `Points(lat, lon)`, `Bubbles(lat, lon, values)`, `HexBins(lat, lon)`, `Flows(flows)`, `Cartogram(values)`, `Dorling(values)` — all read the axes' one projection |
 | **Financial** | `Candlestick(open, high, low, close, dates?)`, `OhlcBar(open, high, low, close, dates?)` |
 | **Pair-selection** | `RelativeRotation(assetCloses, benchmarkCloses, labels)` — an RRG chart: a 2D scatter of RS-Ratio against RS-Momentum, with a fading tail |
 | **3D** | `Surface(x, y, z)`, `Wireframe(x, y, z)`, `Scatter3D(x, y, z)`, `Stem3D(x, y, z)`, `Bar3D(x, y, z)`, `PlanarBar3D(x, y, z)` |
@@ -539,6 +583,11 @@ Plt.Create()
    .Save("annotations.svg");
 ```
 `Threshold(value, orientation, breach, color?, label?)` composes an `AxHLine`/`AxVLine` at `value`, a `SpanRegion` covering the breach zone up to the edge of the plot, and an optional label. It uses existing primitives; there is no new series or renderer. A line across the plot widens the automatic range, as matplotlib's `axhline` does, so a threshold beyond the data is still drawn; beyond a limit you set, it is not.
+
+An annotation's text takes the theme's text size (`Font` overrides it). Inside the callback, `OffsetX` and `OffsetY` move the
+text a number of screen pixels from its point (`OffsetY` counts downward), `VerticalAlignment` (`Baseline`, `Center`, `Top`,
+`Bottom`) says which part of the text stands on the point, and `AvoidOverlap = true` moves it out of the way of the data, the
+legend and the other annotations. See [[Examples]].
 
 ---
 

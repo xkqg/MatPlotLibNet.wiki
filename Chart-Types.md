@@ -2,7 +2,7 @@
 
 > **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (37 pages) for copy-paste code examples with rendered output.
 
-MatPlotLibNet has **83 series types** across 14 categories — four of them streaming — plus 13 map projections and geographic polygon rendering via `MatPlotLibNet.Geo`. A test reads the assembly and checks that count (`SeriesCountContractTests`). Adding a series makes that test fail, so this number cannot go out of date unnoticed. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for everything the geo package adds. Fifteen more charts, from a Pareto chart to a calendar heatmap, are built in one call from these series and are not series types of their own; see [Charts in one call](#charts-in-one-call).
+MatPlotLibNet has **83 series types** across 14 categories — four of them streaming — plus 13 map projections and maps (a choropleth, bubbles, flows, a cartogram) via `MatPlotLibNet.Geo`. A test reads the assembly and checks that count (`SeriesCountContractTests`). Adding a series makes that test fail, so this number cannot go out of date unnoticed. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for everything the geo package adds. Fifteen more charts, from a Pareto chart to a calendar heatmap, are built in one call from these series and are not series types of their own; see [Charts in one call](#charts-in-one-call).
 
 ---
 
@@ -662,6 +662,9 @@ double[] dirs   = Enumerable.Range(0, 8).Select(i => i * Math.PI / 4).ToArray();
 Plt.Create().PolarBar(speeds, dirs, b => b.BarWidth = 0.7).Save("windrose.svg");
 ```
 
+A polar axes has one radial scale that the rings and every polar series read, and with `SetBarMode(BarMode.Stacked)` its
+`PolarBar` series stand on one another, one call for each speed class; see [[Examples]].
+
 ---
 
 ## Hierarchical / Flow
@@ -1156,7 +1159,7 @@ Plt.OpsDashboard()
    // was measured over — 3.8 µs over what? — and the sparkline shows which way it is moving.
    .AddTile(3.8, t =>
    {
-       t.Label   = "Nexus (µs/msg)";
+       t.Label   = "Relay (µs/msg)";
        t.Format  = "0.0";
        t.Target  = 6;                                  // the comparative: a number alone cannot be judged
        t.Caption = "threshold 6" + Environment.NewLine + "2 148 msg · 1 s";
@@ -1182,7 +1185,7 @@ Plt.OpsDashboard()
    // tile never shows a number it did not measure.
    .AddTile(0, t =>
    {
-       t.Label   = "Exchange feed";
+       t.Label   = "Price feed";
        t.Format  = "0.0;-0.0;—";
        t.Caption = "no signal";
        t.Hatch   = HatchPattern.ForwardDiagonal;
@@ -1223,7 +1226,7 @@ Plt.OpsDashboard()
    .WithWindow(DateTime.UtcNow, TimeSpan.FromMinutes(5))
    .AddTile(p99, t =>
    {
-       t.Label = "RFx p99";
+       t.Label = "Request p99";
        t.Condition = p99 > 30 ? new OpsCondition(OpsSeverity.Critical)
                    : p99 > 25 ? new OpsCondition(OpsSeverity.Warning)
                    : OpsCondition.Resting;
@@ -1347,7 +1350,7 @@ the descent is keyboard-reachable with no script, and you can paste it to a coll
 
 ## Geographic / Maps — `MatPlotLibNet.Geo`
 
-This package adds **13 map projections**, **`GeoPolygonSeries`** (which renders any closed ring as a styled polygon: choropleth, ocean fill, land fill or a custom shape), and **embedded Natural Earth 110m data** (coastlines and countries, with no external download).
+This package adds **13 map projections**, **`GeoPolygonSeries`** (which renders any closed ring as a styled polygon, holes included: a map coloured by a value, ocean fill, land fill or a custom shape), and **embedded Natural Earth 110m data** (coastlines and countries, with no external download).
 
 ```csharp
 using MatPlotLibNet;
@@ -1396,7 +1399,7 @@ using MatPlotLibNet.Geo.Series;
 using MatPlotLibNet.Styling;
 using MatPlotLibNet.Styling.ColorMaps;
 
-// Choropleth: colour countries by a metric.
+// One series for each country, coloured by hand (Choropleth, below, does this for every country at once).
 var countryData = new Dictionary<string, double> { ["France"] = 68, ["Germany"] = 84, ["Spain"] = 48 };
 double maxValue = countryData.Values.Max();
 var projection = new Robinson();
@@ -1449,4 +1452,54 @@ Plt.Create()
     .Save("equal_earth.svg");
 ```
 
-Each of these is built on `GeoPolygonSeries`, the lowest-level primitive, so you can mix them with your own `GeoPolygonSeries` calls in the same axes for choropleth or custom-shape rendering.
+Each of these is built on `GeoPolygonSeries`, the lowest-level primitive, so you can mix them with your own `GeoPolygonSeries` calls in the same axes for custom-shape rendering.
+
+A map axes has **one projection**: `WithProjection` records it, and every layer reads it. `Land(color)`, `Ocean(color)`, `Borders()` and `Coastlines()` need no projection of their own, and are refused with "call WithProjection first" when the axes has none. A layer that is given a projection has to give the axes' (the same kind with the same numbers), or it is refused with an `ArgumentException` naming both.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Geo;
+using MatPlotLibNet.Geo.Projections;
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithProjection(GeoProjection.Robinson)
+        .Coastlines()
+        .Borders())
+    .Save("world_map.svg");
+```
+
+### Choropleth and data layers
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Geo;
+using MatPlotLibNet.Geo.Projections;
+using MatPlotLibNet.Styling.ColorMaps;
+
+// Each country takes the colour its value has in the colour map; the values are joined by the three-letter code.
+var populationMillions = new Dictionary<string, double> { ["FRA"] = 68, ["DEU"] = 84, ["ESP"] = 48 };
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithProjection(GeoProjection.Robinson)
+        .Choropleth(populationMillions, ColorMaps.Viridis)
+        .WithColorBar())
+    .Save("choropleth_values.svg");
+```
+
+| Verb | Draws |
+|---|---|
+| `Choropleth(values, colorMap)`, `Choropleth("POP_EST", colorMap)` | each country in the colour its value has in the colour map: values joined by `ADM0_A3`, or a numeric property of the features (`GeoFeature.NumberOf`, read invariantly); a country with no value takes the map's bad colour, and `WithColorBar()` reads the range of the values that can be drawn |
+| `Points(latitudes, longitudes)` | a scatter of places |
+| `Bubbles(latitudes, longitudes, values)` | a bubble at each place, its area in proportion to its value, the largest 400 square points |
+| `HexBins(latitudes, longitudes)` | hexagon bins in the plane of the map |
+| `Flows(flows, color, maxWidth)` | a line along the great circle for each `GeoFlow(From, To, Value)`, as wide as its quantity, cut where it crosses the antimeridian |
+| `Cartogram(values)` | each country resized so that its area is in proportion to its value, about its own centre (a non-contiguous cartogram) |
+| `Dorling(values)` | a bubble at the centre of each country, its area in proportion to its value |
+
+A place the projection cannot place, such as the far side of an orthographic globe, is left out. The layers are shown with pictures on the [examples page](Examples#1240).
+
+### A map in JSON
+
+A map writes its projection (its kind and the numbers it was made with, by their PROJ names `lon_0`, `lat_0`, `lat_1`, `lat_2`), its features (the id of the built-in Natural Earth set, or a GeoJSON FeatureCollection with the holes kept, written by `GeoJsonWriter`), and its values, colour map and normaliser, into the package data of the series, and a figure that holds one comes back from JSON as the picture it was. The package registers the reader when it loads; a process that reads the JSON before it has used any type of `MatPlotLibNet.Geo` calls `GeoPolygonSeries.RegisterReader()` once. The MCP server does not list maps.

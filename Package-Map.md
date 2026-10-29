@@ -376,7 +376,7 @@ Native WPF chart control via SkiaSharp. `MplChartControl : SKElement` exposes `F
 dotnet add package MatPlotLibNet.Geo
 ```
 
-Geographic map projections and rendering. It ships 13 projections (PlateCarree, Mercator, Robinson, Orthographic, LambertConformal, Mollweide, Sinusoidal, AlbersEqualArea, AzimuthalEquidistant, Stereographic, TransverseMercator, NaturalEarth, EqualEarth). It embeds Natural Earth 110m coastlines (134 features), countries (177 features), and lakes. It also includes a GeoJSON parser, edge handling (dateline, NaN, clipping), and `GeoPolygonSeries`, a series that renders projected polygons itself.
+Geographic map projections and rendering. It ships 13 projections (PlateCarree, Mercator, Robinson, Orthographic, LambertConformal, Mollweide, Sinusoidal, AlbersEqualArea, AzimuthalEquidistant, Stereographic, TransverseMercator, NaturalEarth, EqualEarth). It embeds Natural Earth 110m coastlines (134 features) and countries (177 features). It also includes a GeoJSON parser and writer, edge handling (dateline, NaN, clipping), and `GeoPolygonSeries`, a series that renders projected polygons itself, holes included, coloured by a value and written to and read from JSON. A map axes has one projection, and the layers `Land`, `Ocean`, `Borders`, `Coastlines`, `Choropleth`, `Points`, `Bubbles`, `HexBins`, `Flows`, `Cartogram` and `Dorling` read it.
 
 ---
 

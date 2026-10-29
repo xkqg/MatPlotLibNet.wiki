@@ -141,7 +141,7 @@ points, no marker; a scatter holds a circle) takes the cycler's entry for its pl
 keeps its own, as a series with a colour of its own does. A value equal to the default cannot be told from one left
 alone, so under a cycler of dashes a series cannot be forced back to solid by setting solid. The entries reach lines,
 steps, scatters, the outline of an area, error-bar widths, density curves, ECDFs, regression, signal, polar and 3-D
-lines, both secondary axes and every legend swatch. A cycler that lists only colours changes nothing else, and no
+lines, every Y axis added past the primary one, the top axis and every legend swatch. A cycler that lists only colours changes nothing else, and no
 built-in theme has a cycler.
 
 ```csharp
@@ -459,7 +459,42 @@ figure.SubPlots[0].TitleLoc = TitleLocation.Left;   // Left / Center (default) /
 figure.Save("titles.svg");
 ```
 
+### Y Axis Title Gap
+
+A Y axis title stands 4 px from its tick labels, on the left as on the right and for every Y axis of the chart, the
+primary one included: 4 px is the blank gap between the ink of the title and the ink of the widest tick label, and the
+same 4 px separate the outer edge of one stacked axis' title from the tick marks of the next. It is matplotlib's
+`axes.labelpad`. `WithYAxisTitleGap(pixels)` sets another distance for the whole subplot, on both sides; a negative,
+NaN or infinite value throws `ArgumentOutOfRangeException`. A title's own `Pad`, the `Pad` of the text style given to
+`SetYLabel`, moves that one title further out on top of the gap.
+
+```csharp
+using MatPlotLibNet;
+
+double[] day = [1, 2, 3, 4, 5];
+double[] price = [101, 103, 102, 106, 108];
+double[] volume = [1200, 900, 1500, 1100, 1300];
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(day, price)
+        .SetYLabel("Price")
+        .WithAddRightYAxis(right => right
+            .Plot(day, volume)
+            .SetYLabel("Volume"))
+        .WithYAxisTitleGap(8))
+    .Save("title_gap.svg");
+```
+
+The 4 px is the library's own geometry. A browser draws the same SVG with the ink metrics of its own font, so what it
+shows can differ from side to side by up to about 2 px.
+
 ### Legend Configuration
+
+A legend that names no position stands at `LegendPosition.Best`: it looks at the marks the chart drew and takes the one of
+ten places, tried in matplotlib's order, that covers the fewest, as matplotlib's `loc='best'` does. A position you name,
+`LowerRight` below, is kept. The classic theme keeps matplotlib's classic default, the upper right corner, for a legend
+that names none (`Theme.DefaultLegendPosition`); every other theme looks for room.
 
 ```csharp
 using MatPlotLibNet;
@@ -516,8 +551,11 @@ ax.XAxis.MajorTicks = ax.XAxis.MajorTicks with
 figure.Save("ticks.svg");
 ```
 
-A right-hand or top axis takes the same settings through `figure.SubPlots[0].SecondaryYAxis!.MajorTicks` and
-`SecondaryXAxis!.MajorTicks`; the [examples page](Examples#1190) shows one with its ticks turned inward.
+Every Y axis takes the same settings through its slot of the container: `figure.SubPlots[0].YAxes.Left[0].Axis` is the
+primary Y axis, `YAxes.Right[0].Axis` the first right-hand axis, `YAxes.Left[1].Axis` the first axis added on the left,
+and so on for each axis added with `WithAddRightYAxis` or `WithAddLeftYAxis`; the top axis takes them through
+`SecondaryXAxis!.MajorTicks`. The [examples page](Examples#1190) shows one with its ticks turned inward. Scale, tick
+locator, tick spacing, minor ticks and a title in MathText work the same way on every Y axis, not only the primary one.
 
 ### Spine Styling
 
@@ -543,11 +581,15 @@ Plt.Create()
 
 ### Axis Colour
 
-`SetYAxisColor` and `SetXAxisColor` colour an axis' spine, tick marks, tick labels and title in one call, so an axis
-reads as belonging to the line drawn in that colour. They exist on the axes builder (left and bottom axis) and on
-`WithSecondaryYAxis` / `WithSecondaryXAxis` (right and top axis); everything else on the axis is kept, and the colour
-survives `ToJson` / `FromJson`. Keep an axis title that names the series and its unit, so the colour is never the only
-thing that tells a reader which axis a line belongs to.
+`SetYAxisColor` and `SetXAxisColor` colour an axis' tick marks, tick labels and title in one call, and its spine too
+when the axis has one of its own, so an axis reads as belonging to the line drawn in that colour. `SetYAxisColor` exists
+on the axes builder (the primary Y axis, on the left) and on the builder of every Y axis added with `WithAddRightYAxis`
+or `WithAddLeftYAxis`; `SetXAxisColor` on the axes builder (the bottom axis) and on the `WithSecondaryXAxis` builder
+(the top axis). The spine takes the colour on the first axis of a side (the primary Y axis, the first right-hand axis,
+the bottom axis, the top axis). An axis stacked past it draws no spine of its own, so there the colour reaches its tick
+marks, tick labels and title and leaves every spine alone. Everything else on the axis is kept, and the colour survives
+`ToJson` / `FromJson`. Keep an axis title that names the series and its unit, so the colour is never the only thing
+that tells a reader which axis a line belongs to.
 
 ```csharp
 using MatPlotLibNet;
@@ -562,7 +604,7 @@ Plt.Create()
         .Plot(hour, temperature, s => s.Color = Colors.Crimson)
         .SetYLabel("Temperature (°C)")
         .SetYAxisColor(Colors.Crimson)
-        .WithSecondaryYAxis(right => right
+        .WithAddRightYAxis(right => right
             .Plot(hour, humidity, s => s.Color = Colors.SteelBlue)
             .SetYLabel("Relative humidity (%)")
             .SetYAxisColor(Colors.SteelBlue)))
@@ -591,6 +633,10 @@ Plt.Create()
         }))
     .Save("colorbar_horizontal.svg");
 ```
+
+The ticks of a colour bar are round numbers, as many as fit along its length (a vertical bar one for every two lines of the
+tick font, a horizontal bar one for every three, never fewer than 2 or more than 9), all in one number format: a bar for 0 to
+11 reads 0, 2, 4, 6, 8 and 10. The bar has no tick setting of its own.
 
 ---
 
@@ -670,7 +716,8 @@ Plt.Create()
 
 Both wiggles are matplotlib's own formulas. A missing value (NaN) leaves a gap at its own point only.
 `StreamGraph(x, layers, baseline)` on the axes builder draws each layer as an area of its own, with its own legend
-entry; a `StackPlot` layer's name does not reach the legend.
+entry. A `StackPlot` names its layers with `Labels`, and each name is a legend entry in the colour its layer is drawn in; the
+series after the stack takes the colour past the layers. A stack without layer names keeps one entry under the series' name.
 
 ---
 
@@ -743,7 +790,9 @@ Plt.Create()
     .Save("shared_colorbar.svg");
 ```
 
-The colorbar picks up its colormap and range from the first `IColorBarDataProvider` series found across all subplots.
+The colorbar picks up its colormap and range from the first `IColorBarDataProvider` series found across all subplots that
+has values to back one: the ocean or land of a map is a plain fill and backs none. The bar spaces its gradient and its ticks
+evenly in the value, whatever normaliser the series has.
 
 ---
 
@@ -903,6 +952,30 @@ note.BoxLineWidth    = 1.5;
 | `Round` | Rounded corners (bezier arcs) |
 | `RoundTooth` | Rounded rect with zigzag bottom edge |
 | `Sawtooth` | Sawtooth edges on all sides |
+
+### Text Size, Offset and Moving Out of the Way
+
+An annotation's text takes the theme's text size, as tick labels do, and `Font` overrides it. `OffsetX` and `OffsetY` move
+the text a number of screen pixels from its point, and `VerticalAlignment` says which part of the text stands on it.
+`AvoidOverlap` moves the text clear of the data, the legend and the other annotations, with a thin line back to its point.
+
+<!-- continues: annotations -->
+```csharp
+var shifted = ax.Annotate("Launch", 20.0, 110.0);
+shifted.OffsetX = 12;                    // pixels to the right of the point, to the left when negative
+shifted.OffsetY = -10;                   // pixels below the point, above it when negative
+shifted.VerticalAlignment = MatPlotLibNet.Rendering.TextVerticalAlignment.Bottom;   // Baseline (default), Center, Top or Bottom
+
+var clear = ax.Annotate("Clear of the line", 30.0, 150.0);
+clear.AvoidOverlap = true;               // an annotation that does not set it stands where it is put
+```
+
+| `TextVerticalAlignment` | The part of the text on the point |
+|---|---|
+| `Baseline` | The baseline (default) |
+| `Center` | The middle of the text |
+| `Top` | The text hangs from the point |
+| `Bottom` | The text stands on the point |
 
 ### Fluent API — Annotation with Arrow
 

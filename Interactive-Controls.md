@@ -4,7 +4,7 @@ Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 15
 
 > **All listed interactions are enabled by one switch**: `FigureBuilder.WithBrowserInteraction()` in browser hosts, or the `IsInteractive` property of the Avalonia, Uno and WPF controls in native hosts. The library decides which scripts and handlers to wire. There is no per-feature toggle.
 
-## Interaction Gestures (v1.4.1, legend drag added in v1.7.2, secondary/outward axes added in v1.23.0)
+## Interaction Gestures (v1.4.1, legend drag added in v1.7.2, stacked Y axes added in v1.23.0)
 
 | Gesture | Modifier | What it does |
 |---|---|---|
@@ -18,15 +18,22 @@ Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 15
 | Arrow keys | (on 3D axes) | Rotate the camera by ±5° in azimuth or elevation |
 | Home | (on 3D axes) | Reset the camera to the default (30°, -60°) |
 | Home / Escape | (on 2D axes) | Reset the axes |
-| Click legend item | | Toggle the series' visibility (`Enter` or `Space` from the keyboard) |
+| Click legend item | | Toggle the series' visibility (`Enter` or `Space` from the keyboard); a series with several legend entries, such as the named layers of a stack plot, is toggled whole, and all its entries dim together |
 | **Press-and-hold legend item, drag, release** | (browser only) | **Reposition the legend group** in an SVG made with `WithBrowserInteraction()`; the move stays in the page, so a server re-render loses it. The native controls do not move the legend |
 | Click a data point | | Pin an annotation to it, and raise `DataPointClicked` with the point |
 | Hover | | Show a tooltip for the nearest point, and say which point it is |
 | Mouse move | (passive) | Draw crosshair lines at the data coordinates |
 
-Pan, zoom, rectangle zoom and reset move every axis on the figure, not only the primary one: a `WithSecondaryYAxis`
-or any `WithOutwardYAxis` slot gets its own proportional share of the same drag or wheel event, whether a server
-answers the gesture or a native control does.
+Pan, zoom, rectangle zoom and reset move every Y axis of the chart, not only the primary one: the primary axis and
+each axis added with `WithAddRightYAxis` or `WithAddLeftYAxis`, however many there are, gets its own proportional share
+of the same drag or wheel event, whether a server answers the gesture or a native control does.
+
+An event that cannot be applied costs the chart only that event. One that names a subplot the figure does not have (a
+negative index, one past the last subplot, any index on a figure with no subplots) is dropped instead of throwing, for
+every event the library ships: zoom, reset, rectangle zoom, pan, legend toggle, 3-D rotation and the add and remove
+events of the drawing tools. An event that fails in any other way while a live chart is served over SignalR, such as a
+crafted one or a handler of your own that throws, is lost on its own and no longer ends that chart's session for good,
+as it used to: the next events are applied and published as usual.
 
 ## Quick start
 

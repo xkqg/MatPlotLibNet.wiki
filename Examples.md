@@ -8,11 +8,659 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
+| [1.24.0](#1240) | Any number of Y axes on either side from two verbs, `WithAddRightYAxis` and `WithAddLeftYAxis`, each axis with its own range, ticks, colour, series and legend entry; a Y axis title the same 4 px from its tick labels on both sides, changed with `WithYAxisTitleGap`; the older second-axis and outward-axis verbs marked obsolete; a legend that stands where it covers the fewest marks, annotations in the theme's text size that can be moved by pixels or out of the way of the data, bar value labels beyond the bar's end, and turned tick labels given room beside the plot; bars stacked on both sides of zero and polar bars that stack on one radial scale, colour bar ticks at round numbers, a filled contour that follows the limits, the layers of a stack plot named in the legend, series refused when they are built and not when they are drawn, and maps coloured by a value, with points, bubbles, hexagon bins, flows, a cartogram and a Dorling map, that come back from JSON. |
 | [1.23.0](#1230) | A third and fourth Y axis, stacked outward two to a side, each keeping any series kind through JSON and its own share of zoom/pan/Home; technical indicators take one `OhlcvBars` value instead of separate high/low/close/open/volume arrays. |
 | [1.22.0](#1220) | Series that share one colour instead of each taking the next one: a Kaplan-Meier curve's confidence band and censor marks, and two new verbs, `Raincloud` (a half violin, a box and a group's raw points in one colour) and `Horizon` (a signed series folded into bands of two hues). |
 | [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
 | [1.19.0](#1190) | A line named where it ends instead of in the legend, an axis coloured to match its line in one call, and secondary axes that take their tick settings, keep their colours through JSON, answer a legend click and report their own values. |
+
+## 1.24.0
+
+Every Y axis of a chart now belongs to one container. The primary axis is the first axis of the left side, and each
+further axis stacks outward past the one before it, on either side and as many times as the chart needs one:
+`WithAddRightYAxis` and `WithAddLeftYAxis` add an axis with its own range, ticks, colour, series and legend entry, and
+the four scales 1.23.0 stopped at are no limit any more. The older verbs for a second and for an outward-stacked Y axis
+keep working and are marked obsolete in favour of these two.
+
+The release also places the texts of a chart with more care: a legend that stands where it covers the fewest marks, annotations
+in the theme's text size that can be moved by a number of pixels or out of the way of the data, a bar's value label beyond
+the bar's end whichever way the bar points, and turned tick labels that have room beside the plot.
+
+Thirteen more rows of the [roadmap](Roadmap) are done in the same release, each one rule where there had been two. A colour bar
+puts its ticks at round numbers, a polar axes has one radial scale, a filled contour fills its grid, a series that cannot be
+drawn from its data is refused when it is built, and a map keeps its holes, is coloured by a value, carries data and comes
+back from JSON.
+
+### Added
+
+**Any number of Y axes.** Call `WithAddRightYAxis` or `WithAddLeftYAxis` once for each axis the chart has. Each call
+stacks one more axis on its side, past the ones already there, with nothing to count and no "second" or "third" in a
+name. On the left, the first axis you add stands next to the primary one, which stays the axis nearest the plot. The
+callback gets one builder that has the same verbs for every axis: `SetYLabel`, `SetYLim`, `SetYAxisColor`, `Plot`,
+`Scatter`, `StreamingPlot` and `WithDirectLabel`. This chart has five scales, the primary one and two more on each
+side, and `WithYAxisTitleGap(8)` leaves more room than the default 4 px between every title and its tick labels.
+
+<!-- example: five-axes -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] hour = [0, 4, 8, 12, 16, 20, 24];
+double[] requests = [120, 80, 340, 610, 560, 380, 150];
+double[] cpu = [18, 12, 46, 82, 74, 51, 22];
+double[] memory = [3.1, 3.0, 4.2, 6.8, 6.4, 4.9, 3.5];
+double[] queue = [0, 0, 4, 31, 22, 6, 1];
+double[] latency = [42, 40, 55, 130, 118, 71, 48];
+
+var figure = Plt.Create()
+    .WithSize(1000, 500)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(hour, requests, s => { s.Label = "Requests"; s.Color = Colors.Crimson; })
+        .SetXLabel("Hour of the day")
+        .SetYLabel("Requests (per second)")
+        .SetYAxisColor(Colors.Crimson)
+        .WithAddRightYAxis(right => right
+            .Plot(hour, cpu, s => { s.Label = "CPU"; s.Color = Colors.SteelBlue; })
+            .SetYLabel("CPU (%)")
+            .SetYAxisColor(Colors.SteelBlue))
+        .WithAddRightYAxis(right => right
+            .Plot(hour, memory, s => { s.Label = "Memory"; s.Color = Colors.ForestGreen; })
+            .SetYLabel("Memory (GB)")
+            .SetYAxisColor(Colors.ForestGreen))
+        .WithAddLeftYAxis(left => left
+            .Plot(hour, queue, s => { s.Label = "Queue"; s.Color = Css4Colors.DarkOrange; })
+            .SetYLabel("Waiting jobs")
+            .SetYAxisColor(Css4Colors.DarkOrange))
+        .WithAddLeftYAxis(left => left
+            .Plot(hour, latency, s => { s.Label = "Latency"; s.Color = Colors.RebeccaPurple; })
+            .SetYLabel("Latency (ms)")
+            .SetYAxisColor(Colors.RebeccaPurple))
+        .WithYAxisTitleGap(8)
+        .WithLegend())
+    .TightLayout()
+    .Build();
+
+figure.Save("five_y_axes.svg");
+```
+
+![Five Y axes around one plot: Requests on the primary axis with Waiting jobs and Latency stacked past it on the left, CPU and Memory stacked on the right, each axis in the colour of its own line](images/five_y_axes.png)
+
+Requests, the primary axis, stands against the plot's left edge, and Waiting jobs and then Latency stack past it, further
+left; CPU stands against the right edge and Memory stacks past it. Every line peaks at noon, yet each is read on its
+own axis, with its own range, its own tick numbers and its own title in the colour of its line. The colour reaches a
+spine only on the first axis of a side, so the left spine is crimson and the right one steel blue; an axis stacked past
+it draws no spine of its own. Every title stands 8 px from its tick labels, on the left and on the right alike, and 8 px
+separate one axis from the next. Leave `WithYAxisTitleGap` out and both gaps are 4 px, matplotlib's `axes.labelpad`; a
+title's own `Pad` (the text style given to `SetYLabel`) adds on top of either. A browser draws the same SVG with the
+ink metrics of its own font, so there the two sides can differ by up to about 2 px. The legend lists all five lines,
+and a line on any of the five axes can be named at its end with `WithDirectLabel`.
+
+**Every axis reaches the JSON.** A figure written with `ToJson`, and sent by REST, SignalR and the MCP server, keeps
+every axis, whatever their number, each with its own label, limits, ticks, colour and series.
+
+<!-- continues: five-axes -->
+```csharp
+var copy = ChartSerializerDefault.Current.FromJson(figure.ToJson());
+var axes = copy.SubPlots[0].YAxes;
+
+Console.WriteLine($"{axes.Left.Count} left, {axes.Right.Count} right");
+Console.WriteLine(copy.ToSvg() == figure.ToSvg());
+```
+
+It prints `3 left, 2 right`, the primary axis counting as the first of the left, and `True`. A figure that stays within
+the four axes 1.23.0 allowed writes the same file as before. A 1.23.0 reader of a file with more axes keeps the first
+two on the right and the first one past the primary on the left and draws exactly what this version draws of that
+smaller figure; the axes past those, and their series, are left out and never merged onto a wrong axis.
+
+**Annotations that move out of the way, and by a number of pixels.** Set `AvoidOverlap` on an annotation and its text moves
+clear of the marks the chart drew, the legend and the other annotations, to the nearest of a fixed list of places that
+covers the fewest; when it moved, a thin line joins it to its point, and an annotation with an arrow needs none. An
+annotation that does not set it stands where it is anchored, as before. In this chart the legend stands in the upper
+right, the line climbs through the points, and two notes lie almost on one point:
+
+<!-- example: annotations-avoid-overlap -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] ramp = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+Plt.Create()
+    .WithSize(700, 420)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithTitle("Annotations that move out of the way")
+        .Plot(ramp, ramp, line => { line.Label = "Growth"; })
+        .WithLegend(LegendPosition.UpperRight)
+        .Annotate("Start", 1.0, 1.1, ann => ann.AvoidOverlap = true)
+        .Annotate("Halfway", 5.0, 5.0, ann => ann.AvoidOverlap = true)
+        .Annotate("Halfway, noted twice", 5.1, 5.15, ann => ann.AvoidOverlap = true)
+        .Annotate("Peak", 9.0, 9.0, ann =>
+        {
+            ann.AvoidOverlap = true;
+            ann.ArrowTargetX = 9.0;
+            ann.ArrowTargetY = 9.0;
+        }))
+    .Save("annotations_avoid_overlap.svg");
+```
+
+![A rising line with four notes, each beside its point, clear of the line and the legend, and joined to its point by a thin line](images/annotations_avoid_overlap.png)
+
+The notes stand beside their points and not on the line; the two near the middle stand apart, one below its point and one
+above and to the right of it, and "Peak" keeps the arrow that points at its point. An annotation can also be put where you want it with `OffsetX` and `OffsetY`, a
+number of screen pixels from its point (`OffsetY` counts downward, as the picture does), and `VerticalAlignment` says
+which part of the text stands on the point: `Baseline` as before, `Center`, `Top` or `Bottom`.
+
+<!-- example: annotation-offset -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Rendering;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 3, 5, 4, 6];
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, y)
+        .Annotate("Launch", 3.0, 5.0, ann =>
+        {
+            ann.OffsetX = 12;
+            ann.OffsetY = -10;
+            ann.VerticalAlignment = TextVerticalAlignment.Bottom;
+        }))
+    .Save("annotation_offset.svg");
+```
+
+The note "Launch" stands 12 px to the right of its point and 10 px above it, its text standing on that place.
+
+**Bars stacked on both sides of zero.** A stacked bar chart keeps two running sums, one for the layers at or above zero
+and one for the layers below it, so a value below zero grows down from zero whatever the layers above it add up to. A Likert
+chart, the answers that disagree below the middle line and the answers that agree above it, is one `Bar` call for each
+answer and `SetBarMode(BarMode.Stacked)`:
+
+<!-- example: likert-diverging-bars -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+string[] questions = ["Easy to use", "Fast", "Reliable", "Good value", "Would recommend"];
+double[] stronglyDisagree = [-6, -4, -3, -10, -5];
+double[] disagree = [-12, -8, -6, -15, -9];
+double[] neutral = [14, 12, 10, 18, 11];
+double[] agree = [41, 44, 47, 38, 43];
+double[] stronglyAgree = [27, 32, 34, 19, 32];
+
+Plt.Create()
+    .WithTitle("How users rate the product (share of answers, %)")
+    .WithSize(900, 480)
+    .TightLayout()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Bar(questions, stronglyDisagree, s => { s.Label = "Strongly disagree"; s.Color = Color.FromHex("#B2182B"); })
+        .Bar(questions, disagree, s => { s.Label = "Disagree"; s.Color = Color.FromHex("#EF8A62"); })
+        .Bar(questions, neutral, s => { s.Label = "Neutral"; s.Color = Color.FromHex("#D9D9D9"); })
+        .Bar(questions, agree, s => { s.Label = "Agree"; s.Color = Color.FromHex("#67A9CF"); })
+        .Bar(questions, stronglyAgree, s => { s.Label = "Strongly agree"; s.Color = Color.FromHex("#2166AC"); })
+        .SetBarMode(BarMode.Stacked)
+        .AxHLine(0, line => { line.Color = Colors.Black; line.LineWidth = 1; })
+        .SetYLabel("Share of answers (%)")
+        .WithLegend(LegendPosition.OutsideRight))
+    .Save("likert_diverging_bars.svg");
+```
+
+![Five stacked columns, one for each question: the two disagreeing answers, in red and orange, stand below the zero line, the strongest next to it, and the neutral, agreeing and strongly agreeing answers, in grey and two blues, stand above it](images/likert_diverging_bars.png)
+
+Each column has its two disagreeing answers below the zero line and its three other answers above it, each starting where the
+one before it ends on its side. The axis reaches from the lowest foot to the highest end. A value of zero goes with the
+answers above, and a value that is not a number adds to neither sum.
+
+**Polar bars that stack.** Set the bar mode of a polar axes to stacked and its `PolarBar` series stand on one another, wedge
+by wedge, each starting where the one below it ends, and the rings reach the top of the highest stack. A wind rose of the
+share of the hours by direction, in three classes of wind speed, is three `PolarBar` calls:
+
+<!-- example: wind-rose-stacked -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+double[] bearings = [0, 45, 90, 135, 180, 225, 270, 315];
+double[] theta = [.. bearings.Select(b => (90 - b) * Math.PI / 180)];
+double[] calm = [3.1, 2.4, 4.0, 2.1, 3.0, 4.4, 3.3, 2.2];       // % of the hours, under 5 m/s
+double[] breeze = [4.2, 3.6, 5.5, 2.9, 4.1, 6.0, 4.5, 3.2];     // 5 to 10 m/s
+double[] strong = [2.2, 1.8, 3.3, 1.3, 2.3, 3.7, 2.3, 1.7];     // over 10 m/s
+
+Plt.Create()
+    .WithTitle("Wind Rose — share of the hours by direction and speed")
+    .WithSize(640, 640)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .PolarBar(calm, theta, s => { s.Color = Color.FromHex("#9ECAE1"); s.BarWidth = 0.9 * Math.PI / 4; s.Label = "under 5 m/s"; })
+        .PolarBar(breeze, theta, s => { s.Color = Color.FromHex("#3182BD"); s.BarWidth = 0.9 * Math.PI / 4; s.Label = "5 to 10 m/s"; })
+        .PolarBar(strong, theta, s => { s.Color = Color.FromHex("#08306B"); s.BarWidth = 0.9 * Math.PI / 4; s.Label = "over 10 m/s"; })
+        .SetBarMode(BarMode.Stacked)
+        .WithLegend())
+    .Save("wind_rose_stacked.svg");
+```
+
+![A wind rose of eight wedges, each made of three layers, the palest nearest the centre and the darkest outermost, with rings labelled 2.5, 5.0, 7.5, 10.0 and 12.5](images/wind_rose_stacked.png)
+
+Each of the eight directions has one wedge of three layers, the palest nearest the centre. The stacking is worked out when the
+chart is drawn and written into no series, so the JSON of the figure is the JSON of three overlaid bar series. One bar series
+alone is not a stack, and a radius that is not drawn (missing, infinite or below zero) adds nothing.
+
+**The layers of a stack plot are named in the legend.** `Labels` names the layers of a `StackPlot`, and each name is an entry
+of the legend in the colour its layer is drawn in; in an interactive chart a click on any of them hides or shows the whole
+stack. The stack holds one colour of the cycle for each layer, so the line drawn after it takes the fourth colour, as in
+matplotlib, and not one a layer already wears. A stack with no layer names keeps one entry under the series' name.
+
+<!-- example: stackplot-legend-line -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] months = Enumerable.Range(1, 12).Select(m => (double)m).ToArray();
+double[][] layers =
+[
+    [.. months.Select(m => 20 + 2 * m)],
+    [.. months.Select(m => 15 + 3 * Math.Sin(m / 2.0) + m)],
+    [.. months.Select(m => 10 + 1.5 * m)],
+];
+double[] target = [.. months.Select(m => 55 + 3.5 * m)];
+
+Plt.Create()
+    .WithTitle("Revenue by product line against the target")
+    .WithSize(900, 480)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .StackPlot(months, layers, s => s.Labels = ["Hardware", "Software", "Services"])
+        .Plot(months, target, s => { s.Label = "Target"; s.LineWidth = 2; })
+        .SetXLabel("Month")
+        .SetYLabel("Revenue (k€)")
+        .WithLegend(LegendPosition.UpperLeft))
+    .Save("stackplot_legend_line.svg");
+```
+
+![Three stacked areas, blue, orange and green, with a red line above them; the legend lists Hardware, Software, Services and Target](images/stackplot_legend_line.png)
+
+The legend lists the three layers in their own colours and the target in the colour after them, red. A pie, a donut and a
+funnel take one colour of the cycle for each part in the same way, so a pie drawn after a line no longer repeats the line's
+colour.
+
+**A map coloured by a value.** `Choropleth` colours each country by a value through a colour map. The values are joined to the
+countries of the built-in Natural Earth set by their three-letter code (`ADM0_A3`: FRA, NOR, and so on), or
+`Choropleth("POP_EST")` reads a numeric property of the features, and `WithColorBar()` shows what the colours mean. This map
+colours each country by the base-10 logarithm of its population:
+
+<!-- example: choropleth-world -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Geo;
+using MatPlotLibNet.Geo.Data;
+using MatPlotLibNet.Geo.Projections;
+using MatPlotLibNet.Styling;
+using MatPlotLibNet.Styling.ColorMaps;
+
+var populationOf = NaturalEarth110m.Countries()
+    .Where(country => country.NumberOf("POP_EST") > 0)
+    .ToDictionary(country => country.Properties["ADM0_A3"], country => Math.Log10(country.NumberOf("POP_EST")));
+
+var figure = Plt.Create()
+    .WithTitle("Population by country (log10)")
+    .WithSize(1000, 560)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithProjection(GeoProjection.Robinson)
+        .Ocean(Color.FromHex("#dfeaf5"))
+        .Choropleth(populationOf, ColorMaps.Plasma)
+        .WithColorBar()
+        .WithLegend(visible: false))
+    .Build();
+
+figure.Save("choropleth_world.svg");
+```
+
+![A world map in the Robinson projection with each country in a colour from purple to yellow, India and China the lightest, and a colour bar on the right whose ticks read 3, 4, 5, 6, 7, 8 and 9](images/choropleth_world.png)
+
+`GeoFeature.NumberOf(property)` reads a property as a number, invariantly (a point is the decimal separator whatever the
+culture of the process), and gives NaN where the feature has none; a country with no value is drawn in the colour map's bad
+colour, and the bar reads the range of the values that can be drawn. The map has one projection, the one `WithProjection`
+gave: `Ocean`, `Land`, `Borders`, `Coastlines` and every layer below read it, and a layer asked for before the axes has one is
+refused with "call WithProjection first".
+
+**A map comes back from JSON.** The map writes its projection, with the numbers it was made with by their PROJ names
+(`lon_0`, `lat_0`, `lat_1`, `lat_2`), its features (the id of the built-in set, or a GeoJSON FeatureCollection with the holes
+kept for features of your own), its values, its colour map and its normaliser, into the package data of the series:
+
+<!-- continues: choropleth-world -->
+```csharp
+var copy = ChartSerializerDefault.Current.FromJson(figure.ToJson());
+
+Console.WriteLine(copy.ToSvg() == figure.ToSvg());
+```
+
+It prints `True`. A process that reads such JSON before it has used any type of `MatPlotLibNet.Geo` calls
+`GeoPolygonSeries.RegisterReader()` once. A 1.23.0 reader leaves the map out with the diagnostic for a series kind it does
+not know, and the rest of the figure is intact.
+
+**Data on a map.** `Points` and `Bubbles` mark places by latitude and longitude; the area of a bubble is in proportion to its
+value, the largest 400 square points, as a scatter's size is. A place the projection cannot place, such as the far side of an
+orthographic globe, is left out:
+
+<!-- example: bubble-map -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Geo;
+using MatPlotLibNet.Geo.Projections;
+using MatPlotLibNet.Styling;
+
+double[] cityLat = [35.68, 28.61, 31.23, -23.55, 19.43, 30.04, 19.08, 39.90, 23.81, 40.71, 6.52, 41.01, 51.51, -33.87];
+double[] cityLon = [139.69, 77.21, 121.47, -46.63, -99.13, 31.24, 72.88, 116.41, 90.41, -74.01, 3.38, 28.98, -0.13, 151.21];
+double[] cityMillions = [37.4, 31.0, 27.1, 22.0, 21.8, 21.3, 20.7, 20.5, 21.0, 18.8, 15.4, 15.5, 9.5, 5.3];
+
+Plt.Create()
+    .WithTitle("Largest cities — population in millions")
+    .WithSize(1000, 520)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithProjection(GeoProjection.Robinson)
+        .Ocean(Color.FromHex("#1a3a5c"))
+        .Land(Color.FromHex("#2d5a27"))
+        .Borders(Color.FromHex("#4c7a45"), 0.2)
+        .Bubbles(cityLat, cityLon, cityMillions, s => { s.Color = Color.FromHex("#FFB000"); s.Alpha = 0.75; })
+        .WithLegend(visible: false))
+    .Save("bubble_map.svg");
+```
+
+![A dark green world map on a dark blue ocean with fourteen amber bubbles at the largest cities, Tokyo's the largest](images/bubble_map.png)
+
+`HexBins(latitudes, longitudes)` bins places into hexagons in the plane of the map, and `Flows` draws a line along the great
+circle between two places for each `GeoFlow`, as wide as its quantity. A flow that crosses the antimeridian is cut where it
+leaves the map on one side and starts again on the other:
+
+<!-- example: flow-map -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Geo;
+using MatPlotLibNet.Geo.Projections;
+using MatPlotLibNet.Styling;
+
+GeoFlow[] routes =
+[
+    new(new GeoCoordinate(35.68, 139.69), new GeoCoordinate(37.77, -122.42), 9),   // Tokyo to San Francisco
+    new(new GeoCoordinate(51.51, -0.13), new GeoCoordinate(40.71, -74.01), 7),     // London to New York
+    new(new GeoCoordinate(-33.87, 151.21), new GeoCoordinate(51.51, -0.13), 4),    // Sydney to London
+    new(new GeoCoordinate(-23.55, -46.63), new GeoCoordinate(6.52, 3.38), 3),      // São Paulo to Lagos
+    new(new GeoCoordinate(31.23, 121.47), new GeoCoordinate(25.2, 55.27), 5),      // Shanghai to Dubai
+];
+
+Plt.Create()
+    .WithTitle("Freight routes — width by tonnes")
+    .WithSize(1000, 520)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithProjection(GeoProjection.Robinson)
+        .Ocean(Color.FromHex("#1a3a5c"))
+        .Land(Color.FromHex("#2d5a27"))
+        .Flows(routes, Color.FromHex("#FFB000"), maxWidth: 4)
+        .WithLegend(visible: false))
+    .Save("flow_map.svg");
+```
+
+![A dark green world map with five amber curves between ports, the widest from Tokyo to San Francisco, which leaves the map on the right and starts again on the left](images/flow_map.png)
+
+The widest line is the largest flow, Tokyo to San Francisco: its two pieces stand at the two edges of the map, because the
+shortest path between them crosses the Pacific.
+
+**Countries resized by a value, and a bubble at each.** `Cartogram` resizes each country so that its area is in proportion to
+its value without moving its centre, and the countries together keep the area they had; a country with no value above zero
+is left out. `Dorling` puts a bubble at the centre of each country instead:
+
+<!-- example: cartogram-dorling -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Geo;
+using MatPlotLibNet.Geo.Data;
+using MatPlotLibNet.Geo.Projections;
+using MatPlotLibNet.Styling;
+
+var populationOf = NaturalEarth110m.Countries()
+    .Where(country => country.NumberOf("POP_EST") > 0)
+    .ToDictionary(country => country.Properties["ADM0_A3"], country => country.NumberOf("POP_EST"));
+
+Plt.Create()
+    .WithTitle("Population — countries resized, and a bubble at each")
+    .WithSize(1000, 960)
+    .AddSubPlot(2, 1, 1, ax => ax
+        .WithProjection(GeoProjection.Robinson)
+        .Ocean(Color.FromHex("#dfeaf5"))
+        .Cartogram(populationOf, s => { s.Color = Color.FromHex("#d95f02"); s.StrokeColor = Colors.White; })
+        .WithLegend(visible: false))
+    .AddSubPlot(2, 1, 2, ax => ax
+        .WithProjection(GeoProjection.Robinson)
+        .Ocean(Color.FromHex("#dfeaf5"))
+        .Land(Color.FromHex("#cfcfcf"))
+        .Dorling(populationOf, s => { s.Color = Color.FromHex("#d95f02"); s.Alpha = 0.7; })
+        .WithLegend(visible: false))
+    .Save("cartogram_dorling.svg");
+```
+
+![Two world maps: above, the countries drawn in orange at a size in proportion to their population; below, the grey countries with an orange bubble at the centre of each, the largest two in India and China](images/cartogram_dorling.png)
+
+The cartogram is a non-contiguous one: each country keeps its place and its shape and only its size changes. A country with
+no value above zero, or that is not in the dictionary, is not drawn. A layer asked for before the axes has a projection is
+refused with "call WithProjection first" and leaves the axes as it was.
+
+### Changed
+
+**A legend left at `Best` stands where it covers the fewest marks.** `WithLegend()` with no position, like
+`LegendPosition.Best` itself, used to put the legend in the upper right corner whatever the data. It now tries the ten
+places matplotlib's `loc='best'` tries, in its order, and takes the first one with the lowest score: the vertices of lines,
+the centres of points, the bars and boxes and the paths a segment of which crosses the legend's box, hidden series and
+annotation texts included. On a chart whose line climbs from the lower left into the upper right the legend now stands in the upper left. Cartesian,
+polar and 3-D axes look for room; the legend of a map keeps the upper right corner. A position you name is kept, and the
+classic theme keeps matplotlib's classic default, the upper right corner, through `Theme.DefaultLegendPosition`.
+
+**Annotations and other texts take the theme's text size.** An annotation was drawn at size 10 under every theme; its text
+now follows the theme as tick labels do, and its `Font` still overrides it. The labels of a radar chart, the percentages
+of a pie, the node names of a network graph, a funnel's labels and the value labels of bars follow it too, and the start
+names of a slope graph are centred on their markers at the size of its end names.
+
+**A bar's value label stands beyond the bar's end.** With `ShowLabels`, the value of a bar that rises stands above its end
+and the value of a bar that falls stands below its end, to the right or to the left of it on a horizontal bar, 4 px from
+the end, on an axis that runs forwards and on one that runs backwards. Before, the label stood 4 px above the end on the
+screen whichever way the bar pointed, which put the label of a bar below zero over the zero line, and, on an axis that runs
+backwards, inside the bars.
+
+<!-- example: bar-labels-beyond-the-end -->
+```csharp
+using MatPlotLibNet;
+
+string[] groups = ["North", "South", "East", "West"];
+double[] change = [3.0, -2.0, 5.0, -4.0];
+
+Plt.Create()
+    .WithSize(800, 380)
+    .AddSubPlot(1, 2, 1, ax => ax
+        .WithTitle("Axis running up")
+        .Bar(groups, change, s => s.ShowLabels = true)
+        .SetYLim(-6, 8))
+    .AddSubPlot(1, 2, 2, ax => ax
+        .WithTitle("Axis running down")
+        .Bar(groups, change, s => s.ShowLabels = true)
+        .SetYLim(8, -6))
+    .Save("bar_labels_beyond_the_end.svg");
+```
+
+![Two bar charts of four bars: in the left one the labels of North and East stand above their bars and of South and West below theirs; in the right one, whose axis runs down, each label stands beyond the end of its bar again](images/bar_labels_beyond_the_end.png)
+
+In both charts each label stands beyond the end of its bar, in the direction the bar points in the data: North and East,
+which rise from zero, have theirs past the end they rise to, and South and West, which fall, past the end they fall to.
+On the right, where the axis runs down, the end North and East rise to is the lower one.
+
+**Turned tick labels have room beside the plot.** The layout measures a turned X tick label at its own rotation beside the
+plot as well as below it, and a Y tick label at its own rotation: the first label of a crowded bottom axis, hung from its end,
+no longer passes the left edge of the figure, and the last no longer passes the right edge. The margin, or the gutter between
+two plots, grows by what stands out, and a figure whose labels stay inside its plot is laid out as before.
+
+**A Y axis title stands the same distance from its tick labels on both sides.** For every Y axis, the primary one
+included, the gap between the ink of the title and the ink of the widest tick label is now 4 px by default, set for the
+whole chart with `WithYAxisTitleGap(pixels)` as in the example above. Before, a left title stood 12 px from its labels
+and a right one 4 px at the theme's default size, and at 18 pt the right title touched its labels. At the default size a
+left-hand title now stands about 8 px closer to its tick labels and a right-hand one where it was. The
+layout reserves exactly the room the axes draw, in the default layout as well as the tight one: a left-hand title is no
+longer cut off at the edge of the figure, a figure whose labels did not fit its margin or the gutter between subplots
+gets a wider one (a two-column grid's 40 px gutter becomes 44 px), and one that reserved too much gets a narrower one.
+
+**Every Y axis draws the way the primary one does.** An axis added past the primary takes its own scale, tick locator or
+tick spacing and minor ticks, and a title with math markup (`$\alpha$ rate`) is drawn as math on every axis. Before,
+every axis past the primary was drawn on a linear scale whatever its setting. The builder of an added axis has no verb
+for the scale, which is a setting of the axis itself, reached through the container: `YAxes.Left[0].Axis` is the primary
+Y axis, `YAxes.Left[1].Axis` the first axis added on the left, `YAxes.Right[0].Axis` the first one on the right, and so
+on. Here the right axis is put on a log scale:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+double[] day = [1, 2, 3, 4, 5, 6, 7];
+double[] visitors = [120, 135, 128, 150, 162, 171, 158];
+double[] signups = [3, 12, 40, 150, 610, 2300, 9100];
+
+var figure = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(day, visitors, s => s.Color = Colors.Crimson)
+        .SetYLabel("Visitors")
+        .SetXLabel("Day")
+        .WithAddRightYAxis(right => right
+            .Plot(day, signups, s => s.Color = Colors.SteelBlue)
+            .SetYLabel("Sign-ups")))
+    .Build();
+
+figure.SubPlots[0].YAxes.Right[0].Axis.Scale = AxisScale.Log;
+figure.Save("log_right_axis.svg");
+```
+
+![Visitors on a linear left axis from 120 to 180, and sign-ups on a log right axis whose ticks read 10 to the power 1 up to 10 to the power 4](images/log_right_axis.png)
+
+The crimson visitors line is read on the linear left axis, 120 to 180. The steel blue sign-ups line grows about fourfold
+a day, so on the log axis on the right, with its ticks at 10¹, 10², 10³ and 10⁴, it is nearly straight; on a linear
+axis it would lie flat along the bottom until the last two days.
+
+**A colour bar's ticks are round numbers.** The bar asks a tick locator for its ticks, as an axis does, and takes as many as
+fit along its length (a vertical bar one for every two lines of the tick font, a horizontal one for every three, from 2 to 9).
+A bar for 0 to 11 reads 0, 2, 4, 6, 8 and 10 where it read 0.0, 2.2, 4.4, 6.6, 8.8 and 11.0; the bar beside the map above reads 3,
+4, 5, 6, 7, 8 and 9. The labels share one number format, a tick stands where its value is on the gradient, the bar of a figure
+reads the same ticks as the bar of an axes, and the layout reserves room for the widest label the bar can carry. The bar reads
+the series that has values: the ocean or land of a map, a plain fill, backs none.
+
+**A filled contour fills its grid in bands.** `ContourSeries` with `Filled` set and `Contourf` fill the bands between the
+levels by one rule, over the points of the grid, with the lines as their edges. The fill follows the axes' range and the limits
+you set. Before, the colour backdrop of a filled line contour covered the whole plot while its lines moved with a limit, and the
+lowest band of a `Contourf` covered the whole plot rectangle:
+
+<!-- example: contour-filled-limits -->
+```csharp
+using MatPlotLibNet;
+
+double[] gx = Enumerable.Range(0, 41).Select(i => -4.0 + i * 0.2).ToArray();
+double[] gy = Enumerable.Range(0, 41).Select(i => -4.0 + i * 0.2).ToArray();
+var gz = new double[41, 41];
+for (int r = 0; r < 41; r++)
+    for (int c = 0; c < 41; c++)
+        gz[r, c] = Math.Exp(-((gx[c] - 0.8) * (gx[c] - 0.8) + (gy[r] + 0.4) * (gy[r] + 0.4)) / 3)
+                   - 0.6 * Math.Exp(-((gx[c] + 1.4) * (gx[c] + 1.4) + (gy[r] - 1.2) * (gy[r] - 1.2)) / 2);
+
+Plt.Create()
+    .WithTitle("A filled contour cut to a window")
+    .WithSize(1000, 460)
+    .AddSubPlot(1, 2, 1, ax => ax
+        .WithTitle("Contour, Filled")
+        .Contour(gx, gy, gz, s => { s.Filled = true; s.Levels = 8; })
+        .SetXLim(-2, 2).SetYLim(-2, 2)
+        .WithColorMap("viridis"))
+    .AddSubPlot(1, 2, 2, ax => ax
+        .WithTitle("Contourf")
+        .Contourf(gx, gy, gz, s => s.Levels = 8)
+        .SetXLim(-2, 2).SetYLim(-2, 2)
+        .WithColorMap("viridis"))
+    .Save("contour_filled_limits.svg");
+```
+
+![Two panels of the same field cut to the window from -2 to 2: the left one a filled line contour with the level lines drawn as the edges of its bands, the right one a Contourf without them](images/contour_filled_limits.png)
+
+Both panels fill the whole window, and the left one draws the level lines the bands end at. A cell with a value that cannot be
+drawn is left empty.
+
+**A polar axes has one radial scale.** The grid and every polar series, lines, points, bars and heatmaps, read one scale. The
+rings stand at round numbers, labelled in one number format (or by the axis' own formatter) at 22.5° so the labels stay
+clear of the bars of a wind rose, and a ring labelled 10 stands exactly where a radius of 10 is drawn, whichever kind of series
+draws it. The scale reaches 5 % beyond the farthest radius, or exactly the limit you gave the axes; a radius below zero is left
+out. The wind rose above, whose largest stack reaches 14.1, reads 2.5, 5.0, 7.5, 10.0 and 12.5. Every polar picture changes.
+
+**The density curve reaches past the sample.** A `Kde` curve is drawn from three bandwidths below the smallest value to three
+above the largest, and its axes take that extent, so the tails fall to zero inside the plot. The curve of 1, 2, 3, 4, 5, 6 and
+30 used to run 82.66 px beyond the plot on each side in a 500 × 350 figure.
+
+**Series that draw without axes say so.** A stat tile, a donut, a funnel, a gauge, a progress bar, a bullet graph, a
+sparkline, a Sankey, a clustermap and a pair grid draw no grid, ticks or frame, as a radar, a pie, a treemap, a table and a tree
+grid already did. A KPI tile in a mosaic built by hand needs no `HideAllAxes()` any more (the call still works), and a chart that
+mixes such a series with one that needs its axes keeps them.
+
+**A series that cannot be drawn is refused when it is built.** Arrays that do not pair, a grid that is not one row for each y and
+one column for each x, a mesh without one edge more than its cells, a Sankey link to a node that is not there, a stack plot layer
+of another length than its x values and a 2-D histogram of fewer than one bin throw an `ArgumentException` at the verb, in one
+wording, where they used to be read and then fail while the chart was drawn. A figure read from JSON builds through the same
+verbs, so it is refused when it is read, and the MCP server names the place of the series in the spec:
+
+<!-- example: surface-refused -->
+```csharp
+using MatPlotLibNet;
+
+double[] x = [0, 1, 2];
+double[] y = [0, 1];
+double[,] z = new double[3, 3];
+
+try
+{
+    Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Surface(x, y, z)).Build();
+}
+catch (ArgumentException ex)
+{
+    Console.WriteLine(ex.Message);
+}
+```
+
+It prints `Array lengths must match. The values have 3 rows and 3 columns; the axes give 2 y and 3 x values.` A regression or a
+residual plot keeps its tolerance: what does not pair is skipped and reported through the chart diagnostics. The MCP server
+accepts a stacked-area spec (x values and layers, no y values), which it used to refuse.
+
+**The legend of a state timeline wears its states.** One entry, under the series' name, with a stripe for each distinct state in
+the order the states first appear, each in the fill the timeline draws that state with: its colour and the hatch an explicit
+pattern or a stated condition gives it.
+
+**A map keeps its holes and its frame.** A country with a hole (Lesotho inside South Africa) is one path with the hole left
+unfilled, where its ring used to be filled as a country of its own on top. The map's range is the projection's bounds exactly,
+so a mark placed in projected coordinates by another series stands on the pixel the polygon of the same coordinates is drawn at
+(it stood about 19 px off). `Land` and `Ocean` are `<path>` elements in the SVG now.
+
+### Obsolete verbs and what takes their place
+
+Every verb, builder, accessor and type that put a second, third or fourth Y axis on a subplot before the container is
+marked obsolete with a compiler warning, not an error. Code written against 1.23.0 or earlier compiles, draws the same
+SVG and writes the same JSON, and each warning names its replacement:
+
+| Obsolete | Use |
+|---|---|
+| `WithSecondaryYAxis(right => ...)` | `WithAddRightYAxis(right => ...)`; the old verb configures the first right axis and never stacks, where the new one adds an axis on every call |
+| `WithOutwardYAxis(AxisSide.Right, ...)` and `(AxisSide.Left, ...)` | `WithAddRightYAxis(...)` and `WithAddLeftYAxis(...)` |
+| `SecondaryAxisBuilder` and `OutwardYAxisBuilder` | `YAxisSlotBuilder`, with every verb of both and `SetYAxisColor` on every axis |
+| `Axes.SecondaryYAxis` and `Axes.SecondarySeries` | `Axes.YAxes.Right[0].Axis` and `Axes.YAxes.Right[0].Series` |
+| `Axes.TwinX()` | `Axes.YAxes.Right.FirstOrAdd()`; `Axes.YAxes.Right.Add()` stacks another |
+| `Axes.RightYAxes` and `Axes.LeftYAxes` | `Axes.YAxes.Right` and `Axes.YAxes.Left`, whose slot 0 is the primary Y axis |
+| `Axes.AddOutwardYAxis(side)` and `Axes.AddSecondarySeries(series)` | `Axes.YAxes.Right.Add()` or `Axes.YAxes.Left.Add()`, and `Axes.YAxes.Right.FirstOrAdd().AddSeries(series)` |
+| `PlotSecondary(x, y)` and `ScatterSecondary(x, y)` | `WithAddRightYAxis(right => right.Plot(x, y))` and `right.Scatter(x, y)` |
+
+The fixes that ask nothing new of your code are in the
+[changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md): a left-hand line that asked for an end label
+lost its name altogether and now gets one, a labelled series on the top axis appears in the legend, and a chart session
+that applies zoom and pan over SignalR no longer ends for good when one event cannot be applied.
 
 ## 1.23.0
 
@@ -49,11 +697,14 @@ close to a hundred chart verbs the fluent API builds from now live one-per-file 
 instead of sharing one class — a file-layout refactor only; no call in this example, or any other, changed shape
 because of it.
 
-**Four Y axes, two to a side.** `WithOutwardYAxis` stacks one more Y axis past the one before it, on either side —
-two to the left of the main axis and two to the right, each with its own range, ticks and series, the way
-matplotlib moves a twin's spine outward (`ax.spines['right'].set_position(('outward', N))`). `WithSecondaryYAxis`
-still reaches the first right-hand axis; `WithOutwardYAxis(AxisSide.Right, ...)` reaches the one past it, and
-`WithOutwardYAxis(AxisSide.Left, ...)` the one past the main axis on the left.
+**Four Y axes, two to a side.** A chart with more than two scales stacks one more Y axis past the one before it, on
+either side: `WithAddRightYAxis` adds an axis on the right and `WithAddLeftYAxis` one on the left, each with its own
+range, ticks and series, the way matplotlib moves a twin's spine outward (`twinx()` and
+`ax.spines['right'].set_position(('outward', N))`, in one verb). The primary axis is the first axis of the left side,
+so the first axis `WithAddLeftYAxis` adds stands next to it. This chart has the primary axis and one more on the left
+and two on the right, four scales in all; 1.23.0 stopped there, and [1.24.0](#1240) has no such limit. The older verbs
+that stacked these axes, `WithSecondaryYAxis` and `WithOutwardYAxis`, are obsolete now: the two verbs above replace
+them, and the 1.24.0 section lists what takes the place of each.
 
 ```csharp
 using MatPlotLibNet;
@@ -73,14 +724,14 @@ Plt.Create()
         .SetYLabel("Temperature (°C)")
         .SetYAxisColor(Colors.Crimson)
         .SetXLabel("Hour of the day")
-        .WithSecondaryYAxis(right => right
+        .WithAddRightYAxis(right => right
             .Plot(hour, humidity, s => { s.Label = "Humidity"; s.Color = Colors.SteelBlue; })
             .SetYLabel("Relative humidity (%)")
             .SetYAxisColor(Colors.SteelBlue))
-        .WithOutwardYAxis(AxisSide.Right, outer => outer
+        .WithAddRightYAxis(outer => outer
             .Plot(hour, windSpeed, s => { s.Label = "Wind speed"; s.Color = Colors.ForestGreen; })
             .SetYLabel("Wind speed (km/h)"))
-        .WithOutwardYAxis(AxisSide.Left, left => left
+        .WithAddLeftYAxis(left => left
             .Plot(hour, pressure, s => { s.Label = "Pressure"; s.Color = Css4Colors.DarkOrange; })
             .SetYLabel("Pressure (hPa)"))
         .WithLegend())
@@ -90,10 +741,11 @@ Plt.Create()
 
 ![Four Y axes around one plot: Pressure stacked past Temperature on the left, Wind speed stacked past Humidity on the right, each in its own colour](images/four_axes.png)
 
-Temperature and Humidity sit where a secondary axis always has, against the plot's own edges; Pressure and Wind
-speed stack past them. A series on any of the four axes keeps its own legend entry, its own colour slot, and
-restores through JSON whatever kind it is — a bar or an area works here exactly as a line does. Zoom, pan and Home
-move all four axes' own ranges together, each by its own proportional amount.
+Temperature, the primary axis, stands against the plot's left edge and Pressure stacks past it, further left; Humidity
+stands against the right edge and Wind speed stacks past it. Every title stands 4 px from its tick labels, the same on
+the left as on the right, and 4 px separate one axis from the next. A series on any of the four axes keeps its own
+legend entry, its own colour slot, and restores through JSON whatever kind it is — a bar or an area works here exactly
+as a line does. Zoom, pan and Home move every Y axis' own range together, each by its own proportional amount.
 
 ## 1.22.0
 
@@ -407,8 +1059,8 @@ Plt.Create()
 ![Four lines from 2015 to 2025, South falling, each named at both ends](images/regions_slope.png)
 
 Each region is named at both ends: right of its end point in the line's colour, and left of its start point in the
-theme's text colour, so there is no legend. South is the one line that falls. The start names are drawn in the smaller
-size every annotation has; the [[Roadmap]] lists annotations that take the theme's text size.
+theme's text colour, so there is no legend. South is the one line that falls. The start names are centred on their
+markers, at the same size as the end names.
 
 **A dot plot.** `DotPlot` draws a Cleveland dot plot: the categories down the Y axis, a dot for each group.
 
@@ -948,7 +1600,7 @@ with `Positions` follows the same rule, lying down too.
 - Category names on the X axis are tick labels: hidden ticks hide them, a label size, colour or rotation applies to
   them, and a theme's grid draws one line through each category.
 - The X axis title has room in both layouts, and tick labels turned by a rotation, or by the 30 degrees crowded labels
-  turn, are measured turned, so the title no longer crosses them.
+  turn, are measured turned, so the title no longer crosses them; since 1.24.0 they have room beside the plot as well.
 - A theme's property cycler draws its line styles, markers and widths, not only its colours; see [[Styling#propcycler]].
 - A heatmap's cells follow `SetXLim`, `SetYLim` and a zoom, under names that stay over the right cells.
 - A scatter draws its `Alpha`, the contour levels named in `LevelValues` are the levels drawn, and a pie, a donut, a
@@ -1017,8 +1669,9 @@ machine. A live line from `StreamingPlot` takes the same setting. Polar and 3-D 
 line keeps its legend entry.
 
 **Colour an axis to match its line.** `SetYAxisColor` and `SetXAxisColor` colour an axis' spine, tick marks, tick
-labels and title in one call. They exist on the axes builder (left and bottom axis) and on the secondary-axis builders
-(right and top axis). A line on the right-hand axis is named at its end as well.
+labels and title in one call. They exist on the axes builder (left and bottom axis), on the builder of every Y axis
+added with `WithAddRightYAxis` or `WithAddLeftYAxis`, and on the top axis' builder. A line on the right-hand axis is
+named at its end as well.
 
 <!-- example: weather -->
 ```csharp
@@ -1036,7 +1689,7 @@ var figure = Plt.Create()
         .SetYLabel("Temperature (°C)")
         .SetYAxisColor(Colors.Crimson)
         .SetXLabel("Hour of the day")
-        .WithSecondaryYAxis(right => right
+        .WithAddRightYAxis(right => right
             .Plot(hour, humidity, s => { s.Label = "Humidity"; s.Color = Colors.SteelBlue; })
             .WithDirectLabel()
             .SetYLabel("Relative humidity (%)")
@@ -1064,9 +1717,9 @@ using MatPlotLibNet.Models.Series;
 var copy = ChartSerializerDefault.Current.FromJson(figure.ToJson());
 var axes = copy.SubPlots[0];
 
-Console.WriteLine(axes.Spines.Right.Color?.ToHex());                         // #4682B4
-Console.WriteLine(axes.SecondaryYAxis!.MajorTicks.LabelColor?.ToHex());      // #4682B4
-Console.WriteLine(((LineSeries)axes.SecondarySeries[0]).LabelPlacement);     // LineEnd
+Console.WriteLine(axes.Spines.Right.Color?.ToHex());                            // #4682B4
+Console.WriteLine(axes.YAxes.Right[0].Axis.MajorTicks.LabelColor?.ToHex());     // #4682B4
+Console.WriteLine(((LineSeries)axes.YAxes.Right[0].Series[0]).LabelPlacement);  // LineEnd
 ```
 
 It prints `#4682B4` twice and `LineEnd`. A top axis made with `WithSecondaryXAxis`, with its label, limits and series,
@@ -1121,12 +1774,12 @@ var figure = Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
         .Plot(hour, load)
         .SetYLabel("Load (MW)")
-        .WithSecondaryYAxis(right => right
+        .WithAddRightYAxis(right => right
             .Plot(hour, price, s => s.Color = Colors.Tab10Orange)
             .SetYLabel("Price (EUR/kWh)")))
     .Build();
 
-var right = figure.SubPlots[0].SecondaryYAxis!;
+var right = figure.SubPlots[0].YAxes.Right[0].Axis;
 right.MajorTicks = right.MajorTicks with { Direction = TickDirection.In, Length = 8, LabelSize = 12, LabelColor = Colors.Navy };
 
 figure.Save("right_ticks.svg");
@@ -1182,7 +1835,7 @@ Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
         .Plot(hour, temperature, s => s.Label = "Temperature")
         .SetYLabel("Temperature (°C)")
-        .WithSecondaryYAxis(right => right
+        .WithAddRightYAxis(right => right
             .Plot(hour, humidity, s => s.Label = "Humidity")
             .SetYLabel("Relative humidity (%)"))
         .WithLegend())
@@ -1212,7 +1865,7 @@ Plt.Create()
     .WithTheme(theme)
     .AddSubPlot(1, 1, 1, ax => ax
         .Plot(x, sales, s => s.Label = "Sales")
-        .WithSecondaryYAxis(right => right.Plot(x, margin, s => s.Label = "Margin"))
+        .WithAddRightYAxis(right => right.Plot(x, margin, s => s.Label = "Margin"))
         .WithLegend())
     .Save("cycled_secondary.svg");
 ```
@@ -1244,7 +1897,7 @@ double[] humidity = [88, 92, 75, 52, 47, 63, 81];
 var figure = Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax
         .Plot(hour, temperature, s => s.Label = "Temperature")
-        .WithSecondaryYAxis(right => right.Plot(hour, humidity, s => s.Label = "Humidity")))
+        .WithAddRightYAxis(right => right.Plot(hour, humidity, s => s.Label = "Humidity")))
     .WithServerInteraction("weather", i => i.EnableDataCursor())
     .Build();
 
