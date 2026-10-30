@@ -8,6 +8,7 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
+| [1.27.0](#1270) | A word cloud, a chord diagram, a ternary plot and a Piper diagram; linked selection, so a brush on one chart lights the same rows on the others; an animation as one SVG with a slider and a play button; one handler for everything a viewer does, cursors for several viewers of one chart, and a live chart that sends its own gestures; Home that returns to the first view and a MAUI chart that a finger works; streaming forms for 57 of the 59 indicators, and transfer entropy over a rolling window with the Kraskov estimate; the Windows heads built and tested by CI. |
 | [1.26.0](#1260) | A waffle chart, a calendar of events, Point and Figure, Renko and Kagi charts, fills that fade, arrows along a connected scatter, range frames, `FillBetweenX` and `MatShow` with an aspect, an icicle chart, an arc diagram, a stem-and-leaf plot and a target on each waterfall bar; parallel coordinates with a scale on each column, a spine's ticks that stand on the spine, a Sankey diagram that blends in a PNG and a PDF, ids of their own for every subplot and `SvgIdPrefix` for several figures on one page, and the comparison with matplotlib run in CI. |
 | [1.25.0](#1250) | A Q-Q plot against an exponential, uniform, log-normal or Student t distribution, or your own (`ProbabilityPlot`); the number at risk and the log-rank test under a survival curve (`RiskTable`); the other control charts and Nelson's eight tests (`ShewhartChart`); an anchored VWAP and a volume profile; a colour bar whose ticks stand where the normaliser puts the colours, a theme-owned neutral grey, a grid change that follows the theme, an inset built where it stands, a light with a strength of its own, and a relative rotation graph that shows its centre; `Save` to `.png` or `.pdf` without the Skia package refused instead of writing SVG. |
 | [1.24.0](#1240) | Any number of Y axes on either side from two verbs, `WithAddRightYAxis` and `WithAddLeftYAxis`, each axis with its own range, ticks, colour, series and legend entry; a Y axis title the same 4 px from its tick labels on both sides, changed with `WithYAxisTitleGap`; the older second-axis and outward-axis verbs marked obsolete; a legend that stands where it covers the fewest marks, annotations in the theme's text size that can be moved by pixels or out of the way of the data, bar value labels beyond the bar's end, and turned tick labels given room beside the plot; bars stacked on both sides of zero and polar bars that stack on one radial scale, colour bar ticks at round numbers, a filled contour that follows the limits, the layers of a stack plot named in the legend, series refused when they are built and not when they are drawn, and maps coloured by a value, with points, bubbles, hexagon bins, flows, a cartogram and a Dorling map, that come back from JSON. |
@@ -16,6 +17,339 @@ including the fixes that ask nothing new of your code.
 | [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
 | [1.19.0](#1190) | A line named where it ends instead of in the legend, an axis coloured to match its line in one call, and secondary axes that take their tick settings, keep their colours through JSON, answer a legend click and report their own values. |
+
+## 1.27.0
+
+Three charts the library could not draw join it: a word cloud, a chord diagram and a ternary plot, and the Piper diagram of a
+water chemist stands on the ternary one. A brush on one chart can light the same rows on the others, and an animation can be one
+SVG that steps through its frames with no server. The controls on every platform share one interaction host, one handler hears
+everything a viewer does, and 57 of the 59 indicators follow a live chart bar by bar. All fourteen rows that stood still to come on
+the [roadmap](Roadmap) are done in the release.
+
+### Added
+
+**A word cloud.** `WordCloud(words, weights)` sets each word in a size that follows the square root of its weight, the heaviest in
+the middle and the rest on a spiral at the first place where they fit. When the words do not all fit, every size shrinks together,
+and a word that still has no room is announced on `ChartDiagnostics`:
+
+```csharp
+using MatPlotLibNet;
+
+string[] words = ["price", "support", "speed", "design", "docs", "bugs", "export", "themes", "charts", "install", "license", "maps"];
+double[] weights = [42, 35, 30, 24, 22, 18, 16, 14, 13, 9, 7, 5];
+
+Plt.Create()
+    .WithTitle("What the survey answers talk about")
+    .WithSize(620, 420)
+    .TightLayout()
+    .AddSubPlot(1, 1, 1, ax => ax.WordCloud(words, weights))
+    .Save("survey_words.svg");
+```
+
+![Twelve words in different colours and sizes with no overlap, "price" and "support" the largest in the middle and "maps" the smallest](images/survey_words.png)
+
+Every word carries its weight as a title, so hovering "price" says "price: 42", and the table beside the chart has a row for each
+word, heaviest first, with its weight and the size the weight gives it.
+
+**A chord diagram.** `Chord(names, flows)` draws the flows between groups as a ring of arcs with a ribbon through the centre for
+each flow. An arc is as long as the row of its group, and a ribbon takes the colour of the group that sends more of the two:
+
+```csharp
+using MatPlotLibNet;
+
+string[] regions = ["North", "South", "East", "West"];
+double[,] moves =
+{
+    { 0, 12, 8, 3 },
+    { 9, 0, 5, 7 },
+    { 4, 6, 0, 10 },
+    { 2, 8, 11, 0 },
+};
+
+Plt.Create()
+    .WithTitle("People moving between regions")
+    .WithSize(560, 560)
+    .TightLayout()
+    .AddSubPlot(1, 1, 1, ax => ax.Chord(regions, moves))
+    .Save("region_chord.svg");
+```
+
+![A ring of four arcs, North in blue, South in orange, East in green and West in red, joined through the centre by ribbons that take the colour of the group that sends more](images/region_chord.png)
+
+The ribbons inside an arc run in the order that makes a complete graph cross least, and a matrix that cannot be drawn (not square,
+a negative flow, all zero) is refused by name.
+
+**A ternary plot.** `TernaryScatter(top, left, right)` places three parts that make a whole in a triangle. The amounts can be
+counts, percentages or masses, because they are closed to fractions only to be placed. The labels the axes already has name the
+corners: `SetYLabel` the apex, `SetZLabel` the bottom left and `SetXLabel` the bottom right:
+
+```csharp
+using MatPlotLibNet;
+
+double[] clay = [0.55, 0.30, 0.12, 0.20, 0.40, 0.08, 0.28, 0.65];
+double[] silt = [0.25, 0.40, 0.18, 0.60, 0.15, 0.12, 0.22, 0.15];
+double[] sand = [0.20, 0.30, 0.70, 0.20, 0.45, 0.80, 0.50, 0.20];
+
+Plt.Create()
+    .WithTitle("Soil samples by texture")
+    .WithSize(620, 560)
+    .TightLayout()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .SetYLabel("Clay")
+        .SetZLabel("Silt")
+        .SetXLabel("Sand")
+        .TernaryScatter(clay, silt, sand))
+    .Save("soil_ternary.svg");
+```
+
+![A triangle with Clay at the top, Silt at the bottom left and Sand at the bottom right, a grid at every fifth and eight blue points](images/soil_ternary.png)
+
+The ticks run counter-clockwise: sand along the base, clay up the right edge, silt down the left edge. The triangle is a fixed
+frame, so a wheel or a drag over it leaves the chart as it is. `TernaryPlot` draws the same compositions as a line.
+
+**A Piper diagram.** `Piper(samples)` takes what a laboratory delivers, a `WaterSample` in mg/L for each water, and draws its
+cations on one triangle, its anions on a second and both on a diamond between them. A water has one colour on all three panels:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series;
+
+WaterSample[] waters =
+[
+    new() { Label = "Mountain spring", Ca = 60, Mg = 10, Na = 8, K = 2, HCO3 = 200, SO4 = 20, Cl = 10 },
+    new() { Label = "Brine well", Ca = 400, Mg = 100, Na = 5000, K = 50, HCO3 = 150, SO4 = 300, Cl = 8000 },
+    new() { Label = "Sodium spring", Ca = 10, Mg = 3, Na = 300, K = 5, HCO3 = 600, SO4 = 30, Cl = 40 },
+];
+
+Plt.Create()
+    .WithTitle("Three waters on a Piper diagram")
+    .WithSize(820, 560)
+    .TightLayout()
+    .AddSubPlot(1, 1, 1, ax => ax.Piper(waters))
+    .Save("piper_water.svg");
+```
+
+![Two triangles side by side and a diamond above them, each with a blue, an orange and a green marker for the mountain spring, the brine well and the sodium spring](images/piper_water.png)
+
+The percentages are of milliequivalents. The table gives them for each water together with the charge balance error and the word
+"balanced" or "unbalanced", and a water that is out of balance by more than 5 % is flagged, not dropped.
+
+**Linked selection.** A series that gives its points `RowKeys` names its rows the way you do, and `LinkSelection(group)` makes the
+charts of one page a group. A brush on one chart then lights the same rows on every chart of the group and dims the others, and
+Escape clears it. The rows given as the second argument start selected:
+
+```csharp
+using MatPlotLibNet;
+
+string[] orders = ["o1", "o2", "o3", "o4", "o5", "o6"];
+double[] size = [12, 30, 18, 44, 26, 38];
+double[] days = [2, 5, 3, 9, 4, 7];
+
+Plt.Create()
+    .WithTitle("The same six orders in two charts")
+    .WithSize(860, 380)
+    .LinkSelection("orders", ["o2", "o5"])
+    .AddSubPlot(1, 2, 1, ax => ax
+        .WithTitle("Size and delivery time")
+        .SetXLabel("Order size")
+        .SetYLabel("Days to deliver")
+        .Scatter(size, days, s => s.RowKeys = orders))
+    .AddSubPlot(1, 2, 2, ax => ax
+        .WithTitle("Size by order")
+        .SetXLabel("Order number")
+        .SetYLabel("Order size")
+        .Scatter([1.0, 2, 3, 4, 5, 6], size, s => s.RowKeys = orders))
+    .Save("linked_orders.svg");
+```
+
+![Two scatter charts of the same six orders, one of order size against days to deliver and one of order size against order number](images/linked_orders.png)
+
+Open the SVG in a browser and the points of o2 and o5 stand out in both charts while the other four are dimmed; a Shift+drag over
+three points of the left chart lights the same three in the right one. The picture is a PNG, which has no script, so it shows all
+six alike.
+
+**An animation as one SVG.** `SaveStepThroughSvg` writes every frame into one file, with a slider, a play button and the arrow
+keys, and needs no server. The file is as large as all its frames together:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Animation;
+
+double[] times = [.. Enumerable.Range(0, 60).Select(i => i * 0.1)];
+
+var waveSteps = new AnimationBuilder(frameCount: 8, frame =>
+    Plt.Create()
+        .WithTitle($"Wave, phase {frame}")
+        .WithSize(560, 320)
+        .Plot(times, [.. times.Select(v => Math.Sin(v + frame * 0.4))])
+        .Build())
+{
+    Interval = TimeSpan.FromMilliseconds(400),
+    Loop = true,
+};
+
+waveSteps.SaveStepThroughSvg("wave_steps.svg");
+```
+
+<img src="images/wave_steps.svg" alt="A sine wave on a plot titled Wave, phase 0; the file steps through eight phases with a slider and a play button when it is opened in a browser" width="560" height="320">
+
+Without its script the file is its first frame, which is what an `<img>`, a README or a viewer that runs nothing shows, and a reader
+who asked their system for reduced motion gets no autoplay. Open the file itself to step: Home and End go to the ends, the space bar
+plays and pauses, and a click on the track goes to that frame. `FuncAnimation.Save` writes the same file for a `.svg` path.
+
+**One handler for everything a viewer does.** A chart offered callbacks for a brush, a hover and a click, and nothing for a zoom, a
+pan, a legend toggle or a reset. An `IChartEventHandler` receives every interaction event once, with a context that names the
+viewer. It is given to `ChartSessionOptions.Handle` on a server and to the `ChartEventHandler` of a native control, so one class
+reacts to a chart wherever it is shown:
+
+```csharp
+using MatPlotLibNet.AspNetCore;
+using MatPlotLibNet.Interaction;
+
+// Where a chart is registered: registry.Register("live-1", figure, configure);
+Action<ChartSessionOptions> configure = opts => opts.Handle(new ViewerLog());
+
+sealed class ViewerLog : IChartEventHandler
+{
+    public ValueTask OnEventAsync(FigureInteractionEvent evt, ChartEventContext context)
+    {
+        Console.WriteLine($"{context.ViewerName ?? "This window"}: {evt.GetType().Name} on {evt.ChartId}");
+        return ValueTask.CompletedTask;
+    }
+}
+```
+
+A handler that throws costs its own event only. A brush also gives the handler a `RowSelectionEvent` with the keys of the rows it
+covers, each once, in the order of the data.
+
+**Several viewers of one chart, by design.** The hub stamps every event with the connection it came in on and the name the chart
+gave that connection, "Viewer 1", "Viewer 2", over whatever the payload claimed. `EnableViewerCursors` makes a page send where its
+pointer is and draw the others' pointers with their names:
+
+```csharp
+using MatPlotLibNet;
+
+Plt.Create()
+    .Plot([0.0, 1.0, 2.0, 3.0], [0.0, 1.0, 4.0, 9.0])
+    .WithServerInteraction("shared", i => i.EnableBrushSelect().EnableViewerCursors())
+    .Build();
+```
+
+After a batch in which a viewer moved the shared view, every viewer is told who. A chart says when it is busy (`data-mpl-busy`) and
+when it is idle again (`mpl:idle`).
+
+**A live chart that sends its own gestures.** `MplLiveChart` gives the script inside its SVG the SignalR connection the .NET client
+already holds, so a zoom, a pan, a legend toggle and Home reach the server with no JavaScript of your own. The React, Vue and
+Angular components mount a chart so that its script runs, which a script that arrives through `innerHTML` never does; each package
+exports `mountSvg(host, svg, hub)`.
+
+**A finger works the MAUI chart.** One `InteractionHost` wires pan, zoom, point picking, brush, hover and Home for the WPF, Avalonia,
+Uno and MAUI controls. On MAUI a drag does what `DragGestureAction` says (pan, rectangle zoom, brush, span or rotate), a pinch zooms
+in whole 15 % notches, a tap clicks and a double tap is Home. `IsInteractive` is off by default, so a chart on a scrolling page does
+not take the drag meant to scroll it. The streaming controls of WPF, Avalonia and Uno take `IsInteractive` too: a streaming chart
+can be panned and zoomed, and its scale mode leaves an axes the reader moved alone until Home hands it back. The MAUI canvas draws
+hatches, gradients and the arcs of a pie and a donut as the SVG and the PNG do.
+
+**Streaming forms for 57 of the 59 indicators.** A bar can carry its volume, `OhlcvBar`, and `WithStreaming(axes, indicator)`
+attaches any indicator to a candle series, which feeds it the prices and the volume of each bar. The named verbs stay, and
+`WithStreamingObv` and `WithStreamingVwap` join them:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Data;
+using MatPlotLibNet.Indicators.Streaming;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Models.Series.Streaming;
+
+var figure = new Figure { Title = "Candles with a streaming average and on-balance volume", Width = 760, Height = 520 };
+var price = figure.AddSubPlot(2, 1, 1);
+var volume = figure.AddSubPlot(2, 1, 2);
+var candles = price.AddSeries(new StreamingCandlestickSeries(200));
+candles.WithStreamingSma(price, 5);
+candles.WithStreamingObv(volume);
+
+double close = 100;
+ulong state = 7;
+for (int i = 0; i < 60; i++)
+{
+    state = unchecked(state * 6364136223846793005UL + 1442695040888963407UL);
+    double step = ((state >> 11) / (double)(1UL << 53) - 0.5) * 6;
+    state = unchecked(state * 6364136223846793005UL + 1442695040888963407UL);
+    double traded = 800 + (state >> 11) / (double)(1UL << 53) * 600;
+    double open = close;
+    close = Math.Max(1, close + step);
+    candles.AppendBar(new OhlcvBar(open, Math.Max(open, close) + 1, Math.Min(open, close) - 1, close, traded));
+}
+
+figure.Save("streaming_obv.svg");
+```
+
+![Sixty candles in green and red with an orange five-bar average over them, and below them a blue line of on-balance volume that rises and falls with the volume of the bars](images/streaming_obv.png)
+
+Every indicator but two has a form: `FibonacciRetracement` and `VolumeProfile` have none, and `StreamingMap` says why. The 46
+forms added in 1.27.0 take one of two shapes, a window of the last bars that the batch indicator is run over (24), or the state of the recursion, written
+once as a step that the batch indicator folds over too (22). Either way, after the bar at index *i* its value is the last value of the batch indicator
+over the bars up to *i*, to 1e-9.
+
+**Transfer entropy over time, and without bins.** `TransferEntropyOptions` chooses the estimator, the neighbours, the lag and a
+series to condition on. With a `Window` the entropy is one value for each bar, worked out from the last bars, NaN until the first
+window is full and drawn as a line. A `Stride` works out every n-th window. The target below follows the source from bar 200 on:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Indicators;
+
+const int n = 400;
+ulong state = 7;
+double Normal()
+{
+    double sum = 0;
+    for (int k = 0; k < 12; k++)
+    {
+        state = unchecked(state * 6364136223846793005UL + 1442695040888963407UL);
+        sum += (state >> 11) / (double)(1UL << 53);
+    }
+
+    return sum - 6;
+}
+
+double[] source = new double[n];
+double[] noise = new double[n];
+for (int t = 0; t < n; t++) source[t] = Normal();
+for (int t = 0; t < n; t++) noise[t] = Normal();
+double[] target = new double[n];
+target[0] = noise[0];
+for (int t = 0; t + 1 < n; t++) target[t + 1] = (t >= 200 ? 1 : 0) * source[t] + noise[t + 1];
+
+Plt.Create()
+    .WithTitle("Does the source lead the target? It does from bar 200")
+    .WithSize(760, 380)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .SetXLabel("Bar")
+        .SetYLabel("Transfer entropy (nats)")
+        .TransferEntropy(source, target, new TransferEntropyOptions(Neighbours: 4, Window: 100, Stride: 5)))
+    .Save("rolling_transfer_entropy.svg");
+```
+
+![A line that starts at bar 100 near zero, stays there until bar 200 and climbs to about 0.35 nats by bar 300](images/rolling_transfer_entropy.png)
+
+The estimate is the Kraskov–Stögbauer–Grassberger nearest-neighbour one, which needs no bins; the overload with `bins` and `lag` is
+the binned estimate it always was. `StreamingTransferEntropy` takes `TransferEntropySample`s one at a time and says what the batch
+says.
+
+**The Windows heads are built and tested by CI.** The MAUI, WPF and Uno packages were built for the first time by the publish job,
+after the tag. A `windows-heads` job of the CI workflow now builds them with the same steps on every push and runs their suites.
+
+### Changed
+
+**Five streaming indicators give the values of their batch indicators.** On-balance volume starts with the volume of the first bar
+and a bar without a volume gives NaN. The RSI seeds Wilder's averages from the same changes the batch RSI does, the ATR does not
+count the first bar's range, and the signal of the MACD and the %D of the Stochastic are the simple mean the batch indicators take. An
+application that pinned the old values pins the new ones. `StreamingIndicator.AppendToOutput` is obsolete: `SetOutput` writes every
+output of an input together.
+
+**Home goes back to the first view.** The figure remembers the view each axes had before an interaction first moved it, and a reset,
+Home or a double-click goes back to it, in the browser script and in every native control.
 
 ## 1.26.0
 

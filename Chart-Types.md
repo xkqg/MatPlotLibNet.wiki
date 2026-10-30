@@ -1,8 +1,8 @@
 # Chart Types
 
-> **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (37 pages) for copy-paste code examples with rendered output.
+> **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (39 pages) for copy-paste code examples with rendered output.
 
-MatPlotLibNet has **86 series types** across 14 categories — four of them streaming — plus 13 map projections and maps (a choropleth, bubbles, flows, a cartogram) via `MatPlotLibNet.Geo`. A test reads the assembly and checks that count (`SeriesCountContractTests`). Adding a series makes that test fail, so this number cannot go out of date unnoticed. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for everything the geo package adds. Twenty-six more charts, from a Pareto chart to a calendar heatmap, are built in one call from these series and are not series types of their own; see [Charts in one call](#charts-in-one-call).
+MatPlotLibNet has **91 series types** across 16 categories — four of them streaming — plus 13 map projections and maps (a choropleth, bubbles, flows, a cartogram) via `MatPlotLibNet.Geo`. A test reads the assembly and checks that count (`SeriesCountContractTests`). Adding a series makes that test fail, so this number cannot go out of date unnoticed. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for everything the geo package adds. Twenty-six more charts, from a Pareto chart to a calendar heatmap, are built in one call from these series and are not series types of their own; see [Charts in one call](#charts-in-one-call).
 
 ---
 
@@ -22,7 +22,7 @@ The fidelity suite renders these charts and compares them pixel for pixel agains
 ## Charts in one call
 
 Twenty-six charts are one call each on the axes builder. Each verb builds its chart from the series on this page, one
-series for each thing it draws, so they are not counted among the 86: a Pareto chart is a bar series and a line on a
+series for each thing it draws, so they are not counted among the 91: a Pareto chart is a bar series and a line on a
 right-hand axis, a ridgeline one area for each ridge. The verbs are extension methods in the namespace
 `MatPlotLibNet`, in five classes named for the data they take. Their last argument, `configure`, styles the series
 after the verb has set them up. Each one is shown with its picture on the examples pages ([1.20.0](Examples#1200), [1.22.0](Examples#1220), [1.25.0](Examples#1250) and [1.26.0](Examples#1260)).
@@ -1124,6 +1124,40 @@ Plt.Create()
 | `SankeySeries.Orient` | `Horizontal` (default) / `Vertical` — top-to-bottom flow |
 | `SankeySeries.InsideLabels` | Draw labels centred inside the node rect (when `NodeWidth` is wide enough) |
 
+### Chord <a id="chord"></a>
+
+`Chord(names, flows)` draws the flows between groups as a ring of arcs with a ribbon through the centre for each flow. An arc is as
+long as the row of its group, and a ribbon takes the colour of the group that sends more of the two. A `ChordSeries` has no axes
+around it:
+
+```csharp
+using MatPlotLibNet;
+
+string[] regions = ["North", "South", "East", "West"];
+double[,] moves =
+{
+    { 0, 12, 8, 3 },
+    { 9, 0, 5, 7 },
+    { 4, 6, 0, 10 },
+    { 2, 8, 11, 0 },
+};
+
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Chord(regions, moves)).Save("chord.svg");
+```
+
+![A ring of four arcs joined through the centre by ribbons](images/region_chord.png)
+
+| Property | Meaning |
+|---|---|
+| `Names`, `Flows` | The groups, and `Flows[i, j]`, how much goes from group `i` to group `j`. The matrix must be square, with no negative or infinite flow and at least one above zero, or the call is refused by name |
+| `Padding` | The gap between neighbouring arcs, in radians; 0.05 unless said otherwise |
+| `RibbonAlpha` | How opaque a ribbon is, from 0 to 1; 0.67 unless said otherwise, so a ribbon behind another shows |
+| `Colors` | The colour of each group, by position; what the theme hands out when null |
+
+The ribbons inside an arc run in the order that makes the ribbons of a complete graph cross least (0, 1, 5 and 15 crossings for three
+to six groups, the fewest any layout can give). The names stand outside the ring and never read upside down. The table is source,
+target and value for each flow there is.
+
 ---
 
 ## Vector / Flow
@@ -1210,6 +1244,91 @@ makes room for the highest. A `TableSeries` takes `ColumnAlignments` (left, cent
 `ColumnWidths` (relative widths).
 
 ![A waterfall of six bars with a short black mark across each bar at its target](images/budget_waterfall.png)
+
+---
+
+## Ternary
+
+Three parts that make a whole, in a triangle. `TernaryScatter(top, left, right)` puts a marker on each composition and
+`TernaryPlot(top, left, right)` joins them with a line. A ternary axes is a fourth coordinate system beside cartesian, polar and 3-D
+(`CoordinateSystem.Ternary`), with a grid at every fifth and ticks that run counter-clockwise: the right part along the base, the top
+part up the right edge, the left part down the left edge. The corners are named by the labels the axes already has: `SetYLabel` at
+the apex, `SetZLabel` at the bottom left and `SetXLabel` at the bottom right.
+
+```csharp
+using MatPlotLibNet;
+
+double[] clay = [0.55, 0.30, 0.12, 0.20, 0.40, 0.08, 0.28, 0.65];
+double[] silt = [0.25, 0.40, 0.18, 0.60, 0.15, 0.12, 0.22, 0.15];
+double[] sand = [0.20, 0.30, 0.70, 0.20, 0.45, 0.80, 0.50, 0.20];
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .SetYLabel("Clay").SetZLabel("Silt").SetXLabel("Sand")
+        .TernaryScatter(clay, silt, sand))
+    .Save("soil.svg");
+```
+
+![A triangle with Clay at the top, Silt at the bottom left and Sand at the bottom right and eight points inside it](images/soil_ternary.png)
+
+The amounts stay as the author knew them, a count, a percentage or a mass, and are closed to fractions only to be placed, so (2, 5, 3)
+and (20, 50, 30) stand at the same place and the table still shows what was typed. A sample with a negative, infinite or missing part, or
+with three zeros, is refused by its row and its part. The triangle is a fixed frame: a wheel, a drag or Home over it leaves the chart as
+it is, because a composition cannot lie outside it. Hovering a point names its composition. The chart is held against `mpltern` in the
+fidelity suite.
+
+### Piper diagram
+
+`Piper(samples)` takes a `WaterSample` in mg/L for each water (calcium, magnesium, sodium, potassium, bicarbonate, carbonate,
+sulphate and chloride) and draws the cations on one triangle, the anions on a second and both on a diamond between and above them, one
+colour for each water on all three panels. The percentages are of milliequivalents:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series;
+
+WaterSample[] waters =
+[
+    new() { Label = "Mountain spring", Ca = 60, Mg = 10, Na = 8, K = 2, HCO3 = 200, SO4 = 20, Cl = 10 },
+    new() { Label = "Brine well", Ca = 400, Mg = 100, Na = 5000, K = 50, HCO3 = 150, SO4 = 300, Cl = 8000 },
+    new() { Label = "Sodium spring", Ca = 10, Mg = 3, Na = 300, K = 5, HCO3 = 600, SO4 = 30, Cl = 40 },
+];
+
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Piper(waters)).Save("piper.svg");
+```
+
+![Two triangles and a diamond with a marker for each of three waters](images/piper_water.png)
+
+The table gives the six percentages, the charge balance error and "balanced" or "unbalanced" for each water: a water whose charges do
+not balance, beyond 5 %, is flagged and not dropped. A water with an amount that is negative, infinite or missing, or with no cations or
+no anions, is refused by its row and its ion. A `PiperSeries` has no axes around it.
+
+---
+
+## Text
+
+### Word cloud
+
+`WordCloud(words, weights)` sets each word in a size that follows the square root of its weight, between two sizes (12 and 60 unless
+`Sizes` says otherwise), the heaviest word at the centre and the rest on a spiral at the first place where they fit with two pixels
+clear:
+
+```csharp
+using MatPlotLibNet;
+
+string[] words = ["price", "support", "speed", "design", "docs", "bugs", "export", "themes", "charts", "install", "license", "maps"];
+double[] weights = [42, 35, 30, 24, 22, 18, 16, 14, 13, 9, 7, 5];
+
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.WordCloud(words, weights)).Save("cloud.svg");
+```
+
+![Twelve words in different colours and sizes with no overlap](images/survey_words.png)
+
+Nothing is dropped silently: when the words do not all fit, every size shrinks toward the smallest together, and a word that still has no
+room is announced on `ChartDiagnostics`. A word is moved toward the text colour until it reads against the background (4.5 to 1, 3 to 1
+for large words), each word carries its weight as a title ("price: 42"), and the SVG asks the browser to set each word to the width it was
+measured at, so a different font cannot make one run into its neighbour. A weight that is not above zero, an empty word and a repeated
+word are refused when the call is made. The table has a row for each word, heaviest first, with its weight and size.
 
 ---
 

@@ -12,7 +12,7 @@ dotnet add package MatPlotLibNet
 
 Everything else depends on this package.
 
-- Models: `Figure`, `Axes`, all 86 series types
+- Models: `Figure`, `Axes`, all 91 series types
 - Fluent builder API: `Plt.Create()`, `FigureBuilder`, `AxesBuilder`
 - Built-in SVG renderer (zero native dependencies)
 - JSON serialization / deserialization (round-trip)
@@ -308,7 +308,9 @@ Native MAUI control rendered via `Microsoft.Maui.Graphics`.
 - `MplChartView` — drop into any MAUI layout
 - Set the `Figure` bindable property to update the chart
 - No WebView; the graphics canvas renders the chart directly
-- The view draws and streams a chart and has no gestures: it does not pan, zoom or select
+- `IsInteractive` turns a finger on: a drag pans, zooms into a rectangle, selects or rotates as `DragAction` says, a pinch zooms, a tap clicks and a double tap is Home. It is off by default, so a chart on a scrolling page does not take the drag meant to scroll it
+- The canvas draws hatches, gradients and the arcs of a pie and a donut, as the SVG and the PNG do
+- `ChartEventHandler` takes an `IChartEventHandler` that is told of every gesture
 
 ---
 

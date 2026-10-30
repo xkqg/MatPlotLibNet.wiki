@@ -97,6 +97,7 @@ Plt.Create()
    .With3DRotation()            // drag a 3D plot to rotate
    .WithTreemapDrilldown()      // every depth visible by default; click a parent rect to collapse its entire subtree, click again to restore
    .WithSankeyHover()           // hover a Sankey node → isolate reachable flow chain
+   .LinkSelection("orders")     // a brush on one chart lights the same rows on every chart of the group (a series names its rows with RowKeys)
    .Plot(x, y, s => s.Label = "Signal")
    .Save("interactive.svg");
 ```
@@ -424,7 +425,9 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 | **2D grid** | `Heatmap(data)`, `Image(data)`, `Pcolormesh(x, y, c)`, `Histogram2D(x, y, bins)`, `Contour(x, y, z)`, `Contourf(x, y, z)`, `Hexbin(x, y)`, `Tricontour(x, y, z)`, `Tripcolor(x, y, z)` |
 | **Circular** | `Pie(sizes, labels)`, `Donut(sizes, labels)` |
 | **Hierarchical** | `Treemap(root)`, `Sunburst(root)`, `NestedPie(root)`, `Icicle(root)` — all take `TreeNode root` |
-| **Flow** | `Sankey(nodes, links)` with `SankeyNode[]` and `SankeyLink[]` |
+| **Flow** | `Sankey(nodes, links)` with `SankeyNode[]` and `SankeyLink[]`, `Chord(names, flows)` (the flows between groups as a ring of arcs with a ribbon for each flow; `flows` is a square `double[,]`) |
+| **Text** | `WordCloud(words, weights)` (words sized by the square root of their weight and packed without overlap) |
+| **Ternary** | `TernaryScatter(top, left, right)`, `TernaryPlot(top, left, right)` (a line), `Piper(samples)` with `WaterSample` in mg/L; the corners are named by `SetYLabel` (apex), `SetZLabel` (bottom left) and `SetXLabel` (bottom right) |
 | **Polar** | `PolarPlot(r, θ)`, `PolarScatter(r, θ)`, `PolarBar(r, θ)` (with `SetBarMode(BarMode.Stacked)` the bars of the axes stack), `PolarHeatmap(data, θBins, rBins)`, `Radar(cats, vals)` |
 | **Map** (`MatPlotLibNet.Geo`) | `WithProjection(p)`, then `Land(color)`, `Ocean(color)`, `Borders()`, `Coastlines()`, `Choropleth(values, colorMap)`, `Points(lat, lon)`, `Bubbles(lat, lon, values)`, `HexBins(lat, lon)`, `Flows(flows)`, `Cartogram(values)`, `Dorling(values)` — all read the axes' one projection |
 | **Financial** | `Candlestick(open, high, low, close, dates?)`, `OhlcBar(open, high, low, close, dates?)`, `PointAndFigure(prices, boxSize, reversal?)` |
@@ -561,6 +564,8 @@ Plt.Create()
        .ParabolicSar(high, low))
    .Save("indicators.svg");
 ```
+
+`TransferEntropy(source, target)` takes a `TransferEntropyOptions` too (the estimator, the neighbours, the lag, a series to condition on, and a `Window` and `Stride` for one value on each bar). 57 of the 59 indicators have a streaming form that follows each new bar: `candles.WithStreaming(axes, indicator)` attaches any of them to a `StreamingCandlestickSeries` (see [[Streaming]]).
 
 The generic form is `ax.Indicator(new MyIndicator(...))`. A **bounded** indicator (`Rsi`, `WilliamsR`, `Stochastic`,
 `Adx`, `AroonOscillator` and others that pin `axes.YAxis.Min`/`Max` to their own fixed scale) does not belong on
@@ -716,7 +721,7 @@ Plt.Create()
 ## 10. Where to look next
 
 - [Getting Started](Getting-Started.md) — installation & first chart
-- [Chart Types](Chart-Types.md) — all 86 series types with examples
+- [Chart Types](Chart-Types.md) — all 91 series types with examples
 - [Styling](Styling.md) — themes, colormaps, `PropCycler`
 - [Matplotlib Themes](MatplotlibThemes.md) — `MatplotlibClassic` vs `MatplotlibV2`
 - [Advanced](Advanced.md) — date axes, math text, animations, GIF, real-time

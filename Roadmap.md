@@ -22,7 +22,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | The fluent core | `Plt.Create()`, `FigureBuilder` and `AxesBuilder`: a chart in one chain, drawn as SVG, written to JSON and read back. See [[Fluent Cheatsheet]]. |
 | **Done** | Themes and colour maps | 30 themes, matplotlib's own looks among them, and 148 colormaps counting their reversed forms. See [[Styling]]. |
 | **Done** | Blazor and ASP.NET Core | `<MplChart>` and `<MplLiveChart>`, a SignalR hub, REST endpoints, and clients for Angular, React and Vue. See [[Package Map]]. |
-| **Done** | The chart types | 86 series types: lines and bars, statistical, financial, grid, 3-D, polar, hierarchical, flow and the control room's. See [[Chart Types]]. |
+| **Done** | The chart types | 91 series types: lines and bars, statistical, financial, grid, 3-D, polar, hierarchical, flow and the control room's. See [[Chart Types]]. |
 | **Done** | PNG, PDF and GIF | `MatPlotLibNet.Skia`: the same figure as a PNG, a PDF of one page or several, and an animated GIF. See [[Getting Started]]. |
 | **Done** | Technical indicators | 59 indicators computed from a price series and drawn on it, from a moving average to transfer entropy. See [[Chart Types]]. |
 | **Done** | GraphQL | `MatPlotLibNet.GraphQL`: charts as HotChocolate queries and subscriptions. See [[Package Map]]. |
@@ -105,20 +105,20 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | Stem-and-leaf plot | `StemAndLeaf` writes a sample as stems and leaves, a column for each leaf, so they line up in any font. See [[Examples]]. |
 | **Done** | A waterfall's target | `WaterfallSeries.Targets` marks the level each step was meant to reach. See [[Examples]]. |
 | **Done** | The matplotlib comparison run by CI | The suite that compares the output with images matplotlib drew runs in CI and in the release job, on a colour distance that reads every pixel. See [[MatplotlibThemes]]. |
-| **Later** | Word cloud | Words sized by weight and packed without overlap need a text-packing layout. |
-| **Later** | Chord diagram | Ribbons between arcs around a circle need a series of their own. |
-| **Later** | Ternary plot | Three parts that sum to one, on triangular axes. |
-| **Later** | Piper diagram | Two ternary triangles and a diamond; it needs ternary axes first. |
-| **Later** | Linked selection | Choose points in one chart and see the same rows lit in the others. |
-| **Later** | Step-through SVG | One SVG file with a slider or a play button that steps through frames without a server. |
-| **Later** | A live chart that sends its own gestures | `MplLiveChart` shows the server's redraws; the page still has to hand its script a SignalR connection. |
-| **Later** | Home that returns to the first view in the native controls | After a zoom and a repaint, Home returns to the view on screen, not the one first drawn. |
-| **Later** | The MAUI view on a par with the others | It draws and streams a chart, and does not pan, zoom or select, nor draw a hatch. |
-| **Later** | Streaming forms of more indicators | 11 of the 59 indicators have a streaming form that follows each new bar. |
-| **Later** | Transfer entropy over time | A rolling window, a continuous estimator and a conditional form beside the scalar that ships. |
-| **Later** | A handler of your own for a chart's gestures | One interface a chart's events go to, beyond the callbacks a chart session takes today. |
-| **Later** | Several viewers as a designed feature | Viewers of one chart that see each other's gestures by design, not as a side effect where the last one wins. |
-| **Later** | The Windows heads tested by CI | The WPF, Uno and MAUI suites run on Windows by hand or before a push, never on the CI runners. |
+| **Done** | Word cloud | `WordCloud` sets each word in a size that follows the square root of its weight and packs the words on a spiral without overlap; nothing is dropped silently. See [[Examples]]. |
+| **Done** | Chord diagram | `Chord` draws the flows between groups as a ring of arcs with a ribbon for each flow, ordered so that a complete graph crosses least. See [[Examples]]. |
+| **Done** | Ternary plot | `TernaryScatter` and `TernaryPlot` place three parts that make a whole in a triangle, with a grid at every fifth and the parts named at the corners. See [[Examples]]. |
+| **Done** | Piper diagram | `Piper` draws the major ions of a set of waters on two triangles and a diamond, from the mg/L a laboratory delivers. See [[Examples]]. |
+| **Done** | Linked selection | A brush on one chart lights the rows it covers on the other charts of its group; a series names its rows with `RowKeys`. See [[Examples]]. |
+| **Done** | Step-through SVG | `AnimationBuilder.SaveStepThroughSvg` writes an animation as one SVG with a slider, a play button and the arrow keys, and no server. See [[Examples]]. |
+| **Done** | A live chart that sends its own gestures | `MplLiveChart` hands the script in its SVG the SignalR connection it holds, so zoom, pan, legend and Home reach the server without JavaScript of your own. See [[Bidirectional SignalR]]. |
+| **Done** | Home that returns to the first view in the native controls | The figure remembers each axes' view from before an interaction first moved it, and Home, Escape and a double-click go back to it, in the browser script and in the native controls alike. See [[Interactive Controls]]. |
+| **Done** | The MAUI view on a par with the others | A finger pans, zooms, brushes and picks points on a MAUI chart through the host the other heads share, and the canvas draws hatches, gradients and the arcs of a pie. See [[Interactive Controls]]. |
+| **Done** | Streaming forms of more indicators | 57 of the 59 indicators have a streaming form that follows each new bar, attached to a candle series with `WithStreaming`. See [[Streaming]]. |
+| **Done** | Transfer entropy over time | `TransferEntropyOptions` chooses the Kraskov estimate, a rolling window and a series to condition on; the entropy is one value for each bar. See [[Examples]]. |
+| **Done** | A handler of your own for a chart's gestures | `IChartEventHandler` receives every interaction event once, with the viewer it came from, on a server and on a native control. See [[Interactive Controls]]. |
+| **Done** | Several viewers as a designed feature | Every event is stamped with its viewer, a page can show each viewer's pointer with a name, and everyone is told who moved the shared view. See [[Bidirectional SignalR]]. |
+| **Done** | The Windows heads tested by CI | A `windows-heads` job builds the MAUI, WPF and Uno packages on every push and runs their suites. See [[Package Map]]. |
 
 ## What is done
 
@@ -146,7 +146,7 @@ See [[Package Map]].
 
 ### The chart types
 
-86 series types, each drawing and serialising itself: lines, scatters, bars and areas; histograms, boxes, violins and
+91 series types, each drawing and serialising itself: lines, scatters, bars and areas; histograms, boxes, violins and
 the other statistical charts; candlesticks, OHLC bars and the trading panels; heatmaps, contours and the other grids;
 surfaces and bars in 3-D; polar charts; treemaps, sunbursts and Sankey diagrams; network graphs, relative rotation
 graphs, and the control room's tiles and timelines. A contract test reads the assembly and holds the count. The charts
@@ -161,8 +161,8 @@ a PDF of one page or of several figures as pages, and an animated GIF from a seq
 ### Technical indicators
 
 59 indicators computed from a price series and drawn on its axes, from moving averages, Bollinger bands and the RSI to
-volatility estimators, Ehlers' filters and Schreiber's transfer entropy. A contract test counts them by reflection, so
-the number cannot drift from the assembly. See [[Chart Types]] and [[Streaming]].
+volatility estimators, Ehlers' filters and Schreiber's transfer entropy, and 57 of them have a streaming form. A contract test counts
+them by reflection, so the number cannot drift from the assembly. See [[Chart Types]] and [[Streaming]].
 
 ### GraphQL
 
@@ -258,7 +258,7 @@ renderer drew, so every gesture works in the units of the data, on log and symlo
 ### Streaming
 
 Live series kept in ring buffers, so appending a point costs the same at the millionth point as at the first; redraws
-held to an interval you choose; an SVG diff that sends only what changed; and indicators that follow each new
+held to an interval you choose; an SVG diff that sends only what changed; and 57 of the 59 indicators, which follow each new
 bar. Blazor and every native head have a control that follows a streaming figure. See [[Streaming]].
 
 ### Maps
@@ -307,7 +307,7 @@ on all four axes, and both survive JSON. See [[Examples]].
 ### A figure that reads back from JSON whole
 
 `ToJson` and `FromJson`, the MCP server and every transport carry every setting a figure draws, so a figure read back
-draws the picture it drew: the settings of every series (a test sets every settable property of 78 series types and
+draws the picture it drew: the settings of every series (a test sets every settable property of every series type and
 reads it back; the four live series and the planar 3-D bar are named with their reason), the axes, legend, colour bar,
 grid, spines and overlays, the tick locators and formatters the library ships, the theme (one made with `ThemeBuilder`
 too), a colour map built in code, a colour's transparency, and NaN. A setting at its default is not written, so a
@@ -836,87 +836,65 @@ distance reads every pixel (a lattice of every tenth pixel scored a picture agai
 77), every override each test carries is re-set from a measurement on Windows and on ubuntu noble and resolute, the waterfall
 reference draws what the library draws, and `fill_betweenx`, `matshow` and `Spine.set_bounds` have references of their own. See [[MatplotlibThemes]].
 
-## What is still to come
-
 ### Word cloud
 
-Words sized by their weight and packed without overlapping need a text-packing layout of their own.
+Each word is set in a size between two limits (12 and 60 unless you say otherwise) that follows the square root of its weight. The heaviest word stands at the centre and the rest on a spiral, each at the first place where it fits with two pixels clear. Nothing is dropped silently: when the words do not all fit, every size shrinks toward the smallest together, and a word that still has no room is announced on `ChartDiagnostics`. A word is moved toward the text colour until it reads against the background (4.5 to 1, 3 to 1 for large words), each word carries its weight as a title, and the SVG asks the browser to set each word to the width it was measured at, so another font cannot make one run into its neighbour. A weight that is not above zero, an empty word and a repeated word are refused when the call is made. See [[Examples]].
 
 ### Chord diagram
 
-Ribbons between arcs around a circle, the flows between groups, need a series of their own.
+An arc is as long as the row of its group, a ribbon is drawn in the colour of the group that sends more of the two, and the ribbons inside an arc run in the order that makes the ribbons of a complete graph cross least: 0, 1, 5 and 15 crossings for three to six groups, the fewest any layout can give. The names stand outside the ring and never read upside down. A matrix that cannot be drawn (not square, a negative or infinite flow, all zero) is refused by name, and the table is source, target and value for each flow there is. See [[Examples]].
 
 ### Ternary plot
 
-Three parts that sum to one, drawn on triangular axes. The library's axes are cartesian, polar or 3-D; triangular
-axes are new.
+A ternary axes is a fourth coordinate system beside cartesian, polar and 3-D. It draws a triangle, a grid at every fifth and ticks that run counter-clockwise: the right part along the base, the top part up the right edge, the left part down the left edge. The three parts are named at the corners by the labels the axes already has (`SetYLabel` at the apex, `SetZLabel` bottom left, `SetXLabel` bottom right). The amounts stay as the author knew them, a count, a percentage or a mass, and are closed to fractions only to be placed, so (2, 5, 3) and (20, 50, 30) stand at the same place and the table still shows what was typed. A sample with a negative, infinite or missing part, or with three zeros, is refused by its row and its part. The triangle is a fixed frame: a wheel, a drag or Home over it leaves the chart as it is, because a composition cannot lie outside it. The chart is held against `mpltern` in the fidelity suite. See [[Examples]].
 
 ### Piper diagram
 
-A water chemist's chart of two ternary triangles and a diamond between them. It needs the ternary axes of the row
-above first.
+The cations (calcium, magnesium, sodium with potassium) stand on one triangle, the anions (bicarbonate with carbonate, sulphate, chloride) on a second, and both on a diamond between and above them, with a marker for each water on each panel in one colour, so a reader follows a water from panel to panel. The input is a `WaterSample` in mg/L and the percentages are of milliequivalents. The table gives the six percentages, the charge balance error and "balanced" or "unbalanced" for each water: a water whose charges do not balance, beyond 5 %, is flagged and not dropped. A water with an amount that is negative, infinite or missing, or with no cations or no anions, is refused by its row and its ion. See [[Examples]].
 
 ### Linked selection
 
-A selection today is a rectangle handed to your callback, one chart at a time. Lighting the same rows in other charts
-needs a row identity shared by series and charts and a way to send the selection to them; it waits for someone who
-needs it.
+`RowKeys` on a series gives each point the author's own name for its row, and `FigureBuilder.LinkSelection(group, selectedRows)` names the group the charts of one page share. When a brush ends, the rows whose marks lie inside it are lit on every chart of the group, the others are dimmed, each lit mark says `aria-selected`, and Escape clears them. It is a window event, so it belongs to the page: nothing crosses tabs. The keys travel in the JSON and name the rows of the table. A brush also says which rows it covers to the one handler a chart has (`RowSelectionEvent`). See [[Examples]].
 
 ### Step-through SVG
 
-Animation is a GIF, PNG frames, PDF pages, or live frames sent over SignalR. One SVG file with a slider or a play
-button that steps through frames without a server needs the frames inside the SVG and a script that shows them.
+Every frame is in the file as a nested SVG under ids of its own, one shown at a time, with a slider, a play button and the arrow keys (Home and End go to the ends, the space bar plays and pauses, a click on the track goes to that frame). Without its script the file is its first frame, so the picture in an `<img>`, a README or a viewer that runs nothing is the frame alone, and a reader who asked their system for reduced motion gets no autoplay. `FuncAnimation.Save` writes it for a `.svg` path. The file is as large as all its frames together: no frame is dropped or shared. See [[Examples]].
 
 ### A live chart that sends its own gestures
 
-`MplLiveChart` shows the server's redraws but does not send the reader's gestures by itself. The interaction script
-runs inside it, and the component's connection lives in .NET where the script cannot reach it, so the page has to
-offer a JavaScript SignalR connection as the bidirectional sample does. It waits for the component to hand its
-connection to the script.
+The script inside the SVG now takes the connection the .NET client already holds, so a page needs no wiring of its own; one that sets `window.__mpl_signalr_connection` keeps working, because the script looks at the host of its own chart first and at the page after. The redrawn picture is mounted when the chart is idle. The React, Vue and Angular components mount a chart so that its script runs, which a script that arrives through `innerHTML` never does, and export `mountSvg(host, svg, hub)`. See [[Bidirectional SignalR]].
 
 ### Home that returns to the first view in the native controls
 
-In the WPF, Avalonia and Uno controls, Home, Escape and a double-click go back to the view the chart had when it was last
-repainted, so after a wheel zoom and the repaint that follows, they change nothing. The browser script and matplotlib go
-back to the first view. It waits for a rule for a streaming chart, whose limits are set on every tick: there the first
-view is not a window worth going back to.
+A control repaints after every change and gave the controller a new layout each time, and the reset took its "original" range from that layout, so after a zoom Home returned to where the reader already was; a browser had the same fault, because the page sent the range it read off the latest drawing. The figure now remembers the view each axes had before an interaction first moved it, and a reset goes back to it. The range a reset carries is used only for an axes nothing has moved. On a streaming chart the scale mode leaves an axes the reader moved alone until Home hands it back. See [[Interactive Controls]].
 
 ### The MAUI view on a par with the others
 
-`MplChartView` draws a figure through Microsoft.Maui.Graphics and `MplStreamingChartView` follows a streaming one, and
-that is all they do: the interaction modifiers the Avalonia, Uno and WPF controls share are not wired to MAUI's
-gestures, so a MAUI chart does not pan, zoom or select. Its canvas has no hatch pattern either, so a hatched shape is
-painted with its flat fill, and the library says so on its diagnostics channel. It is late because the MAUI projects
-need a workload that neither the CI runners nor the pre-push script install, so nothing written for it can be tested
-where the rest is. It waits for that, and for someone who needs gestures on MAUI.
+`InteractionHost` is the one place the WPF, Avalonia, Uno and MAUI controls wire pan, zoom, point picking, brush, hover and Home. On MAUI a drag does what `DragGestureAction` says (pan, rectangle zoom, brush, span or rotate), a pinch zooms in whole 15 % notches, a tap clicks, a double tap is Home, and hover reaches the host as it does for a mouse. `IsInteractive` is off by default, so a chart on a scrolling page does not take the drag meant to scroll it. The MAUI canvas draws what the SVG and the PNG draw: hatches, gradients, the arcs of a pie and a donut, and the library's own text metrics. The suite builds and runs without the workload, and the platform build is the Windows job's; the recognizers themselves cannot be driven on a device from here. See [[Interactive Controls]].
 
 ### Streaming forms of more indicators
 
-11 of the 59 indicators — the moving averages, RSI, MACD, Bollinger, ATR, Stochastic, Williams %R, CCI, OBV and VWAP —
-have a streaming form that updates once per new bar. The rest are computed over the whole series again. It waits for a
-request for a particular indicator on a live chart.
+A bar can carry its volume (`OhlcvBar`, `AppendBar` and `OhlcvBarAppended` on `StreamingCandlestickSeries`), and `WithStreaming(axes, indicator)` attaches any indicator to a candle series. `StreamingIndicator<TInput>` is the root of every form added in this release, whatever it reads: a bar, a price, or a row of several series. The 46 forms added take one of two shapes, written in `StreamingMap` for every indicator: a window of the last bars that the batch indicator is run over (24 forms), or the state of the recursion, taken out of the batch loop as a step that the batch indicator folds over too, so the arithmetic is written once (22 forms). The rule every form is held to is that after the bar at index *i* its value is the last value of the batch indicator over the bars up to *i*, to 1e-9; a theory runs the batch over every prefix of 200 bars for each form. `FibonacciRetracement` and `VolumeProfile` have none, and the map says why. See [[Streaming]].
 
 ### Transfer entropy over time
 
-Transfer entropy ships as one number for two whole series, estimated by binning. A rolling window that follows it over
-time, the Kraskov–Stögbauer–Grassberger estimator for continuous values, and a conditional form that controls for a
-third series are each a separate piece of work. They wait for someone whose analysis needs them.
+The options choose the estimator (the Kraskov–Stögbauer–Grassberger nearest-neighbour estimate is the default; the binned one is what the older constructor still gives), the neighbours, the lag and a series to condition on, a common driver. With a `Window` the entropy is one value for each bar, worked out from the last bars and never from a later one, NaN until the first window is full, and drawn as a line; a `Stride` works out every n-th window. `StreamingTransferEntropy` takes `TransferEntropySample`s and gives what the batch gives. On a coupling of 1 against noise of 1 the estimate is 0.32 against the 0.35 of the analytic answer, and about 0 the other way. See [[Examples]].
 
 ### A handler of your own for a chart's gestures
 
-A chart session takes a callback for each kind of event today. One interface that a chart's events go to, for an
-application that wants to handle them in one place, waits for an event those callbacks cannot answer.
+A chart offered a callback for a brush, a hover and a click, and nothing for a zoom, a pan, a legend toggle or a reset. The handler receives every interaction event once, with a context that names the viewer. It is given to `ChartSessionOptions.Handle` on a server and to the `ChartEventHandler` of a native control, so one class reacts to a chart wherever it is shown; `ChartEventHandlerFaulted` reports a handler that throws. A handler that throws costs its own event only. See [[Interactive Controls]].
 
 ### Several viewers as a designed feature
 
-Two people watching one chart see each other's zoom and pan because SignalR sends every change to the whole group, and
-the last change wins. A designed form needs a cursor per viewer and a rule for conflicting changes, and waits for a
-setting where several people drive one chart.
+The hub stamps every event with the connection it came in on and the name the chart gave that connection ("Viewer 1", "Viewer 2"), over whatever the payload claimed. With `EnableViewerCursors` a page sends where its pointer is, one position in fifty milliseconds, and draws the others' pointers with their names. After a batch in which a viewer moved the shared view every viewer is told who. A chart says when it is busy (`data-mpl-busy`) and when it is idle (`mpl:idle`). A session no longer ends when a send throws, and viewers who hover in one burst are each answered. See [[Bidirectional SignalR]].
 
 ### The Windows heads tested by CI
 
-The CI runners are ubuntu. The WPF suite runs on Windows in the pre-push script and nowhere else, the Uno suite is run
-by hand, and the MAUI suite needs a workload the runners do not install. It waits for a Windows job in the workflow.
+The MAUI, WPF and Uno packages were built for the first time by the publish job, after the tag. The `windows-heads` job of the CI workflow now builds them on every push with the steps the publish workflow uses, runs the WPF and Uno suites and the MAUI suite against the real build, and the MAUI suite, which needs no workload, runs on Linux too. See [[Package Map]].
+
+## What is still to come
+
+Nothing waits on this list. The rows that stood here were built, and they are above, under what is done. A [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or an [Issue](https://github.com/xkqg/MatPlotLibNet/issues) that needs a row is what puts the next one here.
 
 ## What is not on this list
 

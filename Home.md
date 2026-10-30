@@ -1,13 +1,21 @@
 ﻿# MatPlotLibNet Wiki
 
 **Matplotlib-inspired charting for .NET.** MatPlotLibNet renders charts on the server as SVG, PNG, PDF or
-animated GIF. It ships an **MCP server**, so an AI agent can render charts with it. It has 86 series types, twenty-six charts built from them in one call, 13 map
-projections with embedded Natural Earth data, 30 themes, LaTeX-style MathText, O(1) streaming with 59 technical
-indicators, a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines, a service-topology panel and one shared trend window), and
+animated GIF. It ships an **MCP server**, so an AI agent can render charts with it. It has 91 series types, twenty-six charts built from them in one call, 13 map
+projections with embedded Natural Earth data, 30 themes, LaTeX-style MathText, O(1) streaming (57 of its 59 technical
+indicators have a streaming form), a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines, a service-topology panel and one shared trend window), and
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.26.0 is the current release.** Marks that are a size in data units have a home: a waffle chart counts "37 of every
+**1.27.0 is the current release, and it finishes the roadmap.** A word cloud, a chord diagram, a ternary plot and a Piper diagram are
+new charts, a brush on one chart lights the same rows on the others, and an animation can be saved as one SVG with a slider and a play
+button that needs no server. A live chart sends its own gestures, one `IChartEventHandler` receives everything a viewer does on a server
+or on a native control, and several viewers of one chart share it by design, each with a named pointer. Home goes back to the view the
+chart started with, a finger works the MAUI chart, and the Windows heads are built and tested by CI. 57 of the 59 indicators have a
+streaming form that follows each new bar, and transfer entropy follows a window with the Kraskov estimate. Every new call is shown in
+code on the [examples page](Examples#1270).
+
+**1.26.0** gave marks that are a size in data units a home: a waffle chart counts "37 of every
 100" in squares, a calendar of events puts a mark in the cell of each day, and Point and Figure, Renko and Kagi charts draw
 a price as boxes, bricks and a line that thickens and thins, without a time axis. A fill can fade from one colour to
 another, an arrow can follow a connected scatter, a spine can span only the data's range, and `SetAspect` keeps an equal
@@ -105,7 +113,7 @@ Plt.Create()
 | [[Getting Started]] | install, first chart, output formats, subplots |
 | [[Fluent Cheatsheet]] | one page: `Plt` · `FigureBuilder` · `AxesBuilder` |
 | [[Examples]] | what each release added, in code that compiles |
-| [[Chart Types]] | all 86 series with code — including the [control room](Chart-Types#control-room) and the [charts in one call](Chart-Types#charts-in-one-call) |
+| [[Chart Types]] | all 91 series with code — including the [control room](Chart-Types#control-room) and the [charts in one call](Chart-Types#charts-in-one-call) |
 | [[Package Map]] | which of the 14 NuGet + 3 npm packages you need |
 | [[Styling]] · [[MatplotlibThemes]] | themes, colours, fonts, layout |
 | [[Advanced]] | animation, geo projections, MathText, DI |
@@ -127,7 +135,7 @@ Also: [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) ·
 | You are… | You get… |
 |---|---|
 | **Blazor / ASP.NET Core** | `<MplChart>` and `<MplLiveChart>`, SignalR push, a REST endpoint — wired with standard DI |
-| **WPF / MAUI / Avalonia / Uno** | native controls, no WebView: the WPF, Avalonia and Uno controls draw through SkiaSharp and pan, zoom and brush-select; the MAUI view draws through Microsoft.Maui.Graphics and has no gestures |
+| **WPF / MAUI / Avalonia / Uno** | native controls, no WebView: the WPF, Avalonia and Uno controls draw through SkiaSharp and the MAUI view through Microsoft.Maui.Graphics, and all four pan, zoom and brush-select, by mouse or by finger |
 | **Data scientist** | inline SVG in notebooks, plotting straight from `Microsoft.Data.Analysis.DataFrame` |
 | **Trading / finance** | candlestick, OHLC, 59 indicators, drawing tools, backtest panels, RRG |
 | **Ops / control room** | `Plt.OpsDashboard()` — KPI tiles, state timelines, a service-topology panel, one shared trend window |
@@ -142,8 +150,8 @@ rendered in .NET. Only a picture or a chart definition leaves the process.
 ## Quality bar
 
 Every class passes a strict per-class coverage gate of at least 90 % line and branch coverage. That is currently
-896 classes at 99.7 % line and 98.7 % branch coverage, across 22,297 tests. A separate fidelity suite compares
-rendering with images drawn by matplotlib; it is run by hand, not by CI.
+1,094 classes at 99.8 % line and 98.8 % branch coverage, across 25,667 tests. A separate fidelity suite compares
+rendering with images drawn by matplotlib; it runs in CI.
 
 If you have a question or something is missing, open a
 [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or an

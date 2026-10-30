@@ -1,8 +1,8 @@
 # Interactive Controls
 
-Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 15 interaction modifiers. They need no browser, no WebView and no SignalR.
+Native chart controls for **Avalonia 12**, **Uno Platform** (WinUI 3), **WPF** and **.NET MAUI** with 15 interaction modifiers. They need no browser, no WebView and no SignalR.
 
-> **All listed interactions are enabled by one switch**: `FigureBuilder.WithBrowserInteraction()` in browser hosts, or the `IsInteractive` property of the Avalonia, Uno and WPF controls in native hosts. The library decides which scripts and handlers to wire. There is no per-feature toggle.
+> **All listed interactions are enabled by one switch**: `FigureBuilder.WithBrowserInteraction()` in browser hosts, or the `IsInteractive` property of the Avalonia, Uno, WPF and MAUI controls in native hosts. The library decides which scripts and handlers to wire. There is no per-feature toggle.
 
 ## Interaction Gestures (v1.4.1, legend drag added in v1.7.2, stacked Y axes added in v1.23.0)
 
@@ -17,12 +17,22 @@ Native chart controls for **Avalonia 12** and **Uno Platform** (WinUI 3) with 15
 | Double-click | | Reset the axes to auto-scale |
 | Arrow keys | (on 3D axes) | Rotate the camera by ±5° in azimuth or elevation |
 | Home | (on 3D axes) | Reset the camera to the default (30°, -60°) |
-| Home / Escape | (on 2D axes) | Reset the axes |
+| Home / Escape | (on 2D axes) | Reset the axes to the view the chart had before an interaction first moved it, however many repaints and zooms came between |
 | Click legend item | | Toggle the series' visibility (`Enter` or `Space` from the keyboard); a series with several legend entries, such as the named layers of a stack plot, is toggled whole, and all its entries dim together |
 | **Press-and-hold legend item, drag, release** | (browser only) | **Reposition the legend group** in an SVG made with `WithBrowserInteraction()`; the move stays in the page, so a server re-render loses it. The native controls do not move the legend |
 | Click a data point | | Pin an annotation to it, and raise `DataPointClicked` with the point |
 | Hover | | Show a tooltip for the nearest point, and say which point it is |
 | Mouse move | (passive) | Draw crosshair lines at the data coordinates |
+
+A finger on a MAUI chart does the same through one `TouchGestureTranslator`. `IsInteractive` is off by default there, so a chart on a scrolling page does not take the drag meant to scroll it.
+
+| Touch | What it does |
+|---|---|
+| One-finger drag | What `DragAction` says: `Pan` (the default), `RectangleZoom`, `BrushSelect`, `SpanSelect` or `Rotate`. A drag in progress keeps the action it began with |
+| Pinch | Zoom, in whole 15 % notches |
+| Tap | A click: a data point, a legend entry |
+| Double tap | Home |
+| Hover | The tooltip of the nearest point, where the device has a pointer |
 
 Pan, zoom, rectangle zoom and reset move every Y axis of the chart, not only the primary one: the primary axis and
 each axis added with `WithAddRightYAxis` or `WithAddLeftYAxis`, however many there are, gets its own proportional share
@@ -81,6 +91,12 @@ evt.ApplyTo(figure)  →  InvalidateVisual()   ← local mode (default)
     or
 Action<FigureInteractionEvent> sink           ← server mode (opt-in)
 ```
+
+### One host for every control
+
+The four controls derive from four different base classes, so what they share is an object they compose, `InteractionHost`. It owns the `InteractionController` and keeps it aimed at the figure the control is showing: the control forwards its input, and hands over the figure and the layout of every paint. The first paint of a figure builds a controller for it, a paint of another figure builds a new one, so a gesture acts on the figure now on screen, and a repaint of the same figure only replaces the layout, so a gesture that is going on keeps going. That is also why Home goes back to where the reader started: the figure remembers the view each axes had before an interaction first moved it, and the host's repaints do not touch that memory.
+
+The streaming controls of WPF, Avalonia and Uno take `IsInteractive` too. A streaming chart the reader has moved stays where they put it while data keeps arriving, until Home hands it back to the scale mode that follows the data.
 
 ### Controller
 
@@ -145,6 +161,35 @@ FigureInteractionEvent (abstract)
     ├── DataCursorEvent               ← a clicked data point (fire-and-forget)
     └── HoverEvent                    ← data-space position (fire-and-forget)
 ```
+
+## One handler for everything the reader does
+
+A control used to give your application the click on a data point and nothing else. `ChartEventHandler` takes an `IChartEventHandler`, the same interface a server session takes (`ChartSessionOptions.Handle`), and tells it of every gesture once the figure (or the server sink) has taken it: a zoom, a pan, a legend toggle, a reset, a brush. A brush over points that carry `RowKeys` is also said as a `RowSelectionEvent`, with the keys of the rows it covers. The handler runs inline, so the next gesture waits for it; a handler that throws costs its own event only, and `ChartEventHandlerFaulted` reports it:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Avalonia;
+using MatPlotLibNet.Interaction;
+
+var chart = new MplChartControl
+{
+    Figure = Plt.Create().Plot([1.0, 2.0, 3.0], [2.0, 4.0, 3.0]).Build(),
+    IsInteractive = true,
+    ChartEventHandler = new GestureLog(),
+};
+chart.ChartEventHandlerFaulted += failure => Console.WriteLine($"The handler failed: {failure.Message}");
+
+sealed class GestureLog : IChartEventHandler
+{
+    public ValueTask OnEventAsync(FigureInteractionEvent evt, ChartEventContext context)
+    {
+        Console.WriteLine($"{evt.GetType().Name} on {evt.ChartId}");
+        return ValueTask.CompletedTask;
+    }
+}
+```
+
+The WPF, Uno and MAUI controls, and the streaming controls of the first three, carry the same two members. The context names the viewer only for an event that came over a server connection; on a native control it is empty.
 
 ## Custom event sink (server mode)
 
@@ -225,6 +270,18 @@ and receive it with `ChartSessionOptions.OnDataCursor`. It needs `IsInteractive`
 a click counts when it lands within ten pixels of an actual point — a click that misses is a pan, as before. On a state timeline `PointIndex` is the segment's position in the list you passed, and a click anywhere inside a segment counts.
 
 ## Platform details
+
+### WPF (`MplChartControl`, `MplStreamingChartControl`)
+
+- Inherit `SKElement` and draw through SkiaSharp; `Figure` and `IsInteractive` are dependency properties.
+- The control forwards its pointer, wheel and key events to the host, shows the rubber band of a brush and the tooltip of the nearest point, and takes `WithServerInteraction` to send gestures to a server.
+- Targets `net8.0-windows10.0.19041.0` and later.
+
+### MAUI (`MplChartView`, `MplStreamingChartView`)
+
+- `MplChartView` inherits `GraphicsView` and draws through `Microsoft.Maui.Graphics`: hatches, gradients, the arcs of a pie and a donut and the library's own text metrics are drawn as the SVG and the PNG draw them.
+- Gestures come from MAUI's pan, pinch and tap recognizers and the graphics view's touch events, and reach the host through `TouchGestureTranslator`. `DragAction` is a bindable property.
+- `MplStreamingChartView` follows a streaming figure and draws it; it takes no gestures.
 
 ### Avalonia (`MplChartControl`)
 

@@ -396,7 +396,7 @@ app.Run();
 
 When `Figure.ServerInteraction == true`, `SvgTransform` emits `SvgSignalRInteractionScript` into the `<svg>` output. The script is a single IIFE with the marker token `mplSignalRInteraction`. It does three things:
 
-1. It finds the JS-side `HubConnection` via `window.__mpl_signalr_connection`. If there is none, the script does nothing and raises no error.
+1. It finds the `HubConnection` to send through: the one its chart's host element carries (an `MplLiveChart` gives its chart a proxy to the connection its client holds, one for each chart, so two live charts on a page cannot reach for the same global), else the page's own `window.__mpl_signalr_connection`. If there is none, the script does nothing and raises no error.
 2. It reads `data-chart-id` off the root `<svg>` element.
 3. It wires these listeners. Each one works on the axes under the pointer, and converts the pointer to data with the range that axes was drawn with:
    - On `wheel`, it zooms about the data point under the cursor and calls `connection.invoke('OnZoom', { chartId, axesIndex, xMin, xMax, yMin, yMax })`.
@@ -405,7 +405,7 @@ When `Figure.ServerInteraction == true`, `SvgTransform` emits `SvgSignalRInterac
    - On `click` on a legend entry (an element with `data-legend-index`), it calls `connection.invoke('OnLegendToggle', { chartId, axesIndex, seriesIndex })`. A click on a plotted line never toggles it.
    - When opted in: a Shift+drag calls `OnBrushSelect` with the corners in data units (`Escape` cancels it), a pointer move calls `OnHover` with at most one request in flight, and a click on a plotted series calls `OnDataCursor` with the series' name and the data point under the click.
 
-The host page creates the `HubConnection` and exposes it as `window.__mpl_signalr_connection` before it mounts the first SVG: the script reads the global each time it sends an event, and registers its hover-tooltip handler on the connection when it runs.
+A page that uses `MplLiveChart` needs nothing more: the component hands its chart the connection its client already holds, mounts the chart so that its script runs, and mounts a redraw that arrives in the middle of a drag or a band when the chart is idle. A page of your own creates the `HubConnection` and exposes it as `window.__mpl_signalr_connection` before it mounts the first SVG: the script reads the global each time it sends an event, and registers its hover-tooltip handler on the connection when it runs. The React, Vue and Angular components mount a chart the same way, and each package exports `mountSvg(host, svg, hub)`.
 
 The script travels inside the SVG, and a browser never runs a `<script>` that arrives through `innerHTML`. So the page mounts every SVG, the first one and each update, with a function that puts the markup in place and re-creates its script elements, such as `mplMountSvg` below. With a plain `innerHTML` the chart is drawn, but the script never runs and no gesture reaches the server.
 
@@ -444,6 +444,14 @@ The script travels inside the SVG, and a browser never runs a `<script>` that ar
 
 Mounted this way, the script runs again on every mount and wires the new SVG. The hover tooltip is one element per chart and its handler is registered once per connection, so a redraw never leaves a second tooltip on screen.
 
+## Several viewers of one chart
+
+Viewers of one chart share its view through SignalR's group, and the last change wins. The hub stamps every event with the connection it came in on and the name the chart gave that connection ("Viewer 1", "Viewer 2"), over whatever the payload claimed, so a client cannot speak for another viewer. After a batch in which a viewer moved the shared view (a zoom, a pan, a reset or a rotation) every viewer is told who. `EnableViewerCursors()` on `WithServerInteraction` has a page send where its pointer is, one position in fifty milliseconds, and draw the others' pointers with their names. A chart says when it is busy (`data-mpl-busy` on its SVG during a drag or a band) and when it is idle again (`mpl:idle`); the code that mounts a redraw waits for it, as `mplMountSvg` above does.
+
+## One handler for every event
+
+`OnBrushSelect`, `OnHover` and `OnDataCursor` are callbacks for three kinds of event. `ChartSessionOptions.Handle(IChartEventHandler)` takes one handler that receives every event once, whichever kind, a zoom, a pan, a legend toggle and a reset included, after the figure has taken it, with a `ChartEventContext` that names the viewer. It runs inline, so the next event waits for it, and a handler that throws costs only its own event. A brush also gives it a `RowSelectionEvent` with the keys of the rows the rectangle covers. The native controls take the same handler as their `ChartEventHandler` property, and `ChartEventHandlerFaulted` reports one that throws. See [[Examples]] for one written out.
+
 ## Samples
 
 Two runnable samples ship with v1.2.0:
@@ -459,7 +467,7 @@ dotnet run --project Samples/MatPlotLibNet.Samples.AspNetCore
 
 ### `Samples/MatPlotLibNet.Samples.Blazor/Components/Pages/Interactive.razor`
 
-The Blazor equivalent, at route `/interactive`. It uses a raw `<div>`, a `<script>` block and JS-side SignalR rather than `MplLiveChart`, because the bidirectional path needs a shared `window.__mpl_signalr_connection`. It also shows `Dispose` implemented via `UnregisterAsync`.
+The Blazor equivalent, at route `/interactive`. It is one `<MplLiveChart>` on a figure with `.WithServerInteraction(...)` and `EnableViewerCursors()`: the component hands the chart's script the connection its client holds, so the page writes no JavaScript and sets no `window.__mpl_signalr_connection`. Open it in a second window to see the other viewer's pointer. It also shows `Dispose` implemented via `UnregisterAsync`.
 
 ## `ChartSubscriptionClient` lifecycle (v1.13.0 fix)
 
@@ -493,10 +501,8 @@ The Blazor equivalent, at route `/interactive`. It uses a raw `<div>`, a `<scrip
 | Legend toggle in native controls | Done | v1.3.0 — `LegendToggleModifier` hit-testing |
 | Rubber-band selection visual | Done | v1.3.0 — `BrushSelectState` overlay |
 | Hover tooltip in native controls | Done | v1.3.0 — `NearestPointFinder` local lookup |
+| One handler for every event | Done | 1.27.0 — `IChartEventHandler` on `ChartSessionOptions.Handle` and on a native control's `ChartEventHandler` |
+| Several viewers by design | Done | 1.27.0 — a viewer stamped on every event, `EnableViewerCursors()`, and who moved the shared view |
+| A live chart that sends its own gestures | Done | 1.27.0 — `MplLiveChart` hands its script the client's connection |
 
-### Still deferred
-
-- **Pluggable `IFigureInteractionHandler`**: a per-chart handler interface beyond the built-in `IInteractionModifier` implementations. v1.2.2 added per-chart callbacks via `ChartSessionOptions` instead.
-- **Multi-viewer sync as a designed feature**: today it is a side-effect of SignalR group fan-out, with last-writer-wins. A designed feature would need per-viewer interaction cursors and conflict resolution.
-
-See [[Roadmap]] for the full list.
+Nothing of this page is deferred any more. See [[Roadmap]] for what is done.

@@ -184,7 +184,7 @@ sf.DefaultConfig = new StreamingAxesConfig(
 
 ## Streaming Indicators
 
-There are 11 incremental technical indicators, all O(1) per append. They attach to a `StreamingCandlestickSeries` through its `BarAppended` event. Each indicator writes its output to its own `StreamingLineSeries`, so the renderer needs no changes. The abstract base class is `StreamingIndicator` (renamed from `StreamingIndicatorBase` in v1.13.0).
+57 of the 59 technical indicators have a streaming form: after the bar at index *i* its value is the last value of the batch indicator over the bars up to *i*, to 1e-9, and a test holds every form to that over every prefix of 200 bars. A form attaches to a `StreamingCandlestickSeries` through its `OhlcvBarAppended` event, which carries the bar's volume (`AppendBar(OhlcvBar)`; a bar without one has NaN for a volume). Each form writes its output to its own `StreamingLineSeries`, so the renderer needs no changes. `WithStreaming(axes, indicator)` attaches any of them, and the eleven named verbs below are that call with the indicator made for you. The root of a form is `StreamingIndicator<TInput>`, whatever it reads: a bar (`OhlcvBar`), a price, a row of several series, or a `TransferEntropySample`. The 11 forms that came first derive from `StreamingIndicator`, which a price or a bar goes into (renamed from `StreamingIndicatorBase` in v1.13.0).
 
 ```csharp
 using MatPlotLibNet;
@@ -217,6 +217,36 @@ bars.WithStreamingRsi(axes, 14);            // auto-appends RSI line
 | `StreamingWilliamsR` | Rolling min/max | O(1) amortized |
 | `StreamingCci` | Mean deviation | O(n/period) |
 | `StreamingVwap` | Cumulative price*vol / vol; `AnchorHere()` restarts it at the next bar | O(1) |
+
+The other 46 forms are named `Streaming` and the indicator (`StreamingAdx`, `StreamingSupertrend`, `StreamingMamaFama`, `StreamingTransferEntropy`, and so on). They keep their cost in one of five ways:
+
+| Shape | What a form keeps | Indicators |
+|---|---|---|
+| Window | The last bars, and the batch indicator is run over them | Amihud illiquidity, Aroon oscillator, CG oscillator, Corwin–Schultz, ease of movement, fractional differentiation, Garman–Klass, Ichimoku, inverse Fisher transform, Kaufman efficiency ratio, permutation entropy, profit/loss, relative vigor index, ROC, Roll spread, squeeze momentum, transfer entropy, volume indicator, VPIN, VWAP z-score, wavelet energy ratio, wavelet entropy, Yang–Zhang and its volatility ratio |
+| Recursive | The state of the recursion, a step the batch indicator folds over too | Adaptive stochastic, ADX, BOCPD, CyberCycle, decycler, Ehlers' instantaneous trend, sine wave and SuperSmoother, force index, Keltner channels, Laguerre RSI, MAMA/FAMA, roofing filter, Twiggs money flow |
+| State machine | A state that changes by rule | CUSUM, Klinger volume oscillator, Parabolic SAR, Supertrend |
+| Cumulative | A running total | Drawdown, equity curve |
+| Multivariate | One row of several series at a time | Dispersion index, turbulence index |
+
+`FibonacciRetracement` and `VolumeProfile` have no streaming form: the first is five fixed levels drawn from two numbers you give, and the second a histogram of the whole range whose edges move with every new extreme, so neither has a value per bar for a stream to say. The classification is written once, in `StreamingMap`, and a calculator added without a line there turns a test red.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Indicators.Streaming;
+using MatPlotLibNet.Models.Series.Streaming;
+
+StreamingCandlestickSeries? candles = null;
+using var sf = Plt.Create()
+    .AddSubPlot(1, 2, 1, ax => candles = ax.StreamingCandlestick(5000))
+    .AddSubPlot(1, 2, 2, ax => ax.Plot([0.0], [0.0]))
+    .BuildStreaming();
+
+// Any indicator, attached by WithStreaming; its lines land on the axes you name.
+var adx = candles!.WithStreaming(sf.Figure.SubPlots[1], new StreamingAdx(14, 5000));
+Console.WriteLine(adx.WarmupPeriod);
+```
+
+An indicator that reads two series, such as transfer entropy, is fed `TransferEntropySample`s, and with a window it says one value for each sample once the window is full.
 
 ---
 
