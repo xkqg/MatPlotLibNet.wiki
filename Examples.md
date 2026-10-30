@@ -8,6 +8,7 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
+| [1.26.0](#1260) | A waffle chart, a calendar of events, Point and Figure, Renko and Kagi charts, fills that fade, arrows along a connected scatter, range frames, `FillBetweenX` and `MatShow` with an aspect, an icicle chart, an arc diagram, a stem-and-leaf plot and a target on each waterfall bar; parallel coordinates with a scale on each column, a spine's ticks that stand on the spine, a Sankey diagram that blends in a PNG and a PDF, ids of their own for every subplot and `SvgIdPrefix` for several figures on one page, and the comparison with matplotlib run in CI. |
 | [1.25.0](#1250) | A Q-Q plot against an exponential, uniform, log-normal or Student t distribution, or your own (`ProbabilityPlot`); the number at risk and the log-rank test under a survival curve (`RiskTable`); the other control charts and Nelson's eight tests (`ShewhartChart`); an anchored VWAP and a volume profile; a colour bar whose ticks stand where the normaliser puts the colours, a theme-owned neutral grey, a grid change that follows the theme, an inset built where it stands, a light with a strength of its own, and a relative rotation graph that shows its centre; `Save` to `.png` or `.pdf` without the Skia package refused instead of writing SVG. |
 | [1.24.0](#1240) | Any number of Y axes on either side from two verbs, `WithAddRightYAxis` and `WithAddLeftYAxis`, each axis with its own range, ticks, colour, series and legend entry; a Y axis title the same 4 px from its tick labels on both sides, changed with `WithYAxisTitleGap`; the older second-axis and outward-axis verbs marked obsolete; a legend that stands where it covers the fewest marks, annotations in the theme's text size that can be moved by pixels or out of the way of the data, bar value labels beyond the bar's end, and turned tick labels given room beside the plot; bars stacked on both sides of zero and polar bars that stack on one radial scale, colour bar ticks at round numbers, a filled contour that follows the limits, the layers of a stack plot named in the legend, series refused when they are built and not when they are drawn, and maps coloured by a value, with points, bubbles, hexagon bins, flows, a cartogram and a Dorling map, that come back from JSON. |
 | [1.23.0](#1230) | A third and fourth Y axis, stacked outward two to a side, each keeping any series kind through JSON and its own share of zoom/pan/Home; technical indicators take one `OhlcvBars` value instead of separate high/low/close/open/volume arrays. |
@@ -15,6 +16,407 @@ including the fixes that ask nothing new of your code.
 | [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
 | [1.19.0](#1190) | A line named where it ends instead of in the legend, an axis coloured to match its line in one call, and secondary axes that take their tick settings, keep their colours through JSON, answer a legend click and report their own values. |
+
+## 1.26.0
+
+Marks that are a size in data units have a home now: a waffle chart, a calendar of events, Point and Figure and Renko draw
+squares, stripes and boxes that tile the plot area, and Kagi draws a line that thickens and thins. A fill can run from one colour
+to another, an arrow can follow a connected scatter, and the frame of a plot can be trimmed: a spine spans only the data's range,
+a plot can keep an equal scale, and `fill_betweenx` and `matshow` have their equivalents. An icicle chart, an arc diagram and a
+stem-and-leaf plot join the layouts, a waterfall marks a target level on each bar, and the comparison with matplotlib runs in CI.
+Fifteen rows of the [roadmap](Roadmap) are done in the release.
+
+### Added
+
+**A waffle chart.** `Waffle(categories, values)` fills a grid of square cells, ten by ten unless `Rows` and `Columns` say otherwise,
+by category in proportion to its share, so "37 of every 100" is thirty-seven squares you can count. Each category takes the whole
+number of cells its share comes to and the cells left over go to the largest remainders, so the cells always add up to the grid:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+Plt.Create()
+    .WithTitle("Households by heating")
+    .WithSize(620, 420)
+    .TightLayout()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Waffle(["Gas", "Electric", "Heat pump", "Other"], [46, 31, 17, 6])
+        .WithLegend(LegendPosition.OutsideRight))
+    .Save("heating_waffle.svg");
+```
+
+![A grid of ten by ten square cells filled from the bottom left: 46 blue for gas, 31 orange for electric, 17 green for heat pumps and 6 red for other, with the legend beside it](images/heating_waffle.png)
+
+The cells fill from the bottom-left corner, row by row, in the order of the categories, and they are square at any figure size.
+A category with no cell keeps its legend entry and its row in the table.
+
+**A calendar of events.** `CalendarEvents(dates, kinds)` lays the days from the earliest event to the latest out as a calendar,
+every day a cell in the theme's neutral grey, and puts a mark for each event inside the cell of its day. Events on one day
+stand side by side, and each kind has its own colour and its own legend entry:
+
+```csharp
+using MatPlotLibNet;
+
+DateTime[] days =
+[
+    new(2025, 3, 3), new(2025, 3, 3), new(2025, 3, 12), new(2025, 3, 19), new(2025, 4, 1),
+    new(2025, 4, 1), new(2025, 4, 9), new(2025, 4, 22), new(2025, 5, 6),
+];
+string[] kinds = ["deploy", "incident", "deploy", "deploy", "deploy", "incident", "incident", "deploy", "deploy"];
+
+Plt.Create()
+    .WithTitle("Releases and incidents")
+    .WithSize(900, 300)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .CalendarEvents(days, kinds)
+        .WithLegend())
+    .Save("calendar_events.svg");
+```
+
+![A calendar with the weekdays named on the left and the months along the bottom, a grey cell for every day, and blue and orange marks inside the cells of the days with a deploy or an incident; two marks stand side by side on the days that have two](images/calendar_events.png)
+
+The two events of the first Monday stand side by side inside its cell, the deploy in blue and the incident in orange. The plot has
+an aspect of one, so the cells are square.
+
+**Point and Figure.** `PointAndFigure(prices, boxSize, reversal = 3)` draws the price as columns of boxes with no axis for time:
+a column of Xs where it rose, a column of Os where it fell. A column grows while the price reaches the next box in its
+direction, and gives way to the other kind once the price has come back `reversal` boxes from the last box drawn.
+`SetAspect(1.0 / boxSize)` makes the boxes square:
+
+```csharp
+using MatPlotLibNet;
+
+double[] closes =
+[
+    100, 102, 105, 103, 108, 112, 109, 107, 111, 115, 118, 114, 110, 106, 103,
+    107, 111, 116, 121, 119, 115, 112, 117, 123, 128, 125, 121, 118, 122, 127,
+];
+
+Plt.Create()
+    .WithTitle("Point and Figure, boxes of 2")
+    .WithSize(700, 450)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .PointAndFigure(closes, 2)
+        .SetAspect(1.0 / 2))
+    .Save("point_and_figure_closes.svg");
+```
+
+![Seven columns of green Xs that climb and red Os that fall back, one box of 2 high each, square on the page](images/point_and_figure_closes.png)
+
+The first column rises from 100 to 120, the second falls back to 104, and so on to a last column of Xs that reaches 128. The
+table beside the chart has a row for each column: its number, `X` or `O`, and the prices it begins and ends at.
+
+**Renko and Kagi.** Two verbs of a new family, `PriceAxesExtensions`, take the closes as one array and draw them without a time
+axis. `Renko(prices, brickSize)` is a staircase of bricks of one size: a close on the next brick's trigger draws it, a close that
+covers several bricks draws each, and a reversal needs two bricks from the far edge. `Kagi(prices, reversal)` is one path that
+turns thick where the price breaks above the last shoulder and thin where it breaks below the last waist:
+
+```csharp
+using MatPlotLibNet;
+
+double[] closes =
+[
+    100, 102, 105, 103, 108, 112, 109, 107, 111, 115, 118, 114, 110, 106, 103,
+    107, 111, 116, 121, 119, 115, 112, 117, 123, 128, 125, 121, 118, 122, 127,
+];
+
+Plt.Create()
+    .WithTitle("Renko, bricks of 3")
+    .WithSize(700, 450)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Renko(closes, 3)
+        .WithLegend())
+    .Save("renko_closes.svg");
+
+Plt.Create()
+    .WithTitle("Kagi, a reversal of 4")
+    .WithSize(700, 450)
+    .AddSubPlot(1, 1, 1, ax => ax.Kagi(closes, 4))
+    .Save("kagi_closes.svg");
+```
+
+![Green bricks that climb and red ones that fall back in a staircase, each brick a column wide and 3 tall, the corner of each on the corner of the one before](images/renko_closes.png)
+
+![One line of vertical stretches and short connectors that thickens where the price breaks above the last shoulder and thins where it breaks below the last waist](images/kagi_closes.png)
+
+The X axis of both carries no ticks, since it is only an order. The callback of each receives its parts (`RenkoParts` holds the
+bricks that rose and the bricks that fell, `KagiParts` the thick and the thin line) to restyle them.
+
+**A fill that fades.** `GradientColor` on a bar series or an area series makes the fill run from the series' colour to that colour:
+along a bar from its foot to its end (the bottom of a bar that points down), and across an area from its baseline to the point of
+its top edge furthest from it. A gradient colour with an alpha of its own fades to clear:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [0, 1, 2, 3, 4, 5, 6];
+double[] y = [2, 5, 4, 8, 6, 9, 7];
+
+Plt.Create()
+    .WithTitle("Fills that fade")
+    .WithSize(860, 380)
+    .AddSubPlot(1, 2, 1, ax => ax
+        .Bar(["Q1", "Q2", "Q3", "Q4"], [4, 7, -3, 9], s =>
+        {
+            s.Color = Colors.Tab10Blue;
+            s.GradientColor = Color.FromHex("#C6DBEF");
+        }))
+    .AddSubPlot(1, 2, 2, ax => ax
+        .FillBetween(x, y, null, s =>
+        {
+            s.Color = Colors.Tab10Orange;
+            s.Alpha = 1;
+            s.GradientColor = Colors.Tab10Orange.WithAlpha(0);
+        }))
+    .Save("gradient_fills.svg");
+```
+
+![Four bars in a deep blue at their foot and a pale blue at their end, one of them below zero, beside an orange area that fades to clear toward its peak](images/gradient_fills.png)
+
+The blend is a property of the fill, so a PNG and a PDF draw it as the SVG does (the PDF as a vector shading), and a hatch is laid
+over it. A Sankey diagram's links blend in a PNG and a PDF now too.
+
+**A connected scatter.** `ConnectedScatter(x, y)` is a marker on every point and an arrow from each point to the next, so the
+path two values take over time can be followed. Each head lands on the next point and points along the segment as the page draws it:
+
+```csharp
+using MatPlotLibNet;
+
+double[] unemployment = [4.0, 4.4, 5.8, 7.7, 9.3, 9.6, 8.9];
+double[] inflation = [2.4, 1.6, 2.7, 0.1, 2.7, 1.5, 3.0];
+
+Plt.Create()
+    .WithTitle("Unemployment and inflation")
+    .WithSize(700, 450)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .ConnectedScatter(unemployment, inflation)
+        .SetXLabel("Unemployment (%)")
+        .SetYLabel("Inflation (%)"))
+    .Save("connected_scatter.svg");
+```
+
+![Seven points joined by a line with a small arrow head on each segment showing the way the path runs](images/connected_scatter.png)
+
+**A range frame.** A spine takes `BoundsFrom` and `BoundsTo`, in the data units of its own axis, so an axis line can span only the
+data. Set both to the data's range and hide the top and right spines for a range frame. The tick marks are not clipped to the
+bounds, and a spine moved to a data value or a fraction of the axes takes its ticks with it:
+
+```csharp
+using MatPlotLibNet;
+
+double[] x = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+double[] y = [3.1, 3.8, 4.2, 4.0, 5.1, 5.9, 5.6, 6.8, 7.2, 7.9];
+
+Plt.Create()
+    .WithTitle("A range frame")
+    .WithSize(600, 400)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, y)
+        .WithSpines(spines => spines with
+        {
+            Bottom = spines.Bottom with { BoundsFrom = 1, BoundsTo = 10 },
+            Left = spines.Left with { BoundsFrom = 3.1, BoundsTo = 7.9 },
+            Top = spines.Top with { Visible = false },
+            Right = spines.Right with { Visible = false },
+        }))
+    .Save("range_frame.svg");
+```
+
+![A line chart whose left line runs only from 3.1 to 7.9 and whose bottom line only from 1 to 10, with no top or right line](images/range_frame.png)
+
+**Two plots matplotlib has, and an aspect.** `FillBetweenX(y, x1, x2)` is an area that lies down: at each height the fill runs
+between two curves along X, or from zero to the curve. `MatShow(matrix)` draws a matrix as square cells, the first row on top,
+the columns and rows numbered from 0, with a colour bar. Both lean on `SetAspect`, which says how much longer a unit of Y is than
+a unit of X on the page; `1` makes a square of data a square, and the plot is the largest rectangle of that shape that fits:
+
+```csharp
+using MatPlotLibNet;
+
+double[] depth = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+double[] speed = [2, 4, 3, 6, 5, 8, 6, 9, 7, 10, 8];
+
+Plt.Create()
+    .WithTitle("Speed by depth")
+    .WithSize(500, 450)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .FillBetweenX(depth, speed, null, s => s.Alpha = 0.8)
+        .SetXLabel("Speed")
+        .SetYLabel("Depth"))
+    .Save("fill_betweenx_speed.svg");
+
+var correlation = new double[,]
+{
+    { 1.0, 0.8, 0.1, -0.4 },
+    { 0.8, 1.0, -0.3, -0.2 },
+    { 0.1, -0.3, 1.0, 0.6 },
+    { -0.4, -0.2, 0.6, 1.0 },
+};
+
+Plt.Create()
+    .WithTitle("Correlation")
+    .WithSize(520, 520)
+    .AddSubPlot(1, 1, 1, ax => ax.MatShow(correlation))
+    .Save("matshow_correlation.svg");
+```
+
+![A blue area that runs from the left axis out to a jagged curve, with depth on the vertical axis](images/fill_betweenx_speed.png)
+
+![A four by four matrix as square cells coloured from purple to yellow, the first row on top, the columns numbered along the top and the bottom, a colour bar on the right](images/matshow_correlation.png)
+
+The spy plot and the calendar heatmap set an aspect of one as well now, so their cells are square at any figure size.
+
+**Each column of parallel coordinates in its own units.** A column's line carries ticks over that column's own range, a short mark
+with its number to the left at the height that value is drawn at, so a value can be read and not only compared. The chart of
+1.20.0 is drawn with them:
+
+![Parallel coordinates of three species of iris, each of the four columns with a scale of its own in its own units](images/iris_parallel.png)
+
+**An icicle chart.** `Icicle(root)` draws a hierarchy as one row of cells for each level, the cells of a node side by side under
+it, each as wide as its share of the node's width, in the order stored. The root is not drawn:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+var budget = new TreeNode
+{
+    Label = "Budget",
+    Children =
+    [
+        new TreeNode
+        {
+            Label = "Engineering",
+            Children =
+            [
+                new TreeNode { Label = "Platform", Value = 40 },
+                new TreeNode { Label = "Apps", Value = 25 },
+                new TreeNode { Label = "Data", Value = 15 },
+            ],
+        },
+        new TreeNode
+        {
+            Label = "Sales",
+            Children = [new TreeNode { Label = "Direct", Value = 30 }, new TreeNode { Label = "Partners", Value = 20 }],
+        },
+        new TreeNode
+        {
+            Label = "Operations",
+            Children = [new TreeNode { Label = "Support", Value = 18 }, new TreeNode { Label = "Finance", Value = 12 }],
+        },
+    ],
+};
+
+Plt.Create()
+    .WithTitle("Where the budget goes")
+    .WithSize(760, 360)
+    .AddSubPlot(1, 1, 1, ax => ax.Icicle(budget))
+    .Save("budget_icicle.svg");
+```
+
+![Two rows of cells: Engineering, Sales and Operations on the top row, each as wide as its share of the budget, and under each the cells of its parts](images/budget_icicle.png)
+
+**An arc diagram.** `GraphLayout.Arc` puts a network graph's nodes in a row, in the order stored, and draws every edge as a
+semicircle above it. Under `SetAspect(1)` the arcs are half circles, and the axes make room for the highest:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series;
+
+GraphNode[] nodes = [new("Ada"), new("Ben"), new("Cleo"), new("Dev"), new("Eli"), new("Fay"), new("Gus")];
+GraphEdge[] edges =
+[
+    new("Ada", "Dev"), new("Ada", "Gus"), new("Ben", "Cleo"), new("Ben", "Fay"),
+    new("Cleo", "Dev"), new("Dev", "Eli"), new("Eli", "Gus"), new("Cleo", "Gus"),
+];
+
+Plt.Create()
+    .WithTitle("Who works with whom")
+    .WithSize(800, 420)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .NetworkGraph(nodes, edges, s => s.Layout = GraphLayout.Arc)
+        .SetAspect(1)
+        .HideAllAxes())
+    .Save("arc_diagram.svg");
+```
+
+![Seven names in a row with eight half-circle arcs above them joining the pairs that work together, the longest from Ada to Gus](images/arc_diagram.png)
+
+**A stem-and-leaf plot.** `StemAndLeaf(sample, leafUnit)` writes every observation on a row: the digits above the last one as the
+stem and the last digit as a leaf, cut toward zero. Each leaf has a column of its own, so the leaves line up in any font. The leaf
+unit, a power of ten, is chosen from the sample when you give none:
+
+```csharp
+using MatPlotLibNet;
+
+double[] ages = [12, 15, 21, 23, 23, 38, 41, 44, 47, 52, 53, 58, 61];
+
+Plt.Create()
+    .WithTitle("Ages")
+    .WithSize(500, 350)
+    .AddSubPlot(1, 1, 1, ax => ax.StemAndLeaf(ages))
+    .Save("stem_and_leaf_ages.svg");
+```
+
+![Six rows of stems from 1 to 6, a bar, and the leaves of each in columns under each other, with the key 1 | 2 = 12 at the lower left](images/stem_and_leaf_ages.png)
+
+The table underneath is a `TableSeries`, which gained `ColumnAlignments` (left, centre or right for each data column) and
+`ColumnWidths` (relative widths): the stems are aligned to the right, against the bar.
+
+**A target on a waterfall.** `Targets` holds one absolute level for each step, on the scale the bars stand on, and the chart marks
+each level across its bar, over it:
+
+```csharp
+using MatPlotLibNet;
+
+string[] steps = ["Opening", "Q1", "Q2", "Q3", "Q4", "Closing"];
+double[] amounts = [100, 30, -20, 40, -10, 140];
+
+Plt.Create()
+    .WithTitle("Budget against target")
+    .WithSize(640, 400)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Waterfall(steps, amounts, s =>
+        {
+            s.TotalIndices = [0, 5];
+            s.Targets = [100, 125, 110, 150, 145, 150];
+        })
+        .SetYLabel("Budget (k€)"))
+    .Save("budget_waterfall.svg");
+```
+
+![A waterfall of six bars with a short black mark across each bar at its target: the first quarter ends above its target, the third and the opening exactly on it](images/budget_waterfall.png)
+
+A missing target (NaN) is a step with no mark, and the value axis makes room for the highest target.
+
+**The comparison with matplotlib runs in CI.** The suite that scores the charts against pictures matplotlib drew is in the CI
+filter and runs in the release job too. Its colour distance reads every pixel now, and the waterfall it holds is the one below,
+drawn the way its reference is:
+
+![A waterfall with a blue opening bar of 100, four steps in green and red and a blue closing bar of 140, on the matplotlib v2 look](images/fidelity_waterfall.png)
+
+### Changed
+
+**Several figures on one HTML page can share it.** `SaveOptions.SvgIdPrefix` puts a prefix in front of every id an SVG defines and
+every reference to one, so the figures' clip paths, hatches and gradients cannot collide:
+
+```csharp
+using MatPlotLibNet;
+
+var growth = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.FillBetween([1.0, 2.0, 3.0], [1.0, 4.0, 9.0]))
+    .Build();
+var decline = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.FillBetween([1.0, 2.0, 3.0], [9.0, 4.0, 1.0]))
+    .Build();
+
+growth.Save("growth.svg", new SaveOptions { SvgIdPrefix = "growth" });
+decline.Save("decline.svg", new SaveOptions { SvgIdPrefix = "decline" });
+```
+
+Within one SVG, every subplot after the first writes ids with its own number (`s1-clip-0`, `s2-hatch-0`), where two subplots
+had both written `clip-0`.
 
 ## 1.25.0
 

@@ -109,6 +109,15 @@ for each ridge with the group names as the Y axis' ticks. The server renders suc
 spec that names a verb as its `type` (`"type": "pareto"`) is refused like any type the server does not list. To hand a
 model one of these charts, build it in C# and print its JSON, as above.
 
+### What 1.26.0 added to a spec
+
+The server lists three more chart types, `waffle`, `pointandfigure` and `icicle`, and accepts the fields that came with them:
+`waffleRows`, `waffleColumns` and `cellGap` on a waffle chart, `boxSize` and `reversal` on a Point and Figure series,
+`gradientColor` on a bar or an area series, `targets` and `targetColor` on a waterfall, `columnAlignments` (accepted: Left,
+Center, Right) and `columnWidths` on a table, `boundsFrom` and `boundsTo` on a spine, `aspect` on an axes, and `Arc` as a
+network graph's layout. `Renko`, `Kagi`, `ConnectedScatter`, `StemAndLeaf`, `MatShow` and `CalendarEvents` are verbs, so
+they travel as their parts like the others, and a figure that sets none of the new fields writes the JSON it wrote before.
+
 ## It refuses before it renders
 
 `FromJson` is a round-trip reader for the library's own writer. It drops an unknown series type, skips an unknown

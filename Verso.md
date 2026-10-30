@@ -34,7 +34,7 @@ Note what is *not* in that cell: `.Build()`. `Plt.Create()` hands back a builder
 the cell ended on, so the builder is what usually arrives. It is drawn like a figure. So is `Plt.Mosaic()`, and
 so is a `Figure` you built earlier and kept in a variable.
 
-Every chart the library draws works this way — 83 chart types, 148 colormaps, candlesticks with indicators,
+Every chart the library draws works this way — 86 chart types, 148 colormaps, candlesticks with indicators,
 heatmaps, Sankey diagrams, 3-D surfaces, map projections. The extension draws none of them itself: it hands the
 library's own SVG to the notebook, so a chart in a cell is the same picture as a chart in a file.
 

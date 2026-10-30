@@ -224,6 +224,18 @@ Plt.Create()
        .WithSpines(s => s with { Left = s.Left with { LineWidth = 2 } }))
    .Save("spines.svg");
 
+// a range frame: each line spans only the data, in the data units of its own axis
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(x, y)
+       .WithSpines(s => s with { Bottom = s.Bottom with { BoundsFrom = 1, BoundsTo = 5 } }))
+   .Save("range_frame.svg");
+
+// an equal scale: a unit of Y is as long on the page as a unit of X (a square of data is a square)
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax.Plot(x, y).SetAspect(1))
+   .Save("equal.svg");
+
 // a bare canvas: no spines, no ticks, no labels (a Sankey or a Treemap draws without axes on its own)
 Plt.Create()
    .AddSubPlot(1, 1, 1, ax => ax.HideAllAxes().Plot(x, y))
@@ -405,17 +417,17 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 
 | Family | Methods |
 |---|---|
-| **XY line/scatter** | `Plot(x, y)`, `Scatter(x, y)`, `DensityScatter(x, y)` (markers coloured by how crowded they are), `ErrorBar(x, y, yErrLow, yErrHi)`, `Step(x, y)`, `FillBetween(x, y, y2)`, `StackPlot(x, ySets)` (name the layers with `Labels` and each is a legend entry) |
+| **XY line/scatter** | `Plot(x, y)`, `Scatter(x, y)`, `DensityScatter(x, y)` (markers coloured by how crowded they are), `ErrorBar(x, y, yErrLow, yErrHi)`, `Step(x, y)`, `FillBetween(x, y, y2)`, `FillBetweenX(y, x1, x2?)` (the area lying down), `GradientColor` on a bar or an area series fades the fill, `StackPlot(x, ySets)` (name the layers with `Labels` and each is a legend entry) |
 | **Signal / realtime** | `SignalXY(x, y)` (monotonic X, fast), `Signal(y, sampleRate, xStart)` (sample rate and offset) |
-| **Categorical** | `Bar(cats, vals)`, `GroupedBar(cats, groups)` (several bars per category in one call), `BrokenBarH(ranges)`, `Gantt(tasks, starts, ends)`, `Waterfall(cats, vals)`, `Eventplot(positions)`, `Countplot(values)` |
+| **Categorical** | `Bar(cats, vals)`, `GroupedBar(cats, groups)` (several bars per category in one call), `BrokenBarH(ranges)`, `Gantt(tasks, starts, ends)`, `Waterfall(cats, vals)` (`Targets` marks a level on each bar), `Waffle(cats, vals)` (square cells counted by share), `Eventplot(positions)`, `Countplot(values)` |
 | **Distribution** | `Hist(data, bins)`, `BoxPlot(datasets)`, `Violin(datasets)`, `Kde(data)`, `Ecdf(data)`, `Rugplot(data)`, `Stripplot(datasets)`, `Swarmplot(datasets)` |
 | **2D grid** | `Heatmap(data)`, `Image(data)`, `Pcolormesh(x, y, c)`, `Histogram2D(x, y, bins)`, `Contour(x, y, z)`, `Contourf(x, y, z)`, `Hexbin(x, y)`, `Tricontour(x, y, z)`, `Tripcolor(x, y, z)` |
 | **Circular** | `Pie(sizes, labels)`, `Donut(sizes, labels)` |
-| **Hierarchical** | `Treemap(root)`, `Sunburst(root)`, `NestedPie(root)` — all take `TreeNode root` |
+| **Hierarchical** | `Treemap(root)`, `Sunburst(root)`, `NestedPie(root)`, `Icicle(root)` — all take `TreeNode root` |
 | **Flow** | `Sankey(nodes, links)` with `SankeyNode[]` and `SankeyLink[]` |
 | **Polar** | `PolarPlot(r, θ)`, `PolarScatter(r, θ)`, `PolarBar(r, θ)` (with `SetBarMode(BarMode.Stacked)` the bars of the axes stack), `PolarHeatmap(data, θBins, rBins)`, `Radar(cats, vals)` |
 | **Map** (`MatPlotLibNet.Geo`) | `WithProjection(p)`, then `Land(color)`, `Ocean(color)`, `Borders()`, `Coastlines()`, `Choropleth(values, colorMap)`, `Points(lat, lon)`, `Bubbles(lat, lon, values)`, `HexBins(lat, lon)`, `Flows(flows)`, `Cartogram(values)`, `Dorling(values)` — all read the axes' one projection |
-| **Financial** | `Candlestick(open, high, low, close, dates?)`, `OhlcBar(open, high, low, close, dates?)` |
+| **Financial** | `Candlestick(open, high, low, close, dates?)`, `OhlcBar(open, high, low, close, dates?)`, `PointAndFigure(prices, boxSize, reversal?)` |
 | **Pair-selection** | `RelativeRotation(assetCloses, benchmarkCloses, labels)` — an RRG chart: a 2D scatter of RS-Ratio against RS-Momentum, with a fading tail |
 | **3D** | `Surface(x, y, z)`, `Wireframe(x, y, z)`, `Scatter3D(x, y, z)`, `Stem3D(x, y, z)`, `Bar3D(x, y, z)`, `PlanarBar3D(x, y, z)` |
 | **Field** | `Quiver(x, y, u, v)`, `Streamplot(x, y, u, v)`, `Barbs(x, y, speed, dir)`, `QuiverKey(x, y, u, label)` |
@@ -423,19 +435,20 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 
 ### Charts in one call — by the data they take
 
-These verbs build a whole chart from the series above. They live in four classes in the namespace `MatPlotLibNet`, and
-the class is the shape of the data: names, a sample, x positions or the cells of a grid. Optional inputs come before
+These verbs build a whole chart from the series above. They live in five classes in the namespace `MatPlotLibNet`, and
+the class is the shape of the data: names, a sample, x positions, the cells of a grid or a series of prices. Optional inputs come before
 the last argument, `configure`.
 
 | Data | Verbs |
 |---|---|
 | **Names** (`CategoricalAxesExtensions`) | `Lollipop(categories, values)`, `Dumbbell(categories, from, to)`, `Pareto(categories, counts)`, `SlopeGraph(categories, from, to)`, `DotPlot(categories, groups)`, `ParallelCoordinates(dimensions, rows)`, `Marimekko(columns, segments)` |
-| **A sample** (`DistributionAxesExtensions`) | `Ridgeline(groups, bandwidth?)`, `QQPlot(sample)`, `ProbabilityPlot(sample, reference)`, `KaplanMeier(groups)`, `RiskTable(groups, times?)`, `Raincloud(groups)` |
-| **x positions** (`XYAxesExtensions`) | `BumpChart(x, ranks)`, `ControlChart(x, values, limits?)`, `ShewhartChart(data, rules, limits?)`, `StreamGraph(x, layers, baseline?)`, `Horizon(x, values)` |
-| **Cells** (`GridAxesExtensions`) | `CalendarHeatmap(dates, values, firstDayOfWeek?)`, `Spy(matrix, threshold?)` |
+| **A sample** (`DistributionAxesExtensions`) | `Ridgeline(groups, bandwidth?)`, `QQPlot(sample)`, `ProbabilityPlot(sample, reference)`, `KaplanMeier(groups)`, `RiskTable(groups, times?)`, `Raincloud(groups)`, `StemAndLeaf(sample, leafUnit?)` |
+| **x positions** (`XYAxesExtensions`) | `BumpChart(x, ranks)`, `ControlChart(x, values, limits?)`, `ShewhartChart(data, rules, limits?)`, `StreamGraph(x, layers, baseline?)`, `Horizon(x, values)`, `ConnectedScatter(x, y)` |
+| **Cells** (`GridAxesExtensions`) | `CalendarHeatmap(dates, values, firstDayOfWeek?)`, `Spy(matrix, threshold?)`, `MatShow(matrix)`, `CalendarEvents(dates, kinds)` |
+| **Prices** (`PriceAxesExtensions`) | `Renko(prices, brickSize)`, `Kagi(prices, reversal)` |
 
 A group of named values is a `BarGroup(label, values)`, a sample a `NamedSample(label, values)`, a survival arm a
-`SurvivalGroup(label, durations, observed)`. Each verb is shown with its picture on the [examples page](Examples#1200).
+`SurvivalGroup(label, durations, observed)`. Each verb is shown with its picture on the [examples page](Examples#1200) and the pages of the releases after it (the newest is [1.26.0](Examples#1260)).
 
 ---
 
@@ -703,7 +716,7 @@ Plt.Create()
 ## 10. Where to look next
 
 - [Getting Started](Getting-Started.md) — installation & first chart
-- [Chart Types](Chart-Types.md) — all 83 series types with examples
+- [Chart Types](Chart-Types.md) — all 86 series types with examples
 - [Styling](Styling.md) — themes, colormaps, `PropCycler`
 - [Matplotlib Themes](MatplotlibThemes.md) — `MatplotlibClassic` vs `MatplotlibV2`
 - [Advanced](Advanced.md) — date axes, math text, animations, GIF, real-time

@@ -9,7 +9,7 @@ For installation and usage, see [[Getting Started]].
 
 `MatPlotLibNet` is the **core NuGet package** that all other packages depend on. It provides:
 
-- The full **model layer** — `Figure`, `Axes`, and all 83 series types
+- The full **model layer** — `Figure`, `Axes`, and all 86 series types
 - The **fluent builder API** — `Plt.Create()`, `FigureBuilder`, `AxesBuilder`
 - A **built-in SVG renderer** with zero native dependencies
 - **JSON round-trip** serialization (save and reload any figure)
@@ -64,7 +64,7 @@ Plt.Create()
 | `AxesBuilder` | Fluent builder for `Axes` — series, labels, ticks, spines |
 | `Figure` | Immutable root model — holds all `Axes` and rendering metadata |
 | `Axes` | One subplot — holds a list of `ISeries` and axis config |
-| `ISeries` | Marker interface for all 83 series types |
+| `ISeries` | Marker interface for all 86 series types |
 | `Theme` | Colors, fonts, grid style, PropCycler — applied at the figure level |
 | `PropCycler` | Cycles Color / LineStyle / MarkerStyle / LineWidth across series |
 | `ColorMapRegistry` | Lookup by name (case-insensitive), reversed variants via `_r` suffix |

@@ -22,7 +22,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | The fluent core | `Plt.Create()`, `FigureBuilder` and `AxesBuilder`: a chart in one chain, drawn as SVG, written to JSON and read back. See [[Fluent Cheatsheet]]. |
 | **Done** | Themes and colour maps | 30 themes, matplotlib's own looks among them, and 148 colormaps counting their reversed forms. See [[Styling]]. |
 | **Done** | Blazor and ASP.NET Core | `<MplChart>` and `<MplLiveChart>`, a SignalR hub, REST endpoints, and clients for Angular, React and Vue. See [[Package Map]]. |
-| **Done** | The chart types | 83 series types: lines and bars, statistical, financial, grid, 3-D, polar, hierarchical, flow and the control room's. See [[Chart Types]]. |
+| **Done** | The chart types | 86 series types: lines and bars, statistical, financial, grid, 3-D, polar, hierarchical, flow and the control room's. See [[Chart Types]]. |
 | **Done** | PNG, PDF and GIF | `MatPlotLibNet.Skia`: the same figure as a PNG, a PDF of one page or several, and an animated GIF. See [[Getting Started]]. |
 | **Done** | Technical indicators | 59 indicators computed from a price series and drawn on it, from a moving average to transfer entropy. See [[Chart Types]]. |
 | **Done** | GraphQL | `MatPlotLibNet.GraphQL`: charts as HotChocolate queries and subscriptions. See [[Package Map]]. |
@@ -90,24 +90,25 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | More control charts | `ShewhartChart` draws the moving-range, X-bar, R, p and c charts and marks the points Nelson's eight tests flag. See [[Examples]]. |
 | **Done** | Anchored VWAP | `Vwap(bars, anchor)` counts the volume-weighted price from a bar you pick; the streaming form restarts with `AnchorHere()`. See [[Chart Types]]. |
 | **Done** | Volume profile | `VolumeProfile` draws the volume traded at each price as bars beside the price chart. See [[Chart Types]]. |
-| **Later** | Parallel coordinates in each axis's own units | Each column is scaled to 0..1; an axis per column with its own ticks needs a scale per column. |
-| **Later** | A waterfall's target | A budget marker beside each step; totals are marked with `TotalIndices`. |
-| **Later** | Two plots matplotlib has | `fill_betweenx`, and `matshow`, whose square cells need an aspect setting. |
-| **Later** | Gradient fills | An area or a bar that fades from one colour to another or to clear; only Sankey links draw a gradient. |
-| **Later** | Range frames | An axis line that spans only the data's range; a spine always runs the full length of the plot. |
-| **Later** | Arrows along a connected scatter | An arrow head on each segment to show direction; no series draws arrow heads along a line. |
-| **Later** | A waffle chart | Equal squares coloured by share, or an icon repeated once per unit; markers are sized in points, so they do not tile. |
-| **Later** | Stem-and-leaf plot | The digits of a sample laid out in rows by their leading digits; no series draws aligned columns of text. |
-| **Later** | Calendar of events | Marks inside a day's cell need sizes in cell units, which markers lack. |
+| **Done** | A waffle chart | `Waffle` fills a grid of equal squares in proportion to each category's share, so "37 of every 100" is thirty-seven squares you can count. See [[Examples]]. |
+| **Done** | Calendar of events | `CalendarEvents` puts a mark for each event inside the cell of its day, side by side when a day has several, one colour for each kind. See [[Examples]]. |
+| **Done** | Point and Figure | `PointAndFigure` draws columns of Xs and Os for a price series, close only, as a series that comes back from JSON. See [[Examples]]. |
+| **Done** | Renko | `Renko` draws bricks of a fixed price step, in the new family of price verbs, and comes back from JSON as its parts. See [[Examples]]. |
+| **Done** | Kagi | `Kagi` draws one line that thickens and thins where the price breaks the last shoulder or the last waist. See [[Examples]]. |
+| **Done** | Gradient fills | A bar or an area fades from its colour to another with `GradientColor`, drawn alike in SVG, PNG and PDF. See [[Examples]]. |
+| **Done** | Arrows along a connected scatter | `ConnectedScatter` draws the path two values take, with an arrow from each point to the next. See [[Examples]]. |
+| **Done** | Range frames | A spine takes `BoundsFrom` and `BoundsTo`, so an axis line spans only the data's range, and its ticks stand on it. See [[Styling]]. |
+| **Done** | Two plots matplotlib has | `FillBetweenX` and `MatShow`, and an aspect setting that keeps a plot's scale equal. See [[Examples]]. |
+| **Done** | Parallel coordinates in each axis's own units | Each column's line carries ticks over its own range, so a value can be read, not only compared. See [[Examples]]. |
+| **Done** | Icicle chart | `Icicle` draws a hierarchy in rows by depth, each node as wide as its share of its parent. See [[Chart Types]]. |
+| **Done** | Arc diagram | `GraphLayout.Arc` lays a graph's nodes in a row and joins them by arcs above it. See [[Examples]]. |
+| **Done** | Stem-and-leaf plot | `StemAndLeaf` writes a sample as stems and leaves, a column for each leaf, so they line up in any font. See [[Examples]]. |
+| **Done** | A waterfall's target | `WaterfallSeries.Targets` marks the level each step was meant to reach. See [[Examples]]. |
+| **Done** | The matplotlib comparison run by CI | The suite that compares the output with images matplotlib drew runs in CI and in the release job, on a colour distance that reads every pixel. See [[MatplotlibThemes]]. |
 | **Later** | Word cloud | Words sized by weight and packed without overlap need a text-packing layout. |
 | **Later** | Chord diagram | Ribbons between arcs around a circle need a series of their own. |
-| **Later** | Arc diagram | Nodes on a line joined by arcs above it need a series of their own. |
-| **Later** | Icicle chart | A hierarchy in rows by depth; a layout beside the treemap and sunburst. |
 | **Later** | Ternary plot | Three parts that sum to one, on triangular axes. |
 | **Later** | Piper diagram | Two ternary triangles and a diamond; it needs ternary axes first. |
-| **Later** | Renko | Bricks of a fixed price step, in columns that rise and fall. |
-| **Later** | Kagi | One line that thickens and thins at each reversal; a line has one width. |
-| **Later** | Point and Figure | Columns of X and O boxes; markers are sized in points, so boxes do not tile. |
 | **Later** | Linked selection | Choose points in one chart and see the same rows lit in the others. |
 | **Later** | Step-through SVG | One SVG file with a slider or a play button that steps through frames without a server. |
 | **Later** | A live chart that sends its own gestures | `MplLiveChart` shows the server's redraws; the page still has to hand its script a SignalR connection. |
@@ -118,7 +119,6 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Later** | A handler of your own for a chart's gestures | One interface a chart's events go to, beyond the callbacks a chart session takes today. |
 | **Later** | Several viewers as a designed feature | Viewers of one chart that see each other's gestures by design, not as a side effect where the last one wins. |
 | **Later** | The Windows heads tested by CI | The WPF, Uno and MAUI suites run on Windows by hand or before a push, never on the CI runners. |
-| **Later** | The matplotlib comparison run by CI | The suite that compares the output with images matplotlib drew is run by hand. Its waterfall test draws other values than its reference script and passes only on a wide tolerance. |
 
 ## What is done
 
@@ -146,7 +146,7 @@ See [[Package Map]].
 
 ### The chart types
 
-83 series types, each drawing and serialising itself: lines, scatters, bars and areas; histograms, boxes, violins and
+86 series types, each drawing and serialising itself: lines, scatters, bars and areas; histograms, boxes, violins and
 the other statistical charts; candlesticks, OHLC bars and the trading panels; heatmaps, contours and the other grids;
 surfaces and bars in 3-D; polar charts; treemaps, sunbursts and Sankey diagrams; network graphs, relative rotation
 graphs, and the control room's tiles and timelines. A contract test reads the assembly and holds the count. The charts
@@ -719,63 +719,124 @@ secondary X axis, as thick as the bins and growing from the right edge of the pl
 its width, and they come back from JSON with the chart. A bar whose close or volume is missing is skipped. It is the
 library's 59th indicator. See [[Chart Types]].
 
-## What is still to come
-
-### Parallel coordinates in each axis's own units
-
-`ParallelCoordinates` scales every column to 0..1 by its own smallest and largest value, so dimensions in different
-units share one vertical axis and the Y axis carries no ticks. Showing each column's own units needs ticks on every
-dimension's line, which an axes with one Y axis cannot draw.
-
-### A waterfall's target
-
-A variance waterfall shows a budget or a target beside each step. A waterfall marks its totals with `TotalIndices` and
-draws them on zero in the total colour, but it has no target; it waits for a target for each step and a mark that
-draws it.
-
-### Two plots matplotlib has
-
-`fill_betweenx` fills the area between two curves along Y; an area fills along X only, so it needs the orientation in
-the area's geometry. `matshow` shows a matrix as a picture with square cells. A heatmap's cells fill the plot area, so
-they are square only on a figure sized to the matrix: a 10 × 10 matrix's cells are 0.994 as tall as wide on a 600 × 600
-figure, 0.696 on 500 × 350 and 0.552 on 900 × 500, and below about 250 px of figure height the margins stop scaling
-with the figure. matplotlib's `matshow` keeps one scale for both axes, which needs an aspect setting the axes do not
-have yet. The third plot this row named, `spy`, is done: `Spy`, among the charts in one call.
-
-### Gradient fills
-
-An area or a bar that fades from one colour to another, or to clear, is drawn with a gradient. Only a Sankey link
-draws one today; the drawing interface every export shares has no gradient for an area or a bar. It waits for a
-gradient there, drawn alike in SVG, PNG and PDF.
-
-### Range frames
-
-A range frame draws each axis line only as far as the data reaches. The spines can be hidden or moved
-(`HideTopSpine`, `Theme.Minimal`), but a spine always runs the full length of the plot, and its settings have no
-bounds. It waits for bounds on a spine.
-
-### Arrows along a connected scatter
-
-A connected scatter is `Plot` with a marker on each point. Showing which way time runs needs an arrow head on each
-segment, and no series draws arrow heads along a line yet.
-
 ### A waffle chart
 
-A waffle chart fills a grid of equal squares in proportion to each share; a pictogram repeats an icon once per unit. A
-square marker is sized in points, not in data units, so markers do not tile a grid (measured: 7.35 px squares on a
-46.5 px pitch), a heatmap draws no legend, and the markers are a fixed set of 12 shapes with no icon of your own. It
-waits for marks sized in data units.
-
-### Stem-and-leaf plot
-
-A stem-and-leaf plot writes each observation's last digit beside its leading digits, one row per stem. The table
-series could hold the rows, but it has no fixed-width font or cell alignment, so the leaves would not line up. It
-waits for aligned columns of text.
+A waffle chart is a grid of square cells, ten by ten unless `Rows` and `Columns` say otherwise, filled by category in
+proportion to its share of the total. Each category takes the whole number of cells its share comes to, the cells left
+over go to the largest remainders (ties to the category that comes first), and the cells fill from the bottom-left corner,
+row by row from the left, category by category in the order given. The grid is the largest of square cells that fits the
+plot area, so the cells are square at any figure size without an aspect setting. A category with no cell keeps its legend
+entry and its row in the table (category, value, cells). It is a series, `WaffleSeries`, so it comes back from JSON as
+itself. An icon of your own repeated once per unit is not drawn: the cells are squares. See [[Examples]].
 
 ### Calendar of events
 
-A calendar of events puts a mark for each event inside the cell of its day. `CalendarHeatmap` colours a cell by a
-value; marks inside a cell need sizes in cell units, which markers, sized in points, do not have.
+`CalendarEvents(dates, kinds)` lays the days from the earliest event to the latest out as `CalendarHeatmap` lays them out, every
+day a cell in the theme's neutral grey, and puts each event inside the cell of its day. Events on one day stand side by side
+in the order given, every mark as wide as the narrowest stripe of the calendar, and the cell keeps a margin around them. The
+kinds take the theme's colours in the order they first appear and are the legend's entries. It is a verb, so it draws no new
+series type: the days are one heatmap and each kind one set of floating bars, and the chart comes back from JSON as those
+parts. The plot has an aspect of one, so the cells are square. See [[Examples]].
+
+### Point and Figure
+
+A Point and Figure chart draws the price as columns of boxes with no axis for time: a column of Xs where the price rose and a
+column of Os where it fell. `PointAndFigure(prices, boxSize, reversal = 3)` works from the closes: an X rounds a price down to its
+box, an O rounds it up, a column grows while the price reaches the next box in its direction, and it gives way to the other kind
+once the price has come back `reversal` boxes from the last box drawn. A decimal box never loses a step to binary error. It is a
+series (`PointAndFigureSeries`) whose table has a row for each column; `SetAspect(1.0 / boxSize)` makes the boxes square. See [[Examples]].
+
+### Renko
+
+`Renko(prices, brickSize)` draws the price as a staircase of bricks of one size with no axis for time. The chart is anchored on the
+first close, a close on the next brick's trigger draws it, a close that covers several bricks draws each, and a reversal needs two
+bricks from the far edge, so a reversing brick never overlaps the one before it. It is the first verb of `PriceAxesExtensions`, the
+family of charts that take a series of prices in time order and draw it without its time axis. The bricks are two floating bar
+series, those that rose and those that fell, in `RenkoParts`; an average-true-range brick is one line of your own with the library's
+`Atr`. See [[Examples]].
+
+### Kagi
+
+`Kagi(prices, reversal)` draws the price as one unbroken path of vertical lines and short connectors. A line turns when the price
+has come back by the reversal amount, and it turns thick exactly where the price breaks above the last shoulder and thin exactly
+where it breaks below the last waist, in the middle of a line, so the width is the price that broke and not a vertex. The path is
+two lines in one colour, the thick and the thin, in `KagiParts`, and a stretch with a corner is one polyline that joins cleanly. See [[Examples]].
+
+### Gradient fills
+
+`GradientColor` on a `BarSeries` or an `AreaSeries` makes the fill run from the series' colour to that colour: along a bar from its
+foot to its end, whichever way the bar points or the axis runs, and across an area from its baseline to the point of its top edge
+furthest from it. A gradient colour with an alpha of its own fades to clear. The blend is a property of the fill, the way a hatch is,
+so the SVG writes a gradient, the PNG paints one and the PDF keeps it as a vector shading, and a hatch is laid over it. A Sankey
+link blends in a PNG and a PDF now too. The MAUI view, which paints no gradient, draws the flat colour. See [[Examples]].
+
+### Arrows along a connected scatter
+
+`ConnectedScatter(x, y)` is a marker on every point and an arrow from each point to the next, as one scatter and one quiver in one
+colour. Each arrow's head lands on the next point and points along the segment as the page draws it, so it is right on a plot wider
+than it is tall. A missing value leaves out its marker and the arrows into and out of it. It is a verb, so the chart comes back
+from JSON as its two series. See [[Examples]].
+
+### Range frames
+
+A spine has `BoundsFrom` and `BoundsTo`, data units on its own axis, as matplotlib's `set_bounds` has them: `null` is the edge of the
+plot, and a bound given the other way round draws the same line. A range frame is both bounds set to the data's range with the
+top and right spines hidden. The tick marks are not clipped to the bounds. A spine moved to a data value or to a fraction of the
+axes now takes its ticks and their labels with it, where they had stayed on the plot edge. See [[Styling]].
+
+### Two plots matplotlib has
+
+`FillBetweenX(y, x1, x2)` is an area that lies down: `AreaSeries` has the orientation the bars have. `MatShow(matrix)` draws a matrix as
+square cells, the first row on top, the columns and rows numbered from 0 at round numbers, with a colour bar. Both rest on the
+aspect setting the axes did not have: `SetAspect(1)` makes a unit of X as long as a unit of Y on the page, and the plot is the
+largest rectangle of that shape that fits, centred, at any figure size. The spy plot and the calendar heatmap, the third of the
+three plots this row once named, set the same aspect now, so their cells are square. See [[Examples]].
+
+### Parallel coordinates in each axis's own units
+
+`ParallelCoordinates` still scales every column to 0..1 by its own smallest and largest value, so dimensions in different units
+share one vertical axis, and the Y axis carries no ticks. Each column's own line now carries ticks over that column's range: the
+values the tick locator picks, each a short mark on the line with its number to the left, at the height that value is drawn at.
+A column whose values are all the same has the one tick, at the middle, and a column with nothing to draw has none. See [[Examples]].
+
+### Icicle chart
+
+`Icicle(root)` draws one row of cells for each level of a hierarchy, the cells of a node side by side under it, each as wide as its share
+of the node's width, by the rule the sunburst divides an angle by, so the two cannot partition one tree differently. The root is not
+drawn. It is a series (`IcicleSeries`) that takes the colour map, limits, labels and normaliser every hierarchical series takes, and
+it fills the plot area as the treemap does. See [[Chart Types]].
+
+### Arc diagram
+
+`GraphLayout.Arc` is a layout of the network graph, not a series of its own: the nodes stand in a row in the order stored and every
+edge is a semicircle above it, two cubic Bézier curves, a half circle under `SetAspect(1)`. The head of a directed edge points along
+the end of its arc, a self-loop has no arc to draw, and the axes make room for the highest arc. See [[Examples]].
+
+### Stem-and-leaf plot
+
+`StemAndLeaf(sample, leafUnit)` puts every observation on a row: the digits above the leaf unit as the stem, the last digit as a leaf,
+cut toward zero without rounding. Negative values have negative stems and the stem `-0`, a stem nobody falls on is a row of no
+leaves, and the leaf unit, a power of ten, is chosen from the sample when you give none. Each leaf has a column of its own in a table
+with no border and no fill, so the leaves stand under each other because the cells are the same width, not because the font is.
+That needed the table series to align the text of a column (`ColumnAlignments`) and to size its columns (`ColumnWidths`). A line at the
+lower left says how to read the display. See [[Examples]].
+
+### A waterfall's target
+
+`Targets` holds one absolute level for each step, on the scale the bars stand on (not a change from the running total), and the
+chart draws a short mark across the bar at that level, a little past it on both sides, over the bar. A missing level is a step with
+no mark, the value axis makes room for the levels, the table gains a `target` column only when there are targets, and the marks have
+no legend entry. `TargetColor` changes the colour, which is the theme's text colour otherwise. See [[Examples]].
+
+### The matplotlib comparison run by CI
+
+The fidelity suite compares the charts with pictures matplotlib drew, by RMS, structural similarity and the distance between the
+dominant colours. It is in the CI filter and runs as the last step of the build and test job and in the publish job. The colour
+distance reads every pixel (a lattice of every tenth pixel scored a picture against itself drawn one pixel over at a delta E of
+77), every override each test carries is re-set from a measurement on Windows and on ubuntu noble and resolute, the waterfall
+reference draws what the library draws, and `fill_betweenx`, `matshow` and `Spine.set_bounds` have references of their own. See [[MatplotlibThemes]].
+
+## What is still to come
 
 ### Word cloud
 
@@ -784,15 +845,6 @@ Words sized by their weight and packed without overlapping need a text-packing l
 ### Chord diagram
 
 Ribbons between arcs around a circle, the flows between groups, need a series of their own.
-
-### Arc diagram
-
-Nodes on a line joined by arcs above it need a series of their own.
-
-### Icicle chart
-
-A hierarchy drawn in rows by depth, each node as wide as its share of its parent: a layout beside the treemap and the
-sunburst, which the hierarchical series do not have yet.
 
 ### Ternary plot
 
@@ -803,21 +855,6 @@ axes are new.
 
 A water chemist's chart of two ternary triangles and a diamond between them. It needs the ternary axes of the row
 above first.
-
-### Renko
-
-A brick for every fixed step the price moves, in columns that rise and fall, with time left out. It waits for a series
-that turns prices into bricks.
-
-### Kagi
-
-One line that changes direction when the price reverses by a set amount and thickens or thins when it passes the last
-high or low. A line has one width along its whole length.
-
-### Point and Figure
-
-Columns of X and O boxes, one box per price step. Markers are sized in points, not in price steps, so the boxes do
-not tile.
 
 ### Linked selection
 
@@ -880,17 +917,6 @@ setting where several people drive one chart.
 
 The CI runners are ubuntu. The WPF suite runs on Windows in the pre-push script and nowhere else, the Uno suite is run
 by hand, and the MAUI suite needs a workload the runners do not install. It waits for a Windows job in the workflow.
-
-### The matplotlib comparison run by CI
-
-The fidelity suite compares the output with images matplotlib drew. It builds without a warning, and no workflow runs
-it: it is run by hand when a change touches how something is drawn. Its reference images are already in the
-repository. Not every test in it pins much: the waterfall test draws the steps 100, 30, -20, 40, -10 and 0, which peak
-at 150, where the reference script draws a start of 100, the steps 100, 30, -20, 40 and -10 and an End bar of 240,
-which peak at 250. The test passes on a root-mean-square pixel difference of 100, a structural similarity of 0.45 and a
-colour distance of 140, where the defaults are 8, 0.92 and 10 (the run in matplotlib's current look gets more room
-still), so it passes on two pictures that are not the same chart. It waits for a workflow step that runs it, and for the waterfall test to
-draw the reference's values.
 
 ## What is not on this list
 

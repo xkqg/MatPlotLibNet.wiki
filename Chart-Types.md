@@ -2,7 +2,7 @@
 
 > **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (37 pages) for copy-paste code examples with rendered output.
 
-MatPlotLibNet has **83 series types** across 14 categories — four of them streaming — plus 13 map projections and maps (a choropleth, bubbles, flows, a cartogram) via `MatPlotLibNet.Geo`. A test reads the assembly and checks that count (`SeriesCountContractTests`). Adding a series makes that test fail, so this number cannot go out of date unnoticed. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for everything the geo package adds. Fifteen more charts, from a Pareto chart to a calendar heatmap, are built in one call from these series and are not series types of their own; see [Charts in one call](#charts-in-one-call).
+MatPlotLibNet has **86 series types** across 14 categories — four of them streaming — plus 13 map projections and maps (a choropleth, bubbles, flows, a cartogram) via `MatPlotLibNet.Geo`. A test reads the assembly and checks that count (`SeriesCountContractTests`). Adding a series makes that test fail, so this number cannot go out of date unnoticed. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for everything the geo package adds. Twenty-six more charts, from a Pareto chart to a calendar heatmap, are built in one call from these series and are not series types of their own; see [Charts in one call](#charts-in-one-call).
 
 ---
 
@@ -21,23 +21,25 @@ The fidelity suite renders these charts and compares them pixel for pixel agains
 
 ## Charts in one call
 
-Twenty charts are one call each on the axes builder. Each verb builds its chart from the series on this page, one
-series for each thing it draws, so they are not counted among the 83: a Pareto chart is a bar series and a line on a
+Twenty-six charts are one call each on the axes builder. Each verb builds its chart from the series on this page, one
+series for each thing it draws, so they are not counted among the 86: a Pareto chart is a bar series and a line on a
 right-hand axis, a ridgeline one area for each ridge. The verbs are extension methods in the namespace
-`MatPlotLibNet`, in four classes named for the data they take. Their last argument, `configure`, styles the series
-after the verb has set them up. Each one is shown with its picture on the examples pages ([1.20.0](Examples#1200), [1.22.0](Examples#1220) and [1.25.0](Examples#1250)).
+`MatPlotLibNet`, in five classes named for the data they take. Their last argument, `configure`, styles the series
+after the verb has set them up. Each one is shown with its picture on the examples pages ([1.20.0](Examples#1200), [1.22.0](Examples#1220), [1.25.0](Examples#1250) and [1.26.0](Examples#1260)).
 
 | Data | Class | Verbs |
 |---|---|---|
 | values keyed by names | `CategoricalAxesExtensions` | `Lollipop`, `Dumbbell`, `Pareto`, `SlopeGraph`, `DotPlot`, `ParallelCoordinates`, `Marimekko` |
-| a sample to estimate from | `DistributionAxesExtensions` | `Ridgeline`, `QQPlot`, `ProbabilityPlot`, `KaplanMeier`, `RiskTable`, `Raincloud` |
-| values over x positions | `XYAxesExtensions` | `BumpChart`, `ControlChart`, `ShewhartChart`, `StreamGraph`, `Horizon` |
-| the cells of a grid | `GridAxesExtensions` | `CalendarHeatmap`, `Spy` |
+| a sample to estimate from | `DistributionAxesExtensions` | `Ridgeline`, `QQPlot`, `ProbabilityPlot`, `KaplanMeier`, `RiskTable`, `Raincloud`, `StemAndLeaf` |
+| values over x positions | `XYAxesExtensions` | `BumpChart`, `ControlChart`, `ShewhartChart`, `StreamGraph`, `Horizon`, `ConnectedScatter` |
+| the cells of a grid | `GridAxesExtensions` | `CalendarHeatmap`, `Spy`, `MatShow`, `CalendarEvents` |
+| a series of prices in time order | `PriceAxesExtensions` | `Renko`, `Kagi` |
 
 `ProbabilityPlot(sample, reference)` is `QQPlot` against the distribution a `QQReference` names (exponential, uniform,
 log-normal, Student t or your own quantile function), `RiskTable(groups)` writes the number at risk and the log-rank test under
 a `KaplanMeier` chart, and `ShewhartChart(data, rules, limits)` draws the moving-range, X-bar, R, p and c charts and flags
-Nelson's eight tests.
+Nelson's eight tests. `StemAndLeaf(sample)` writes every observation on a row, the stem and its leaves, each leaf in a
+column of its own, and `ConnectedScatter(x, y)` joins the points of a scatter with arrows that show the way the path runs.
 
 ```csharp
 using MatPlotLibNet;
@@ -101,6 +103,21 @@ Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax.Bar(["Q1", "Q2", "Q3", "Q4"], [100, 200, 150, 250], s => s.Orientation = BarOrientation.Horizontal))
     .Save("barh.svg");
 ```
+
+A bar series and an area series take a `GradientColor`: the fill runs from the series' colour to that colour, along a bar from its
+foot to its end and across an area from its baseline to the point of its top edge furthest from it. A gradient colour with an
+alpha of its own fades to clear, and the SVG, PNG and PDF all paint it.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.Bar(["Q1", "Q2", "Q3", "Q4"], [100, 200, 150, 250], s => s.GradientColor = Color.FromHex("#C6DBEF")))
+    .Save("bar_gradient.svg");
+```
+
+![Four bars in a deep blue at their foot and a pale blue at their end, beside an orange area that fades to clear toward its peak](images/gradient_fills.png)
 
 ### Histogram — `Hist()`
 ```csharp
@@ -255,6 +272,31 @@ Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax.OhlcBar(open, high, low, close))
     .Save("ohlc.svg");
 ```
+
+### Point and Figure, Renko and Kagi
+
+Three charts draw a price without a time axis, from the closes alone. `PointAndFigure(prices, boxSize, reversal = 3)` is a
+series that draws columns of boxes, an X where the price rose and an O where it fell; `Renko(prices, brickSize)` and
+`Kagi(prices, reversal)` are verbs of `PriceAxesExtensions` that build a staircase of bricks and one path that thickens and
+thins from the series the library already has. Point and Figure asks for `SetAspect(1.0 / boxSize)` to make its boxes square;
+Renko and Kagi carry no ticks on the X axis, since it is only an order. They are shown with their pictures on the
+[examples page](Examples#1260).
+
+```csharp
+using MatPlotLibNet;
+
+double[] closes =
+[
+    100, 102, 105, 103, 108, 112, 109, 107, 111, 115, 118, 114, 110, 106, 103,
+    107, 111, 116, 121, 119, 115, 112, 117, 123, 128, 125, 121, 118, 122, 127,
+];
+
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.PointAndFigure(closes, 2).SetAspect(1.0 / 2)).Save("point_and_figure.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Renko(closes, 3)).Save("renko.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Kagi(closes, 4)).Save("kagi.svg");
+```
+
+![Seven columns of green Xs that climb and red Os that fall back, one box of 2 high each](images/point_and_figure_closes.png)
 
 ---
 
@@ -697,6 +739,32 @@ Plt.Create().Treemap(tree).Save("treemap.svg");
 Plt.Create().Sunburst(tree).Save("sunburst.svg");
 ```
 
+### Icicle
+
+`Icicle(root)` draws a `TreeNode` hierarchy as one row of cells for each level, the cells of a node side by side under it,
+each as wide as its share of the node's width. It takes the colour map, labels and limits the other hierarchical series take;
+the root itself is not drawn.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+var tree = new TreeNode
+{
+    Label = "Revenue",
+    Children =
+    [
+        new TreeNode { Label = "Products",  Value = 400 },
+        new TreeNode { Label = "Services",  Value = 300 },
+        new TreeNode { Label = "Licensing", Value = 200 }
+    ]
+};
+
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Icicle(tree)).Save("icicle.svg");
+```
+
+![Two rows of cells: Engineering, Sales and Operations on the top row and under each the cells of its parts](images/budget_icicle.png)
+
 ### Dendrogram <a id="dendrogram"></a>
 
 Draws hierarchical clustering as the usual "U"-shaped segments. Each internal node is a merge, and its vertical position is the merge distance (`TreeNode.Value`). This follows the convention of SciPy's `scipy.cluster.hierarchy.dendrogram`.
@@ -923,7 +991,7 @@ Plt.Create()
 
 ### Network Graph <a id="network-graph"></a>
 
-Draws nodes and edges in 2D. Use it for correlation networks (Pearson edge weights), lead-lag flow (TransferEntropy directed edges), Louvain community visualisation (node colour is the community ID), and minimum spanning trees. Four layouts place the nodes: `Manual` keeps the coordinates you give, `Circular` and `Hierarchical` are fixed arithmetic, and `ForceDirected` (Fruchterman–Reingold) pulls connected nodes together, starting from positions drawn with a seed, so the same graph and seed give the same picture.
+Draws nodes and edges in 2D. Use it for correlation networks (Pearson edge weights), lead-lag flow (TransferEntropy directed edges), Louvain community visualisation (node colour is the community ID), and minimum spanning trees. Five layouts place the nodes: `Manual` keeps the coordinates you give, `Circular`, `Hierarchical` and `Arc` are fixed arithmetic (`Arc` puts the nodes in a row, in the order stored, and draws every edge as a semicircle above it, a half circle under `SetAspect(1)`), and `ForceDirected` (Fruchterman–Reingold) pulls connected nodes together, starting from positions drawn with a seed, so the same graph and seed give the same picture.
 
 ```csharp
 using MatPlotLibNet;
@@ -1052,7 +1120,7 @@ Plt.Create()
 | `SankeyNode.Column` | Overrides the computed column. It pins the node to a semantic column whatever the BFS topology says. Use it for alluvial and time-step Sankeys |
 | `SankeySeries.NodeAlignment` | `Justify` (default) / `Left` / `Right` / `Center` — matches D3 `sankey*` modes |
 | `SankeySeries.Iterations` | The number of vertical relaxation passes; the default is 6. Use more for denser topologies |
-| `SankeySeries.LinkColorMode` | `Source` / `Target` / `Gradient` (default). Gradient emits an SVG `<linearGradient>` per link. |
+| `SankeySeries.LinkColorMode` | `Source` / `Target` / `Gradient` (default). Gradient blends from the colour of the source to the colour of the target along each link, in an SVG, a PNG and a PDF alike. |
 | `SankeySeries.Orient` | `Horizontal` (default) / `Vertical` — top-to-bottom flow |
 | `SankeySeries.InsideLabels` | Draw labels centred inside the node rect (when `NodeWidth` is wide enough) |
 
@@ -1120,6 +1188,28 @@ Plt.Create().Table(rows, t => t.ColumnHeaders = headers).Save("table.svg");
 Plt.Create().Spectrogram(signal, sampleRate: 44100).Save("spec.svg");
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.BrokenBarH(ranges)).Save("brokenbar.svg");
 ```
+
+`Waffle(categories, values)` fills a grid of square cells, ten by ten unless `Rows` and `Columns` say otherwise, by category in
+proportion to its share, so "46 of every 100" is forty-six squares you can count. The cells left over after each category took
+the whole number its share comes to go to the largest remainders, and the cells fill from the bottom-left corner, row by row.
+
+```csharp
+using MatPlotLibNet;
+
+string[] heating = ["Gas", "Electric", "Heat pump", "Other"];
+double[] households = [46, 31, 17, 6];
+
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Waffle(heating, households).WithLegend()).Save("waffle.svg");
+```
+
+![A ten by ten grid of square cells filled by category: 46 for gas, 31 for electric, 17 for heat pumps and 6 for other](images/heating_waffle.png)
+
+A waterfall can mark a level on each bar: `Targets` holds one absolute level for each step, on the scale the bars stand on, and the
+chart draws a short mark across the bar at each level, over it. A missing level (NaN) is a step with no mark, and the value axis
+makes room for the highest. A `TableSeries` takes `ColumnAlignments` (left, centre or right for each data column) and
+`ColumnWidths` (relative widths).
+
+![A waterfall of six bars with a short black mark across each bar at its target](images/budget_waterfall.png)
 
 ---
 
