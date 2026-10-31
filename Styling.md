@@ -938,6 +938,44 @@ fig.Save("output.png", new SaveOptions { Dpi = 150, Title = "Annual Revenue" });
 
 ---
 
+## Contour Labels
+
+`ShowLabels` on a line contour writes each level on its line, as matplotlib's `clabel` does. A label stands at the middle of its line
+(by arc length), is turned along the line there and kept upright, so it never reads upside down, and a line shorter than 1.2 times
+the width of its label gets none. The text is in the colour of its line, on a patch the colour of the theme's background that is
+turned with it, so a dark theme gets a dark patch and not a white box. `LabelFormat` is the number's format and `LabelFontSize` its
+size; the number is formatted the same in every culture, and every line is drawn before any label.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [.. Enumerable.Range(0, 20).Select(i => i * 0.5 - 5.0)];
+double[] y = [.. Enumerable.Range(0, 20).Select(i => i * 0.5 - 5.0)];
+var z = new double[20, 20];
+for (int r = 0; r < 20; r++)
+    for (int c = 0; c < 20; c++)
+        z[r, c] = Math.Sin(x[c]) * Math.Cos(y[r]);
+
+Plt.Create()
+    .WithTheme(Theme.Dark)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Contour(x, y, z, s =>
+        {
+            s.ShowLabels = true;
+            s.LabelFormat = "F2";
+            s.LabelFontSize = 9;
+        })
+        .WithColorMap("coolwarm"))
+    .Save("contour_labels_dark.svg");
+```
+
+![Rings of contour lines in blue and red, each labelled with its level in the colour of the line, the labels turned along the lines](images/contour_labels.png)
+
+The picture is the same chart under the default theme, and the [examples page](Examples#1280) has its code.
+
+---
+
 ## Annotations
 ### Reference Line Labels
 

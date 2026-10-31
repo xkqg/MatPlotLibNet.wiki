@@ -280,7 +280,39 @@ Plt.Create()
 An inset is built where it stands: the callback gets a builder over the inset itself, so its legend, tick locators and
 formatters (an `ITickFormatter` of your own among them), scales, overlays and colour bar are the ones you set, and a chart
 drawn in an inset by one of the one-call verbs keeps the names it writes on its axes. Its grid is the theme's grid of the
-figure it is drawn under, and an inset can hold an inset.
+figure it is drawn under, and an inset can hold an inset. The `y` of an inset is its top edge counted down from the top of its
+parent (matplotlib's `inset_axes` counts up from the bottom).
+
+#### The zoom of an inset
+
+`IndicateZoom()` on the builder of an inset has the parent draw a rectangle over the region the inset shows, and the two lines from
+it to the inset's frame that matplotlib's rule keeps, so a reader sees where the detail was taken from. The rectangle spans the
+limits the inset draws, those you set on it or the ones it scales to its data:
+
+```csharp
+using MatPlotLibNet;
+
+double[] x = [.. Enumerable.Range(0, 200).Select(i => i / 20.0)];
+double[] y = [.. x.Select(v => Math.Sin(v) + 0.3 * Math.Sin(5 * v))];
+
+Plt.Create()
+    .WithTitle("A closer look at the wiggle")
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, y)
+        .SetYLim(-1.5, 3.5)
+        .AddInset(0.5, 0.03, 0.45, 0.35, inset => inset
+            .Plot(x, y)
+            .SetXLim(6, 7.5)
+            .SetYLim(-0.7, 1)
+            .IndicateZoom()))
+    .Save("inset_zoom.svg");
+```
+
+![A wavy blue line across a plot, with an inset above its middle that shows the stretch from 6 to 7.5 larger, a grey rectangle around that stretch on the line and two grey lines from the rectangle's top corners to the inset's bottom corners](images/inset_zoom.png)
+
+The callback sets the colour, the opacity (half by default), the width and the dash pattern of the rectangle and the lines, and
+`Connectors = false` draws the rectangle alone. An inset that lies wholly within its region, or a region wholly within its inset,
+draws no lines. Only a Cartesian parent draws the indicator, and it is drawn over the inset, where matplotlib draws it just under.
 
 ### Custom Spacing
 
@@ -296,6 +328,53 @@ Plt.Create()
     .AddSubPlot(1, 2, 2, ax => ax.Bar(["A"], [10]))
     .Save("spacing.svg");
 ```
+
+### Text, legend and image on the figure
+
+A text, a legend and an image can belong to the figure itself instead of a subplot, as matplotlib's `figtext`, `figlegend` and
+`figimage` do. `FigText(text, x, y)` places a text at a fraction of the figure's width and height counted from its bottom-left corner,
+`FigLegend()` lists the labelled series of every subplot once in a legend of the figure, and `FigImage(data, xOffset, yOffset)` places
+an image of which each value is one pixel of the figure, offset in pixels from the bottom-left corner:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Rendering;
+using MatPlotLibNet.Styling;
+
+double[] month = [1, 2, 3, 4, 5, 6];
+double[] north = [12, 15, 14, 18, 21, 24];
+double[] south = [9, 11, 15, 14, 17, 19];
+var strip = new double[10, 140];
+for (int row = 0; row < 10; row++)
+    for (int column = 0; column < 140; column++)
+        strip[row, column] = column;
+
+Plt.Create()
+    .WithTitle("Orders by region")
+    .WithSize(640, 440)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithLegend(visible: false)
+        .Plot(month, north, s => s.Label = "North")
+        .Plot(month, south, s => s.Label = "South")
+        .SetXLabel("Month"))
+    .FigLegend(legend => legend with { Position = LegendPosition.UpperRight })
+    .FigText("Source: field survey", 0.01, 0.01)
+    .FigText("Preliminary", 0.01, 0.97, text =>
+    {
+        text.VerticalAlignment = TextVerticalAlignment.Top;
+        text.Color = Colors.Red;
+    })
+    .FigImage(strip, 480, 8)
+    .Save("figure_overlays.svg");
+```
+
+The three are drawn through one pass that both the SVG and the raster renderer run, so every output shows them alike, and a figure with
+no subplot at all still draws them. The images stand under every subplot, then the subplots, then the figure's colour bar, texts and
+legend. A position outside 0 to 1, or one that is not a number, draws nothing, and an image that reaches past the figure is cut at its
+edge. The legend of a figure is static, reserves no room and ignores `TightLayout`, so switch off the legends of the subplots and stand
+it in a corner the charts leave free; a figure has one legend, and a second `FigLegend` replaces the first. Every example of the three
+is on the [examples page](Examples#1280), with its picture.
 
 ---
 

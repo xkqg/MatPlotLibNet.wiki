@@ -1,13 +1,21 @@
 ﻿# MatPlotLibNet Wiki
 
 **Matplotlib-inspired charting for .NET.** MatPlotLibNet renders charts on the server as SVG, PNG, PDF or
-animated GIF. It ships an **MCP server**, so an AI agent can render charts with it. It has 91 series types, twenty-six charts built from them in one call, 13 map
+animated GIF. It ships an **MCP server**, so an AI agent can render charts with it. It has 91 series types, thirty-eight charts built from them in one call, 13 map
 projections with embedded Natural Earth data, 30 themes, LaTeX-style MathText, O(1) streaming (57 of its 59 technical
 indicators have a streaming form), a **control room** (`Plt.OpsDashboard()`: KPI tiles, state timelines, a service-topology panel and one shared trend window), and
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.27.0 is the current release, and it finishes the roadmap.** A word cloud, a chord diagram, a ternary plot and a Piper diagram are
+**1.28.0 is the current release.** Four more verbs draw what matplotlib calls `stairs`, `vlines`, `hlines` and `triplot`, and a new
+family of signal verbs draws a sampled signal in the frequency domain (`Psd`, `Csd`, `Cohere`, `MagnitudeSpectrum`, `PhaseSpectrum`
+and `AngleSpectrum`) and its correlation with itself or another (`Acorr` and `Xcorr`). A contour label turns along its line, a figure
+carries text, a legend and an image of its own, and an inset marks on its parent the area it zooms into. The spectrogram weights each
+window once and puts each row on the frequency of its bin, which changes the numbers `Stft` gives. Nine more rows of the
+[roadmap](Roadmap) are done in the release, and three stay still to come. Every new call is shown in code on the
+[examples page](Examples#1280).
+
+**1.27.0** finished the roadmap as it stood then. A word cloud, a chord diagram, a ternary plot and a Piper diagram are
 new charts, a brush on one chart lights the same rows on the others, and an animation can be saved as one SVG with a slider and a play
 button that needs no server. A live chart sends its own gestures, one `IChartEventHandler` receives everything a viewer does on a server
 or on a native control, and several viewers of one chart share it by design, each with a named pointer. Home goes back to the view the
@@ -150,7 +158,7 @@ rendered in .NET. Only a picture or a chart definition leaves the process.
 ## Quality bar
 
 Every class passes a strict per-class coverage gate of at least 90 % line and branch coverage. That is currently
-1,094 classes at 99.8 % line and 98.8 % branch coverage, across 25,667 tests. A separate fidelity suite compares
+1,120 classes at 99.8 % line and 98.9 % branch coverage, across 27,290 tests. A separate fidelity suite compares
 rendering with images drawn by matplotlib; it runs in CI.
 
 If you have a question or something is missing, open a

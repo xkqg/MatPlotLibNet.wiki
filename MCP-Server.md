@@ -118,6 +118,24 @@ Center, Right) and `columnWidths` on a table, `boundsFrom` and `boundsTo` on a s
 network graph's layout. `Renko`, `Kagi`, `ConnectedScatter`, `StemAndLeaf`, `MatShow` and `CalendarEvents` are verbs, so
 they travel as their parts like the others, and a figure that sets none of the new fields writes the JSON it wrote before.
 
+### What 1.28.0 added to a spec
+
+Four fields are new, and each is written only when it is set. On the figure, `texts` lists the texts placed on the figure itself
+(matplotlib's `figtext`: a `text`, an `x` and a `y` as fractions of the figure counted up from the bottom-left corner, and an optional
+`font`, `color`, `alignment`, `verticalAlignment` and `rotation`), `images` lists the images placed on it (`figimage`: `data` as a list of
+rows of equal length, the first row on top, a missing cell the string `"NaN"`, `xOffset` and `yOffset` in pixels, and an optional colour
+map, `vMin`, `vMax` and `alpha`), and `legend` is the legend of the whole figure (`figlegend`): `{}` is a legend at its defaults, and
+it lists the labelled series of every subplot, each entry that looks the same once, and is static. On an inset, `zoomIndicator` is the
+zoom the inset indicates on its parent (`indicate_inset_zoom`); `{}` is an indicator at its defaults, and `color`, `alpha`,
+`lineWidth`, `lineStyle` and `connectors` change it.
+
+`Stairs`, `VLines`, `HLines`, `Triplot`, `Psd`, `Csd`, `Cohere`, `MagnitudeSpectrum`, `PhaseSpectrum`, `AngleSpectrum`, `Acorr` and
+`Xcorr` are verbs, so they travel as their parts like the others: a line series whose missing points are the string `"NaN"` (a
+correlation drawn as stems adds a reference line at 0, and a staircase with a baseline is an area series), and the spec never names
+a verb. A figure that sets none of the new fields writes the JSON it wrote before, and a 1.27.0 reader skips them without a word and
+draws the figure without them. `describe_chart_schema` lists all four with the words above, and `chart_data_table` gives the
+text of a figure and the size and place of each image as tables of their own.
+
 ## It refuses before it renders
 
 `FromJson` is a round-trip reader for the library's own writer. It drops an unknown series type, skips an unknown

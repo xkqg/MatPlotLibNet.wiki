@@ -2,7 +2,7 @@
 
 > **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (39 pages) for copy-paste code examples with rendered output.
 
-MatPlotLibNet has **91 series types** across 16 categories — four of them streaming — plus 13 map projections and maps (a choropleth, bubbles, flows, a cartogram) via `MatPlotLibNet.Geo`. A test reads the assembly and checks that count (`SeriesCountContractTests`). Adding a series makes that test fail, so this number cannot go out of date unnoticed. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for everything the geo package adds. Twenty-six more charts, from a Pareto chart to a calendar heatmap, are built in one call from these series and are not series types of their own; see [Charts in one call](#charts-in-one-call).
+MatPlotLibNet has **91 series types** across 16 categories — four of them streaming — plus 13 map projections and maps (a choropleth, bubbles, flows, a cartogram) via `MatPlotLibNet.Geo`. A test reads the assembly and checks that count (`SeriesCountContractTests`). Adding a series makes that test fail, so this number cannot go out of date unnoticed. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for everything the geo package adds. Thirty-eight more charts, from a Pareto chart to a power spectrum, are built in one call from these series and are not series types of their own; see [Charts in one call](#charts-in-one-call).
 
 ---
 
@@ -21,25 +21,37 @@ The fidelity suite renders these charts and compares them pixel for pixel agains
 
 ## Charts in one call
 
-Twenty-six charts are one call each on the axes builder. Each verb builds its chart from the series on this page, one
+Thirty-eight charts are one call each on the axes builder. Each verb builds its chart from the series on this page, one
 series for each thing it draws, so they are not counted among the 91: a Pareto chart is a bar series and a line on a
-right-hand axis, a ridgeline one area for each ridge. The verbs are extension methods in the namespace
-`MatPlotLibNet`, in five classes named for the data they take. Their last argument, `configure`, styles the series
-after the verb has set them up. Each one is shown with its picture on the examples pages ([1.20.0](Examples#1200), [1.22.0](Examples#1220), [1.25.0](Examples#1250) and [1.26.0](Examples#1260)).
+right-hand axis, a ridgeline one area for each ridge, a power spectrum one line. The verbs are extension methods in the namespace
+`MatPlotLibNet`, in six classes named for the data they take. Their last argument, `configure`, styles the series
+after the verb has set them up. Each one is shown with its picture on the examples pages ([1.20.0](Examples#1200), [1.22.0](Examples#1220), [1.25.0](Examples#1250), [1.26.0](Examples#1260) and [1.28.0](Examples#1280)).
 
 | Data | Class | Verbs |
 |---|---|---|
 | values keyed by names | `CategoricalAxesExtensions` | `Lollipop`, `Dumbbell`, `Pareto`, `SlopeGraph`, `DotPlot`, `ParallelCoordinates`, `Marimekko` |
 | a sample to estimate from | `DistributionAxesExtensions` | `Ridgeline`, `QQPlot`, `ProbabilityPlot`, `KaplanMeier`, `RiskTable`, `Raincloud`, `StemAndLeaf` |
-| values over x positions | `XYAxesExtensions` | `BumpChart`, `ControlChart`, `ShewhartChart`, `StreamGraph`, `Horizon`, `ConnectedScatter` |
+| values over x positions | `XYAxesExtensions` | `BumpChart`, `ControlChart`, `ShewhartChart`, `StreamGraph`, `Horizon`, `ConnectedScatter`, `VLines`, `HLines`, `Stairs`, `Triplot` |
 | the cells of a grid | `GridAxesExtensions` | `CalendarHeatmap`, `Spy`, `MatShow`, `CalendarEvents` |
 | a series of prices in time order | `PriceAxesExtensions` | `Renko`, `Kagi` |
+| a signal: samples taken at a steady rate, in the order they were taken | `SignalAxesExtensions` | `Psd`, `Csd`, `Cohere`, `MagnitudeSpectrum`, `PhaseSpectrum`, `AngleSpectrum`, `Acorr`, `Xcorr` |
 
 `ProbabilityPlot(sample, reference)` is `QQPlot` against the distribution a `QQReference` names (exponential, uniform,
 log-normal, Student t or your own quantile function), `RiskTable(groups)` writes the number at risk and the log-rank test under
 a `KaplanMeier` chart, and `ShewhartChart(data, rules, limits)` draws the moving-range, X-bar, R, p and c charts and flags
 Nelson's eight tests. `StemAndLeaf(sample)` writes every observation on a row, the stem and its leaves, each leaf in a
 column of its own, and `ConnectedScatter(x, y)` joins the points of a scatter with arrows that show the way the path runs.
+`Stairs(values, edges)` draws a value for each bin as a staircase, an outline or, with a baseline, a fill; `VLines` and `HLines` draw
+a segment at each position between two limits; and `Triplot(x, y)` draws the edges of a triangulation, the mesh that `Tripcolor` and
+`Tricontour` fill and contour.
+
+A signal is neither x and y arrays nor a sample, because its order is its meaning, so the eight verbs of `SignalAxesExtensions`
+take a `double[]` of samples. `Psd`, `Csd` and `Cohere` estimate a power, a cross spectrum and a coherence by Welch's method from
+averaged segments, set by one `SpectralOptions` value (matplotlib's defaults for what it leaves out); `MagnitudeSpectrum`,
+`PhaseSpectrum` and `AngleSpectrum` take one transform of the whole signal, set by one `SpectrumOptions` value; `Acorr` and `Xcorr`
+correlate a signal with itself or with another, set by one `CorrelationOptions` value, and draw the correlation as stems or as
+markers. A value that is missing is a gap: a sample that is NaN leaves every segment or lag that holds it out, and nothing is drawn
+when none is left.
 
 ```csharp
 using MatPlotLibNet;
@@ -53,6 +65,20 @@ Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Pareto(kinds, counts)).Save("pareto.sv
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Lollipop(kinds, counts)).Save("lollipop.svg");
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Dumbbell(kinds, new BarGroup("Last year", lastYear), new BarGroup("This year", counts))).Save("dumbbell.svg");
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.DotPlot(kinds, [new BarGroup("This year", counts), new BarGroup("Last year", lastYear)])).Save("dots.svg");
+```
+
+The verbs of 1.28.0 take their data in the same way:
+
+```csharp
+using MatPlotLibNet;
+
+double[] edges = [0, 10, 20, 30, 40, 50];
+double[] counts = [3, 8, 14, 9, 4];
+double[] signal = [.. Enumerable.Range(0, 1000).Select(i => Math.Sin(2 * Math.PI * 50 * i / 1000.0))];
+
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Stairs(counts, edges, 0)).Save("stairs.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Psd(signal, new SpectralOptions { SampleRate = 1000, SegmentLength = 200 })).Save("psd.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Acorr(signal, new CorrelationOptions { MaxLags = 60 })).Save("acorr.svg");
 ```
 
 Written to JSON, a composed chart is its parts, so the MCP server and every transport carry it and read it back as the
@@ -336,6 +362,13 @@ Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Contour(x, y, z)).Save("contour.svg");
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Contourf(x, y, z)).Save("contourf.svg");
 ```
 
+`ShowLabels` writes each level on its line. A label stands at the middle of its line, turned along the line and kept upright, in
+the colour of the line and on a patch the colour of the theme's background; a line shorter than 1.2 times the width of its label
+gets none, and `LabelFormat` and `LabelFontSize` set the number's format and size. The number is formatted the same in every
+culture.
+
+![Rings of contour lines in blue and red, each labelled with its level in the colour of the line, the labels turned along the lines](images/contour_labels.png)
+
 ### Others
 ```csharp
 using MatPlotLibNet;
@@ -367,6 +400,9 @@ Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Pcolormesh(xEdges, yEdges, z)).Save("p
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Tricontour(px, py, pz)).Save("tricontour.svg");
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Tripcolor(px, py, pz)).Save("tripcolor.svg");
 ```
+
+`Triplot(px, py)` draws the edges of the same triangulation, one line for every edge, each shared edge once, and takes triangles of
+your own as a flat list of point indices. See the [examples page](Examples#1280).
 
 ---
 
@@ -1222,6 +1258,10 @@ Plt.Create().Table(rows, t => t.ColumnHeaders = headers).Save("table.svg");
 Plt.Create().Spectrogram(signal, sampleRate: 44100).Save("spec.svg");
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.BrokenBarH(ranges)).Save("brokenbar.svg");
 ```
+
+A spectrogram weights each window once with the Hann window, transforms it at exactly the window's length, and draws each row
+on the frequency of its bin, so a window of 100 samples at 1000 samples a second gives 51 rows 10 Hz apart and a 125 Hz tone
+fills the rows of 120 Hz and 130 Hz. See the [examples page](Examples#1280).
 
 `Waffle(categories, values)` fills a grid of square cells, ten by ten unless `Rows` and `Columns` say otherwise, by category in
 proportion to its share, so "46 of every 100" is forty-six squares you can count. The cells left over after each category took

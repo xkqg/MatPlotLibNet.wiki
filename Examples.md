@@ -8,6 +8,7 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
+| [1.28.0](#1280) | Stairs, line segments between two limits and the mesh of a triangulation (`Stairs`, `VLines`, `HLines`, `Triplot`); a new family of signal verbs that draws a sampled signal's power spectrum, cross spectrum and coherence, its magnitude, phase and angle spectrum and its correlation with itself or another (`Psd`, `Csd`, `Cohere`, `MagnitudeSpectrum`, `PhaseSpectrum`, `AngleSpectrum`, `Acorr`, `Xcorr`); contour labels that follow their line; text, a legend and an image on the figure itself; the zoom of an inset marked on its parent; and a spectrogram that puts a tone in the row of its own frequency. |
 | [1.27.0](#1270) | A word cloud, a chord diagram, a ternary plot and a Piper diagram; linked selection, so a brush on one chart lights the same rows on the others; an animation as one SVG with a slider and a play button; one handler for everything a viewer does, cursors for several viewers of one chart, and a live chart that sends its own gestures; Home that returns to the first view and a MAUI chart that a finger works; streaming forms for 57 of the 59 indicators, and transfer entropy over a rolling window with the Kraskov estimate; the Windows heads built and tested by CI. |
 | [1.26.0](#1260) | A waffle chart, a calendar of events, Point and Figure, Renko and Kagi charts, fills that fade, arrows along a connected scatter, range frames, `FillBetweenX` and `MatShow` with an aspect, an icicle chart, an arc diagram, a stem-and-leaf plot and a target on each waterfall bar; parallel coordinates with a scale on each column, a spine's ticks that stand on the spine, a Sankey diagram that blends in a PNG and a PDF, ids of their own for every subplot and `SvgIdPrefix` for several figures on one page, and the comparison with matplotlib run in CI. |
 | [1.25.0](#1250) | A Q-Q plot against an exponential, uniform, log-normal or Student t distribution, or your own (`ProbabilityPlot`); the number at risk and the log-rank test under a survival curve (`RiskTable`); the other control charts and Nelson's eight tests (`ShewhartChart`); an anchored VWAP and a volume profile; a colour bar whose ticks stand where the normaliser puts the colours, a theme-owned neutral grey, a grid change that follows the theme, an inset built where it stands, a light with a strength of its own, and a relative rotation graph that shows its centre; `Save` to `.png` or `.pdf` without the Skia package refused instead of writing SVG. |
@@ -17,6 +18,433 @@ including the fixes that ask nothing new of your code.
 | [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
 | [1.19.0](#1190) | A line named where it ends instead of in the legend, an axis coloured to match its line in one call, and secondary axes that take their tick settings, keep their colours through JSON, answer a legend click and report their own values. |
+
+## 1.28.0
+
+Four verbs draw what matplotlib calls `stairs`, `vlines`, `hlines` and `triplot`, and a new family of eight verbs draws a sampled
+signal as what it is made of: how its power is spread over the frequencies, what two signals share, its magnitude, phase and angle in
+one transform, and its correlation with itself or with another. A contour label turns along its line, a figure carries text, a legend
+and an image of its own, and an inset can mark on its parent the area it shows. Nine rows of the [roadmap](Roadmap) are done in the
+release, and three stay still to come.
+
+### Added
+
+**A staircase.** `Stairs(values, edges)` draws a value for each bin, held level from the bin's left edge to its right edge and
+stepping to the next value where the bins meet, the way a histogram that has already been counted is drawn. The edges need not be
+equally spaced and number one more than the values:
+
+```csharp
+using MatPlotLibNet;
+
+double[] edges = [0, 10, 20, 30, 40, 50];
+double[] counts = [3, 8, 14, 9, 4];
+
+Plt.Create()
+    .WithSize(860, 380)
+    .TightLayout()
+    .AddSubPlot(1, 2, 1, ax => ax
+        .WithTitle("Outline")
+        .Stairs(counts, edges)
+        .SetXLabel("Order size")
+        .SetYLabel("Orders"))
+    .AddSubPlot(1, 2, 2, ax => ax
+        .WithTitle("Filled down to 0")
+        .Stairs(counts, edges, 0)
+        .SetXLabel("Order size")
+        .SetYLabel("Orders"))
+    .Save("stairs_orders.svg");
+```
+
+![Two staircases of the same five bins, the left one a blue line that runs along the first bin and ends at the last, the right one filled down to zero with the same line along its top](images/stairs_orders.png)
+
+Without a baseline the staircase is one line, with no drop to a baseline before the first edge or after the last. With a baseline it
+is one filled area whose top edge is its only stroke, so no edge is drawn twice. The callback gets a `StairsParts` in which exactly
+one of `Outline` and `Fill` is set, and it is the series on the axes. A missing value (NaN) is a gap in the line and in the fill, never
+a zero, and a missing edge leaves out both bins that meet at it. Edges that do not number one more than the values are refused by
+name before anything is drawn.
+
+**Line segments between two limits.** `VLines(x, yMin, yMax)` draws a vertical segment at each x from one y to another, and
+`HLines(y, xMin, xMax)` a horizontal one at each y. A limit given once serves every position, so `VLines([1, 2, 3], [0], [5, 6, 7])`
+draws three segments from 0:
+
+```csharp
+using MatPlotLibNet;
+
+double[] week = [1, 2, 3, 4, 5, 6];
+double[] low = [12, 14, 11, 15, 13, 16];
+double[] high = [18, 21, 17, 22, 19, 25];
+double[] task = [1, 2, 3, 4];
+double[] start = [0, 2, 3, 6];
+double[] finish = [3, 5, 7, 9];
+
+Plt.Create()
+    .WithSize(860, 380)
+    .TightLayout()
+    .AddSubPlot(1, 2, 1, ax => ax
+        .WithTitle("Daily temperature range")
+        .VLines(week, low, high, line => { line.Label = "range"; line.LineWidth = 3; })
+        .SetXLabel("Week")
+        .SetYLabel("Temperature (°C)")
+        .WithLegend())
+    .AddSubPlot(1, 2, 2, ax => ax
+        .WithTitle("Task schedule")
+        .HLines(task, start, finish, line => line.LineWidth = 8)
+        .SetXLabel("Day")
+        .SetYLabel("Task"))
+    .Save("segments_ranges.svg");
+```
+
+![On the left six vertical blue segments of different heights, one for each week, under the legend entry "range"; on the right four horizontal bars at the heights 1 to 4, each starting where the one below ends or later](images/segments_ranges.png)
+
+However many segments there are, they are one line in one colour with one legend entry, and what the callback sets (the width, the dash
+pattern, the label) is set for all of them. A segment with a position or an end that is missing or infinite is left out whole and the
+segments around it stay parted. Unlike `AxVLine` and `AxHLine`, a segment runs from one value to another and not across the plot.
+
+**The mesh of a triangulation.** `Triplot(x, y)` draws the edges of the triangles of a set of points, the lines that `Tripcolor` and
+`Tricontour` fill and contour. Without triangles the points are triangulated by the rule `Tripcolor` uses, so the two draw one mesh,
+and `triangles` takes your own as a flat list of point indices, three for each:
+
+```csharp
+using MatPlotLibNet;
+
+double[] x = [0, 4, 8, 2, 6, 10, 5];
+double[] y = [0, 1, 0, 3, 3.5, 3, 6];
+
+Plt.Create()
+    .WithTitle("Sensor mesh")
+    .WithSize(640, 420)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Triplot(x, y, configure: line => line.Label = "mesh")
+        .Scatter(x, y)
+        .SetXLabel("East (m)")
+        .SetYLabel("North (m)")
+        .WithLegend())
+    .Save("mesh_sensors.svg");
+```
+
+![Seven orange points joined by blue lines into eight triangles that fill the area between them, under the legend entry "mesh"](images/mesh_sensors.png)
+
+An edge two triangles share is drawn once, and the edges stand where you gave the points. A point that is missing leaves out every edge
+that runs to it, and a list of triangles that names a point there is not is refused.
+
+**The power of a signal over frequency.** Eight new verbs live in `SignalAxesExtensions`, a family of their own: a signal is neither
+x and y arrays nor a sample, because its order is its meaning. It is a `double[]` of samples taken at a steady rate, in the order
+they were taken. `SpectralOptions` says how a spectrum is estimated by Welch's method, with matplotlib's defaults for whatever it
+leaves out. `Psd(signal, options)` cuts the signal into segments, weights and transforms each, and draws the
+average power in decibels. Here a machine vibrates at 50 Hz and 170 Hz, and a sensor on its casing picks up the 50 Hz three samples
+late and a tone of its own at 310 Hz; both have noise of their own:
+
+<!-- example: spectral-signals -->
+```csharp
+using MatPlotLibNet;
+
+const int rate = 1000;
+ulong state = 7;
+double Noise()
+{
+    state = unchecked(state * 6364136223846793005UL + 1442695040888963407UL);
+    return (state >> 11) / (double)(1UL << 53) - 0.5;
+}
+
+double[] vibration = [.. Enumerable.Range(0, 4000).Select(i =>
+    Math.Sin(2 * Math.PI * 50 * i / rate) + 0.5 * Math.Sin(2 * Math.PI * 170 * i / rate) + Noise())];
+double[] casing = [.. Enumerable.Range(0, 4000).Select(i =>
+    0.7 * Math.Sin(2 * Math.PI * 50 * (i - 3) / rate) + 0.4 * Math.Sin(2 * Math.PI * 310 * i / rate) + Noise())];
+var options = new SpectralOptions { SampleRate = rate, SegmentLength = 256, Overlap = 128 };
+
+Plt.Create()
+    .WithTitle("Where the vibration holds its power")
+    .WithSize(760, 400)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Psd(vibration, options, line => line.Label = "vibration")
+        .SetXLabel("Frequency (Hz)")
+        .WithLegend())
+    .Save("psd_vibration.svg");
+```
+
+![A noise floor near minus 38 decibels with two narrow peaks, a tall one at 50 Hz and a lower one at 170 Hz](images/psd_vibration.png)
+
+The options left out are matplotlib's: segments of 256 samples, no overlap, the Hann window, no detrend and a sample rate of 2, so
+the frequencies run from 0 to 1. `Window` takes `SpectralWindow.Hann`, `Hamming`, `Blackman`, `Rectangular` or your own, `Detrend`
+takes `SpectralDetrend.None`, `Mean`, `Linear` or your own, and `Scaling` chooses a density per hertz or a power per bin. A signal
+shorter than a segment is refused by name. A sample that is missing makes every segment that holds it missing, and a missing segment
+is left out of the average.
+
+**What two signals share.** `Csd(x, y, options)` draws the cross spectral density as the size of the cross spectrum in decibels, and
+`Cohere(x, y, options)` the coherence, from 0 (nothing of one is explained by the other) to 1 (all of it). They use the signals and
+the options of the block above. The two signals hold the 50 Hz in common; the 170 Hz and the 310 Hz belong to one of them each:
+
+<!-- continues: spectral-signals -->
+```csharp
+Plt.Create()
+    .WithTitle("What the casing shares with the vibration")
+    .WithSize(760, 400)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Csd(vibration, casing, options, line => line.Label = "vibration with casing")
+        .SetXLabel("Frequency (Hz)")
+        .WithLegend())
+    .Save("csd_casing.svg");
+```
+
+![A line with a tall peak at 50 Hz and two small bumps at 170 Hz and 310 Hz over a noise floor near minus 45 decibels](images/csd_casing.png)
+
+<!-- continues: spectral-signals -->
+```csharp
+Plt.Create()
+    .WithTitle("Where the casing follows the vibration")
+    .WithSize(760, 400)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Cohere(vibration, casing, options, line => line.Label = "coherence")
+        .SetXLabel("Frequency (Hz)")
+        .WithLegend())
+    .Save("cohere_casing.svg");
+```
+
+![A line near zero with one peak that reaches 1 at 50 Hz](images/cohere_casing.png)
+
+In the cross spectrum the 50 Hz stands far above the bumps at 170 Hz and 310 Hz, where one signal's tone meets the other's noise.
+The coherence is 1 only where the two move together, here at 50 Hz, and the noise of each keeps it low everywhere else. A frequency at
+which neither signal has any power has no coherence, so it is a gap in the line. The coherence of a single segment is 1 whatever the
+signals are, so `Cohere` needs at least two segments and refuses fewer. Each of the three is one line, in one colour, and the
+callback styles it.
+
+**The spectrum of the whole signal.** `MagnitudeSpectrum`, `PhaseSpectrum` and `AngleSpectrum` take one transform of the whole signal
+and nothing is averaged, so the line shows every detail. `SpectrumOptions` holds the sample rate, the window, the padding and a
+frequency offset. A click and its echo 30 samples later and half as loud show the three at once:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Numerics;
+
+double[] echo = [.. Enumerable.Range(0, 256).Select(i => i == 10 ? 1.0 : i == 40 ? 0.5 : 0.0)];
+var options = new SpectrumOptions { SampleRate = 1000, Window = SpectralWindow.Rectangular };
+
+Plt.Create()
+    .WithSize(1100, 380)
+    .TightLayout()
+    .AddSubPlot(1, 3, 1, ax => ax
+        .WithTitle("Magnitude")
+        .MagnitudeSpectrum(echo, options, MagnitudeScale.Decibel)
+        .SetXLabel("Frequency (Hz)"))
+    .AddSubPlot(1, 3, 2, ax => ax
+        .WithTitle("Phase")
+        .PhaseSpectrum(echo, options)
+        .SetXLabel("Frequency (Hz)"))
+    .AddSubPlot(1, 3, 3, ax => ax
+        .WithTitle("Angle")
+        .AngleSpectrum(echo, options)
+        .SetXLabel("Frequency (Hz)"))
+    .Save("echo_spectra.svg");
+```
+
+![Three panels of one signal: a magnitude in decibels that ripples in a regular comb, a phase that falls in a straight line with a small wave on it, and an angle that stays between minus and plus pi and jumps back each time it reaches either](images/echo_spectra.png)
+
+The magnitude is divided by the sum of the window, so a constant signal reads 1 at frequency 0 and a cosine on a bin reads half its
+amplitude, and `MagnitudeScale.Decibel` draws twenty times the logarithm of it. The phase is unwrapped along the frequencies, so a
+delay is a falling line whose slope is the delay, and the angle is the wrapped one, always between minus and plus pi. Without a
+window of your own the Hann window is used, as matplotlib does.
+
+**A signal's correlation.** `Acorr(signal, options)` draws a signal's correlation with itself at every lag, and `Xcorr(x, y, options)`
+its correlation with another signal. `CorrelationOptions` holds the number of lags (10 either side, as matplotlib's), whether the
+correlation is normalised, a detrend, and whether it is drawn as markers:
+
+```csharp
+using MatPlotLibNet;
+
+double[] signal = [.. Enumerable.Range(0, 200).Select(i => Math.Sin(2 * Math.PI * i / 25.0) + 0.3 * Math.Sin(2 * Math.PI * i / 7.0))];
+double[] sent = [.. Enumerable.Range(0, 120).Select(i => i % 20 < 3 ? 1.0 : 0.0)];
+double[] received = [.. Enumerable.Range(0, 120).Select(i => i >= 4 && (i - 4) % 20 < 3 ? 1.0 : 0.0)];
+
+Plt.Create()
+    .WithSize(960, 400)
+    .TightLayout()
+    .AddSubPlot(1, 2, 1, ax => ax
+        .WithTitle("A signal that repeats every 25 samples")
+        .Acorr(signal, new CorrelationOptions { MaxLags = 60 })
+        .SetXLabel("Lag (samples)"))
+    .AddSubPlot(1, 2, 2, ax => ax
+        .WithTitle("The echo runs 4 samples behind")
+        .Xcorr(sent, received, new CorrelationOptions { MaxLags = 12, Markers = true })
+        .SetXLabel("Lag (samples)"))
+    .Save("correlation_lags.svg");
+```
+
+![On the left stems that rise to 1 at lag 0 and again to about 0.75 near lags 25 and minus 25, mirrored about lag 0; on the right a row of blue markers along zero, five of them above it, that peak at 1 at lag minus 4](images/correlation_lags.png)
+
+A normalised correlation of a signal with itself is exactly 1 at lag 0 and mirrored about it. When `y` is `x` some samples later, the
+chart of `Xcorr(x, y)` peaks at the negative lag of that many samples, and swapping the signals mirrors the chart. The correlation is
+drawn as stems (one line of a segment from 0 to each lag and a reference line at 0) or as markers alone, never both, as matplotlib's
+`usevlines=False` does, in one colour with one legend entry; the callback gets `CorrelationParts` with the `Line` and the `Zero`
+reference line, which is `null` when the correlation is drawn as markers. A signal with a missing sample has every lag missing, so
+nothing is drawn but the reference line, and the verb refuses as many lags as the signal has samples.
+
+**Text, a legend and an image on the figure itself.** `FigText(text, x, y)` places a text in fractions of the figure counted from its
+bottom-left corner, so (0.5, 0.97) is centred just under the top edge whatever the subplots show. `FigLegend()` gives the figure a
+legend of its own that lists the labelled series of every subplot, each entry that looks the same once. `FigImage(data, xOffset,
+yOffset)` places an image whose every value is one pixel of the figure, offset in pixels from the bottom-left corner, under every
+subplot:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Rendering;
+using MatPlotLibNet.Styling;
+
+double[] month = [1, 2, 3, 4, 5, 6];
+double[] northOrders = [12, 15, 14, 18, 21, 24];
+double[] southOrders = [9, 11, 15, 14, 17, 19];
+double[] northRevenue = [30, 36, 33, 41, 47, 52];
+double[] southRevenue = [22, 27, 35, 33, 38, 44];
+var strip = new double[10, 140];
+for (int row = 0; row < 10; row++)
+    for (int column = 0; column < 140; column++)
+        strip[row, column] = column;
+
+Plt.Create()
+    .WithTitle("Orders and revenue by region")
+    .WithSize(860, 480)
+    .AddSubPlot(1, 2, 1, ax => ax
+        .WithTitle("Orders")
+        .WithLegend(visible: false)
+        .Plot(month, northOrders, s => s.Label = "North")
+        .Plot(month, southOrders, s => s.Label = "South")
+        .SetXLabel("Month"))
+    .AddSubPlot(1, 2, 2, ax => ax
+        .WithTitle("Revenue")
+        .WithLegend(visible: false)
+        .Plot(month, northRevenue, s => s.Label = "North")
+        .Plot(month, southRevenue, s => s.Label = "South")
+        .SetXLabel("Month"))
+    .FigLegend(legend => legend with { Position = LegendPosition.UpperRight })
+    .FigText("Source: field survey", 0.01, 0.01)
+    .FigText("Preliminary", 0.01, 0.97, text =>
+    {
+        text.VerticalAlignment = TextVerticalAlignment.Top;
+        text.Color = Colors.Red;
+    })
+    .FigImage(strip, 700, 8)
+    .Save("figure_overlays.svg");
+```
+
+![Two charts side by side, Orders and Revenue, each with a blue North line and an orange South line; the word Preliminary in red at the top left, a legend of North and South at the top right, a source line at the bottom left and a strip that shades from purple to yellow at the bottom right](images/figure_overlays.png)
+
+The text, the legend and the image are drawn in the SVG and in every raster and native output alike, and on a figure that has no
+subplot at all. The texts stand above the subplots, the image under them, and the legend above both. The legend of a figure is static,
+as in matplotlib: a click on an entry hides nothing. It reserves no room, so the legends of the subplots are switched off with
+`WithLegend(visible: false)` and it stands where the charts leave a corner free; it ignores `TightLayout`, and
+`LegendPosition.Best` is the upper right of the figure there. A figure has one legend: a second `FigLegend` replaces the first. A
+position outside 0 to 1, or one that is not a number, draws nothing, and an image that reaches past the figure is cut at its edge.
+
+**The zoom of an inset.** `IndicateZoom()` on the builder of an inset has the parent draw a rectangle over the region the inset shows
+and the two lines from it to the inset's frame that matplotlib's rule keeps, so a reader sees where the picture was taken from. The
+rectangle spans the limits the inset draws:
+
+```csharp
+using MatPlotLibNet;
+
+double[] x = [.. Enumerable.Range(0, 200).Select(i => i / 20.0)];
+double[] y = [.. x.Select(v => Math.Sin(v) + 0.3 * Math.Sin(5 * v))];
+
+Plt.Create()
+    .WithTitle("A closer look at the wiggle")
+    .WithSize(760, 440)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, y)
+        .SetYLim(-1.5, 3.5)
+        .AddInset(0.5, 0.03, 0.45, 0.35, inset => inset
+            .Plot(x, y)
+            .SetXLim(6, 7.5)
+            .SetYLim(-0.7, 1)
+            .IndicateZoom()))
+    .Save("inset_zoom.svg");
+```
+
+![A wavy blue line across a plot, with an inset above its middle that shows the stretch from 6 to 7.5 larger, a grey rectangle around that stretch on the line and two grey lines from the rectangle's top corners to the inset's bottom corners](images/inset_zoom.png)
+
+The indicator is the grey of the theme at half opacity and one pixel wide, as in matplotlib; its colour, opacity, width and dash
+pattern are set in the callback of `IndicateZoom`, and `Connectors = false` draws the rectangle alone. Of the four lines from the
+rectangle's corners to the inset's, two are drawn, chosen by where the inset stands against the region so that they do not cross the
+inset; an inset that lies wholly within its region, or a region wholly within its inset, draws none. It follows a limit set on the
+inset and the margins of one that scales itself to its data, and a parent axis that runs backwards or is logarithmic is read as drawn.
+Only a Cartesian parent draws it. It is drawn over the inset, where matplotlib draws it just under, and it is part of the picture
+drawn: a zoom or a pan the browser's script does on its own has not been tried to move it.
+
+### Changed
+
+**A contour label follows its line.** A label stands at the middle of its line, by arc length, turned along the line and kept upright,
+in the colour of the line, on a patch the colour of the theme's background, where it stood upright on a white box. A line shorter
+than 1.2 times the width of its label gets none, and every line is drawn before any label, so no line is drawn over a label. The
+number is formatted the same in every culture:
+
+```csharp
+using MatPlotLibNet;
+
+double[] x = [.. Enumerable.Range(0, 20).Select(i => i * 0.5 - 5.0)];
+double[] y = [.. Enumerable.Range(0, 20).Select(i => i * 0.5 - 5.0)];
+var z = new double[20, 20];
+for (int r = 0; r < 20; r++)
+    for (int c = 0; c < 20; c++)
+        z[r, c] = Math.Sin(x[c]) * Math.Cos(y[r]);
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithTitle("Contour with Labels")
+        .Contour(x, y, z, s =>
+        {
+            s.ShowLabels = true;
+            s.LabelFormat = "F2";
+            s.LabelFontSize = 9;
+        })
+        .WithColorMap("coolwarm"))
+    .Save("contour_labels.svg");
+```
+
+![Rings of contour lines in blue and red, each labelled with its level in the colour of the line, the labels turned along the lines](images/contour_labels.png)
+
+**A spectrogram puts a tone where it is.** `Fft.Stft`, and the spectrogram built on it, weighted each window by the Hann window twice
+and took its frequencies from the window size while the transform ran on the next power of two, so a tone was drawn in a row that
+said another frequency. Each window is now weighted once and transformed at exactly its length, a window that is no power of two gives
+`WindowSize / 2 + 1` true bins, and the renderer centres each row on the frequency of its bin. A 125 Hz tone seen through a window of
+100 samples at 1000 samples a second falls between the bins of 120 Hz and 130 Hz and fills both, around the dashed line:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] signal = [.. Enumerable.Range(0, 2000).Select(i => Math.Sin(2 * Math.PI * 125 * i / 1000.0))];
+
+Plt.Create()
+    .WithTitle("A 125 Hz tone")
+    .WithSize(760, 400)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Spectrogram(signal, 1000, s => { s.WindowSize = 100; s.Overlap = 50; })
+        .AxHLine(125, line => { line.Color = Colors.Red; line.LineStyle = LineStyle.Dashed; })
+        .SetXLabel("Time (s)")
+        .SetYLabel("Frequency (Hz)"))
+    .Save("spectrogram_tone.svg");
+```
+
+![A dark plot with one bright horizontal band from 115 to 135 Hz that a red dashed line at 125 Hz runs through the middle of](images/spectrogram_tone.png)
+
+An application that reads the magnitudes of `Stft` gets different numbers: they carry the window once, so a steady tone reads 4/3 of
+what it did, and eight samples of 1 give 3.5 at frequency 0 where they gave 2.625. `Fft.Forward` of a single sample is finite now,
+where it was NaN.
+
+**Smaller changes that draw differently.**
+
+- `LineStyle.None` is honoured by a series: a line, a step line, an empirical distribution, a polar or ternary line and the edge of an
+  area that set it drew solid before, and now the line, or the edge, draws nothing.
+- A line that is downsampled with `WithDownsampling` or smoothed keeps its gaps: a missing point is a break, never a segment between
+  the two runs around it. A line with more runs than its point budget can therefore come back with more points than the budget names.
+- A gauge writes its numbers the same in every culture, as a contour label does.
+- An empty figure with a figure colour bar that is shown now draws the bar, and a figure with a text or an image draws them without a
+  subplot.
+- The `y` of `AddInset` and `InsetAxes` is the inset's top edge counted down from the top of its parent, as the renderer has always
+  placed it; the comment called it the bottom edge. matplotlib's `inset_axes` counts up from the bottom.
+
+**Older readers.** A 1.27.0 reader of a figure written with `texts`, `images`, a `legend` on the figure or a `zoomIndicator` on an inset
+skips those fields without a word and draws the figure without them. A figure that sets none of them writes the file it wrote
+before.
 
 ## 1.27.0
 

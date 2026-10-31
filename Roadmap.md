@@ -119,6 +119,18 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | A handler of your own for a chart's gestures | `IChartEventHandler` receives every interaction event once, with the viewer it came from, on a server and on a native control. See [[Interactive Controls]]. |
 | **Done** | Several viewers as a designed feature | Every event is stamped with its viewer, a page can show each viewer's pointer with a name, and everyone is told who moved the shared view. See [[Bidirectional SignalR]]. |
 | **Done** | The Windows heads tested by CI | A `windows-heads` job builds the MAUI, WPF and Uno packages on every push and runs their suites. See [[Package Map]]. |
+| **Done** | Stairs | `Stairs` draws a value for each bin held level between its edges, as an outline or filled down to a baseline, in one series with one legend entry; a missing value is a gap, never a zero. See [[Examples]]. |
+| **Done** | Line segments between two limits | `VLines` and `HLines` draw many vertical or horizontal segments, each from one value to another, as one line with one legend entry; a limit given once serves them all. See [[Examples]]. |
+| **Done** | Contour labels that follow the line | A contour label stands at the middle of its line, turned along it and kept upright, in the colour of the line on a patch the colour of the theme's background. See [[Examples]]. |
+| **Done** | Power spectrum, cross spectrum and coherence | `Psd`, `Csd` and `Cohere` draw Welch's average of windowed segments, with the window, detrend, overlap and scaling that `SpectralOptions` names and matplotlib's defaults for what it leaves out. See [[Examples]]. |
+| **Done** | Auto- and cross-correlation | `Acorr` and `Xcorr` draw a signal's correlation with itself or with another at every lag, as stems with a line at zero or as markers. See [[Examples]]. |
+| **Done** | Magnitude, phase and angle spectrum | `MagnitudeSpectrum`, `PhaseSpectrum` and `AngleSpectrum` read one transform of a signal as its size, its unwrapped phase or its wrapped angle. See [[Examples]]. |
+| **Done** | The mesh of a triangulation | `Triplot` draws the edges of a triangulation as one line, each shared edge once, from the triangles you give or the ones `Tripcolor` uses. See [[Examples]]. |
+| **Done** | Text, legend and image on the figure | `FigText`, `FigLegend` and `FigImage` place text, a legend of every subplot's series and an image in the figure's own coordinates, in every output. See [[Examples]]. |
+| **Done** | The zoom of an inset | `IndicateZoom` on an inset has the parent draw a rectangle around the area the inset shows, joined to the inset by two lines. See [[Examples]]. |
+| **Later** | Rectangles, polygons and arrows | A rectangle, a filled polygon and an arrow placed in data coordinates on an axes, as matplotlib's patches are; an arrow today is an annotation, and an axes holds no shape of its own, only spans that run the whole plot. |
+| **Later** | Circles, ellipses, wedges and arcs | The curved shapes, in data coordinates; they wait for the rectangles and polygons above, and the row has to say how a circle is drawn on a log axis. |
+| **Later** | A second axis in other units | `secondary_xaxis` and `secondary_yaxis`: an axis along the first that shows the same values in another unit, through a function and its inverse; the top X axis has a range of its own and is not tied to the first. |
 
 ## What is done
 
@@ -892,9 +904,63 @@ The hub stamps every event with the connection it came in on and the name the ch
 
 The MAUI, WPF and Uno packages were built for the first time by the publish job, after the tag. The `windows-heads` job of the CI workflow now builds them on every push with the steps the publish workflow uses, runs the WPF and Uno suites and the MAUI suite against the real build, and the MAUI suite, which needs no workload, runs on Linux too. See [[Package Map]].
 
+### Stairs
+
+`Stairs(values, edges, baseline, configure)` draws a value for each bin, held level from the bin's left edge to its right edge. It is a verb on the axes builder, so `StepSeries` gained no property and nothing new reaches the JSON: without a baseline the staircase is one line with no drop before the first edge or after the last (matplotlib's `baseline=None`), and with a baseline it is one filled area whose top edge is its only stroke, so no edge is drawn twice. `StairsParts` holds exactly one of `Outline` and `Fill`, and it is the series on the axes. The edges number one more than the values or the verb refuses by name; a missing value is a gap in the line and in the fill, never a zero, and a missing edge leaves out both bins that meet at it. A staircase is one series in one colour with one legend entry, and comes back from JSON as that line or area. See [[Examples]].
+
+### Line segments between two limits
+
+`VLines(x, yMin, yMax)` and `HLines(y, xMin, xMax)` are verbs of their own and not a setting of `AxVLine` and `AxHLine`: all the segments are one line in one colour with one legend entry, each segment a polyline of its own, parted from the next by a missing point, so the line comes back from JSON as it was drawn. A limit given once serves every position. A segment with a position or an end that is missing or infinite is left out whole and leaves no stub. One internal path owns this geometry for `VLines`, `HLines`, `Triplot` and the stems of a correlation. See [[Examples]].
+
+### Contour labels that follow the line
+
+A label stands at the middle of its line by arc length and is turned to the chord across its width there, folded so that it never reads upside down. Its text is in the colour of the line, on a patch the colour of the theme's background that turns with it, so a dark theme gets no white box, and the width the patch has is the measured width of the text, not a guess from its length. A line shorter than 1.2 times the width of its label gets none, as in matplotlib. Every line is drawn before any label, and the number is formatted the same in every culture, as the gauge's is now. See [[Examples]].
+
+### Power spectrum, cross spectrum and coherence
+
+`Psd`, `Csd` and `Cohere` are verbs of a new family of their own, `SignalAxesExtensions`, because a signal is neither x and y arrays nor a sample: its order is its meaning. Welch's average of windowed segments is one internal estimator, set by one `SpectralOptions` value that holds matplotlib's defaults for whatever it leaves out: a window of your choice (`SpectralWindow`), a detrend (`SpectralDetrend`), a segment of any length, an overlap, padding, a centre frequency, and density or spectrum scaling. Under it the library has a Fourier transform of exactly the length asked for, not only a power of two, and one owner of the Hann window. `Psd` and `Csd` draw ten times the logarithm of the density and `Cohere` the coherence on the linear scale; each is one line with one legend entry, and a frequency with no power is a gap, never minus infinity. A segment that holds a missing sample is left out of the average, when none is left nothing is drawn, and `Cohere` needs two segments at least. The same work corrected the spectrogram, which weighted each window by the Hann window twice and drew its rows on the wrong frequencies; it now weights once and puts each row on the frequency of its bin. See [[Examples]].
+
+### Auto- and cross-correlation
+
+`Acorr` and `Xcorr` are verbs of the same family. The correlation at each lag is divided by the energy of the signal (by the product of the roots of the two energies for `Xcorr`) unless `Unnormalised` asks for the raw sums, and `CorrelationOptions` holds the lags (ten either side, as matplotlib's), a detrend and the choice of how it is drawn. The stems are one line of a segment from 0 to each lag with one legend entry, and a reference line at 0 that takes no colour of its own; with `Markers` the lags and the correlations are drawn alone as circles. The two are never drawn together, as matplotlib's `usevlines` chooses one or the other, and `CorrelationParts` gives the line and the reference line, which is `null` for markers. When `y` is `x` some samples later the chart peaks at the negative lag of that many samples. A signal with a missing sample has every lag missing, so only the reference line is drawn, and a normalised correlation of a signal with no energy is missing as well. A verb refuses as many lags as the signal has samples. See [[Examples]].
+
+### Magnitude, phase and angle spectrum
+
+Three more verbs of the family read one transform of the whole signal, with nothing averaged, set by one `SpectrumOptions` value: the sample rate, the window (Hann by default, as in matplotlib), padding and a frequency offset. The magnitude is divided by the sum of the window, so a constant signal reads 1 at frequency 0, and `MagnitudeScale.Decibel` draws twenty times its logarithm. The phase is unwrapped along the frequencies, so a delay is a falling line, and the angle is wrapped between minus and plus pi. Each is one line, and a sample that is missing leaves every frequency missing. See [[Examples]].
+
+### The mesh of a triangulation
+
+`Triplot(x, y, triangles)` draws the edges as one line with one legend entry: an edge two triangles share is drawn once, each edge is a polyline of its own, and the edges are drawn at the coordinates you gave, never at the slightly nudged copy a triangulation returns. Without triangles the points are triangulated by the rule that `Tripcolor` now shares with it, so the two draw one mesh, and that rule has one owner. A point that is missing leaves out every edge that runs to it, a list of triangles that names a point there is not is refused, and fewer than three points draw an empty line. Markers at the nodes come from `Scatter` over the same points. See [[Examples]].
+
+### Text, legend and image on the figure
+
+`FigText`, `FigLegend` and `FigImage` on `FigureBuilder` put text, a legend and an image on the figure itself, in the figure's own coordinates: fractions counted up from the bottom-left corner for text, pixels for an image. One pass draws the images under the subplots and the colour bar, the texts and the legend over them, and both the SVG and the raster renderer run it, so every output shows the same, on a figure with no subplot too; an empty figure with a colour bar now draws its bar as well. The legend lists the labelled series of every subplot, each entry that looks the same once, is static as matplotlib's is, reserves no room and ignores `TightLayout`. Two departures: a figure has one legend, so a second `FigLegend` replaces the first, and `LegendPosition.Best` is the upper right at figure level. The three come back from JSON as `texts`, `images` and `legend`, the MCP server reads them, and the data table gains a table of the texts and one of the images; a 1.27.0 reader skips them. See [[Examples]].
+
+### The zoom of an inset
+
+`IndicateZoom` on the builder of an inset sets its `ZoomIndicator`, and the parent draws a rectangle over the region the inset shows, spanning the limits the inset draws (its own, or the margins of one that scales itself to its data), and the two lines from it to the inset's frame that matplotlib's rule keeps. The rule is applied in pixels, so a reversed or logarithmic parent axis needs no case of its own. Departures: the indicator is drawn over the inset, where matplotlib draws it just under; only a Cartesian parent draws it; and it is part of the drawn picture, so a zoom or a pan that the browser's script does on its own has not been tried to move it. It comes back from JSON as `zoomIndicator` on the inset and the MCP server reads it. The same work corrected the comment of `InsetAxes`, whose `y` is the inset's top edge counted down from the top of its parent. See [[Examples]].
+
 ## What is still to come
 
-Nothing waits on this list. The rows that stood here were built, and they are above, under what is done. A [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or an [Issue](https://github.com/xkqg/MatPlotLibNet/issues) that needs a row is what puts the next one here.
+### Rectangles, polygons and arrows
+
+An axes holds series, annotations, reference lines and spans, and none of them is a shape of its own: a span is a band across the whole
+plot, and an annotation draws an arrow only from its text. The row adds a rectangle, a filled polygon and an arrow with no text, each
+placed in data coordinates, as one more kind of overlay with what the spans have: it comes back from JSON, it follows a reversed, log
+or broken axis, and the MCP server reads it. The axis rules are the cost, since a span spends most of its drawing on them.
+
+### Circles, ellipses, wedges and arcs
+
+The curved shapes are the same overlay with a centre and radii in data units. They wait for the row above, and they need a rule that row
+does not: a circle in data units is an ellipse on the page when the two axes have different scales, and on a log axis it is no ellipse
+at all. The row says whether it draws a shape in data units or in page units; `SetAspect(1)` makes the first a circle.
+
+### A second axis in other units
+
+`secondary_xaxis` and `secondary_yaxis` add an axis along the first that shows the same values in another unit, such as degrees Celsius
+against degrees Fahrenheit, through a function and its inverse. The top X axis here has a range of its own (`SetXLim`) and is not tied
+to the first. A function cannot be written to JSON, so the row has to name the transforms it offers.
+
 
 ## What is not on this list
 

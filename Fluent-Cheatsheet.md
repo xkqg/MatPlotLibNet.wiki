@@ -81,6 +81,28 @@ TwoPanels().WithSubPlotSpacing(s => s with { MarginTop = 60 })   // manual overr
            .Save("manual.svg");
 ```
 
+### Text, legend and image on the figure
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] x = [1, 2, 3, 4, 5];
+double[] y = [2, 4, 3, 5, 1];
+var shade = new double[8, 64];
+for (int row = 0; row < 8; row++)
+    for (int column = 0; column < 64; column++)
+        shade[row, column] = column;
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax.WithLegend(visible: false).Plot(x, y, s => s.Label = "Signal"))
+   .FigText("Source: field survey", 0.01, 0.01)                                // fractions of the figure from its bottom-left corner
+   .FigLegend(legend => legend with { Position = LegendPosition.LowerRight })  // lists the labelled series of every subplot; a second call replaces it
+   .FigImage(shade, 20, 20, image => image.Alpha = 0.6)                        // each value one pixel, offsets in pixels, under the subplots
+   .Save("figure-overlays.svg");
+```
+The three are drawn in the SVG and in every raster and native output, on a figure with no subplot at all. The figure's legend
+reserves no room and is static. See the [examples page](Examples#1280).
+
 ### Interactivity (SVG only — embeds JS in the output)
 ```csharp
 using MatPlotLibNet;
@@ -295,7 +317,29 @@ Plt.Create()
        .AddInset(x: 0.55, y: 0.55, width: 0.4, height: 0.4, inset => inset.Plot(zoomX, zoomY)))
    .Save("inset-short.svg");
 ```
-`InsetBounds(X, Y, Width, Height)` is a `readonly record struct`. Its values are fractions (0-1) of the parent axes.
+`InsetBounds(X, Y, Width, Height)` is a `readonly record struct`. Its values are fractions (0-1) of the parent axes: `Y` is the
+inset's top edge counted down from the top of the parent, where matplotlib's `inset_axes` counts up from the bottom.
+
+`IndicateZoom()` on the inset's builder has the parent draw a rectangle over the region the inset shows, and the two lines from it
+to the inset's frame that matplotlib's rule keeps:
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+double[] x = [.. Enumerable.Range(0, 200).Select(i => i / 20.0)];
+double[] y = [.. x.Select(v => Math.Sin(v) + 0.3 * Math.Sin(5 * v))];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(x, y)
+       .SetYLim(-1.5, 3.5)
+       .AddInset(0.5, 0.03, 0.45, 0.35, inset => inset
+           .Plot(x, y)
+           .SetXLim(6, 7.5)
+           .SetYLim(-0.7, 1)
+           .IndicateZoom(zoom => zoom.Color = Colors.Red)))   // left out: the theme's grey at half opacity, with connectors
+   .Save("inset-zoom.svg");
+```
 
 ### Sharing & extra Y axes
 ```csharp
@@ -438,20 +482,21 @@ Every series method takes a final optional `Action<T> configure` to tweak proper
 
 ### Charts in one call — by the data they take
 
-These verbs build a whole chart from the series above. They live in five classes in the namespace `MatPlotLibNet`, and
-the class is the shape of the data: names, a sample, x positions, the cells of a grid or a series of prices. Optional inputs come before
+These verbs build a whole chart from the series above, thirty-eight of them. They live in six classes in the namespace `MatPlotLibNet`, and
+the class is the shape of the data: names, a sample, x positions, the cells of a grid, a series of prices or a signal. Optional inputs come before
 the last argument, `configure`.
 
 | Data | Verbs |
 |---|---|
 | **Names** (`CategoricalAxesExtensions`) | `Lollipop(categories, values)`, `Dumbbell(categories, from, to)`, `Pareto(categories, counts)`, `SlopeGraph(categories, from, to)`, `DotPlot(categories, groups)`, `ParallelCoordinates(dimensions, rows)`, `Marimekko(columns, segments)` |
 | **A sample** (`DistributionAxesExtensions`) | `Ridgeline(groups, bandwidth?)`, `QQPlot(sample)`, `ProbabilityPlot(sample, reference)`, `KaplanMeier(groups)`, `RiskTable(groups, times?)`, `Raincloud(groups)`, `StemAndLeaf(sample, leafUnit?)` |
-| **x positions** (`XYAxesExtensions`) | `BumpChart(x, ranks)`, `ControlChart(x, values, limits?)`, `ShewhartChart(data, rules, limits?)`, `StreamGraph(x, layers, baseline?)`, `Horizon(x, values)`, `ConnectedScatter(x, y)` |
+| **x positions** (`XYAxesExtensions`) | `BumpChart(x, ranks)`, `ControlChart(x, values, limits?)`, `ShewhartChart(data, rules, limits?)`, `StreamGraph(x, layers, baseline?)`, `Horizon(x, values)`, `ConnectedScatter(x, y)`, `VLines(x, yMin, yMax)`, `HLines(y, xMin, xMax)`, `Stairs(values, edges, baseline?)` (`StairsParts`: an outline, or a fill with a baseline), `Triplot(x, y, triangles?)` |
 | **Cells** (`GridAxesExtensions`) | `CalendarHeatmap(dates, values, firstDayOfWeek?)`, `Spy(matrix, threshold?)`, `MatShow(matrix)`, `CalendarEvents(dates, kinds)` |
 | **Prices** (`PriceAxesExtensions`) | `Renko(prices, brickSize)`, `Kagi(prices, reversal)` |
+| **A signal** (`SignalAxesExtensions`) | `Psd(signal, options?)`, `Csd(x, y, options?)`, `Cohere(x, y, options?)` (a `SpectralOptions`: Welch's method, matplotlib's defaults), `MagnitudeSpectrum(signal, options?, scale?)`, `PhaseSpectrum(signal, options?)`, `AngleSpectrum(signal, options?)` (a `SpectrumOptions`), `Acorr(signal, options?)`, `Xcorr(x, y, options?)` (a `CorrelationOptions`, drawn as stems or as markers; `CorrelationParts`) |
 
 A group of named values is a `BarGroup(label, values)`, a sample a `NamedSample(label, values)`, a survival arm a
-`SurvivalGroup(label, durations, observed)`. Each verb is shown with its picture on the [examples page](Examples#1200) and the pages of the releases after it (the newest is [1.26.0](Examples#1260)).
+`SurvivalGroup(label, durations, observed)`. Each verb is shown with its picture on the [examples page](Examples#1200) and the pages of the releases after it (the newest is [1.28.0](Examples#1280)).
 
 ---
 

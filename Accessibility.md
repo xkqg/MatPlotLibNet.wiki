@@ -53,6 +53,7 @@ get their own table. The first column takes the axis label, and shows dates when
 | **Typed cells** | `DataCell` is Empty, Number or Text. A jagged row (for example an OHLC row with no volume) has an empty cell instead of a sentinel number |
 | **Columns that know their axis** | `ChartDataColumn` carries a `DataAxis`. The series marks its `start` and `end` columns as x coordinates, only the axes know whether x should be shown as dates, and the composition resolves the two |
 | **Two exceptions** | `QuiverKeySeries` and `Text3DSeries` are annotations, not data. They produce no table, and a figure that contains only those series produces no tables |
+| **What the figure carries itself** | The texts placed on the figure with `FigText` are one table, captioned "figure text", with a `text` column and a row for each. The images placed with `FigImage` are one table, captioned "figure images", with the columns `image`, `width (pixels)`, `height (pixels)`, `from left (pixels)` and `from bottom (pixels)` and a row for each: an image is colours, not a series of values, so the row says what it is and where it stands, and its name is "image 3" for the third one added. Both tables come after the tables of the subplots. A text with no place on the figure or nothing but blanks in it, and an image with no place or no pixel, are not drawn, so they are not tabled. The figure's legend and the zoom indicator of an inset add no table |
 
 ### On a dashboard
 
@@ -92,7 +93,9 @@ is one table with a column per group, named by the group, of each ridge's height
 reaches 1). A calendar heatmap's table names each cell's weekday, numbers its week column and gives its date
 (`yyyy-MM-dd`), worked out from the date of the first cell the heatmap keeps. A Marimekko chart's table has a row for each
 column, with its name, the edge it begins at, the edge it ends at (the widths are the data) and the height of each segment's
-cell. The tick labels are inside the picture, which a screen reader
+cell. A `VLines`, `HLines`, `Triplot`, `Acorr` or `Xcorr` chart is one line whose segments are parted by a missing point, so its
+table lists the drawn points, three rows for a segment, the last of them the separator, spelled NaN in every form, as every gapped
+line does; a spectrum is one table of its frequencies and its values. The tick labels are inside the picture, which a screen reader
 announces by its alt text, so say what the chart is in `WithAltText` and `WithDescription`.
 
 ### Where to put it
