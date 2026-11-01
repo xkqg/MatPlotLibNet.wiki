@@ -621,7 +621,8 @@ Every Y axis takes the same settings through its slot of the container: `figure.
 primary Y axis, `YAxes.Right[0].Axis` the first right-hand axis, `YAxes.Left[1].Axis` the first axis added on the left,
 and so on for each axis added with `WithAddRightYAxis` or `WithAddLeftYAxis`; the top axis takes them through
 `SecondaryXAxis!.MajorTicks`. The [examples page](Examples#1190) shows one with its ticks turned inward. Scale, tick
-locator, tick spacing, minor ticks and a title in MathText work the same way on every Y axis, not only the primary one.
+locator, tick spacing, minor ticks and a title in MathText work the same way on every Y axis, not only the primary one, and
+on the top axis too.
 
 ### Spine Styling
 
@@ -863,7 +864,8 @@ evenly in the value, whatever normaliser the series has.
 ---
 
 ## TwinY — Secondary X-Axis
-Add a second X-axis at the top of a subplot, independent of the primary X-axis.
+Add a second X-axis at the top of a subplot, with a range of its own, or linked to the primary X-axis to show its values in
+another unit (below).
 
 ```csharp
 using MatPlotLibNet;
@@ -899,7 +901,15 @@ Plt.Create()
     .Save("secondary_x.svg");
 ```
 
-Top-edge ticks and label are rendered automatically. The secondary X range is computed from `XSecondarySeries` data.
+Top-edge ticks and label are rendered automatically. The secondary X range is computed from `XSecondarySeries` data, or
+set with `SetXLim`. The top axis follows its own settings: a tick locator, a tick spacing, a log, symlog or date scale and
+minor ticks set on `SecondaryXAxis` are drawn, and a series on it stands where the primary Y axis puts it, on a log or broken
+Y axis too. With none of them set it draws eight intervals across the plot.
+
+To show the bottom axis' own values in another unit instead (matplotlib's `secondary_xaxis`), link the top axis rather than
+giving it series: `WithSecondaryXAxis(top => top.Link(AxisTransform.Reciprocal()))` shows the period above a frequency. A
+linked axis has no range and no series of its own, and a Y axis added with `WithAddRightYAxis` or `WithAddLeftYAxis` links the
+same way (`secondary_yaxis`). The [examples page](Examples#1290) shows both.
 
 ---
 

@@ -386,9 +386,36 @@ Plt.Create()
 | `WithYAxisTitleGap(double pixels)` | `AxesBuilder` | The blank gap between every Y axis title and its tick labels, and between two stacked axes, on both sides. 4 by default, matplotlib's `axes.labelpad`; a negative, NaN or infinite value throws. |
 
 The callback's `YAxisSlotBuilder` has the same verbs for every axis: `SetYLabel`, `SetYLim`, `SetYAxisColor`, `Plot`,
-`Scatter`, `StreamingPlot` and `WithDirectLabel`. A scale, a tick locator or minor ticks are settings of the axis
-itself, reached through `axes.YAxes.Right[0].Axis`, `axes.YAxes.Left[1].Axis` and so on. These members are obsolete,
-compile as before and name their replacement in the compiler warning:
+`Scatter`, `StreamingPlot`, `WithDirectLabel` and `Link`. A scale, a tick locator or minor ticks are settings of the axis
+itself, reached through `axes.YAxes.Right[0].Axis`, `axes.YAxes.Left[1].Axis` and so on.
+
+`Link(transform)` makes an axis show the primary axis' values in another unit, matplotlib's `secondary_yaxis` (on a Y axis
+past the primary) and `secondary_xaxis` (on the top axis, through `WithSecondaryXAxis`). A linked axis has no range and no
+series of its own; each tick stands where the primary has the value it maps back to:
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] t = [1, 2, 3, 4, 5];
+double[] celsius = [12, 15, 19, 17, 14];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(t, celsius).SetYLabel("°C")
+       .WithAddRightYAxis(f => f.SetYLabel("°F").Link(AxisTransform.Linear(1.8, 32)))      // scale × value + offset
+       .WithSecondaryXAxis(top => top.SetXLabel("1 / t").Link(AxisTransform.Reciprocal())))  // numerator / value
+   .Save("linked.svg");
+```
+
+| `AxisTransform` | Shows | Places a range |
+|---|---|---|
+| `Linear(scale, offset = 0)` | `scale × value + offset` | everywhere |
+| `Reciprocal(numerator = 1)` | `numerator / value` | on one side of 0 |
+| `Logarithm(base = 10)` | the logarithm of the value | above 0 |
+| `Power(exponent)` | the value raised to the exponent | on 0 and above |
+| `Of(forward, inverse)` | your own pair of functions; not written to JSON | where it runs one way |
+
+These members are obsolete, compile as before and name their replacement in the compiler warning:
 
 | Obsolete | Use instead |
 |---|---|
@@ -651,6 +678,32 @@ An annotation's text takes the theme's text size (`Font` overrides it). Inside t
 text a number of screen pixels from its point (`OffsetY` counts downward), `VerticalAlignment` (`Baseline`, `Center`, `Top`,
 `Bottom`) says which part of the text stands on the point, and `AvoidOverlap = true` moves it out of the way of the data, the
 legend and the other annotations. See [[Examples]].
+
+### Shapes (patches)
+
+A shape in data coordinates is a patch you make and add with `AddPatch`, matplotlib's `add_patch`: a `Rectangle`, `Polygon`,
+`Arrow`, `Circle`, `Ellipse`, `Wedge` or `Arc`, in `MatPlotLibNet.Models.Patches`. It is styled through its own properties
+(`FaceColor`, `EdgeColor`, `EdgeWidth`, `EdgeLineStyle`, `Alpha`, `Hatch`, `HatchColor`, `Label`):
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Patches;
+using MatPlotLibNet.Styling;
+
+double[] x = [0, 2, 4, 6, 8, 10];
+double[] y = [1, 3, 2, 5, 4, 6];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(x, y)
+       .AddPatch(new Rectangle(new(2, 1), 4, 3) { Alpha = 0.3, Label = "Window" })   // a corner, a width, a height
+       .AddPatch(new Circle(new(8, 4), 0.8) { FaceColor = Colors.Tab10Orange })    // a centre and a radius
+       .AddPatch(new Arrow(new(1, 5), 2, 0) { Width = 0.1 })                        // a start and a delta, in data units
+       .WithLegend())
+   .Save("patches.svg");
+```
+A patch is drawn after the spans and before the series, through the axes' transform, counts in the automatic range, and has a
+row in the legend when it is labelled. `FigureBuilder.AddPatch` adds one to the default axes, and `Axes.AddPatch` returns the
+patch it was given.
 
 ---
 

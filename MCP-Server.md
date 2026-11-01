@@ -136,6 +136,27 @@ a verb. A figure that sets none of the new fields writes the JSON it wrote befor
 draws the figure without them. `describe_chart_schema` lists all four with the words above, and `chart_data_table` gives the
 text of a figure and the size and place of each image as tables of their own.
 
+### What 1.29.0 added to a spec
+
+A subplot carries its shapes as `patches`, matplotlib's patches in data coordinates, each told apart by `type`: `rectangle`
+(`anchor`, `width`, `height`, `angle`), `polygon` (`vertices`, `closed`), `arrow` (`start`, `dx`, `dy`, `width`, `headWidth`,
+`headLength`, `lengthIncludesHead`, `shape`, `overhang`), `circle` (`center`, `radius`), `ellipse` (`center`, `width`, `height`,
+`angle`), `wedge` (`center`, `radius`, `theta1`, `theta2`, `width`) and `arc` (`center`, `width`, `height`, `angle`, `theta1`,
+`theta2`). A point is `{"dataX": …, "dataY": …}` and an angle is in degrees, counter-clockwise. Every kind takes `edgeColor`,
+`edgeWidth`, `edgeLineStyle`, `alpha`, `label`, `hatch` and `hatchColor`, and every kind but the arc `faceColor`. An axis carries
+`link` when it shows the primary axis' values in another unit (matplotlib's `secondary_xaxis` and `secondary_yaxis`, on the top
+axis or a Y axis past the primary): `{"type": "linear", "scale": 1.8, "offset": 32}`, or `reciprocal` (`numerator`), `logarithm`
+(`base`) or `power` (`exponent`). A subplot of a grid of more than one cell carries `subplot` (`rows`, `cols`, `index`), and the
+buy and sell markers of a subplot are `signals`.
+
+The server checks the kind of a patch and of a link, and a patch's `edgeLineStyle`, `hatch` and an arrow's `shape`, by name at
+every place they stand, an inset included: `"type": "circel"` is refused with the seven kinds it accepts. It now also checks an
+axes' `coordinateSystem`, the `position` of a spine (in any case: `"DATA"` reads as `data`, where it became the default edge
+silently), a theme's `defaultLegendPosition` and the `hatch` of a node of a tree. A spec with no series is drawn when a subplot
+holds an overlay of its own (a patch, a span, a reference line, an annotation, a trendline, a level, a Fibonacci retracement or
+a signal); a legend, a colour bar, an axis break or a linked axis alone is still refused as having nothing to draw. A figure that
+sets none of the new fields writes the JSON it wrote before, and a 1.28.0 reader skips them.
+
 ## It refuses before it renders
 
 `FromJson` is a round-trip reader for the library's own writer. It drops an unknown series type, skips an unknown

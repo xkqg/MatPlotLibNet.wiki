@@ -7,13 +7,21 @@ indicators have a streaming form), a **control room** (`Plt.OpsDashboard()`: KPI
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.28.0 is the current release.** Four more verbs draw what matplotlib calls `stairs`, `vlines`, `hlines` and `triplot`, and a new
-family of signal verbs draws a sampled signal in the frequency domain (`Psd`, `Csd`, `Cohere`, `MagnitudeSpectrum`, `PhaseSpectrum`
-and `AngleSpectrum`) and its correlation with itself or another (`Acorr` and `Xcorr`). A contour label turns along its line, a figure
-carries text, a legend and an image of its own, and an inset marks on its parent the area it zooms into. The spectrogram weights each
-window once and puts each row on the frequency of its bin, which changes the numbers `Stft` gives. Nine more rows of the
-[roadmap](Roadmap) are done in the release, and three stay still to come. Every new call is shown in code on the
-[examples page](Examples#1280).
+**1.29.0 is the current release.** Shapes go onto an axes in data coordinates: `AddPatch` takes a rectangle, a polygon, an
+arrow, a circle, an ellipse, a wedge or an arc, matplotlib's patches, drawn through the axes they stand on, so on a log axis a
+circle bends and a straight edge stays straight; a shape counts in the automatic range, a labelled one has a row in the legend,
+and it comes back from JSON and through the MCP server. `Link` turns the top X axis, or a Y axis added past the primary one, into
+matplotlib's `secondary_xaxis` or `secondary_yaxis`: the primary's values in another unit through an `AxisTransform`, such as
+Fahrenheit beside Celsius or a period above a frequency. The top X axis now follows its own tick locator and scale, a translucent
+line or text keeps its opacity in the SVG, and a figure built with `AddSubPlot(rows, cols, index)` keeps its cell through JSON.
+The last three rows of the [roadmap](Roadmap) are done. Every new call is shown in code on the [examples page](Examples#1290).
+
+**1.28.0** drew more of what matplotlib draws. Four more verbs draw what matplotlib calls `stairs`, `vlines`, `hlines` and
+`triplot`, and a new family of signal verbs draws a sampled signal in the frequency domain (`Psd`, `Csd`, `Cohere`,
+`MagnitudeSpectrum`, `PhaseSpectrum` and `AngleSpectrum`) and its correlation with itself or another (`Acorr` and `Xcorr`). A
+contour label turns along its line, a figure carries text, a legend and an image of its own, and an inset marks on its parent the
+area it zooms into. The spectrogram weights each window once and puts each row on the frequency of its bin, which changes the
+numbers `Stft` gives. Every new call is shown in code on the [examples page](Examples#1280).
 
 **1.27.0** finished the roadmap as it stood then. A word cloud, a chord diagram, a ternary plot and a Piper diagram are
 new charts, a brush on one chart lights the same rows on the others, and an animation can be saved as one SVG with a slider and a play
@@ -158,7 +166,7 @@ rendered in .NET. Only a picture or a chart definition leaves the process.
 ## Quality bar
 
 Every class passes a strict per-class coverage gate of at least 90 % line and branch coverage. That is currently
-1,120 classes at 99.8 % line and 98.9 % branch coverage, across 27,290 tests. A separate fidelity suite compares
+1,161 classes at 99.8 % line and 98.9 % branch coverage, across 28,839 tests. A separate fidelity suite compares
 rendering with images drawn by matplotlib; it runs in CI.
 
 If you have a question or something is missing, open a

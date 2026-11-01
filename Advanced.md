@@ -333,7 +333,8 @@ Plt.Create()
 
 A text, a legend and an image can belong to the figure itself instead of a subplot, as matplotlib's `figtext`, `figlegend` and
 `figimage` do. `FigText(text, x, y)` places a text at a fraction of the figure's width and height counted from its bottom-left corner,
-`FigLegend()` lists the labelled series of every subplot once in a legend of the figure, and `FigImage(data, xOffset, yOffset)` places
+`FigLegend()` lists the labelled series of every subplot once in a legend of the figure (each subplot's labelled patches after
+its series), and `FigImage(data, xOffset, yOffset)` places
 an image of which each value is one pixel of the figure, offset in pixels from the bottom-left corner:
 
 ```csharp

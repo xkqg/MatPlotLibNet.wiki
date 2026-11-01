@@ -128,9 +128,9 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | The mesh of a triangulation | `Triplot` draws the edges of a triangulation as one line, each shared edge once, from the triangles you give or the ones `Tripcolor` uses. See [[Examples]]. |
 | **Done** | Text, legend and image on the figure | `FigText`, `FigLegend` and `FigImage` place text, a legend of every subplot's series and an image in the figure's own coordinates, in every output. See [[Examples]]. |
 | **Done** | The zoom of an inset | `IndicateZoom` on an inset has the parent draw a rectangle around the area the inset shows, joined to the inset by two lines. See [[Examples]]. |
-| **Later** | Rectangles, polygons and arrows | A rectangle, a filled polygon and an arrow placed in data coordinates on an axes, as matplotlib's patches are; an arrow today is an annotation, and an axes holds no shape of its own, only spans that run the whole plot. |
-| **Later** | Circles, ellipses, wedges and arcs | The curved shapes, in data coordinates; they wait for the rectangles and polygons above, and the row has to say how a circle is drawn on a log axis. |
-| **Later** | A second axis in other units | `secondary_xaxis` and `secondary_yaxis`: an axis along the first that shows the same values in another unit, through a function and its inverse; the top X axis has a range of its own and is not tied to the first. |
+| **Done** | Rectangles, polygons and arrows | `Rectangle`, `Polygon` and `Arrow` (matplotlib's `FancyArrow`) are shapes in data coordinates, added with `AddPatch`, drawn through the axes' transform, held in the range and the legend, and read back from JSON and the MCP server. See [[Examples]]. |
+| **Done** | Circles, ellipses, wedges and arcs | `Circle`, `Ellipse`, `Wedge` and `Arc` are matplotlib's Bézier curves in data units, so on a log axis a circle bends while a straight edge stays straight. See [[Examples]]. |
+| **Done** | A second axis in other units | `Link` turns the top X axis or a Y axis past the primary into matplotlib's `secondary_xaxis` or `secondary_yaxis`: the primary's range shown through an `AxisTransform`, each tick where the primary has the value it maps back to. See [[Examples]]. |
 
 ## What is done
 
@@ -940,26 +940,25 @@ Three more verbs of the family read one transform of the whole signal, with noth
 
 `IndicateZoom` on the builder of an inset sets its `ZoomIndicator`, and the parent draws a rectangle over the region the inset shows, spanning the limits the inset draws (its own, or the margins of one that scales itself to its data), and the two lines from it to the inset's frame that matplotlib's rule keeps. The rule is applied in pixels, so a reversed or logarithmic parent axis needs no case of its own. Departures: the indicator is drawn over the inset, where matplotlib draws it just under; only a Cartesian parent draws it; and it is part of the drawn picture, so a zoom or a pan that the browser's script does on its own has not been tried to move it. It comes back from JSON as `zoomIndicator` on the inset and the MCP server reads it. The same work corrected the comment of `InsetAxes`, whose `y` is the inset's top edge counted down from the top of its parent. See [[Examples]].
 
-## What is still to come
-
 ### Rectangles, polygons and arrows
 
-An axes holds series, annotations, reference lines and spans, and none of them is a shape of its own: a span is a band across the whole
-plot, and an annotation draws an arrow only from its text. The row adds a rectangle, a filled polygon and an arrow with no text, each
-placed in data coordinates, as one more kind of overlay with what the spans have: it comes back from JSON, it follows a reversed, log
-or broken axis, and the MCP server reads it. The axis rules are the cost, since a span spends most of its drawing on them.
+An axes held series, annotations, reference lines and spans, and none of them was a shape of its own: a span is a band across the whole plot, and an annotation draws an arrow only from its text. A patch is a shape you make, style through its own properties and add with `AddPatch`, as matplotlib's `add_patch` adds one: on the axes builder, on the figure builder for the default axes, or on `Axes`, which returns the patch. `Rectangle` is a corner, a width and a height, turned by `Angle` about the corner; `Polygon` runs through its vertices and closes unless `Closed` is false; `Arrow` is matplotlib's `FancyArrow`, every size in data units, with matplotlib's defaults (a shaft 0.001 wide, a head three times as wide and one and a half times as long as it is wide, its tip a head length past the end point), its half arrows and its overhang. Every vertex is held to the one matplotlib computes for the same patch. A patch is drawn after the spans and before the reference lines and the series, through the axes' transform, so it follows a reversed, log or broken axis; the automatic range holds every patch; a labelled patch has a row in the legend, a rectangle in its own colours after the series; and the JSON writes it as `patches`, which the MCP server reads and checks, drawing a spec that holds overlays and no series.
+
+Left out on purpose: a `zorder` for one patch, since the library draws in layers; `rotation_point`, since a rectangle turned about its centre is a `Polygon` of its four corners; a patch on a polar, 3-D or ternary axes; and a table of the patches beside the chart, as no overlay has one. Where it differs from matplotlib: `Alpha` multiplies the opacity of the face, the edge and the hatch, where matplotlib's replaces it; patches and spans stand above the grid, where matplotlib draws the grid above them; an axes of patches alone frames them, where matplotlib stays at 0 to 1; a rectangle of no size counts in the range; a coordinate a log axis cannot place is pinned to the start of the axis; and the legend lists the series before the patches, where matplotlib keeps the order they were added in. See [[Examples]].
 
 ### Circles, ellipses, wedges and arcs
 
-The curved shapes are the same overlay with a centre and radii in data units. They wait for the row above, and they need a rule that row
-does not: a circle in data units is an ellipse on the page when the two axes have different scales, and on a log axis it is no ellipse
-at all. The row says whether it draws a shape in data units or in page units; `SetAspect(1)` makes the first a circle.
+The row had to say how a circle is drawn on a log axis, and the answer is matplotlib's: a curve is made of cubic Bézier curves built by `Path.unit_circle` and `Path.arc` in data units, and every control point goes through the axes' transform, so on a log axis a circle bends as it does there and a straight edge between two corners stays straight. The outline needs no pixel, so the automatic range is never worked out from the drawing it decides. `Circle` and `Ellipse` take a centre and a radius or two diameters, `Wedge` takes a slice of a disc between two angles, counter-clockwise, or with a `Width` the slice of a ring, and `Arc` is the open curve of an ellipse, with no face, as matplotlib refuses to fill one; an arc's angles name directions from its centre and are stretched on an ellipse as matplotlib stretches them. The range takes a curve where it reaches, not where its control points stand. A shape is sized in data units, so `SetAspect(1)` makes a circle round on the page; on axes of different scales it is an ellipse there. Left out on purpose: a curved patch of size 0 or less draws nothing, where matplotlib draws a negative size mirrored. See [[Examples]].
 
 ### A second axis in other units
 
-`secondary_xaxis` and `secondary_yaxis` add an axis along the first that shows the same values in another unit, such as degrees Celsius
-against degrees Fahrenheit, through a function and its inverse. The top X axis here has a range of its own (`SetXLim`) and is not tied
-to the first. A function cannot be written to JSON, so the row has to name the transforms it offers.
+`Link(transform)` on the builder of the top X axis, or of a Y axis added past the primary one, makes it matplotlib's `secondary_xaxis` or `secondary_yaxis`. A linked axis has no range and no series of its own: it shows the primary's range and scale written through an `AxisTransform` (`Linear`, `Reciprocal`, `Logarithm`, `Power`, or `Of` a pair of functions of your own), and it stands each tick where the primary has the value the tick maps back to. Its ticks come from its own locator, else from a log locator over a log primary (matplotlib's `functionlog`), else from the default. A limit set on it changes nothing, a pan or a zoom moves it with the primary, and a transform that cannot place the primary's range draws no ticks and says why in the figure's diagnostics. The named transforms travel through JSON and the MCP server as `link`; a pair of functions is code, so it is left out and the axis reads back unlinked. The same work made the top X axis follow its own tick locator, spacing, scale and minor ticks, which it ignored, and stand a series on it where a log or broken primary Y axis puts it.
+
+Left out on purpose: a linked axis on the bottom or at a place of your own, since matplotlib's bottom one draws over the primary's ticks and the library has no stack of X axes; a link on a primary axis, which is ignored; and `Power` below 0, where an inverse from value to value cannot know which side of 0 a range lies on. The builders refuse a series on a linked axis and a link on an axis with series; a figure written by hand that gives a linked axis a series draws the link. See [[Examples]].
+
+## What is still to come
+
+Nothing waits on this list. The rows that stood here were built, and they are above, under what is done. A [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or an [Issue](https://github.com/xkqg/MatPlotLibNet/issues) that needs a row is what puts the next one here.
 
 
 ## What is not on this list

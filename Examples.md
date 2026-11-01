@@ -8,6 +8,7 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
+| [1.29.0](#1290) | Shapes on an axes in data coordinates (`AddPatch` with a rectangle, polygon, arrow, circle, ellipse, wedge or arc) and an axis that shows the primary's values in another unit (`Link` with `AxisTransform`); an `AddSubPlot` cell that comes back from JSON, an MCP spec of overlays alone, a top X axis that follows its own locator and scale, and translucent strokes and text kept in the SVG. |
 | [1.28.0](#1280) | Stairs, line segments between two limits and the mesh of a triangulation (`Stairs`, `VLines`, `HLines`, `Triplot`); a new family of signal verbs that draws a sampled signal's power spectrum, cross spectrum and coherence, its magnitude, phase and angle spectrum and its correlation with itself or another (`Psd`, `Csd`, `Cohere`, `MagnitudeSpectrum`, `PhaseSpectrum`, `AngleSpectrum`, `Acorr`, `Xcorr`); contour labels that follow their line; text, a legend and an image on the figure itself; the zoom of an inset marked on its parent; and a spectrogram that puts a tone in the row of its own frequency. |
 | [1.27.0](#1270) | A word cloud, a chord diagram, a ternary plot and a Piper diagram; linked selection, so a brush on one chart lights the same rows on the others; an animation as one SVG with a slider and a play button; one handler for everything a viewer does, cursors for several viewers of one chart, and a live chart that sends its own gestures; Home that returns to the first view and a MAUI chart that a finger works; streaming forms for 57 of the 59 indicators, and transfer entropy over a rolling window with the Kraskov estimate; the Windows heads built and tested by CI. |
 | [1.26.0](#1260) | A waffle chart, a calendar of events, Point and Figure, Renko and Kagi charts, fills that fade, arrows along a connected scatter, range frames, `FillBetweenX` and `MatShow` with an aspect, an icicle chart, an arc diagram, a stem-and-leaf plot and a target on each waterfall bar; parallel coordinates with a scale on each column, a spine's ticks that stand on the spine, a Sankey diagram that blends in a PNG and a PDF, ids of their own for every subplot and `SvgIdPrefix` for several figures on one page, and the comparison with matplotlib run in CI. |
@@ -18,6 +19,188 @@ including the fixes that ask nothing new of your code.
 | [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
 | [1.19.0](#1190) | A line named where it ends instead of in the legend, an axis coloured to match its line in one call, and secondary axes that take their tick settings, keep their colours through JSON, answer a legend click and report their own values. |
+
+## 1.29.0
+
+Shapes go onto an axes in data coordinates, and an axis can show the values of another in a unit of its own. `AddPatch` puts a
+rectangle, a polygon, an arrow, a circle, an ellipse, a wedge or an arc on an axes, sized in the units of the data, so the shape
+bends with the axes it stands on and counts in the automatic range. `Link` lets the top X axis, or a Y axis added with
+`WithAddRightYAxis` or `WithAddLeftYAxis`, show the range of the primary axis written through a function and its inverse: a plot
+in degrees Celsius carries a Fahrenheit axis, and a plot over frequency a period axis. A figure built with
+`AddSubPlot(rows, cols, index)` keeps its cell through JSON.
+
+### Added
+
+**Shapes on an axes.** `AddPatch(patch)` adds a shape you make yourself, as matplotlib's `add_patch` does. There are seven, in
+the `MatPlotLibNet.Models.Patches` namespace: `Rectangle`, `Polygon`, `Arrow`, `Circle`, `Ellipse`, `Wedge` and `Arc`. A corner,
+a centre or a vertex is a point in data units, and an angle is in degrees, counter-clockwise. A patch is styled through its own
+properties, before or after it is added: `FaceColor` (an `Arc` has none, as matplotlib refuses to fill one), `EdgeColor`,
+`EdgeWidth`, `EdgeLineStyle`, `Hatch`, `HatchColor`, `Alpha` and `Label`. One of each kind, with a legend:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Patches;
+using MatPlotLibNet.Styling;
+
+Plt.Create()
+    .WithTitle("Every kind of patch")
+    .WithSize(900, 560)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .SetAspect(1)
+        .AddPatch(new Rectangle(new(0.8, 0.8), 3, 1.6) { Angle = 15, FaceColor = Colors.Tab10Blue, Label = "Rectangle" })
+        .AddPatch(new Polygon([new(5, 0.8), new(8, 0.8), new(8.4, 2.6), new(6.6, 3.6), new(4.8, 2.6)]) { FaceColor = Colors.Tab10Orange, Label = "Polygon" })
+        .AddPatch(new Arrow(new(9.2, 0.9), 1.6, 1.2) { Width = 0.3, HeadWidth = 0.9, FaceColor = Colors.Tab10Green, Label = "Arrow" })
+        .AddPatch(new Circle(new(2, 6.2), 1.2) { FaceColor = Color.FromHex("#D62728"), Label = "Circle" })
+        .AddPatch(new Ellipse(new(5.8, 6.2), 3.6, 1.8) { Angle = 30, FaceColor = Color.FromHex("#9467BD"), Label = "Ellipse" })
+        .AddPatch(new Wedge(new(9.6, 6.2), 1.4, 30, 150) { FaceColor = Color.FromHex("#8C564B"), Label = "Wedge" })
+        .AddPatch(new Arc(new(13.6, 2.2), 2.4, 2.4) { Theta1 = 20, Theta2 = 250, EdgeWidth = 3, Label = "Arc" })
+        .WithLegend())
+    .Save("patch_kinds.svg");
+```
+
+![A turned blue rectangle, an orange pentagon, a green arrow pointing up and to the right and a black open arc along the bottom; a red circle, a purple turned ellipse and a brown wedge along the top; a legend at the upper right listing all seven by name, each beside a small rectangle in the shape's colours](images/patch_kinds.png)
+
+`SetAspect(1)` makes a unit of x as long as a unit of y on the page, which is what makes the circle round: a patch is sized in
+data units, so on axes that are not square a circle is an ellipse on the page. The arrow is matplotlib's `FancyArrow`: its sizes are
+in data units too, the default shaft is 0.001 wide, and so the `Width` (here also the `HeadWidth`) is set to the scale of the data;
+its tip stands one head length past the end point unless `LengthIncludesHead` is set. An arrow that points at something from a
+text is still an annotation. The automatic range holds the whole of every shape, the farthest point of a curve included, and an
+axes that holds nothing else frames its patches.
+
+A label puts a patch in the legend, as a rectangle in the patch's own colours, after the rows of the series. A click on the legend
+does not hide a patch, a label that starts with an underscore (`"_hidden"`) leaves it out, and an identical patch is listed once in a
+figure legend. Only a Cartesian axes and an inset draw and list patches; a polar, 3-D or ternary axes does not.
+
+Where this differs from matplotlib: `Alpha` multiplies the opacity of the face, the edge and the hatch, where matplotlib replaces
+it; patches and spans are drawn above the grid, where matplotlib draws the grid above them; a rectangle of no size still counts in
+the range; a circle, ellipse, wedge or arc of size 0 or less draws nothing, where matplotlib mirrors a negative size; there is no
+`zorder` for one patch and no `rotation_point` (a rectangle turned about its centre is a `Polygon` of its four corners); and the
+legend lists the series first and the patches after them, where matplotlib lists them in the order they were added.
+
+**Shapes on a log axis.** A patch is drawn through the transform of the axes it stands on. A straight edge stays straight between
+its corners, and a curve is bent: the control points of its Bézier outline go through the log, as matplotlib draws them. The same
+circle, rectangle and triangle on a linear and on a log X axis:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Models.Patches;
+
+Plt.Create()
+    .WithSize(860, 400)
+    .TightLayout()
+    .AddSubPlot(1, 2, 1, ax => ax
+        .WithTitle("Linear X axis")
+        .AddPatch(new Circle(new(4, 6), 2.5))
+        .AddPatch(new Rectangle(new(7, 1), 4, 2))
+        .AddPatch(new Polygon([new(1, 1), new(5, 1), new(1, 4)])))
+    .AddSubPlot(1, 2, 2, ax => ax
+        .WithTitle("Log X axis")
+        .SetXScale(AxisScale.Log)
+        .AddPatch(new Circle(new(4, 6), 2.5))
+        .AddPatch(new Rectangle(new(7, 1), 4, 2))
+        .AddPatch(new Polygon([new(1, 1), new(5, 1), new(1, 4)])))
+    .Save("patches_log_axis.svg");
+```
+
+![Two plots with the same three shapes side by side: on the linear X axis on the left a round circle, a rectangle and a right triangle; on the log X axis on the right the circle is stretched out on its left side and narrow on its right, while the rectangle and the triangle keep their straight edges](images/patches_log_axis.png)
+
+On the linear axis the circle is round. On the log axis the same circle, 1.5 to 6.5 along X, is long on its left, where a step in x
+is a large step on the page, and short on its right, but the rectangle and the triangle only have their corners moved and keep
+their straight edges. A coordinate a log axis cannot place (0 or below) is pinned to the start of the axis, where matplotlib
+pushes the point far outside it.
+
+**The same values in another unit.** `Link(transform)` on the builder of the top X axis (`WithSecondaryXAxis`) or of a Y axis you add
+(`WithAddRightYAxis`, `WithAddLeftYAxis`) makes it what matplotlib calls `secondary_xaxis` or `secondary_yaxis`. A linked axis has no
+range and no series of its own: it takes the range and the scale of the primary axis and writes each value through an
+`AxisTransform`. There are five: `Linear(scale, offset)`, `Reciprocal(numerator)`, `Logarithm(base)`, `Power(exponent)` and
+`Of(forward, inverse)` for a pair of functions of your own. Each tick of the linked axis stands where the primary axis has the
+value the tick maps back to, so the ticks of a Fahrenheit axis fall on round Fahrenheit numbers, and not on the Celsius ones:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] hour = [0, 3, 6, 9, 12, 15, 18, 21, 24];
+double[] celsius = [3, 2, 1, 7, 14, 19, 17, 10, 6];
+
+Plt.Create()
+    .WithSize(760, 420)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithTitle("A day's temperature in two units")
+        .Plot(hour, celsius)
+        .SetXLabel("Hour")
+        .SetYLabel("Temperature (°C)")
+        .WithAddRightYAxis(right => right
+            .SetYLabel("Temperature (°F)")
+            .Link(AxisTransform.Linear(1.8, 32))))
+    .Save("linked_fahrenheit.svg");
+```
+
+![A line of the temperature over the hours of a day, rising from 1 to 19 and falling again, with a left axis in degrees Celsius from 0 to 20 and a right axis in degrees Fahrenheit from 35 to 65, both titled with their unit](images/linked_fahrenheit.png)
+
+The left axis reads 0 to 20 °C and the right axis, linked with `AxisTransform.Linear(1.8, 32)`, reads the same heights in °F with a
+tick at every 5 °F: the tick at 65 °F stands at the height of 18.3 °C on the left. The Celsius line is the only series; the right
+axis holds none. The top X axis is linked the same way, and over a log axis it follows the scale, as below, where the period along
+the top is the reciprocal of the frequency along the bottom:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] frequency = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+double[] gain = [1.00, 1.00, 0.99, 0.98, 0.93, 0.71, 0.45, 0.24, 0.10, 0.05];
+
+Plt.Create()
+    .WithSize(760, 440)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithTitle("A low-pass filter, by frequency and by period")
+        .Plot(frequency, gain)
+        .SetXScale(AxisScale.Log)
+        .SetXLabel("Frequency (Hz)")
+        .SetYLabel("Gain")
+        .WithSecondaryXAxis(top => top
+            .SetXLabel("Period (s)")
+            .Link(AxisTransform.Reciprocal())))
+    .Save("linked_period.svg");
+```
+
+![A gain curve that falls from 1 to 0.05 over frequencies from 1 to 1000 Hz on a log axis along the bottom, and along the top a log axis of periods in seconds whose labels run from 10 to the power 0 at the left to 10 to the power minus 3 at the right](images/linked_period.png)
+
+On a log primary axis the linked axis is a log axis too, with a tick at each power of ten of its own unit. A reciprocal turns the
+order around, so the period falls from 1 s at the left, where the frequency is 1 Hz, to 0.001 s at the right, where it is 1000 Hz.
+
+Where this ends: a linked axis exists on the top X axis and on a Y axis added past the primary one, and not on the bottom X axis or
+at a place of your own, and a link set on a primary axis is ignored. The builders refuse a series on a linked axis; a figure or a
+spec written by hand that gives a linked axis a series draws the link. A transform that cannot place the range the primary axis
+shows (a reciprocal across 0, a logarithm of 0 or below) leaves the linked axis without ticks and says why in the figure's
+diagnostics; nothing throws while drawing. `Power` is defined on 0 and above (above 0 for a negative exponent). A link made with
+`Linear`, `Reciprocal`, `Logarithm` or `Power` comes back from JSON and from a spec of the MCP server; one made with `Of` is code, so
+it is not written and the axis reads back unlinked.
+
+**A cell of a grid through JSON.** A figure built with `AddSubPlot(rows, cols, index)` comes back from JSON in the cell it was built
+in: a figure whose grid has more than one cell writes a `subplot` field (the rows, the columns and the index) for each subplot, and
+the 1.28.0 reader, which does not know the field, skips it. The buy and sell markers of `BuyAt` and `SellAt`, which were drawn and
+never written, come back too.
+
+**A spec of overlays alone.** The [MCP server](MCP-Server) draws a spec that holds no series when a subplot holds something of its
+own to draw: a patch, a span, a reference line, an annotation, a trendline, a level, a Fibonacci retracement or a signal. A legend,
+a colour bar, an axis break or a linked axis alone still describe series that are not there, and such a spec is refused as having
+nothing to draw.
+
+### Changed
+
+**The top X axis follows its own settings.** A tick locator, a tick spacing, a log, symlog or date scale and minor ticks set on the
+top axis (`SecondaryXAxis`) are drawn now; it drew the ticks of a linear axis whatever was set. A series on the top axis stands where
+the primary Y axis puts it, on a log, symlog or broken Y axis too, where it was mapped linearly. A top axis that sets none of them
+draws the eight intervals it always drew.
+
+**A translucent colour keeps its opacity in the SVG.** A line, a grid line, the minor grid, a shape's outline, a hatch and a text in
+a translucent colour were written as a bare hex colour, so they were opaque in the SVG and translucent in the PNG. The SVG now writes
+`stroke-opacity` or `fill-opacity` beside them, and an opaque colour writes what it wrote.
+
+**Minor ticks a log axis cannot place are left out.** The minor ticks one step below the first major tick of a log axis, and the ones
+inside an axis break, were written into the SVG with `NaN` coordinates; they are skipped.
 
 ## 1.28.0
 
