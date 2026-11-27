@@ -242,6 +242,5 @@ Default values (`DualEma`, `ShortPeriod=10`, `LongPeriod=26`, `MomentumLookback=
 
 ## Related
 
-- [NetworkGraphSeries](NetworkGraphSeries) — graph topology rendering
-- [ROC indicator](Roc) — Rate-of-Change, used internally by the ZScore and LogReturn formulas
-- [ColorMaps](ColorMaps) — available colour ramps for the `ColorMap` property
+- [[Chart Types]] — every series, including the network graph
+- [[Styling]] — the colour maps that `ColorMap` takes

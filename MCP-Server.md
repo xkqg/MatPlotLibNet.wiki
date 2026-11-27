@@ -124,8 +124,9 @@ Four fields are new, and each is written only when it is set. On the figure, `te
 (matplotlib's `figtext`: a `text`, an `x` and a `y` as fractions of the figure counted up from the bottom-left corner, and an optional
 `font`, `color`, `alignment`, `verticalAlignment` and `rotation`), `images` lists the images placed on it (`figimage`: `data` as a list of
 rows of equal length, the first row on top, a missing cell the string `"NaN"`, `xOffset` and `yOffset` in pixels, and an optional colour
-map, `vMin`, `vMax` and `alpha`), and `legend` is the legend of the whole figure (`figlegend`): `{}` is a legend at its defaults, and
-it lists the labelled series of every subplot, each entry that looks the same once, and is static. On an inset, `zoomIndicator` is the
+map, `vMin`, `vMax` and `alpha`), and `legends` lists the legends of the whole figure (`fig.legend()`): `{}` is a legend at its
+defaults; each lists the labelled series of every subplot and is static, and an outside position stands it at the middle of that edge
+of the figure, where a constrained layout keeps room for it. The one `legend` of an older document is read as the first of them. On an inset, `zoomIndicator` is the
 zoom the inset indicates on its parent (`indicate_inset_zoom`); `{}` is an indicator at its defaults, and `color`, `alpha`,
 `lineWidth`, `lineStyle` and `connectors` change it.
 
@@ -149,7 +150,7 @@ axis or a Y axis past the primary): `{"type": "linear", "scale": 1.8, "offset": 
 (`base`) or `power` (`exponent`). A subplot of a grid of more than one cell carries `subplot` (`rows`, `cols`, `index`), and the
 buy and sell markers of a subplot are `signals`.
 
-The server checks the kind of a patch and of a link, and a patch's `edgeLineStyle`, `hatch` and an arrow's `shape`, by name at
+The server checks the kind of a patch and of a link, and a patch's `edgeLineStyle`, `hatch`, `zDir` and an arrow's `shape`, by name at
 every place they stand, an inset included: `"type": "circel"` is refused with the seven kinds it accepts. It now also checks an
 axes' `coordinateSystem`, the `position` of a spine (in any case: `"DATA"` reads as `data`, where it became the default edge
 silently), a theme's `defaultLegendPosition` and the `hatch` of a node of a tree. A spec with no series is drawn when a subplot
@@ -157,10 +158,16 @@ holds an overlay of its own (a patch, a span, a reference line, an annotation, a
 a signal); a legend, a colour bar, an axis break or a linked axis alone is still refused as having nothing to draw. A figure that
 sets none of the new fields writes the JSON it wrote before, and a 1.28.0 reader skips them.
 
+### What 1.30.0 added to a spec
+
+A table carries `tableLocation` (accepted: InPlot, BelowAxes), where it stands: in the plot from its top, or below the axes as
+matplotlib's `ax.table` stands one. A table with none stands where its theme stands it, below the axes under the matplotlib themes and in
+the plot under the library's own; a stem-and-leaf display writes `InPlot`, so it stands in its plot under every theme.
+
 ## It refuses before it renders
 
 `FromJson` is a round-trip reader for the library's own writer. It drops an unknown series type, skips an unknown
-property and ignores a misspelled enum value, so that a newer document still loads in an older build. When a model
+property and leaves out a misspelled enum value with only a diagnostic, so that a newer document still loads in an older build. When a model
 writes the document, that lenience turns every typo into a blank chart that is reported as a success. So the server
 validates the spec first, and the error message names the field:
 
@@ -196,8 +203,16 @@ Whether a series fits its own data (arrays that pair, a grid with a row for each
 count of at least one) is the library's rule and not the server's: the server builds the series with the library, on a
 scratch axes, and names the place it stands with the library's own words, so a rule the library gains is a rule here too.
 A stacked-area spec (`xData` and the layers, no `yData`) is accepted, and a signal given `xData` alone is read as the empty
-signal it is. A map from `MatPlotLibNet.Geo` is not a chart type of a spec, and `packageData`, the field a package writes
-for its own series, is not read by this server: a spec leaves it out.
+signal it is.
+
+The server carries `MatPlotLibNet.Geo`, so a map is a chart type of a spec: a `geo_polygon` series whose `packageData` names
+the projection and the features, as the figure JSON of a map is written. The projection goes by its name, with its numbers by
+their PROJ names when it takes any (`{"name": "Orthographic", "parameters": {"lat_0": 50, "lon_0": 10}}`); the features are a
+built-in Natural Earth set by `source` (`ne_110m_admin_0_countries`, `ne_110m_coastline`, `ne_110m_admin_0_boundary_lines_land`) or a
+GeoJSON `FeatureCollection` of
+your own as `features`, whose properties are kept as written. A projection, a source or a number the package does not know is
+refused with its place and the names it accepts, where the library's reader would leave the map out and draw a blank picture,
+and `describe_chart_schema` for `geo_polygon` lists them. The JSON a map figure writes in code is a spec the server takes.
 
 A spec's `dpi` sizes the PNG it renders, as `WithDpi` does in code: 800×600 at 192 dpi is a 1600×1200 PNG with the same
 layout. SVG and PDF ignore it.
@@ -264,7 +279,7 @@ count, the ceiling and the way around it: call `save_chart`, then read the file.
 process, and it installs a glyph-path provider, so text is drawn with the library's own embedded font everywhere.
 The SVG is self-contained and identical to the PNG, but the text in it is not machine-readable.
 
-No chart types are not available through the spec. `sankey`, `sunburst`, `treemap`, `polarbar`, `polarline`,
+Every chart type is available through the spec. `sankey`, `sunburst`, `treemap`, `polarbar`, `polarline`,
 `polarscatter`, `treegrid` and `dendrogram` used to have a JSON reader that built a fixed placeholder instead of
 reading the document, and were refused by name for it; each now reads its own document back, and `list_chart_types`
 lists all of them like any other type.
@@ -272,4 +287,4 @@ lists all of them like any other type.
 ---
 
 See also: [[Package Map]] · [[Getting Started]] ·
-[the same page in the cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/mcp/)
+[the same page in the cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/mcp.html)

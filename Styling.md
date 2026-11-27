@@ -45,7 +45,7 @@ var map = ColorMaps.Get("okabe_ito");
 
 ### Theme.MatplotlibClassic and Theme.MatplotlibV2
 
-These two themes reproduce the matplotlib look in pure .NET; no Python runtime is required. `Theme.MatplotlibClassic` mimics matplotlib's pre-2.0 look (white background, `bgrcmyk` 7-color cycle, DejaVu Sans 12pt). `Theme.MatplotlibV2` mimics the modern default (white background, soft-black `#262626` text, `tab10` 10-color cycle, DejaVu Sans 10pt). Both ship with the grid hidden by default, matching matplotlib's `plt.grid(False)`.
+These two themes reproduce the matplotlib look in pure .NET; no Python runtime is required. `Theme.MatplotlibClassic` mimics matplotlib's pre-2.0 look (white background, `bgrcmyk` 7-color cycle, DejaVu Sans 12pt). `Theme.MatplotlibV2` mimics the modern default (white background, black text, `tab10` 10-color cycle, DejaVu Sans 10pt). Both ship with the grid hidden by default, matching matplotlib's `plt.grid(False)`.
 
 ```csharp
 using MatPlotLibNet;
@@ -130,11 +130,11 @@ In these themes, colour is reserved for states that need attention. See [[Chart 
 
 ### The neutral grey
 
-Reference lines, levels, Fibonacci lines, trendlines, waterfall connectors, the stem baseline, a dumbbell's connector and the
-outlines of a map wear one grey, `Theme.NeutralColor`. A theme that sets none derives it from its plot: the library's grey
+Reference lines, levels, the levels of `AddFibonacci`, trendlines, waterfall connectors, the stem baseline, a dumbbell's connector and the
+outlines of a map wear one grey, `Theme.NeutralColor` (under the matplotlib themes the stem baseline is red, as matplotlib draws it). A theme that sets none derives it from its plot: the library's grey
 where that stands at 3 : 1 or more against the plot (the contrast WCAG asks of a graphic), otherwise the nearest grey that does,
 so Nord, Dracula, Monokai, Gruvbox and OpsPanel, where the old grey stood at 2.3 to 2.9 : 1, get a grey of their own. Name one
-with `WithNeutralColor`; a colour set on the line itself always wins. This is not the alarm palette's `Resting`, which is the
+with `WithNeutralColor`; a colour set on the line itself always wins. The levels of the `FibonacciRetracement` indicator are not among them: they are orange under the library's own themes and matplotlib's `lines.color` under the matplotlib themes. This is not the alarm palette's `Resting`, which is the
 fill of a status that is fine.
 
 ```csharp
@@ -201,7 +201,7 @@ Plt.Create()
 
 ## Color Maps
 
-MatPlotLibNet includes 74 base maps. Each one is registered automatically with a reversed `_r` variant, which makes 148 colormaps in six families:
+MatPlotLibNet includes 74 base maps. Each one is registered automatically with a reversed `_r` variant, which makes 148 colormaps in six families. A map that has matplotlib's name is matplotlib's own table, so `plasma`, `Blues` or `jet` gives a value the colour matplotlib gives it:
 
 ![Colormap comparison](images/colormap_comparison.png)
 
@@ -352,10 +352,43 @@ Plt.Create()
     .Save("logscale.svg");
 ```
 
+A log axis names its powers of ten (`10²`). When its view holds one power or none it also names the multiples matplotlib's log
+formatter labels: 2, 3, 4 and 6 times a power (`2×10⁰`), every multiple across a view narrower than 0.4 of a decade, and evenly
+spaced ticks when one or none stands in view; under the classic theme a view with a power in it names the powers alone.
+Under the matplotlib themes those multiples are minor ticks, as in matplotlib: a shorter mark, the label a little nearer the
+axis, and a line of the minor grid rather than the major one; switching the minor ticks off (`WithMinorTicks(false)`) leaves
+the powers alone named. A locator of the axis' own (`SetYTickLocator(new FixedLocator(...))`) keeps the scale's labels, and a
+tick the view would not name (a 5 over a view of two powers) is left without a label, as matplotlib's log formatter leaves it.
+
 A log axis has no place for 0, so a mark that stands on 0 (a bar, a histogram bin, a filled area, a stacked area, a
 box or a violin) runs from the bottom edge of the plot, as matplotlib's log scale clips it (`nonpositive='clip'`), and
-the axis starts a margin below the lowest value such marks reach, so the shortest one shows. A point at 0 or below is
-left out, and a line breaks there.
+the axis starts a margin below the lowest value such marks reach, so the shortest one shows. A marker at 0 or below is
+never seen, a line dives to the bottom edge there and climbs back, a fill runs along that edge, and a bar, a stem or an
+error bar that runs to such a value stops on it, as matplotlib draws them all.
+
+### Logit Scale
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] recall = [0.05, 0.2, 0.5, 0.8, 0.95, 0.99];
+double[] precision = [0.999, 0.99, 0.95, 0.8, 0.5, 0.2];
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(recall, precision)
+        .SetXScale(AxisScale.Logit)
+        .SetYScale(AxisScale.Logit))
+    .Save("logit.svg");
+```
+
+A logit axis spreads probabilities by `log10(p / (1 - p))`, as matplotlib's logit scale does: close to 0 and to 1 it reads like a
+log axis, around ½ almost like a linear one. It names the powers of ten below ½ (`10⁻²`), ½ itself and one less a power above it
+(`1−10⁻²`), every other one when more stand in view than labels fit, and a few of the multiples between them (0.2, 0.3, …) when
+there are few; a view too narrow for two of those takes evenly spaced ticks (`0.20`, `0.25`, …). A value at or below 0 or at or
+above 1 has no place on it and is left out; a limit at 0 or 1 ends the axis at the smallest value the data reaches above 0, or one
+less it.
 
 ### Date Axis (manual override)
 
@@ -488,6 +521,17 @@ Plt.Create()
 ```
 
 `GridWhich` controls tick level: `Major` (default), `Minor`, `Both`. `GridAxis` controls which axis: `X`, `Y`, `Both` (default).
+A minor grid line stands where the axis' minor ticks stand: at the axis' own `MinorTicks.Spacing` when it set one; on a log
+axis at 2 to 9 times each power of ten and on a logit axis at its own minor places, as matplotlib's scales place them; none on
+a symmetric-log axis; otherwise at a fifth of the major step, or, under the matplotlib themes, at a quarter of it unless the step
+is 1, 2.5 or 5 times a power of ten (matplotlib's `AutoMinorLocator`: a step of 2 has a minor tick every 0.5). Under the
+matplotlib themes, as in matplotlib, an axis draws its
+minor tick marks and its minor grid lines only once its minor ticks are on (`WithMinorTicks()`), except a log or a logit axis,
+whose scale places minor ticks of its own and which draws them unless they are switched off (`WithMinorTicks(false)`); under the
+library's own themes the minor marks are drawn only when asked and the minor grid with or without them.
+Under the matplotlib themes the grid stands where `axes.axisbelow` puts it, in matplotlib's z-order: under the default style
+over bars, fills, markers, patches and spans and under lines, under the classic style over the lines too. Under the library's
+own themes the grid stands under everything.
 
 ---
 
@@ -617,6 +661,11 @@ ax.XAxis.MajorTicks = ax.XAxis.MajorTicks with
 figure.Save("ticks.svg");
 ```
 
+A tick label stands its `Pad` past the part of the mark outside the plot, as matplotlib places it: past the whole mark when it
+points out, half of it when it crosses the axis (`InOut`, centred on the axis), and from the axis itself when it points in. A
+setting you give wins over the theme's; one you leave alone follows it, so under `Theme.MatplotlibClassic` the ticks point in,
+4 pt long and 0.5 pt wide, and the top and right edges carry marks too, as matplotlib's classic style draws them.
+
 Every Y axis takes the same settings through its slot of the container: `figure.SubPlots[0].YAxes.Left[0].Axis` is the
 primary Y axis, `YAxes.Right[0].Axis` the first right-hand axis, `YAxes.Left[1].Axis` the first axis added on the left,
 and so on for each axis added with `WithAddRightYAxis` or `WithAddLeftYAxis`; the top axis takes them through
@@ -703,7 +752,8 @@ Plt.Create()
 
 The ticks of a colour bar are round numbers, as many as fit along its length (a vertical bar one for every two lines of the
 tick font, a horizontal bar one for every three, never fewer than 2 or more than 9), all in one number format: a bar for 0 to
-11 reads 0, 2, 4, 6, 8 and 10. The bar has no tick setting of its own.
+11 reads 0, 2, 4, 6, 8 and 10. A bar given a locator of its own (`Locator`, matplotlib's `cbar.locator`) names every tick that
+locator places inside its range instead: `cb with { Locator = new MultipleLocator(5) }` reads 0, 5, 10, 15 and 20 over 0 to 20.
 
 ---
 
@@ -806,7 +856,7 @@ Plt.Create()
     .Save("area_steps.svg");
 ```
 
-`StepMode` uses the same `DrawStyle` enum as `LineSeries`: `Default` (smooth), `StepsPre`, `StepsMid`, `StepsPost`.
+`StepMode` uses the same enum as a `LineSeries` does. A `DrawStyle` is `Default` (smooth), `StepsPre`, `StepsMid` or `StepsPost`.
 
 ---
 
@@ -826,8 +876,8 @@ Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax.Surface(x, y, z, s =>
     {
         s.EdgeColor = Colors.Black.WithAlpha(40);  // wireframe stroke (null = default)
-        s.RowStride = 2;   // render every 2nd row — faster for large grids
-        s.ColStride = 2;   // render every 2nd column
+        s.RowStride = 2;   // one patch every 2 rows — faster for large grids
+        s.ColStride = 2;   // and every 2 columns (left at 0, matplotlib's rule: at most 50 patches a side)
     }))
     .Save("surface.svg");
 ```
@@ -858,8 +908,13 @@ Plt.Create()
 ```
 
 The colorbar picks up its colormap and range from the first `IColorBarDataProvider` series found across all subplots that
-has values to back one: the ocean or land of a map is a plain fill and backs none. The bar spaces its gradient and its ticks
-evenly in the value, whatever normaliser the series has.
+has values to back one: the ocean or land of a map is a plain fill and backs none. Its ticks stand where that series'
+normaliser puts their colours, as on an axes' colour bar. The bar is drawn like an axes' bar too: `Extend` adds a wedge at
+each end it names (a rectangle a tenth of the bar long under the library's own themes, matplotlib's triangle outside the bar's
+interior under the matplotlib themes), `DrawEdges` a line across each step, and its tick labels are in the theme's tick font.
+Under the matplotlib themes a colour bar marks each of its ticks on its outer side as matplotlib's colour-bar axis does (outward
+under the default style, inward under the classic one), the bar of a log norm marks the multiples between the powers with minor
+marks, and the labels stand the mark and the pad away from the bar.
 
 ---
 
@@ -904,7 +959,8 @@ Plt.Create()
 Top-edge ticks and label are rendered automatically. The secondary X range is computed from `XSecondarySeries` data, or
 set with `SetXLim`. The top axis follows its own settings: a tick locator, a tick spacing, a log, symlog or date scale and
 minor ticks set on `SecondaryXAxis` are drawn, and a series on it stands where the primary Y axis puts it, on a log or broken
-Y axis too. With none of them set it draws eight intervals across the plot.
+Y axis too. With none of them set it places its ticks along the plot's width as the bottom axis does under the default
+(matplotlib v2) theme, as matplotlib's `twiny` does, and draws eight intervals across the plot under the library's own themes.
 
 To show the bottom axis' own values in another unit instead (matplotlib's `secondary_xaxis`), link the top axis rather than
 giving it series: `WithSecondaryXAxis(top => top.Link(AxisTransform.Reciprocal()))` shows the period above a frequency. A
@@ -920,7 +976,7 @@ same way (`secondary_yaxis`). The [examples page](Examples#1290) shows both.
 |---|---|
 | `Dpi` | sizes a PNG: a figure is laid out in pixels at 96 dpi, and the PNG is drawn with dpi / 96 pixels for each, so 500 × 350 at 150 dpi is 781 × 547. Left at 96 it leaves the figure's own `WithDpi` in force; any other value overrides it for that save. An SVG, a PDF page and JSON have no pixels and ignore it. |
 | `PrettifySvg` | writes the SVG indented, one element to a line |
-| `SvgDecimalPrecision` | rounds positions and sizes in the SVG to 0 to 15 decimals, half away from zero; stroke widths, opacities and text keep their digits |
+| `SvgDecimalPrecision` | rounds positions and sizes in the SVG to 0 to 15 decimals, half away from zero; the SVG already writes them to two decimals, so only 0 and 1 change anything. Stroke widths, opacities and text keep their digits |
 | `SvgIdPrefix` | puts a prefix in front of every id the SVG defines and every reference to one (`id`, `url(#)`, `href`, `aria-labelledby`, `aria-describedby`), so several figures on one HTML page cannot collide; a prefix that is not an XML name is refused by name |
 | `Title`, `Author` | the title and creator in the SVG's metadata, the PDF's document information and the PNG's text chunks |
 
@@ -954,7 +1010,8 @@ fig.Save("output.png", new SaveOptions { Dpi = 150, Title = "Annual Revenue" });
 (by arc length), is turned along the line there and kept upright, so it never reads upside down, and a line shorter than 1.2 times
 the width of its label gets none. The text is in the colour of its line, on a patch the colour of the theme's background that is
 turned with it, so a dark theme gets a dark patch and not a white box. `LabelFormat` is the number's format and `LabelFontSize` its
-size; the number is formatted the same in every culture, and every line is drawn before any label.
+size in pixels (left alone, 10 under the library's own themes and the theme's text size under the matplotlib themes, as `clabel`
+draws it); the number is formatted the same in every culture, and every line is drawn before any label.
 
 ```csharp
 using MatPlotLibNet;

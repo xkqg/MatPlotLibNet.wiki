@@ -54,7 +54,8 @@ var theme = Theme.CreateFrom(Theme.Seaborn).WithFont(f => f with { Family = font
 ```
 
 `Register` returns the family name, weight and slant the file declares. Registering the same face twice throws an
-exception. A font installed on the machine works by name without registration.
+exception. A font installed on the machine works by name without registration. The default family, `sans-serif`, is
+the bundled DejaVu Sans, as in matplotlib, so default text looks the same on every machine.
 
 If the library cannot find the family anywhere, the chart uses the operating system's default face and reports the
 family name once through `ChartDiagnostics.Emitted`.

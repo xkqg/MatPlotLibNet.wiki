@@ -65,7 +65,7 @@ Plt.Create()
 
 ![Math text labels with Greek letters and super/subscript](images/math_text.png)
 
-You can use a small subset of LaTeX syntax in any title, axis label, annotation, or legend entry. Wrap the math in `$...$`.
+You can use a small subset of LaTeX syntax in any text of a figure: a title, an axis label, a tick label (whatever a tick formatter returns), an annotation, a legend entry or its title, a colour bar label, the label of a reference line or a span, a text placed on the figure, and the labels a series writes. Wrap the math in `$...$`; a single `$` (as in "price ($)") stays a plain dollar sign.
 
 ```csharp
 using MatPlotLibNet;
@@ -97,23 +97,25 @@ Plt.Create()
 | `$\infty$` | ∞ |
 | `$\leq$` | ≤ |
 | `$\degree$C` | °C |
-| `$\frac{a}{b}$` | fraction a/b (stacked) |
-| `$\sqrt{x}$` | √x with overline bar |
-| `$\sqrt[3]{x}$` | cube root of x |
+| `$\frac{a}{b}$` | the numerator stacked over a rule over the denominator, both smaller |
+| `$\sqrt{x}$` | √x, the sign grown to the body, a bar over it |
+| `$\sqrt[3]{x}$` | cube root of x, the index over the sign |
 | `$\hat{x}$` | x̂ (circumflex accent) |
 | `$\bar{y}$` | ȳ (overline accent) |
 | `$\vec{v}$` | v⃗ (arrow accent) |
 | `$\mathrm{sin}$` | sin (roman/upright font) |
 | `$\mathbf{F}$` | **F** (bold font) |
-| `$\mathcal{L}$` | ℒ (calligraphic font) |
-| `$\mathbb{R}$` | ℝ (blackboard bold) |
+| `$\mathcal{L}$` | L in Computer Modern's calligraphic capitals under the classic theme, in STIX's script letters under the default one, in the label's font under the library's own |
+| `$\mathbb{R}$` | the double-struck R, set in STIX as matplotlib sets it under both matplotlib themes; in the label's font under the library's own |
 | `$\text{ if }$` | " if " (roman text inside math) |
 | `$a\quad b$` | a   b (em space) |
-| `$\left(...\right)$` | scaling delimiters |
+| `$\left(...\right)$` | delimiters grown to what they enclose |
 
-Text outside `$...$` renders as-is. SVG backends emit `<tspan baseline-shift="super/sub">` for super/subscripts and stacked `<tspan dy="...">` for fractions. Non-SVG backends (Skia, MAUI) fall back to plain-text Unicode substitution.
+Text outside `$...$` renders as-is, in the label's font. Inside it, math is laid out as matplotlib lays it out, by TeX's rules on the sizes of the theme's math fonts: a superscript raised and a subscript lowered by the font's own measures and set one size smaller, a fraction stacked over a rule on the math axis, a square root with its sign and a bar, a sum's limits above and below it, a delimiter grown to what it encloses, a matrix in rows and columns, and anything nested in anything. The one layout is measured for the figure's layout and drawn on every surface: with the Skia package loaded the SVG writes each piece as its glyph outline, without it as a text element where the layout puts it; the PNG, the PDF and the native controls (MAUI included) draw the same pieces, and each rule is a filled rectangle.
 
-Math text also supports accents (`\hat`, `\bar`, `\tilde`, `\dot`, `\vec`), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`), `\text{}`, spacing (`\,`, `\:`, `\;`, `\quad`, `\qquad`), and 96 symbol mappings that cover Greek letters, math operators, arrows, set and logic symbols, and blackboard bold, for example ℝ, ℂ, ℤ, ℕ, ℚ, →, ⇒, ←, ↔, ∀, ∃, ∈, ∉, ∪, ∩.
+The math is set in the fonts the theme names, as matplotlib's `mathtext.fontset` does: under `Theme.MatplotlibV2` (the default) letters in DejaVu Sans Oblique and digits and signs in DejaVu Sans, the large operators in DejaVu Sans Display; under `Theme.MatplotlibClassic` Computer Modern, letters in its math italic and digits in its roman, as TeX sets them; under the library's own themes the label's font. `\mathbf` and `\mathit` are drawn bold and italic under every theme. A character the set has no glyph for is set in the STIX font matplotlib takes it from (`\neq` and `\partial` under the classic theme, `\mathbb` and `\mathcal` under either matplotlib theme), and a delimiter or a root sign grown to its content takes the size matplotlib chooses among the set's sized faces. The fonts ship inside `MatPlotLibNet.Skia` (the Computer Modern faces are the BaKoMa fonts and the STIX faces the STIX fonts matplotlib ships, each under its own licence, named in the package's third-party notices).
+
+Math text reads the grammar of matplotlib's mathtext: every one of its 634 symbol names (Greek letters, operators, relations, arrows, set and logic signs: ℝ, →, ⇒, ∀, ∈, ∪, ⊗, ∘ ...), its 32 function names (`\sin`, `\exp`, `\det`, `\lim` ...), set upright with a thin space after them, its 23 accents (`\hat`, `\bar`, `\tilde`, `\dot`, `\vec`, `\acute`, `\grave`, `\mathring`, `\widehat` ...), its 12 spaces (`\,`, `\:`, `\;`, `\enspace`, `\quad`, `\qquad`, `~` ...), font variants (`\mathrm`, `\mathbf`, `\mathit`, `\mathcal`, `\mathbb`) and `\text{}`. It spaces math as matplotlib does: a space typed inside `$...$` is no space, a binary operator, a relation and an arrow stand between two small spaces, and a brace groups without being drawn.
 
 ![MathText — fractions, sqrt, accents, font variants](images/math_text_v130.png)
 
@@ -138,13 +140,13 @@ Plt.Create()
     .Save("constrained.svg");
 ```
 
-It measures the Y-tick label widths, the axis label sizes, and the subplot title heights, then computes exact `SubPlotSpacing` margins and clamps them to sensible ranges. Without either flag, the fixed defaults apply (`MarginLeft=60`, `MarginBottom=50`, …).
+It measures the Y-tick label widths, the axis label sizes, and the subplot title heights, then computes exact `SubPlotSpacing` margins and holds them between a floor and a cap that only bounds what the layout estimates: whatever is measured at an edge (tick labels, a secondary axis, end labels, a colour bar, an outside legend) lifts the cap there, so it is never cut. Under the matplotlib themes the tight layout keeps no floor and no cap at all, as matplotlib's `tight_layout` keeps none. Without either flag, the fixed defaults apply (`MarginLeft=60`, `MarginBottom=50`, …).
 
 ### Outside legends <a id="outside-legends"></a>
 
 ![Outside legend — right margin reserved](images/legend_outside.png)
 
-Four `LegendPosition` values place the legend box *outside* the plot area: `OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom`. The constrained-layout engine measures the legend box with `LegendMeasurer`, which uses the same formulas as the renderer at draw time, and widens the matching figure margin by the box width plus a 16 px gap. The `[10, 140]` right-margin clamp is dynamic: for `OutsideRight` it rises to at least `legendBoxWidth + 40`, so a wide legend never clips.
+Four `LegendPosition` values place the legend box *outside* the plot area: `OutsideRight`, `OutsideLeft`, `OutsideTop`, `OutsideBottom`. The constrained-layout engine measures the legend box with `LegendLayoutCalculator.MeasureLegendBox`, which uses the same formulas as the renderer at draw time, and widens the matching figure margin by the box width plus a 16 px gap. The legend is measured, so it lifts the cap of the margin it stands in: a wide legend never clips.
 
 ```csharp
 using MatPlotLibNet;
@@ -312,7 +314,9 @@ Plt.Create()
 
 The callback sets the colour, the opacity (half by default), the width and the dash pattern of the rectangle and the lines, and
 `Connectors = false` draws the rectangle alone. An inset that lies wholly within its region, or a region wholly within its inset,
-draws no lines. Only a Cartesian parent draws the indicator, and it is drawn over the inset, where matplotlib draws it just under.
+draws no lines. A Cartesian, ternary or polar parent draws the indicator (a 3-D parent none), and it is drawn just under the
+inset, as matplotlib draws it. It is not cut off at the parent's plot: an inset that reaches zero or below on a log parent has its
+region's side a thousand decades below the axis, where matplotlib's log scale puts it, so the rectangle runs off the figure.
 
 ### Custom Spacing
 
@@ -329,12 +333,44 @@ Plt.Create()
     .Save("spacing.svg");
 ```
 
+### The figure's title and the rectangle of the tight layout
+
+`WithTitle(title, style => ...)` gives the figure's title a style of its own, as matplotlib's `fig.suptitle(title, fontsize=14,
+fontweight='bold')` does: a size in pixels (14 points is `14 * 100.0 / 72`), a weight, a family, a slant, a colour and a `Pad` of
+extra room between the title and the subplots. The layout measures and reserves the title in that style. `TightLayout(rect)` fits the
+subplots, their labels and the title into a rectangle given in fractions of the figure, as `tight_layout(rect=(left, bottom, right,
+top))` does: the part of the figure outside it is kept free on top of what the layout needs, here the top 7 %. Under the matplotlib
+themes the tight layout keeps matplotlib's pad, 1.08 times the font size, at every edge of the figure and once between two subplots,
+past what the axes draw there (an edge where nothing is drawn keeps no pad):
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+double[] t = [0, 10, 20, 30, 40, 50];
+double[] decay = [1.0, 0.45, 0.2, 0.09, 0.04, 0.02];
+double[] noise = [0.1, -0.2, 0.25, -0.05, 0.15, -0.1];
+
+Plt.Create()
+    .WithTitle("Decay and noise", style => style with { FontSize = 14 * 100.0 / 72, FontWeight = FontWeight.Bold })
+    .AddSubPlot(1, 2, 1, ax => ax.WithTitle("Decay").Plot(t, decay))
+    .AddSubPlot(1, 2, 2, ax => ax.WithTitle("Noise").Plot(t, noise))
+    .TightLayout(new LayoutRect(0, 0, 1, 0.93))
+    .Save("title_and_rect.svg");
+```
+
+The constrained layout reads the rectangle too (`WithSubPlotSpacing(s => s with { LayoutRect = ... })`); the default layout, whose
+margins are given, does not. The style travels through JSON as the figure's `titleStyle` and the rectangle as the spacing's
+`layoutRect`, four numbers in matplotlib's order.
+
 ### Text, legend and image on the figure
 
 A text, a legend and an image can belong to the figure itself instead of a subplot, as matplotlib's `figtext`, `figlegend` and
 `figimage` do. `FigText(text, x, y)` places a text at a fraction of the figure's width and height counted from its bottom-left corner,
-`FigLegend()` lists the labelled series of every subplot once in a legend of the figure (each subplot's labelled patches after
-its series), and `FigImage(data, xOffset, yOffset)` places
+`FigLegend()` lists the labelled series and patches of every subplot in a legend of the figure, in the order they were added
+(every one under the matplotlib themes, as `fig.legend()` does, so name a line once to list it once; under the library's own
+themes an entry drawn like one listed already only once), and `FigImage(data, xOffset, yOffset)` places
 an image of which each value is one pixel of the figure, offset in pixels from the bottom-left corner:
 
 ```csharp
@@ -372,10 +408,12 @@ Plt.Create()
 
 The three are drawn through one pass that both the SVG and the raster renderer run, so every output shows them alike, and a figure with
 no subplot at all still draws them. The images stand under every subplot, then the subplots, then the figure's colour bar, texts and
-legend. A position outside 0 to 1, or one that is not a number, draws nothing, and an image that reaches past the figure is cut at its
-edge. The legend of a figure is static, reserves no room and ignores `TightLayout`, so switch off the legends of the subplots and stand
-it in a corner the charts leave free; a figure has one legend, and a second `FigLegend` replaces the first. Every example of the three
-is on the [examples page](Examples#1280), with its picture.
+legends. A position outside 0 to 1, or one that is not a number, draws nothing, and an image that reaches past the figure is cut at its
+edge. The legend of a figure is static, as matplotlib's is, and each `FigLegend` adds another, as each `fig.legend()` does. At an outside
+place (`LegendPosition.OutsideRight` and its kin) it stands at the middle of that edge of the figure and `ConstrainedLayout` narrows the
+subplots to keep room for it; at any other place, or under the tight or the default layout, it takes no room, so switch off the legends
+of the subplots and stand it in a corner the charts leave free. Every example of the three is on the [examples page](Examples#1280),
+with its picture.
 
 ---
 
@@ -431,6 +469,7 @@ var animation = new AnimationBuilder(60, frame =>
 
 animation.SaveGif("wave.gif");          // save to file
 byte[] gif = animation.ToGif();         // or get bytes (e.g. for Blazor download)
+animation.SaveFrames("frames");         // or one PNG per frame: frames/frame_0001.png, frame_0002.png, ...
 ```
 
 Each frame is drawn at its figure's dpi, so `WithDpi(192)` on the frames doubles the GIF's width and height. The output is a GIF89a file with a NETSCAPE2.0 loop extension. Colors are quantized to a uniform 252-color palette (a 6×7×6 RGB cube), and each frame's data is LZW-compressed. There is no FFmpeg dependency.
@@ -443,7 +482,7 @@ Each frame is drawn at its figure's dpi, so `WithDpi(192)` on the frames doubles
 
 ### Cross-series depth composition
 
-Every 3-D axes runs one shared depth queue (`DepthQueue3D`) for all 3-D series on that axes. Each series (`Bar3D`, `PlanarBar3D`, `Surface`, and the others) pushes its drawable primitives into the queue as closures, each with a centroid depth. After all series have rendered, the axes renderer sorts the queue back to front once and invokes the closures in that order. Matplotlib's `ax.bar3d` sorts each call's faces independently, so there the draw order can visibly break the compositing. Here the insertion order does not affect the output.
+Every 3-D axes runs one shared depth queue (`DepthQueue3D`) for all 3-D series and patches on that axes. Every 3-D series hands its marks to it (the faces of a bar, a voxel or a surface, the segments of a line, the points of a scatter, arrows, labels), each at its depth; a wireframe, a 3-D contour and a stem plot, which draw their lines in an order of their own, stand in it as one mark at their nearest point. After all series have rendered, the axes renderer sorts the queue back to front once and draws the marks in that order, each series' marks inside the series' own group (so a legend toggle and a hover still find them) and at its own opacity. Matplotlib's `ax.bar3d` sorts each call's faces independently, so there the draw order can visibly break the compositing. Here the insertion order does not affect the output. A 3-D series drawn on a flat axes is a scene of its own, sorted the same way.
 
 ```csharp
 using MatPlotLibNet;
@@ -477,7 +516,7 @@ Surfaces and 3-D bars lit with `WithLighting(dx, dy, dz, ambient, diffuse)` shad
 
 A 3-D axes rendered to SVG is byte-identical in layout to the same axes rendered to PNG:
 
-- **Text measurement** is unified: `SvgRenderContext` and `SkiaRenderContext` both delegate to `FontMetricsDefault.Current`, which delegates in turn to `SkiaFontMetrics` (bundled DejaVu Sans glyph widths), so there is no font-fallback drift.
+- **Text measurement** is unified: `SvgRenderContext` and `SkiaRenderContext` both delegate to `FontMetricsDefault.Current`, which delegates in turn to `SkiaFontMetrics` (bundled DejaVu Sans glyph widths), so there is no font-fallback drift. Under the matplotlib themes a text is measured as matplotlib's Agg backend measures it: each glyph's advance and ink on whole pixels, a line at least the font's typographic ascender and descender tall, math by its ink.
 - **Glyph rendering** in SVG emits text as `<path>` elements with real glyph outlines from Skia, which matches matplotlib's `svg.fonttype='path'`, so the text renders identically whatever fonts are installed.
 - **Figure-level spacing** (`TightLayout` / `ConstrainedLayout`) runs once via a shared `ChartRenderer.PrepareSpacing` helper used by both the SVG and PNG transform paths.
 
@@ -532,7 +571,7 @@ Plt.Create()
     .Save("interactive.svg");
 ```
 
-`With3DRotation()` embeds an inline JavaScript block (`Svg3DRotationScript`). Dragging with the mouse recomputes the elevation and azimuth and re-sorts the polygons by depth. On the keyboard, the arrow keys rotate the view by ±5° and Home resets it to the initial view. There is no framework dependency: the chart works in any browser or HTML email viewer that allows SVG scripts.
+`With3DRotation()` embeds an inline JavaScript block. Dragging with the mouse recomputes the elevation and azimuth and re-sorts the polygons by depth. On the keyboard, the arrow keys rotate the view by ±5° and Home resets it to the initial view. There is no framework dependency: the chart works in any browser or HTML email viewer that allows SVG scripts.
 
 ---
 
@@ -616,9 +655,12 @@ using MatPlotLibNet.Interactive;
 double[] x = [1, 2, 3, 4, 5];
 double[] y = [2, 4, 3, 5, 4];
 
-var handle = await Plt.Create().Plot(x, y).Build().ShowAsync();
+using var handle = await Plt.Create().Plot(x, y).Build().ShowAsync();
 
 // Recalculate and push update
 handle.Figure.Title = "Recalculated";
 await handle.UpdateAsync();
 ```
+
+The server keeps a shown figure so its page can be loaded again for as long as its handle lives; disposing the handle
+(`using`, as above) lets the server go of the figure, and the handle pushes nothing more after that.

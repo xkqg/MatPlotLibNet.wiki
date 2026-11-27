@@ -8,17 +8,406 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
+| [1.30.0](#1300) | A figure drawn again draws only the axes that changed, every change to a figure reports itself (a value changed in place in an array too), and a live chart over SignalR is sent only the parts that changed (`SubscribeToParts`); the WPF, Avalonia and Uno controls replay every subplot that did not change, a GraphQL publish draws once, a draw writes nothing into the figure, and a voxel chart is drawn at its opacity; a style dresses the figure, a figure shown in the browser is let go of when its handle is disposed, a math label reads its arguments as TeX does, a date axis that runs past the year 9999 is drawn, every public interface can be mocked again, a Gantt chart names its rows, `InvertYAxis` turns an axis round, and an image keeps square cells with no seam in a PNG |
 | [1.29.0](#1290) | Shapes on an axes in data coordinates (`AddPatch` with a rectangle, polygon, arrow, circle, ellipse, wedge or arc) and an axis that shows the primary's values in another unit (`Link` with `AxisTransform`); an `AddSubPlot` cell that comes back from JSON, an MCP spec of overlays alone, a top X axis that follows its own locator and scale, and translucent strokes and text kept in the SVG. |
 | [1.28.0](#1280) | Stairs, line segments between two limits and the mesh of a triangulation (`Stairs`, `VLines`, `HLines`, `Triplot`); a new family of signal verbs that draws a sampled signal's power spectrum, cross spectrum and coherence, its magnitude, phase and angle spectrum and its correlation with itself or another (`Psd`, `Csd`, `Cohere`, `MagnitudeSpectrum`, `PhaseSpectrum`, `AngleSpectrum`, `Acorr`, `Xcorr`); contour labels that follow their line; text, a legend and an image on the figure itself; the zoom of an inset marked on its parent; and a spectrogram that puts a tone in the row of its own frequency. |
 | [1.27.0](#1270) | A word cloud, a chord diagram, a ternary plot and a Piper diagram; linked selection, so a brush on one chart lights the same rows on the others; an animation as one SVG with a slider and a play button; one handler for everything a viewer does, cursors for several viewers of one chart, and a live chart that sends its own gestures; Home that returns to the first view and a MAUI chart that a finger works; streaming forms for 57 of the 59 indicators, and transfer entropy over a rolling window with the Kraskov estimate; the Windows heads built and tested by CI. |
-| [1.26.0](#1260) | A waffle chart, a calendar of events, Point and Figure, Renko and Kagi charts, fills that fade, arrows along a connected scatter, range frames, `FillBetweenX` and `MatShow` with an aspect, an icicle chart, an arc diagram, a stem-and-leaf plot and a target on each waterfall bar; parallel coordinates with a scale on each column, a spine's ticks that stand on the spine, a Sankey diagram that blends in a PNG and a PDF, ids of their own for every subplot and `SvgIdPrefix` for several figures on one page, and the comparison with matplotlib run in CI. |
+| [1.26.0](#1260) | A waffle chart, a calendar of events, Point and Figure, Renko and Kagi charts, fills that fade, arrows along a connected scatter, range frames, `FillBetweenX` and `MatShow` with an aspect, an icicle chart, an arc diagram, a stem-and-leaf plot and a target on each waterfall bar; parallel coordinates with a scale on each column, a spine's ticks that stand on the spine, a Sankey diagram that blends in a PNG and a PDF, ids of their own for every subplot and `SvgIdPrefix` for several figures on one page. |
 | [1.25.0](#1250) | A Q-Q plot against an exponential, uniform, log-normal or Student t distribution, or your own (`ProbabilityPlot`); the number at risk and the log-rank test under a survival curve (`RiskTable`); the other control charts and Nelson's eight tests (`ShewhartChart`); an anchored VWAP and a volume profile; a colour bar whose ticks stand where the normaliser puts the colours, a theme-owned neutral grey, a grid change that follows the theme, an inset built where it stands, a light with a strength of its own, and a relative rotation graph that shows its centre; `Save` to `.png` or `.pdf` without the Skia package refused instead of writing SVG. |
-| [1.24.0](#1240) | Any number of Y axes on either side from two verbs, `WithAddRightYAxis` and `WithAddLeftYAxis`, each axis with its own range, ticks, colour, series and legend entry; a Y axis title the same 4 px from its tick labels on both sides, changed with `WithYAxisTitleGap`; the older second-axis and outward-axis verbs marked obsolete; a legend that stands where it covers the fewest marks, annotations in the theme's text size that can be moved by pixels or out of the way of the data, bar value labels beyond the bar's end, and turned tick labels given room beside the plot; bars stacked on both sides of zero and polar bars that stack on one radial scale, colour bar ticks at round numbers, a filled contour that follows the limits, the layers of a stack plot named in the legend, series refused when they are built and not when they are drawn, and maps coloured by a value, with points, bubbles, hexagon bins, flows, a cartogram and a Dorling map, that come back from JSON. |
+| [1.24.0](#1240) | Any number of Y axes on either side from two verbs, `WithAddRightYAxis` and `WithAddLeftYAxis`, each axis with its own range, ticks, colour, series and legend entry; a Y axis title the same 4 px from its tick labels on both sides, changed with `WithYAxisTitleGap`; the older second-axis and outward-axis verbs replaced by them; a legend that stands where it covers the fewest marks, annotations in the theme's text size that can be moved by pixels or out of the way of the data, bar value labels beyond the bar's end, and turned tick labels given room beside the plot; bars stacked on both sides of zero and polar bars that stack on one radial scale, colour bar ticks at round numbers, a filled contour that follows the limits, the layers of a stack plot named in the legend, series refused when they are built and not when they are drawn, and maps coloured by a value, with points, bubbles, hexagon bins, flows, a cartogram and a Dorling map, that come back from JSON. |
 | [1.23.0](#1230) | A third and fourth Y axis, stacked outward two to a side, each keeping any series kind through JSON and its own share of zoom/pan/Home; technical indicators take one `OhlcvBars` value instead of separate high/low/close/open/volume arrays. |
 | [1.22.0](#1220) | Series that share one colour instead of each taking the next one: a Kaplan-Meier curve's confidence band and censor marks, and two new verbs, `Raincloud` (a half violin, a box and a group's raw points in one colour) and `Horizon` (a signed series folded into bands of two hues). |
 | [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
 | [1.19.0](#1190) | A line named where it ends instead of in the legend, an axis coloured to match its line in one call, and secondary axes that take their tick settings, keep their colours through JSON, answer a legend click and report their own values. |
+
+## 1.30.0
+
+1.30.0 cleans up the library, speeds it up and makes it object-oriented again; the speed shows most in a live chart. A figure
+that is drawn again draws only the axes that changed since its last draw: every change reports itself (a property set, an
+item added, an interaction, a point a stream appends, a value changed in place in an array you handed the figure), and over
+SignalR a viewer that subscribes with `SubscribeToParts` is sent only the parts that changed. Each step of the clean-up was
+measured before and after by the processor time of the process, and nothing measured takes more CPU than in 1.29.0 beyond the
+spread of the measurement apart from the parse of a label that holds math, which now builds the boxes matplotlib's layout places.
+What the release removed, and
+what takes its place, is on [[Migrating to 1.30.0]].
+
+### Added
+
+**A style dresses the figure.** A figure built under `Plt.Style.Use` or `Plt.Style.Context`, with no theme of its own, wears the
+style's background, grid, line width and text.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Styling;
+
+Figure figure;
+using (Plt.Style.Context(StyleSheet.Ggplot))
+    figure = Plt.Create().Plot([1.0, 2, 3], [2.0, 4, 3]).Build();
+
+Console.WriteLine(figure.Theme.AxesBackground.ToHex());
+```
+
+![A blue line through three points over the light grey axes background of the ggplot style, with a white grid and the figure around the axes left white](images/ggplot_axes_background.png)
+
+You should see `#E5E5E5`, the grey of ggplot's axes; the figure around them stays white, as in matplotlib's `ggplot` style.
+
+**A figure shown in the browser is let go of.** Dispose the handle `ShowAsync` returns when the chart is done with, and the server
+lets the figure go.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Interactive;
+
+using (var shown = await Plt.Create().Plot([1.0, 2, 3], [2.0, 4, 3]).Build().ShowAsync())
+{
+    shown.Figure.Title = "Updated";
+    await shown.UpdateAsync();
+}   // the server lets the figure go: its page is no longer served
+
+Console.WriteLine("shown, updated and let go of");
+```
+
+![A blue line through three points under the title Updated](images/browser_figure_updated.png)
+
+You should see the chart open in the browser with the title `Updated`, and `shown, updated and let go of`.
+
+**A colour bar and the rings of a polar axes take a locator of their own.** A bar given a `ColorBar.Locator` names every tick that
+locator places inside its range, and a polar axes whose radial axis was given one (`SetYTickLocator`) draws its rings at that
+locator's ticks, as matplotlib's do.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Rendering.TickLocators;
+
+var figure = Plt.Create()
+    .AddSubPlot(1, 2, 1, ax => ax
+        .Heatmap(new double[,] { { 0, 10 }, { 15, 20 } })
+        .WithColorBar(cb => cb with { Locator = new MultipleLocator(5) }))
+    .AddSubPlot(1, 2, 2, ax => ax
+        .PolarPlot([10.0, 10, 10], [0.0, 1, 2])
+        .SetYTickLocator(new MultipleLocator(3)))
+    .Build();
+
+Console.WriteLine(string.Join(", ", figure.SubPlots[0].ColorBar!.Locator!.Locate(0, 20)));
+```
+
+![A two by two heatmap whose colour bar is ticked at 0, 5, 10, 15 and 20, beside a polar axes whose rings stand at 3, 6 and 9](images/polar_rings_and_colorbar.png)
+
+You should see `0, 5, 10, 15, 20`, the ticks the bar names; the polar axes beside it is ringed at 3, 6 and 9.
+
+**A polar axes reaches below zero, and takes an origin of its own.** A radius below zero is drawn, and `SetROrigin` puts another
+radius at the centre, as matplotlib's `set_rorigin` does; an origin below the low end leaves a hole there, bounded by an inner
+spine.
+
+```csharp
+using MatPlotLibNet;
+
+var figure = Plt.Create()
+    .AddSubPlot(1, 2, 1, ax => ax.PolarPlot([-20.0, -10, -3], [0.0, 2, 4]))
+    .AddSubPlot(1, 2, 2, ax => ax.PolarPlot([1.0, 5, 9], [0.0, 2, 4]).SetROrigin(-3))
+    .Build();
+
+Console.WriteLine(figure.SubPlots[1].ROrigin);
+```
+
+![Two polar axes side by side: the left one holds radii from -20 to -3 and runs from the centre outwards, the right one holds radii from 1 to 9 around an open hole in the middle bounded by an inner circle](images/polar_rorigin.png)
+
+You should see `-3`. The left axes runs from -20.85 at the centre to -2.15 at the edge; the right one runs from 0 to 9.4 around a
+hole that stands for the radii from -3 to 0.
+
+**A Gantt chart names its rows, an axis turns round from the builder, and an image keeps square cells.** `Gantt` names its rows by
+its tasks, the first on top:
+
+```csharp
+using MatPlotLibNet;
+
+Plt.Create()
+    .WithTitle("Release plan")
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Gantt(["Design", "Build", "Test", "Ship"], [0.0, 3.0, 8.0, 11.0], [3.0, 8.0, 11.0, 13.0])
+        .SetXLabel("day"))
+    .Save("gantt_release_plan.svg");
+```
+
+![A Gantt chart titled Release plan: four bars step down and to the right, Design from day 0 to 3 at the top, then Build, Test and Ship, which ends on day 13](images/gantt_release_plan.png)
+
+`InvertXAxis()` and `InvertYAxis()` turn an axis round and a second call turns it back, and `WithXTickLabelsOnTop()` stands the X
+tick labels along the top:
+
+```csharp
+using MatPlotLibNet;
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.Plot([1.0, 2.0, 3.0], [10.0, 20.0, 15.0]).InvertYAxis().WithXTickLabelsOnTop())
+    .Save("inverted_labels_on_top.svg");
+```
+
+![A line through three points whose Y axis is turned round, so 10 stands at the top and 20 at the bottom, with the X tick labels along the top edge](images/inverted_labels_on_top.png)
+
+`SetAspectAuto()` stretches an image, which keeps square cells under the matplotlib themes, over the plot:
+
+```csharp
+using MatPlotLibNet;
+
+double[,] cells = { { 1, 2, 3, 4 }, { 5, 6, 7, 8 } };
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.Image(cells).SetAspectAuto())
+    .Save("image_filling_the_plot.svg");
+```
+
+![An image of two rows of four cells, from dark purple at the top left to yellow at the bottom right, stretched to fill the whole plot instead of keeping its cells square](images/image_filling_the_plot.png)
+
+**The cells of the H3 index on a map.** `H3Bins(latitudes, longitudes, resolution)` counts places into the cells of Uber's H3 index
+at one resolution, from 0 (122 cells over the globe) to 15 (under a metre), and colours each cell by how many places it holds;
+`H3Cells(values)` colours the cells you name by their index (`8928308280fffff`). A cell that crosses the antimeridian is cut there,
+and one that goes round a pole is closed along it.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Geo;
+using MatPlotLibNet.Geo.Data;
+using MatPlotLibNet.Geo.Projections;
+using MatPlotLibNet.Styling;
+using MatPlotLibNet.Styling.ColorMaps;
+
+var coast = NaturalEarth110m.Coastlines().SelectMany(line => line.Geometry.PositionRings).SelectMany(ring => ring).ToArray();
+double[] lat = [.. coast.Select(p => p.Lat)];
+double[] lon = [.. coast.Select(p => p.Lon)];
+
+Plt.Create()
+    .WithTitle("Coastline points in each H3 cell at resolution 1")
+    .WithSize(1000, 560)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithProjection(GeoProjection.Robinson)
+        .Ocean(Color.FromHex("#dfeaf5"))
+        .Land(Color.FromHex("#cfcfcf"))
+        .H3Bins(lat, lon, 1, cells => cells.ColorMap = ColorMaps.Viridis)
+        .WithColorBar()
+        .WithLegend(visible: false))
+    .Save("h3_bins.svg");
+```
+
+![A grey world map on a pale blue ocean with the H3 cells along every coast coloured by how many coastline points each holds, the most in the Canadian Arctic, the cells at the antimeridian cut at the edge of the map and the Antarctic cells closed along the pole](images/h3_bins.png)
+
+**Countries resized by a value that still meet at their borders.** `ContiguousCartogram(values)` resizes the countries as
+`Cartogram` does, but bends them so that they still meet: a country of many people grows and pushes its neighbours aside, a country
+of few shrinks, and a border two countries share stays one line.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Geo;
+using MatPlotLibNet.Geo.Data;
+using MatPlotLibNet.Geo.Projections;
+using MatPlotLibNet.Styling;
+
+var populationOf = NaturalEarth110m.Countries()
+    .Where(country => country.NumberOf("POP_EST") > 0)
+    .ToDictionary(country => country.Properties["ADM0_A3"], country => country.NumberOf("POP_EST"));
+
+Plt.Create()
+    .WithTitle("Population — the countries resized, still meeting at their borders")
+    .WithSize(1000, 560)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithProjection(GeoProjection.Robinson)
+        .Ocean(Color.FromHex("#dfeaf5"))
+        .ContiguousCartogram(populationOf, s => { s.Color = Color.FromHex("#d95f02"); s.StrokeColor = Colors.White; })
+        .WithLegend(visible: false))
+    .Save("cartogram_contiguous.svg");
+```
+
+![A world map on a pale blue ocean with the countries in orange resized by their population and still meeting at their borders: India and China swollen across Asia, Europe and Africa beside them, Russia, Canada and Australia thinned to ribbons](images/cartogram_contiguous.png)
+
+Every country with a share large enough to draw ends within 1 % of the area its population asks for, but for a country a few cells
+across the lattice the flow runs on (Mongolia ends within 10 %).
+
+### Changed
+
+**Only what changed is drawn again, and only that is sent.** Two panels, the data of the upper one changed in place between two
+draws: the second draw draws the upper axes and hands out the lower one as the first draw made it, and the picture is what a draw
+from scratch would give.
+
+```csharp
+using MatPlotLibNet;
+
+double[] hours = [0, 1, 2, 3, 4, 5];
+double[] load = [41, 44, 52, 49, 58, 61];
+double[] queue = [3, 2, 4, 3, 5, 4];
+
+var figure = Plt.Create()
+    .WithSize(800, 600)
+    .AddSubPlot(2, 1, 1, ax => ax.Plot(hours, load).WithTitle("Load (%)"))
+    .AddSubPlot(2, 1, 2, ax => ax.Plot(hours, queue).WithTitle("Queue"))
+    .Build();
+
+string before = figure.ToSvg();
+load[^1] = 66;                     // changed in place: no setter, and the next draw still sees it
+string after = figure.ToSvg();     // the upper axes is drawn again, the lower one is handed out as it was
+
+Console.WriteLine(before == after ? "unchanged" : "the load panel changed");
+```
+
+![Two charts one above the other: the load in percent over six hours, rising to 66 at the last hour, above the queue length over the same hours](images/load_panels.png)
+
+You should see `the load panel changed`.
+
+Over SignalR, a browser that subscribes with `SubscribeToParts` instead of `Subscribe` receives the whole document once, every
+drawn part in a `<g data-mpl-part="…">` group, and then `UpdateChartParts` with only the parts that changed. The Blazor, React,
+Vue and Angular clients and the Interactive popup do this already.
+
+```js
+connection.on("UpdateChartSvg", (chartId, svg) => { /* the whole document, in parts */ });
+connection.on("UpdateChartParts", (chartId, parts) => { /* parts.rootTag, parts.background, parts.overlay, parts.axes[i].markup */ });
+await connection.invoke("SubscribeToParts", chartId);
+```
+
+**A patch takes a z-order, and turns about its centre or a point you give.** Under the matplotlib themes the grid stands over the
+bars, fills, markers, spans and patches and under the lines (`axes.axisbelow` is `'line'`; the classic style puts it over the lines too).
+A `ZOrder` you give a series wins, and a patch takes one too. A `Rectangle` turns about its anchor corner unless its `RotationPoint`
+says otherwise, as matplotlib's `rotation_point` does: `RotationPoint.Center`, or `RotationPoint.At(point)` in data units.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Patches;
+using MatPlotLibNet.Styling;
+
+var figure = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot([0.0, 1, 2, 3], [1.0, 3, 2, 4])
+        .Bar(["a", "b", "c", "d"], [2.0, 1, 3, 2])
+        .AddPatch(new Rectangle(new(1.2, 2.2), 0.6, 0.6)
+            { FaceColor = Colors.White, EdgeColor = Colors.Black, ZOrder = 3, Angle = 45, RotationPoint = RotationPoint.Center })
+        .ShowGrid())
+    .Build();
+
+var box = (Rectangle)figure.SubPlots[0].Patches[0];
+Console.WriteLine($"{box.ZOrder}, {(box.RotationPoint.IsCenter ? "about the centre" : "about the corner")}");
+```
+
+![A line over blue bars, a grid over the bars, and a white square turned 45 degrees about its centre that stands over the line](images/patch_zorder_rotation.png)
+
+You should see `3, about the centre`: the box stands over the line, the line over the grid, and the grid over the bars, though the
+line was added first.
+
+**A patch on a polar, ternary or 3-D axes.** Every axes draws its patches now, each placing the patch's data its own way: a polar
+axes takes x as the angle in radians and y as the radius, a ternary axes places it in the triangle's frame, and a 3-D axes stands it
+on a plane, `Z` along `ZDir`.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+using MatPlotLibNet.Models.Patches;
+
+var figure = Plt.Create()
+    .AddSubPlot(1, 2, 1, ax => ax
+        .PolarPlot([1.0, 3.0, 5.0], [0.0, 1.0, 2.0])
+        .AddPatch(new Rectangle(new(0.5, 2), 0.8, 1.5) { Label = "sector" }))
+    .AddSubPlot(1, 2, 2, ax => ax
+        .Plot3D([0.0, 4.0], [0.0, 4.0], [0.0, 4.0])
+        .AddPatch(new Circle(new(2, 2), 1) { Z = 1, ZDir = ZDirection.X }))
+    .Build();
+
+var circle = figure.SubPlots[1].Patches[0];
+Console.WriteLine($"{figure.SubPlots[0].CoordinateSystem}, {circle.ZDir} = {circle.Z}");
+```
+
+![A polar axes with a labelled sector patch beside a 3-D axes with a circle standing upright on a plane of the cube and a line running through the cube](images/patch_polar_and_3d.png)
+
+You should see `Polar, X = 1`: the circle stands upright on the plane x = 1 of the cube.
+
+### Fixed
+
+**Five indicators follow the definitions pandas-ta and TA-Lib print.** The MACD's signal is the exponential mean of the MACD line,
+the stochastic is the slow one (`%K` is the raw one averaged over three bars, `%D` the mean of that), the ADX line is Wilder's
+smoothing of the directional index, and an Ichimoku draws its five lines at the places they are worked out. The raw `%K` is the
+stochastic with a smoothing of 1.
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Indicators;
+using MatPlotLibNet.Styling;
+
+double[] x = new double[80];
+double[] close = new double[80];
+double[] high = new double[80];
+double[] low = new double[80];
+for (int i = 0; i < 80; i++)
+{
+    x[i] = i;
+    close[i] = 100 + 5 * Math.Sin(i / 4.0);
+    high[i] = close[i] + 1;
+    low[i] = close[i] - 1;
+}
+
+var bars = OhlcvBars.Hlc(high, low, close);
+var raw = new Stochastic(bars, 14, 3, smoothK: 1).Compute();   // the raw %K, as before
+var slow = new Stochastic(bars, 14, 3).Compute();               // the default: %K averaged over three bars
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Plot(x, close, s => s.Label = "close")
+        .Indicator(new Ichimoku(bars) { Color = Colors.Red, CloudColor = Colors.Green }))   // Tenkan red; the cloud and its spans green
+    .Save("ichimoku.svg");
+
+Console.WriteLine($"{raw.K.Length} raw values of %K, {slow.K.Length} smoothed ones");
+```
+
+![A wave of closing prices with the red Tenkan line following it, the orange Kijun line flat at 100, the lagging Chikou line and a green cloud between the two spans that opens to the right of the prices](images/ichimoku.png)
+
+You should see `67 raw values of %K, 65 smoothed ones`, and `ichimoku.svg` holds the five lines and the cloud between the two spans.
+
+**Drawing a figure writes nothing into it.** A figure with interaction switched on used to come back from `ToJson` with switches its
+author never set once it had been drawn; what a draw writes for the browser is now decided for each draw.
+
+```csharp
+using MatPlotLibNet;
+
+var figure = Plt.Create()
+    .WithLegendToggle()
+    .Plot([1.0, 2, 3], [2.0, 4, 3], s => s.Label = "load")
+    .Build();
+
+string json = figure.ToJson();
+_ = figure.ToSvg();   // writes the legend toggle into the SVG, and nothing into the figure
+
+Console.WriteLine(figure.ToJson() == json ? "the figure is as its author left it" : "the draw changed the figure");
+```
+
+![A blue line through three points with a legend in the top right corner that names it load](images/legend_toggle_load.png)
+
+You should see `the figure is as its author left it`.
+
+**A math label reads its arguments as TeX does.** An argument without braces is one token, so `$a_\alpha$` is a subscript α; spaces
+before an argument are skipped (`\dot x`), and `\$`, `\{`, `\}`, `\_`, `\%`, `\#` and `\&` write the character.
+
+```csharp
+using MatPlotLibNet;
+
+string svg = Plt.Create().WithTitle(@"$a_\alpha$").Plot([1.0, 2, 3], [2.0, 4, 3]).ToSvg();
+
+Console.WriteLine(svg.Contains("α") ? "the subscript is alpha" : "the subscript is a backslash");
+```
+
+![A line chart whose title is the letter a with the Greek letter alpha as its subscript](images/mathtext_subscript_title.png)
+
+You should see `the subscript is alpha`.
+
+**A date axis that runs past the year 9999 is drawn.** A plot that ends on the last day of the calendar failed the whole draw; the
+ticks now stand only where there are dates.
+
+```csharp
+using MatPlotLibNet;
+
+DateTime[] days = [new(9999, 12, 1), new(9999, 12, 31)];
+string svg = Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Plot(days, [1.0, 2.0])).ToSvg();
+
+Console.WriteLine(svg.Contains("Dec") ? "drawn, with ticks in December 9999" : "no date ticks");
+```
+
+![A rising line whose X axis is ticked Dec 03, Dec 08, Dec 13, Dec 18, Dec 23 and Dec 28](images/dates_in_year_9999.png)
+
+You should see `drawn, with ticks in December 9999`.
 
 ## 1.29.0
 
@@ -47,6 +436,7 @@ Plt.Create()
     .WithSize(900, 560)
     .AddSubPlot(1, 1, 1, ax => ax
         .SetAspect(1)
+        .SetXLim(0, 15).SetYLim(0, 8)
         .AddPatch(new Rectangle(new(0.8, 0.8), 3, 1.6) { Angle = 15, FaceColor = Colors.Tab10Blue, Label = "Rectangle" })
         .AddPatch(new Polygon([new(5, 0.8), new(8, 0.8), new(8.4, 2.6), new(6.6, 3.6), new(4.8, 2.6)]) { FaceColor = Colors.Tab10Orange, Label = "Polygon" })
         .AddPatch(new Arrow(new(9.2, 0.9), 1.6, 1.2) { Width = 0.3, HeadWidth = 0.9, FaceColor = Colors.Tab10Green, Label = "Arrow" })
@@ -65,17 +455,19 @@ data units, so on axes that are not square a circle is an ellipse on the page. T
 in data units too, the default shaft is 0.001 wide, and so the `Width` (here also the `HeadWidth`) is set to the scale of the data;
 its tip stands one head length past the end point unless `LengthIncludesHead` is set. An arrow that points at something from a
 text is still an annotation. The automatic range holds the whole of every shape, the farthest point of a curve included, and an
-axes that holds nothing else frames its patches.
+axes that holds nothing else frames its patches under the library's own themes (the matplotlib themes leave it at 0 to 1, as
+matplotlib's `add_patch` does; set the limits there).
 
 A label puts a patch in the legend, as a rectangle in the patch's own colours, after the rows of the series. A click on the legend
 does not hide a patch, a label that starts with an underscore (`"_hidden"`) leaves it out, and an identical patch is listed once in a
-figure legend. Only a Cartesian axes and an inset draw and list patches; a polar, 3-D or ternary axes does not.
+figure legend. Only a Cartesian axes and an inset draw and list patches; a polar, 3-D or ternary axes does not (in 1.30.0 every
+axes does).
 
-Where this differs from matplotlib: `Alpha` multiplies the opacity of the face, the edge and the hatch, where matplotlib replaces
-it; patches and spans are drawn above the grid, where matplotlib draws the grid above them; a rectangle of no size still counts in
-the range; a circle, ellipse, wedge or arc of size 0 or less draws nothing, where matplotlib mirrors a negative size; there is no
-`zorder` for one patch and no `rotation_point` (a rectangle turned about its centre is a `Polygon` of its four corners); and the
-legend lists the series first and the patches after them, where matplotlib lists them in the order they were added.
+Where this differs from matplotlib: patches and spans are drawn above the grid, where matplotlib draws the grid above them; under the library's own themes a
+rectangle of no size still counts in the range and an axes of patches alone frames them; there is no
+`zorder` for one patch; and the
+legend lists the series first and the patches after them, where matplotlib lists them in the order they were added. (In 1.30.0 a
+patch's `Alpha` replaces the opacity of its colours as matplotlib's does, a patch takes a `ZOrder`, a circle, ellipse, wedge or arc of negative size is mirrored as matplotlib's is, under the matplotlib themes the grid stands over patches and spans as matplotlib draws it and a patch given no edge width is edged at `patch.linewidth`, 1 point, the legend lists the series and the patches in the order they were added, a click on a patch's row hides and shows it (`Visible`), and under the matplotlib themes a figure legend lists every row of every subplot, as `fig.legend()` does.)
 
 **Shapes on a log axis.** A patch is drawn through the transform of the axes it stands on. A straight edge stays straight between
 its corners, and a curve is bent: the control points of its Bézier outline go through the log, as matplotlib draws them. The same
@@ -91,12 +483,14 @@ Plt.Create()
     .TightLayout()
     .AddSubPlot(1, 2, 1, ax => ax
         .WithTitle("Linear X axis")
+        .SetXLim(0, 12).SetYLim(0, 9)
         .AddPatch(new Circle(new(4, 6), 2.5))
         .AddPatch(new Rectangle(new(7, 1), 4, 2))
         .AddPatch(new Polygon([new(1, 1), new(5, 1), new(1, 4)])))
     .AddSubPlot(1, 2, 2, ax => ax
         .WithTitle("Log X axis")
         .SetXScale(AxisScale.Log)
+        .SetXLim(0.8, 12).SetYLim(0, 9)
         .AddPatch(new Circle(new(4, 6), 2.5))
         .AddPatch(new Rectangle(new(7, 1), 4, 2))
         .AddPatch(new Polygon([new(1, 1), new(5, 1), new(1, 4)])))
@@ -107,8 +501,8 @@ Plt.Create()
 
 On the linear axis the circle is round. On the log axis the same circle, 1.5 to 6.5 along X, is long on its left, where a step in x
 is a large step on the page, and short on its right, but the rectangle and the triangle only have their corners moved and keep
-their straight edges. A coordinate a log axis cannot place (0 or below) is pinned to the start of the axis, where matplotlib
-pushes the point far outside it.
+their straight edges. A coordinate a log axis cannot place (0 or below) stands far outside the axis, where matplotlib's log
+scale puts it, and the outline is cut where it leaves the plot.
 
 **The same values in another unit.** `Link(transform)` on the builder of the top X axis (`WithSecondaryXAxis`) or of a Y axis you add
 (`WithAddRightYAxis`, `WithAddLeftYAxis`) makes it what matplotlib calls `secondary_xaxis` or `secondary_yaxis`. A linked axis has no
@@ -170,9 +564,10 @@ Plt.Create()
 On a log primary axis the linked axis is a log axis too, with a tick at each power of ten of its own unit. A reciprocal turns the
 order around, so the period falls from 1 s at the left, where the frequency is 1 Hz, to 0.001 s at the right, where it is 1000 Hz.
 
-Where this ends: a linked axis exists on the top X axis and on a Y axis added past the primary one, and not on the bottom X axis or
-at a place of your own, and a link set on a primary axis is ignored. The builders refuse a series on a linked axis; a figure or a
-spec written by hand that gives a linked axis a series draws the link. A transform that cannot place the range the primary axis
+A linked X axis also stands below the plot: `WithAddBottomXAxis` stacks one under the primary X axis' tick labels and title, or at
+a fraction of the plot's height from the bottom spine with `SetLocation` (matplotlib's `secondary_xaxis(-0.2)`). A link set on a
+primary axis, which has nothing to link to, is reported in the figure's diagnostics. The builders refuse a series on a linked
+axis; a figure or a spec written by hand that gives a linked axis a series draws the link. A transform that cannot place the range the primary axis
 shows (a reciprocal across 0, a logarithm of 0 or below) leaves the linked axis without ticks and says why in the figure's
 diagnostics; nothing throws while drawing. `Power` is defined on 0 and above (above 0 for a negative exponent). A link made with
 `Linear`, `Reciprocal`, `Logarithm` or `Power` comes back from JSON and from a spec of the MCP server; one made with `Of` is code, so
@@ -193,7 +588,8 @@ nothing to draw.
 **The top X axis follows its own settings.** A tick locator, a tick spacing, a log, symlog or date scale and minor ticks set on the
 top axis (`SecondaryXAxis`) are drawn now; it drew the ticks of a linear axis whatever was set. A series on the top axis stands where
 the primary Y axis puts it, on a log, symlog or broken Y axis too, where it was mapped linearly. A top axis that sets none of them
-draws the eight intervals it always drew.
+places its ticks as the bottom axis does along the plot's width under the default (matplotlib v2) theme, as matplotlib's `twiny`
+does, and draws eight intervals under the library's own themes.
 
 **A translucent colour keeps its opacity in the SVG.** A line, a grid line, the minor grid, a shape's outline, a hatch and a text in
 a translucent colour were written as a bare hex colour, so they were opaque in the SVG and translucent in the PNG. The SVG now writes
@@ -353,6 +749,25 @@ takes `SpectralDetrend.None`, `Mean`, `Linear` or your own, and `Scaling` choose
 shorter than a segment is refused by name. A sample that is missing makes every segment that holds it missing, and a missing segment
 is left out of the average.
 
+**Both sides of zero.** A real signal has the same power at a frequency and at its negative, so the line shows the frequencies from 0
+up to half the sample rate and doubles each bin's power for the half it leaves out (matplotlib's `sides` left at its default).
+`Sides = SpectralSides.TwoSided` draws every frequency of the transform instead, from minus half the sample rate up, each at half the
+power; `SpectrumOptions` takes the same `Sides` for the magnitude, phase and angle spectrum:
+
+<!-- continues: spectral-signals -->
+```csharp
+Plt.Create()
+    .WithTitle("The vibration's power at negative frequencies too")
+    .WithSize(760, 400)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Psd(vibration, options with { Sides = MatPlotLibNet.Numerics.SpectralSides.TwoSided }, line => line.Label = "vibration")
+        .SetXLabel("Frequency (Hz)")
+        .WithLegend())
+    .Save("psd_two_sided.svg");
+```
+
+![The power spectral density of the vibration from minus 500 to just under plus 500 hertz, mirrored about zero, with peaks at 50 and 170 hertz on both sides](images/psd_two_sided.png)
+
 **What two signals share.** `Csd(x, y, options)` draws the cross spectral density as the size of the cross spectrum in decibels, and
 `Cohere(x, y, options)` the coherence, from 0 (nothing of one is explained by the other) to 1 (all of it). They use the signals and
 the options of the block above. The two signals hold the 50 Hz in common; the 170 Hz and the 310 Hz belong to one of them each:
@@ -463,7 +878,8 @@ nothing is drawn but the reference line, and the verb refuses as many lags as th
 
 **Text, a legend and an image on the figure itself.** `FigText(text, x, y)` places a text in fractions of the figure counted from its
 bottom-left corner, so (0.5, 0.97) is centred just under the top edge whatever the subplots show. `FigLegend()` gives the figure a
-legend of its own that lists the labelled series of every subplot, each entry that looks the same once. `FigImage(data, xOffset,
+legend of its own that lists the labelled series of every subplot, each entry that looks the same once (in 1.30.0, under the
+matplotlib themes, every entry, as `fig.legend()` lists them, so the example names the lines of the first panel only). `FigImage(data, xOffset,
 yOffset)` places an image whose every value is one pixel of the figure, offset in pixels from the bottom-left corner, under every
 subplot:
 
@@ -495,8 +911,8 @@ Plt.Create()
     .AddSubPlot(1, 2, 2, ax => ax
         .WithTitle("Revenue")
         .WithLegend(visible: false)
-        .Plot(month, northRevenue, s => s.Label = "North")
-        .Plot(month, southRevenue, s => s.Label = "South")
+        .Plot(month, northRevenue)
+        .Plot(month, southRevenue)
         .SetXLabel("Month"))
     .FigLegend(legend => legend with { Position = LegendPosition.UpperRight })
     .FigText("Source: field survey", 0.01, 0.01)
@@ -512,11 +928,39 @@ Plt.Create()
 ![Two charts side by side, Orders and Revenue, each with a blue North line and an orange South line; the word Preliminary in red at the top left, a legend of North and South at the top right, a source line at the bottom left and a strip that shades from purple to yellow at the bottom right](images/figure_overlays.png)
 
 The text, the legend and the image are drawn in the SVG and in every raster and native output alike, and on a figure that has no
-subplot at all. The texts stand above the subplots, the image under them, and the legend above both. The legend of a figure is static,
-as in matplotlib: a click on an entry hides nothing. It reserves no room, so the legends of the subplots are switched off with
-`WithLegend(visible: false)` and it stands where the charts leave a corner free; it ignores `TightLayout`, and
-`LegendPosition.Best` is the upper right of the figure there. A figure has one legend: a second `FigLegend` replaces the first. A
-position outside 0 to 1, or one that is not a number, draws nothing, and an image that reaches past the figure is cut at its edge.
+subplot at all. The texts stand above the subplots, the image under them, and the legends above both. The legend of a figure is static,
+as in matplotlib: a click on an entry hides nothing. Here it stands where the charts leave a corner free, the legends of the subplots
+switched off with `WithLegend(visible: false)`; `LegendPosition.Best` is the upper right of the figure (a theme that names another place for a legend that names none puts it there). A position outside 0 to 1, or
+one that is not a number, draws nothing, and an image that reaches past the figure is cut at its edge.
+
+In 1.30.0 each `FigLegend` adds a legend, as each `fig.legend()` does, and a legend at an outside place stands at the middle of that edge
+of the figure, where `ConstrainedLayout` keeps room for it by narrowing the subplots, as matplotlib's constrained layout does for
+`fig.legend(loc='outside right upper')`. At any other place, or under the tight or the default layout, a figure legend takes no room:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
+
+double[] month = [1, 2, 3, 4, 5, 6];
+double[] observed = [12, 15, 14, 18, 21, 24];
+double[] fitted = [12.5, 14.2, 15.6, 17.9, 20.8, 23.6];
+
+Plt.Create()
+    .WithSize(860, 400)
+    .ConstrainedLayout()
+    .AddSubPlot(1, 2, 1, ax => ax
+        .WithLegend(visible: false)
+        .Plot(month, observed, s => s.Label = "Observed")
+        .Plot(month, fitted, s => s.Label = "Fitted"))
+    .AddSubPlot(1, 2, 2, ax => ax
+        .WithLegend(visible: false)
+        .Plot(month, observed)
+        .Plot(month, fitted))
+    .FigLegend(legend => legend with { Position = LegendPosition.OutsideRight })
+    .Save("figure_legend_outside.svg");
+```
+
+![Two plots side by side with a legend for Observed and Fitted standing to the right of both, outside the plots, which are narrower to make room for it](images/figure_legend_outside.png)
 
 **The zoom of an inset.** `IndicateZoom()` on the builder of an inset has the parent draw a rectangle over the region the inset shows
 and the two lines from it to the inset's frame that matplotlib's rule keeps, so a reader sees where the picture was taken from. The
@@ -549,8 +993,8 @@ pattern are set in the callback of `IndicateZoom`, and `Connectors = false` draw
 rectangle's corners to the inset's, two are drawn, chosen by where the inset stands against the region so that they do not cross the
 inset; an inset that lies wholly within its region, or a region wholly within its inset, draws none. It follows a limit set on the
 inset and the margins of one that scales itself to its data, and a parent axis that runs backwards or is logarithmic is read as drawn.
-Only a Cartesian parent draws it. It is drawn over the inset, where matplotlib draws it just under, and it is part of the picture
-drawn: a zoom or a pan the browser's script does on its own has not been tried to move it.
+Only a Cartesian parent draws it (in 1.30.0 a ternary and a polar parent too). It is drawn just under the inset, as matplotlib draws it, so the inset covers the part of the region
+it overlaps; a zoom or a pan in the browser moves the whole picture, the indicator with it, and a control or a server draws it again.
 
 ### Changed
 
@@ -806,7 +1250,8 @@ waveSteps.SaveStepThroughSvg("wave_steps.svg");
 
 Without its script the file is its first frame, which is what an `<img>`, a README or a viewer that runs nothing shows, and a reader
 who asked their system for reduced motion gets no autoplay. Open the file itself to step: Home and End go to the ends, the space bar
-plays and pauses, and a click on the track goes to that frame. `FuncAnimation.Save` writes the same file for a `.svg` path.
+plays and pauses, and a click on the track goes to that frame. With the Skia package the same builder writes a GIF
+(`SaveGif`) and one PNG per frame (`SaveFrames`).
 
 **One handler for everything a viewer does.** A chart offered callbacks for a brush, a hover and a click, and nothing for a zoom, a
 pan, a legend toggle or a reset. An `IChartEventHandler` receives every interaction event once, with a context that names the
@@ -830,7 +1275,7 @@ sealed class ViewerLog : IChartEventHandler
 }
 ```
 
-A handler that throws costs its own event only. A brush also gives the handler a `RowSelectionEvent` with the keys of the rows it
+It prints one line for each event a viewer sends, such as `Viewer 1: PanEvent on live-1`. A handler that throws costs its own event only. A brush also gives the handler a `RowSelectionEvent` with the keys of the rows it
 covers, each once, in the order of the data.
 
 **Several viewers of one chart, by design.** The hub stamps every event with the connection it came in on and the name the chart
@@ -846,7 +1291,9 @@ Plt.Create()
     .Build();
 ```
 
-After a batch in which a viewer moved the shared view, every viewer is told who. A chart says when it is busy (`data-mpl-busy`) and
+![A line through four points that rise along a parabola from 0 to 9](images/shared_view_cursors.png)
+
+You should see no output: the figure is built, and on each page that shows it the other viewers' pointers are drawn with their names. After a batch in which a viewer moved the shared view, every viewer is told who. A chart says when it is busy (`data-mpl-busy`) and
 when it is idle again (`mpl:idle`).
 
 **A live chart that sends its own gestures.** `MplLiveChart` gives the script inside its SVG the SignalR connection the .NET client
@@ -856,7 +1303,7 @@ exports `mountSvg(host, svg, hub)`.
 
 **A finger works the MAUI chart.** One `InteractionHost` wires pan, zoom, point picking, brush, hover and Home for the WPF, Avalonia,
 Uno and MAUI controls. On MAUI a drag does what `DragGestureAction` says (pan, rectangle zoom, brush, span or rotate), a pinch zooms
-in whole 15 % notches, a tap clicks and a double tap is Home. `IsInteractive` is off by default, so a chart on a scrolling page does
+in whole notches of the wheel (0.85 in, 1/0.85 out, as matplotlib's), a tap clicks and a double tap is Home. `IsInteractive` is off by default, so a chart on a scrolling page does
 not take the drag meant to scroll it. The streaming controls of WPF, Avalonia and Uno take `IsInteractive` too: a streaming chart
 can be panned and zoomed, and its scale mode leaves an axes the reader moved alone until Home hands it back. The MAUI canvas draws
 hatches, gradients and the arcs of a pie and a donut as the SVG and the PNG do.
@@ -956,8 +1403,7 @@ after the tag. A `windows-heads` job of the CI workflow now builds them with the
 **Five streaming indicators give the values of their batch indicators.** On-balance volume starts with the volume of the first bar
 and a bar without a volume gives NaN. The RSI seeds Wilder's averages from the same changes the batch RSI does, the ATR does not
 count the first bar's range, and the signal of the MACD and the %D of the Stochastic are the simple mean the batch indicators take. An
-application that pinned the old values pins the new ones. `StreamingIndicator.AppendToOutput` is obsolete: `SetOutput` writes every
-output of an input together.
+application that pinned the old values pins the new ones.
 
 **Home goes back to the first view.** The figure remembers the view each axes had before an interaction first moved it, and a reset,
 Home or a double-click goes back to it, in the browser script and in every native control.
@@ -1052,11 +1498,11 @@ Plt.Create()
 The first column rises from 100 to 120, the second falls back to 104, and so on to a last column of Xs that reaches 128. The
 table beside the chart has a row for each column: its number, `X` or `O`, and the prices it begins and ends at.
 
-**Renko and Kagi.** Two verbs of a new family, `PriceAxesExtensions`, take the closes as one array and draw them without a time
-axis. `Renko(prices, brickSize)` is a staircase of bricks of one size: a close on the next brick's trigger draws it, a close that
-covers several bricks draws each, and a reversal needs two bricks from the far edge. `Kagi(prices, reversal)` is one path that
-turns thick where the price breaks above the last shoulder and thin where it breaks below the last waist:
+**Renko.** `Renko(prices, brickSize)` is a verb of the new family `PriceAxesExtensions`: it takes the closes as one array and draws
+them without a time axis, as a staircase of bricks of one size. A close on the next brick's trigger draws it, a close that covers
+several bricks draws each, and a reversal needs two bricks from the far edge:
 
+<!-- example: price-bricks -->
 ```csharp
 using MatPlotLibNet;
 
@@ -1073,15 +1519,21 @@ Plt.Create()
         .Renko(closes, 3)
         .WithLegend())
     .Save("renko_closes.svg");
+```
 
+![Green bricks that climb and red ones that fall back in a staircase, each brick a column wide and 3 tall, the corner of each on the corner of the one before](images/renko_closes.png)
+
+**Kagi.** `Kagi(prices, reversal)` takes the same closes and draws one path that turns thick where the price breaks above the last
+shoulder and thin where it breaks below the last waist:
+
+<!-- continues: price-bricks -->
+```csharp
 Plt.Create()
     .WithTitle("Kagi, a reversal of 4")
     .WithSize(700, 450)
     .AddSubPlot(1, 1, 1, ax => ax.Kagi(closes, 4))
     .Save("kagi_closes.svg");
 ```
-
-![Green bricks that climb and red ones that fall back in a staircase, each brick a column wide and 3 tall, the corner of each on the corner of the one before](images/renko_closes.png)
 
 ![One line of vertical stretches and short connectors that thickens where the price breaks above the last shoulder and thins where it breaks below the last waist](images/kagi_closes.png)
 
@@ -1171,10 +1623,8 @@ Plt.Create()
 
 ![A line chart whose left line runs only from 3.1 to 7.9 and whose bottom line only from 1 to 10, with no top or right line](images/range_frame.png)
 
-**Two plots matplotlib has, and an aspect.** `FillBetweenX(y, x1, x2)` is an area that lies down: at each height the fill runs
-between two curves along X, or from zero to the curve. `MatShow(matrix)` draws a matrix as square cells, the first row on top,
-the columns and rows numbered from 0, with a colour bar. Both lean on `SetAspect`, which says how much longer a unit of Y is than
-a unit of X on the page; `1` makes a square of data a square, and the plot is the largest rectangle of that shape that fits:
+**An area that lies down.** `FillBetweenX(y, x1, x2)` is an area turned on its side: at each height the fill runs between two curves
+along X, or from zero to the curve:
 
 ```csharp
 using MatPlotLibNet;
@@ -1190,6 +1640,16 @@ Plt.Create()
         .SetXLabel("Speed")
         .SetYLabel("Depth"))
     .Save("fill_betweenx_speed.svg");
+```
+
+![A blue area that runs from the left axis out to a jagged curve, with depth on the vertical axis](images/fill_betweenx_speed.png)
+
+**A matrix as square cells.** `MatShow(matrix)` draws a matrix as square cells, the first row on top, the columns and rows numbered
+from 0, with a colour bar. It leans on `SetAspect`, which says how much longer a unit of Y is than a unit of X on the page: `1` makes a
+square of data a square, and the plot is the largest rectangle of that shape that fits:
+
+```csharp
+using MatPlotLibNet;
 
 var correlation = new double[,]
 {
@@ -1206,17 +1666,13 @@ Plt.Create()
     .Save("matshow_correlation.svg");
 ```
 
-![A blue area that runs from the left axis out to a jagged curve, with depth on the vertical axis](images/fill_betweenx_speed.png)
-
-![A four by four matrix as square cells coloured from purple to yellow, the first row on top, the columns numbered along the top and the bottom, a colour bar on the right](images/matshow_correlation.png)
+![A four by four matrix as square cells coloured from purple to yellow, the first row on top, the columns numbered along the top, a colour bar on the right](images/matshow_correlation.png)
 
 The spy plot and the calendar heatmap set an aspect of one as well now, so their cells are square at any figure size.
 
 **Each column of parallel coordinates in its own units.** A column's line carries ticks over that column's own range, a short mark
 with its number to the left at the height that value is drawn at, so a value can be read and not only compared. The chart of
-1.20.0 is drawn with them:
-
-![Parallel coordinates of three species of iris, each of the four columns with a scale of its own in its own units](images/iris_parallel.png)
+[1.20.0](#1200) is drawn with them.
 
 **An icicle chart.** `Icicle(root)` draws a hierarchy as one row of cells for each level, the cells of a node side by side under
 it, each as wide as its share of the node's width, in the order stored. The root is not drawn:
@@ -1335,12 +1791,6 @@ Plt.Create()
 
 A missing target (NaN) is a step with no mark, and the value axis makes room for the highest target.
 
-**The comparison with matplotlib runs in CI.** The suite that scores the charts against pictures matplotlib drew is in the CI
-filter and runs in the release job too. Its colour distance reads every pixel now, and the waterfall it holds is the one below,
-drawn the way its reference is:
-
-![A waterfall with a blue opening bar of 100, four steps in green and red and a blue closing bar of 140, on the matplotlib v2 look](images/fidelity_waterfall.png)
-
 ### Changed
 
 **Several figures on one HTML page can share it.** `SaveOptions.SvgIdPrefix` puts a prefix in front of every id an SVG defines and
@@ -1352,13 +1802,25 @@ using MatPlotLibNet;
 var growth = Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax.FillBetween([1.0, 2.0, 3.0], [1.0, 4.0, 9.0]))
     .Build();
+
+growth.Save("growth.svg", new SaveOptions { SvgIdPrefix = "growth" });
+```
+
+![An area that rises from 1 on the left to 9 on the right, filled down to zero](images/growth.png)
+
+The second figure takes a prefix of its own:
+
+```csharp
+using MatPlotLibNet;
+
 var decline = Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax.FillBetween([1.0, 2.0, 3.0], [9.0, 4.0, 1.0]))
     .Build();
 
-growth.Save("growth.svg", new SaveOptions { SvgIdPrefix = "growth" });
 decline.Save("decline.svg", new SaveOptions { SvgIdPrefix = "decline" });
 ```
+
+![An area that falls from 9 on the left to 1 on the right, filled down to zero](images/decline.png)
 
 Within one SVG, every subplot after the first writes ids with its own number (`s1-clip-0`, `s2-hatch-0`), where two subplots
 had both written `clip-0`.
@@ -1512,8 +1974,8 @@ Plt.Create()
 The orange line starts at bar 30, the anchor, and stands near 102.8 at the end. The green bars grow from the right edge of the
 plot and are as thick as the twelve price bins; the top axis counts volume, 0 at the right edge, and the longest bar, which
 stands against its 20 000 mark, covers a quarter of the plot's width. The streaming form is `StreamingVwap`, whose
-`AnchorHere()` makes the average restart at the next bar, and `df.Vwap(highCol, lowCol, closeCol, volumeCol, anchor)` is the
-DataFrame bridge. The library has 59 indicators now.
+`AnchorHere()` makes the average restart at the next bar, and `new Vwap(df.Hlcv(highCol, lowCol, closeCol, volumeCol), anchor)` reads it
+from a data frame. The library has 59 indicators now.
 
 **A neutral grey that the theme owns.** `Theme.NeutralColor` is the grey of reference lines, levels, Fibonacci lines,
 trendlines, waterfall connectors, the stem baseline, a dumbbell's connector and the outlines of a map. A theme that sets none
@@ -1578,10 +2040,12 @@ Plt.Create()
     .Save("heatmap_log_colorbar.svg");
 ```
 
-![A heatmap in the plasma colour map, 100 to 1000, with a colour bar whose ticks 100, 200, 300, 400, 500, 700 and 900 crowd towards the top](images/heatmap_log_colorbar.png)
+![A heatmap in the plasma colour map, 100 to 1000, with a colour bar whose ticks 10², 2×10², 3×10², 4×10² and 6×10² crowd towards the top](images/heatmap_log_colorbar.png)
 
-The bar's ticks are 100, 200, 300, 400, 500, 700 and 900, and the gaps between them shrink towards the top as the colours of
-a log normaliser do; 100 stands at the bottom of the bar, where the darkest cell's colour is.
+The figure wears matplotlib's default theme, under which a `LogNormalizer` is matplotlib's `LogNorm`: the colours run over the
+logarithm of the value from the smallest value to the largest. The range holds one power of ten, so the bar's ticks are 10² and
+the multiples 2×10², 3×10², 4×10² and 6×10² that matplotlib labels too, and the gaps between them shrink towards the top as the
+colours do; 10² stands at the bottom of the bar, where the darkest cell's colour is.
 
 **Saving to `.png`, `.pdf` or `.gif` without an exporter is refused.** `Save("chart.png")` in a program that does not use
 `MatPlotLibNet.Skia` used to write an SVG document under the raster name and report success. It now throws an
@@ -1613,6 +2077,7 @@ every face by the light's direction alone; the ambient and diffuse arguments cha
 your own (`ILightSource`) shades a 3-D bar as it shades a surface. The scene group no longer carries `data-light-*`,
 `data-face-normal` and `data-base-color` attributes: no script read them. See [[Advanced]].
 
+<!-- example: light-bars -->
 ```csharp
 using MatPlotLibNet;
 using MatPlotLibNet.Styling;
@@ -1629,7 +2094,14 @@ Plt.Create()
         .WithLighting(dx: -0.4, dy: -0.8, dz: 0.45, ambient: 0.0, diffuse: 1.0)
         .Bar3D(barColumn, barRow, barHeight, s => { s.Color = Colors.Tomato; s.BarWidth = 0.6; }))
     .Save("light_direct.svg");
+```
 
+![Six tomato-coloured bars; the faces turned away from the light are almost black](images/light_direct.png)
+
+The same bars with no direct part:
+
+<!-- continues: light-bars -->
+```csharp
 Plt.Create()
     .WithTitle("A light with no direct part: ambient 1, diffuse 0")
     .WithSize(640, 500)
@@ -1639,8 +2111,6 @@ Plt.Create()
         .Bar3D(barColumn, barRow, barHeight, s => { s.Color = Colors.Tomato; s.BarWidth = 0.6; }))
     .Save("light_ambient.svg");
 ```
-
-![Six tomato-coloured bars; the faces turned away from the light are almost black](images/light_direct.png)
 
 ![The same six bars, every face in the same tomato colour](images/light_ambient.png)
 
@@ -1712,24 +2182,16 @@ begins at, the edge it ends at and the height of each segment's cell, where it l
 
 ```csharp
 using MatPlotLibNet;
-using MatPlotLibNet.Models;
-using MatPlotLibNet.Models.Series;
 
 DateTime[] days = [new(2025, 1, 6), new(2025, 1, 7), new(2025, 1, 8), new(2025, 1, 13)];
 double[] commits = [3, 0, 5, 2];
 
 var calendar = Plt.Create().AddSubPlot(1, 1, 1, ax => ax.CalendarHeatmap(days, commits)).Build();
-Console.WriteLine(Csv(calendar));
 
-var marimekko = Plt.Create()
-    .AddSubPlot(1, 1, 1, ax => ax.Marimekko(
-        ["Retail", "Online"],
-        [new BarGroup("Brand A", [30, 15]), new BarGroup("Brand B", [20, 25])]))
-    .Build();
-Console.WriteLine(Csv(marimekko));
-
-static string Csv(Figure figure) => string.Join("\n", figure.ToDataTables().Select(table => table.ToCsv().TrimEnd()));
+Console.WriteLine(string.Join("\n", calendar.ToDataTables().Select(table => table.ToCsv().TrimEnd())));
 ```
+
+![A calendar heatmap of two weeks: Monday of the first week in green, Tuesday in dark purple, Wednesday in yellow, and Monday of the second week in blue, the other cells empty, with a colour bar from 0 to 5](images/calendar_table.png)
 
 The calendar's table starts with these rows, a date for every cell and the padding cells of the first and last week with no value:
 
@@ -1741,6 +2203,21 @@ Tue,0,2025-01-07,0
 Tue,1,2025-01-14,NaN
 Wed,0,2025-01-08,5
 ```
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models.Series;
+
+var marimekko = Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.Marimekko(
+        ["Retail", "Online"],
+        [new BarGroup("Brand A", [30, 15]), new BarGroup("Brand B", [20, 25])]))
+    .Build();
+
+Console.WriteLine(string.Join("\n", marimekko.ToDataTables().Select(table => table.ToCsv().TrimEnd())));
+```
+
+![A Marimekko chart of two columns, Retail wider than Online, each split into Brand A in blue below and Brand B in orange above, with a legend naming both brands](images/marimekko_table.png)
 
 The Marimekko chart's table has a row for each column, in percent of the whole (Retail is 50 of 90, Online 40 of 90), and
 each segment's cell as a share of its column:
@@ -1829,7 +2306,7 @@ Every Y axis of a chart now belongs to one container. The primary axis is the fi
 further axis stacks outward past the one before it, on either side and as many times as the chart needs one:
 `WithAddRightYAxis` and `WithAddLeftYAxis` add an axis with its own range, ticks, colour, series and legend entry, and
 the four scales 1.23.0 stopped at are no limit any more. The older verbs for a second and for an outward-stacked Y axis
-keep working and are marked obsolete in favour of these two.
+are replaced by these two.
 
 The release also places the texts of a chart with more care: a legend that stands where it covers the fewest marks, annotations
 in the theme's text size that can be moved by a number of pixels or out of the way of the data, a bar's value label beyond
@@ -1899,7 +2376,7 @@ left; CPU stands against the right edge and Memory stacks past it. Every line pe
 own axis, with its own range, its own tick numbers and its own title in the colour of its line. The colour reaches a
 spine only on the first axis of a side, so the left spine is crimson and the right one steel blue; an axis stacked past
 it draws no spine of its own. Every title stands 8 px from its tick labels, on the left and on the right alike, and 8 px
-separate one axis from the next. Leave `WithYAxisTitleGap` out and both gaps are 4 px, matplotlib's `axes.labelpad`; a
+separate one axis from the next. Leave `WithYAxisTitleGap` out and both gaps are 4 px (matplotlib's `axes.labelpad` under the matplotlib themes: 4 pt under v2); a
 title's own `Pad` (the text style given to `SetYLabel`) adds on top of either. A browser draws the same SVG with the
 ink metrics of its own font, so there the two sides can differ by up to about 2 px. The legend lists all five lines,
 and a line on any of the five axes can be named at its end with `WithDirectLabel`.
@@ -1978,6 +2455,8 @@ Plt.Create()
         }))
     .Save("annotation_offset.svg");
 ```
+
+![A line through five points with the word Launch just to the right of and above the peak at the third point](images/annotation_offset.png)
 
 The note "Launch" stands 12 px to the right of its point and 10 px above it, its text standing on that place.
 
@@ -2091,7 +2570,8 @@ Plt.Create()
 
 The legend lists the three layers in their own colours and the target in the colour after them, red. A pie, a donut and a
 funnel take one colour of the cycle for each part in the same way, so a pie drawn after a line no longer repeats the line's
-colour.
+colour, and their legend lists a row for each named slice or stage in the colour of its wedge or bar, as matplotlib's legend lists a
+pie's wedges; a waffle's categories and a chord's groups are listed in the colours they were given.
 
 **A map coloured by a value.** `Choropleth` colours each country by a value through a colour map. The values are joined to the
 countries of the built-in Natural Earth set by their three-letter code (`ADM0_A3`: FRA, NOR, and so on), or
@@ -2149,7 +2629,7 @@ It prints `True`. A process that reads such JSON before it has used any type of 
 not know, and the rest of the figure is intact.
 
 **Data on a map.** `Points` and `Bubbles` mark places by latitude and longitude; the area of a bubble is in proportion to its
-value, the largest 400 square points, as a scatter's size is. A place the projection cannot place, such as the far side of an
+value, the largest drawn as a scatter marker of size 400 (20 points across). A place the projection cannot place, such as the far side of an
 orthographic globe, is left out:
 
 <!-- example: bubble-map -->
@@ -2448,22 +2928,41 @@ unfilled, where its ring used to be filled as a country of its own on top. The m
 so a mark placed in projected coordinates by another series stands on the pixel the polygon of the same coordinates is drawn at
 (it stood about 19 px off). `Land` and `Ocean` are `<path>` elements in the SVG now.
 
-### Obsolete verbs and what takes their place
+**A 3-D scatter draws the marker it names.** `MarkerStyle` of a `Scatter3D` series was written and read back, and the points were
+circles whatever it held. Each point is now the marker the property names (a circle, square, triangle, diamond, pentagon, hexagon,
+star, cross or plus, or none), in the plot and in the legend entry, as a 2-D scatter draws it, at the size the series gives:
 
-Every verb, builder, accessor and type that put a second, third or fourth Y axis on a subplot before the container is
-marked obsolete with a compiler warning, not an error. Code written against 1.23.0 or earlier compiles, draws the same
-SVG and writes the same JSON, and each warning names its replacement:
+<!-- example: scatter3d-markers -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
 
-| Obsolete | Use |
-|---|---|
-| `WithSecondaryYAxis(right => ...)` | `WithAddRightYAxis(right => ...)`; the old verb configures the first right axis and never stacks, where the new one adds an axis on every call |
-| `WithOutwardYAxis(AxisSide.Right, ...)` and `(AxisSide.Left, ...)` | `WithAddRightYAxis(...)` and `WithAddLeftYAxis(...)` |
-| `SecondaryAxisBuilder` and `OutwardYAxisBuilder` | `YAxisSlotBuilder`, with every verb of both and `SetYAxisColor` on every axis |
-| `Axes.SecondaryYAxis` and `Axes.SecondarySeries` | `Axes.YAxes.Right[0].Axis` and `Axes.YAxes.Right[0].Series` |
-| `Axes.TwinX()` | `Axes.YAxes.Right.FirstOrAdd()`; `Axes.YAxes.Right.Add()` stacks another |
-| `Axes.RightYAxes` and `Axes.LeftYAxes` | `Axes.YAxes.Right` and `Axes.YAxes.Left`, whose slot 0 is the primary Y axis |
-| `Axes.AddOutwardYAxis(side)` and `Axes.AddSecondarySeries(series)` | `Axes.YAxes.Right.Add()` or `Axes.YAxes.Left.Add()`, and `Axes.YAxes.Right.FirstOrAdd().AddSeries(series)` |
-| `PlotSecondary(x, y)` and `ScatterSecondary(x, y)` | `WithAddRightYAxis(right => right.Plot(x, y))` and `right.Scatter(x, y)` |
+double[] x = [1, 2, 3, 4, 5, 6];
+double[] y = [2, 5, 3, 6, 4, 7];
+double[] z = [1, 3, 2, 5, 4, 6];
+
+Plt.Create()
+    .WithTitle("Two groups of points, two markers")
+    .WithSize(640, 480)
+    .AddSubPlot(1, 1, 1, ax => ax
+        .WithCamera(elevation: 25, azimuth: -60)
+        .Scatter3D(x[..3], y[..3], z[..3], s => { s.Label = "round"; s.MarkerStyle = MarkerStyle.Circle; })
+        .Scatter3D(x[3..], y[3..], z[3..], s => { s.Label = "square"; s.MarkerStyle = MarkerStyle.Square; })
+        .WithLegend())
+    .Save("scatter3d_markers.svg");
+```
+
+![Six points in 3-D space, the first three round and the last three square, with a legend naming both kinds](images/scatter3d_markers.png)
+
+In a figure that can be turned in the browser a marker that is not a circle moves as a whole when the scene is turned.
+
+### Where the older second-axis calls went
+
+Every Y axis of a subplot stands in the container `Axes.YAxes`: `Axes.YAxes.Right` and `Axes.YAxes.Left` each hold the axes of one
+side, `Add()` stacks another, `FirstOrAdd()` takes the first or makes it, and slot 0 of the left side is the primary Y axis. A verb puts
+an axis there with `WithAddRightYAxis(right => ...)` or `WithAddLeftYAxis(left => ...)`, and what it hands to the lambda is a
+`YAxisSlotBuilder`. The verbs, builders and accessors that put a second, third or fourth axis on a subplot before the container are
+removed in 1.30.0; [[Migrating to 1.30.0]] names each of them and the call that takes its place.
 
 The fixes that ask nothing new of your code are in the
 [changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md): a left-hand line that asked for an end label
@@ -2511,8 +3010,7 @@ range, ticks and series, the way matplotlib moves a twin's spine outward (`twinx
 `ax.spines['right'].set_position(('outward', N))`, in one verb). The primary axis is the first axis of the left side,
 so the first axis `WithAddLeftYAxis` adds stands next to it. This chart has the primary axis and one more on the left
 and two on the right, four scales in all; 1.23.0 stopped there, and [1.24.0](#1240) has no such limit. The older verbs
-that stacked these axes, `WithSecondaryYAxis` and `WithOutwardYAxis`, are obsolete now: the two verbs above replace
-them, and the 1.24.0 section lists what takes the place of each.
+that stacked these axes are replaced by the two verbs above; [[Migrating to 1.30.0]] says which call took the place of each.
 
 ```csharp
 using MatPlotLibNet;
@@ -2927,10 +3425,10 @@ Plt.Create()
     .Save("iris_parallel.svg");
 ```
 
-![Nine lines across four grey axes, in three colours, the legend beside the plot](images/iris_parallel.png)
+![Nine lines across four axes, each with a scale of its own in its own units, in three colours, the legend beside the plot](images/iris_parallel.png)
 
 Nine rows make three lines of three colours, one legend entry for each species. Each column is scaled to 0..1 by its
-own smallest and largest value, so the Y axis carries no ticks; the four grey axis lines are the dimensions. The setosa
+own smallest and largest value, and carries ticks in its own units; the four axis lines are the dimensions. The setosa
 rows run low on the two petal axes, where the other two species stand apart.
 
 **A Marimekko chart.** `Marimekko` makes each column as wide as its share of the total and divides it into the
@@ -3223,6 +3721,8 @@ var copy = ChartSerializerDefault.Current.FromJson(figure.ToJson());
 Console.WriteLine(copy.ToSvg() == figure.ToSvg());
 ```
 
+![A heatmap of two rows and three columns in shades from white to teal, with light grey in the cell that has no value, and a colour bar from 0.2 to 0.9](images/ggplot_heatmap_missing.png)
+
 It prints `True`: the copy is drawn under ggplot, with the colour map's grey in the missing cell. Before this release
 `ToJson` threw on the NaN. Without it, the copy came back on the default theme, and the colour map, written by a name
 nobody had registered, came back as none.
@@ -3249,7 +3749,8 @@ Plt.Create()
 ![A line in two pieces, with nothing drawn at hours 2 and 3](images/sensor_gap.png)
 
 The line is drawn in two pieces, hours 0 to 1 and 4 to 7, and nothing stands at hours 2 and 3. The Y axis spans the
-readings that are there. An infinity, and a value a log axis cannot place, break the line the same way.
+readings that are there. An infinity breaks the line the same way. A value a log axis cannot place (0 or below) is no gap:
+the line dives to the edge of the plot there and climbs back, as matplotlib's log scale draws it.
 
 **The resolution reaches the file.** `WithDpi` and `SaveOptions` were kept and read by no export. A figure is laid out
 in pixels at 96 dpi, and a PNG is now drawn with dpi / 96 pixels for each of them.
@@ -3268,12 +3769,14 @@ var figure = Plt.Create()
 
 figure.Save("revenue.png");
 figure.Save("revenue_print.png", new SaveOptions { Dpi = 300, Title = "Revenue", Author = "Finance" });
-figure.Save("revenue.svg", new SaveOptions { PrettifySvg = true, SvgDecimalPrecision = 2 });
+figure.Save("revenue.svg", new SaveOptions { PrettifySvg = true, SvgDecimalPrecision = 1 });
 ```
+
+![A line through four quarterly revenues, 12, 15, 14 and 18, drawn at twice the usual resolution](images/revenue.png)
 
 With `MatPlotLibNet.Skia` installed, `revenue.png` is 1000 × 700 pixels with the layout of the 500 × 350 figure, drawn
 finer; `revenue_print.png` is 1563 × 1094 at 300 dpi and carries the title and the author as text in the file. The SVG
-is indented one element to a line, with its positions rounded to two decimals. An SVG, a PDF page and JSON have no
+is indented one element to a line, with its positions rounded to one decimal. An SVG, a PDF page and JSON have no
 pixels, so the resolution changes nothing there.
 
 **Horizontal bars lie along the values.** A horizontal bar chart drew its bars thousands of pixels long and a few pixels
@@ -3400,6 +3903,8 @@ Plt.Create()
     .Save("waits_violins.svg");
 ```
 
+![Three half violins, each on the right of a vertical bar at 10, 20 and 30 on the X axis, which runs from 5 to 35, titled Floor, with the waits in minutes up the side](images/waits_violins.png)
+
 The X axis runs from 5 to 35 and holds all three half violins, each drawn on the right of its position. A box plot
 with `Positions` follows the same rule, lying down too.
 
@@ -3471,6 +3976,8 @@ Plt.Create()
         .WithLegendValues())
     .Save("last_values.svg");
 ```
+
+![Two lines over five days, Visitors above Orders, each named at its right end with its last value: Visitors = 162.00 and Orders = 47.00](images/last_values.png)
 
 The two labels read `Visitors = 162.00` and `Orders = 47.00`, with a decimal point whatever the culture of the
 machine. A live line from `StreamingPlot` takes the same setting. Polar and 3-D axes draw no end labels, so there a
@@ -3650,6 +4157,13 @@ Plt.Create()
     .Save("legend_toggle.svg");
 ```
 
+![Temperature on the left axis and humidity on the right one over a day, the two blue lines crossing twice, with a legend that names both in the top right corner](images/legend_toggle.png)
+
+Both lines are blue. Under the default style an axis on the right starts the colour cycle again, as matplotlib's
+`twinx()` axis does, so its first line takes the first colour; give it a colour of its own (`s.Color = Colors.Orange`)
+to tell the two apart. Under a theme of the library's own, such as `Theme.Default`, one cycle runs across both axes, as
+the next example shows.
+
 Open `legend_toggle.svg` in a browser and click Humidity in the legend: the right-hand line disappears, and a second
 click brings it back. Before this release the click hid nothing. A click on a plotted line no longer toggles it either;
 only a click on a legend entry does.
@@ -3677,6 +4191,8 @@ Plt.Create()
         .WithLegend())
     .Save("cycled_secondary.svg");
 ```
+
+![Sales as a red line on the left axis and Margin as a green line on the right axis, with a legend whose swatches are red and green](images/cycled_secondary.png)
 
 Sales is drawn red and Margin green (`#008000`), and the legend swatches show the same two colours. Before, the
 right-hand line took the plain colour cycle (`#FF7F0E`) while its swatch showed green. Tooltips (`WithTooltips()`) and
@@ -3718,6 +4234,8 @@ app.Services.GetRequiredService<FigureRegistry>().Register("weather", figure, op
 
 app.Run();
 ```
+
+![Temperature on the left axis and humidity on the right one over a day, the two lines crossing twice](images/weather_data_cursor.png)
 
 A click on the humidity line at noon prints a value near `Humidity: 12 h, 52`, read on the right-hand axis in percent;
 a click on the temperature line reads the left axis in °C. Before this release every click was converted with the left

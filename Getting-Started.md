@@ -48,7 +48,7 @@ Plt.Create()
     .Save("chart.svg");
 ```
 
-`Save()` detects the format from the file extension. You do not need to call `Build()` for simple file output.
+`Save(path)` detects the format from the file extension. You do not need to call `Build()` for simple file output.
 
 ---
 
@@ -180,6 +180,7 @@ dotnet add package MatPlotLibNet.DataFrame
 
 ```csharp
 using MatPlotLibNet;
+using MatPlotLibNet.Indicators;
 using Microsoft.Data.Analysis;
 
 // 30 rows: two tickers of 15 days each
@@ -199,10 +200,10 @@ double[] evalX = [0, 10, 20, 29];
 df.Line(x: "date", y: "price", hue: "ticker").Save("prices.svg");
 df.Scatter(x: "x", y: "y", hue: "ticker").Save("points.svg");
 
-// Technical indicators
-double[] sma   = df.Sma("close", period: 20);
-double[] rsi   = df.Rsi("close", period: 14);
-var      bands = df.BollingerBands("close", period: 20);
+// Technical indicators: the indicator's own class over the column's values
+double[] sma   = new Sma(df.Values("close"), 20).Compute();
+double[] rsi   = new Rsi(df.Values("close"), 14).Compute();
+var      bands = new BollingerBands(df.Values("close"), 20).Compute();
 
 // Polynomial regression + confidence band
 double[] coefs = df.PolyFit("x", "y", degree: 2);

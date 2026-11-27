@@ -2,7 +2,7 @@
 
 > **Try it live:** Open the [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) to experiment with charts in your browser. Browse the [Cookbook](https://xkqg.github.io/MatPlotLibNet/cookbook/) (39 pages) for copy-paste code examples with rendered output.
 
-MatPlotLibNet has **91 series types** across 16 categories — four of them streaming — plus 13 map projections and maps (a choropleth, bubbles, flows, a cartogram) via `MatPlotLibNet.Geo`. A test reads the assembly and checks that count (`SeriesCountContractTests`). Adding a series makes that test fail, so this number cannot go out of date unnoticed. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for everything the geo package adds. Thirty-eight more charts, from a Pareto chart to a power spectrum, are built in one call from these series and are not series types of their own; see [Charts in one call](#charts-in-one-call).
+MatPlotLibNet has **91 series types** across 16 categories — four of them streaming — plus 13 map projections and maps (a choropleth, bubbles, flows, a cartogram, the cells of the H3 index) via `MatPlotLibNet.Geo`. A test reads the assembly and checks that count (`SeriesCountContractTests`). Adding a series makes that test fail, so this number cannot go out of date unnoticed. See [Geographic / Maps](#geographic--maps--matplotlibnetgeo) below for everything the geo package adds. Thirty-eight more charts, from a Pareto chart to a power spectrum, are built in one call from these series and are not series types of their own; see [Charts in one call](#charts-in-one-call).
 
 ---
 
@@ -90,7 +90,7 @@ same picture; it is not sorted, estimated or laid out again.
 
 ![Bar and line charts](images/bar_labels.png)
 
-### Line — `Plot()`
+### Line — `Plot(x, y)`
 ```csharp
 using MatPlotLibNet;
 using MatPlotLibNet.Styling;
@@ -105,7 +105,7 @@ Plt.Create().Plot(x, y, s => { s.Color = Colors.Blue; s.LineWidth = 2; s.Label =
 A line can carry its name at its end instead of in the legend: `WithDirectLabel()` after `Plot` on the axes builder.
 See the [examples page](Examples#1190).
 
-### Scatter — `Scatter()`
+### Scatter — `Scatter(x, y)`
 ```csharp
 using MatPlotLibNet;
 using MatPlotLibNet.Styling;
@@ -117,7 +117,7 @@ Plt.Create().Scatter(x, y).Save("scatter.svg");
 Plt.Create().Scatter(x, y, s => { s.Marker = MarkerStyle.Circle; s.MarkerSize = 8; }).Save("scatter.svg");
 ```
 
-### Bar — `Bar()`
+### Bar — `Bar(categories, values)`
 ```csharp
 using MatPlotLibNet;
 using MatPlotLibNet.Models.Series;
@@ -145,7 +145,7 @@ Plt.Create()
 
 ![Four bars in a deep blue at their foot and a pale blue at their end, beside an orange area that fades to clear toward its peak](images/gradient_fills.png)
 
-### Histogram — `Hist()`
+### Histogram — `Hist(data, bins)`
 ```csharp
 using MatPlotLibNet;
 
@@ -182,8 +182,9 @@ Plt.Create().AddSubPlot(1, 1, 1, ax => ax.BoxPlot(groups)).Save("box.svg");     
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Violin(groups)).Save("violin.svg");
 ```
 
-A violin's width at a height is the sample's Gaussian kernel density there, with Silverman's bandwidth (the estimator `Kde`
-and `Ridgeline` use), scaled so that the widest point is the violin's width; a sample without spread is a spike.
+A violin's width at a height is the sample's Gaussian kernel density there (the estimator `Kde` uses), with the bandwidth of the
+theme: Scott's factor under the matplotlib themes, as matplotlib's `violinplot` smooths, Silverman's rule under the library's own
+themes; scaled so that the widest point is the violin's width; a sample without spread is a spike.
 
 ### SignalSeries / SignalXYSeries — High-Performance Large Datasets
 
@@ -228,11 +229,20 @@ Plt.Create().Rugplot(data).Save("rug.svg");
 Plt.Create().Stripplot(groups).Save("strip.svg");
 Plt.Create().Swarmplot(groups).Save("swarm.svg");
 Plt.Create().Pointplot(groups).Save("point.svg");
+Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Pointplot(groups, s => s.JoinPoints = true)).Save("point_joined.svg");   // the means joined by a line
 Plt.Create().Eventplot(events).Save("event.svg");
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Regression(x, y)).Save("regression.svg");   // with LeastSquares fit line
 Plt.Create().Residplot(x, y).Save("residual.svg");                                    // residuals of that fit
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Countplot(categories)).Save("count.svg");
 ```
+
+A `Pointplot` is drawn as seaborn draws one under the matplotlib themes: the interval of a group is the confidence interval of its mean at `ConfidenceLevel` (Student's t), the means are joined by a line, the lines are `lines.linewidth * 1.8` points wide with no caps, and the dots are outlined as a line's markers are. Under the library's own themes the interval runs between two percentiles of the observations, there is no line and the caps are 0.2 wide. `LineWidth`, `CapSize` and `JoinPoints` you set are drawn as given under every theme.
+
+The dots of `Stripplot`, `Swarmplot`, `Pointplot` and `Residplot` take their size from the theme where `MarkerSize` is left alone: under the matplotlib themes seaborn's (5 points across for a strip and a swarm, 6.77 points under v2 for a point plot's mean, the size `Axes.scatter` draws for a residual plot), under the library's own themes 5, 5, 8 and 6 pixels. A `MarkerSize` you set is drawn as pixels, and a strip's or swarm's dots are opaque under the matplotlib themes (0.8 under the library's own) unless `Alpha` is set.
+
+Under the matplotlib themes `Kde`, `Countplot`, `Rugplot` and `Residplot` do what seaborn's `kdeplot`, `countplot`, `rugplot` and `residplot` do where you leave them alone. A density curve is drawn alone (no fill), smoothed by Scott's factor (`std * n ** -0.2`) on 200 points, and stands on 0, with "Density" on its axis; a count plot's bars wear the cycle's colour desaturated to 0.75 and "count" names its axis; a rug ends both axes where the data and the margin end and raises the margin across it by twice its height; a residual plot's dots are 0.8 opaque and edged in their own colour, its zero line is dotted in dark grey, and its range is its dots' and the axes' margins. Under the library's own themes the curve is filled, smoothed by Silverman's rule (1.06 times Scott's) on 100 points, the bars keep the cycle's colour, the rug ranges 0 to 1, and the residual plot keeps its dashed zero line and a tenth of padding. A count plot's bars stand on 0 under every theme, as every bar does. A label, a colour, a `Fill`, a `Bandwidth` or an axis margin you set is drawn as given under every theme.
+
+Under the matplotlib themes the dots of a `Swarmplot` stand where seaborn's `swarmplot` puts them: the lowest first on the middle of its group, each next one as near the middle as it can stand without touching a dot below it, none further than 0.4 of a category away. Under the library's own themes they are packed in steps of a diameter either side of the middle.
 
 ---
 
@@ -297,6 +307,12 @@ double[] low   = [99, 100, 100, 103, 104];
 Plt.Create()
     .AddSubPlot(1, 1, 1, ax => ax.OhlcBar(open, high, low, close))
     .Save("ohlc.svg");
+
+// The lines of a bar are as wide as the theme draws a line (matplotlib's lines.linewidth under the matplotlib themes,
+// 1.5 pixels under the library's own); LineWidth sets the width, in pixels, under every theme.
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax.OhlcBar(open, high, low, close, null, s => s.LineWidth = 1.0))
+    .Save("ohlc_thin.svg");
 ```
 
 ### Point and Figure, Renko and Kagi
@@ -305,8 +321,8 @@ Three charts draw a price without a time axis, from the closes alone. `PointAndF
 series that draws columns of boxes, an X where the price rose and an O where it fell; `Renko(prices, brickSize)` and
 `Kagi(prices, reversal)` are verbs of `PriceAxesExtensions` that build a staircase of bricks and one path that thickens and
 thins from the series the library already has. Point and Figure asks for `SetAspect(1.0 / boxSize)` to make its boxes square;
-Renko and Kagi carry no ticks on the X axis, since it is only an order. They are shown with their pictures on the
-[examples page](Examples#1260).
+Renko and Kagi carry no ticks on the X axis, since it is only an order. Point and Figure is drawn below; Renko and Kagi are
+shown, each with its picture, on the [examples page](Examples#1260).
 
 ```csharp
 using MatPlotLibNet;
@@ -318,8 +334,6 @@ double[] closes =
 ];
 
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.PointAndFigure(closes, 2).SetAspect(1.0 / 2)).Save("point_and_figure.svg");
-Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Renko(closes, 3)).Save("renko.svg");
-Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Kagi(closes, 4)).Save("kagi.svg");
 ```
 
 ![Seven columns of green Xs that climb and red Os that fall back, one box of 2 high each](images/point_and_figure_closes.png)
@@ -364,10 +378,33 @@ Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Contourf(x, y, z)).Save("contourf.svg"
 
 `ShowLabels` writes each level on its line. A label stands at the middle of its line, turned along the line and kept upright, in
 the colour of the line and on a patch the colour of the theme's background; a line shorter than 1.2 times the width of its label
-gets none, and `LabelFormat` and `LabelFontSize` set the number's format and size. The number is formatted the same in every
+gets none, and `LabelFormat` and `LabelFontSize` set the number's format and size (left alone, the labels are 10 pixels under
+the library's own themes and the theme's text size under the matplotlib themes, as `clabel` draws them). The number is formatted the same in every
 culture.
 
 ![Rings of contour lines in blue and red, each labelled with its level in the colour of the line, the labels turned along the lines](images/contour_labels.png)
+
+A contour of lines backs a colour bar, as matplotlib's `fig.colorbar(contour)`: the bar is not filled, it draws one line across
+itself at each level in the colour and width of that level's line, from the first level to the last, with a tick on each level
+under the matplotlib themes (every other one past ten). `Tricontour` does the same, and a `Contour` with `Filled` set has the bar
+of a filled contour.
+
+```csharp
+using MatPlotLibNet;
+
+double[] x = [.. Enumerable.Range(0, 20).Select(i => i * 0.5)];
+double[] y = [.. Enumerable.Range(0, 15).Select(i => i * 0.5)];
+var z = new double[y.Length, x.Length];
+for (var r = 0; r < y.Length; r++)
+    for (var c = 0; c < x.Length; c++)
+        z[r, c] = (x[c] - 5) * (x[c] - 5) + (y[r] - 3.5) * (y[r] - 3.5);
+
+Plt.Create()
+    .AddSubPlot(1, 1, 1, ax => ax
+        .Contour(x, y, z)
+        .WithColorBar(cb => cb with { Label = "distance²" }))
+    .Save("contour_colorbar.svg");
+```
 
 ### Others
 ```csharp
@@ -400,6 +437,10 @@ Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Pcolormesh(xEdges, yEdges, z)).Save("p
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Tricontour(px, py, pz)).Save("tricontour.svg");
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Tripcolor(px, py, pz)).Save("tripcolor.svg");
 ```
+
+An `Image` that names no `Interpolation` is scaled the way the theme says, as matplotlib's `image.interpolation` says: the library's own themes draw its cells as they are, the default matplotlib style (`"auto"`) draws them as they are where the image is shown at 1, 2 or more than 3 times its size and filters them with a Hanning window otherwise, and the classic style (`"bilinear"`) smooths them. A name you give (`"nearest"`, `"bilinear"`, `"bicubic"`, `"hanning"`, `"auto"`, `"antialiased"`) is the one drawn under any theme. Under the matplotlib themes an image keeps square cells, as `imshow` does (`image.aspect: equal`): the plot is narrowed to the image's shape unless you give it an aspect (`SetAspect`) or let it fill the plot (`SetAspectAuto()`, matplotlib's `aspect='auto'`); an image shown at less than 3 times its size is smoothed in its colours, as matplotlib's `'auto'` interpolation stage does, and in a PNG its cells are one picture, with no seam between two of them.
+
+Under the matplotlib themes an `Image` also stands where matplotlib's `imshow` puts it: each cell centred on its column and row number, the axes showing -0.5 to the columns less a half and the rows less a half down to -0.5, exactly, the first row on top. Under the library's own themes it stands on 0 to the columns across and 0 to the rows up, which a lone image fills exactly.
 
 `Triplot(px, py)` draws the edges of the same triangulation, one line for every edge, each shared edge once, and takes triangles of
 your own as a flat list of point indices. See the [examples page](Examples#1280).
@@ -453,7 +494,7 @@ Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Text3D(1, 1, 2, "label")).Save("text3d
 
 ![Bar3D single series](images/threed_bar3d_interactive.png)
 
-This is the equivalent of matplotlib's `ax.bar3d(...)`. It draws rectangular prisms with matplotlib-exact per-face shading (`ambient + diffuse·(dot(n̂, l̂) + 1)/2`, which is `0.65 + 0.35·dot(n̂, l̂)` at the defaults), depth-sorted across all bars so occlusion is correct at any camera angle. Multiple `Bar3D` calls on one axes stack into a grid:
+This is the equivalent of matplotlib's `ax.bar3d(...)`. It draws rectangular prisms with matplotlib-exact per-face shading (`ambient + diffuse·(dot(n̂, l̂) + 1)/2`, which is `0.65 + 0.35·dot(n̂, l̂)` at the defaults), depth-sorted across all bars so occlusion is correct at any camera angle. A bar is shaded even when you set no light, as matplotlib shades it: from its default light, at an azimuth of 225° and an altitude of 19.47°; `WithLighting(...)` puts the light elsewhere. Multiple `Bar3D` calls on one axes stack into a grid:
 
 ![Bar3D grouped — 5 rows](images/threed_bar3d_grouped.png)
 
@@ -611,7 +652,7 @@ Plt.Create()
 
 ![Trisurf3D](images/threed_trisurf.png)
 
-Triangulates unstructured `(x, y, z)` point clouds with Delaunay triangulation. Each face is depth-sorted, then shaded with `Vec3.FaceNormal` and `Color.Shade()`.
+Triangulates unstructured `(x, y, z)` point clouds with Delaunay triangulation. Each face is depth-sorted, then shaded with `Vec3.FaceNormal` and `Color.Shade`.
 
 ```csharp
 using MatPlotLibNet;
@@ -684,7 +725,7 @@ Plt.Create()
 
 ![Voxels](images/threed_voxels.png)
 
-Renders a `bool[,,]` voxel grid as face-culled cubes; adjacent filled voxels suppress shared faces. Visible faces are depth-sorted through `DepthQueue3D`.
+Renders a `bool[,,]` voxel grid as face-culled cubes: only the faces between a filled cell and an empty one are drawn, as matplotlib's `ax.voxels` draws them, and each is shaded by the light on its outward normal, as a `Bar3D` face is. Visible faces are depth-sorted through `DepthQueue3D`.
 
 ```csharp
 using MatPlotLibNet;
@@ -775,6 +816,11 @@ Plt.Create().Treemap(tree).Save("treemap.svg");
 Plt.Create().Sunburst(tree).Save("sunburst.svg");
 ```
 
+Under the library's own themes the largest rectangle of a treemap stands at the top left and each rectangle has a white edge. Under the
+matplotlib themes, which the default figure style is, it is drawn as the `squarify` package draws one in a matplotlib axes: the largest
+rectangle stands at the bottom left, the rectangles are cut off at the frame, and each has the edge of a matplotlib bar (black under the
+classic style, none under the default one).
+
 ### Icicle
 
 `Icicle(root)` draws a `TreeNode` hierarchy as one row of cells for each level, the cells of a node side by side under it,
@@ -833,7 +879,7 @@ Plt.Create()
     .Save("dendrogram.svg");
 ```
 
-`CutHeight` uses strict less-than (`node.Value < cut`), which matches SciPy's `color_threshold` convention. A single-leaf tree renders the lone label at the centre of the plot. If every merge distance is zero, the drawing collapses to the leaf baseline; a unit `maxMerge` fallback avoids a division by zero. See the [cookbook entry](../docs/cookbook/dendrograms.md).
+`CutHeight` uses strict less-than (`node.Value < cut`), which matches SciPy's `color_threshold` convention. A single-leaf tree renders the lone label at the centre of the plot. If every merge distance is zero, the drawing collapses to the leaf baseline; a unit `maxMerge` fallback avoids a division by zero. See the [cookbook entry](https://xkqg.github.io/MatPlotLibNet/cookbook/dendrograms.html).
 
 ### Clustermap <a id="clustermap"></a>
 
@@ -885,11 +931,11 @@ Plt.Create()
     .ToSvg();
 ```
 
-A leaf's `TreeNode.Value` must be the zero-based index of the original row or column, and internal nodes carry the merge distance. A malformed tree falls back to the identity order without reporting an error. See the [cookbook entry](../docs/cookbook/clustermap.md).
+A leaf's `TreeNode.Value` must be the zero-based index of the original row or column, and internal nodes carry the merge distance. A leaf's `Label` names its row, right of the matrix, or its column, under it. A malformed tree falls back to the identity order without reporting an error. `FigureTemplates.Clustermap(data, rowLabels, colLabels)` clusters the rows and the columns and draws this same series; `HierarchicalClustering.Cluster(distances).ToTree(names)` makes such a tree of a clustering of your own. See the [cookbook entry](https://xkqg.github.io/MatPlotLibNet/cookbook/clustermap.html).
 
 ### Pair Grid <a id="pair-grid"></a>
 
-Builds an N×N matrix of subplots from N variables, the equivalent of seaborn's `pairplot`. Diagonal cells show the distribution of one variable, as a histogram or a KDE. Off-diagonal cells show `(i, j)` scatters of two variables, optionally coloured by hue group.
+Builds an N×N matrix of cells from N variables in one axes, the equivalent of seaborn's `pairplot`. Diagonal cells show the distribution of one variable, as a histogram or a KDE. Off-diagonal cells show `(i, j)` scatters of two variables, optionally coloured by hue group. The `Labels` name each variable under its column and beside its row. `FigureTemplates.PairPlot` and `PairPlotFigure` draw this same series.
 
 ```csharp
 using MatPlotLibNet;
@@ -919,7 +965,7 @@ Plt.Create()
 enum Species { Setosa, Versicolor, Virginica }
 ```
 
-Diagonal histograms stack one per hue group at `Alpha = 0.6`, and KDE draws one curve per group. Off the diagonal, the dot radius follows `MarkerSize`. `OffDiagonalKind = None` shows the diagonal marginals only. `= Hexbin` draws density grids for exploratory analysis of high-cardinality data, and ignores hue (v1.10). `CellSpacing` defaults to `0.02` and is clamped to `[0, 0.2]`. See the [cookbook entry](../docs/cookbook/pairplot.md).
+Diagonal histograms stack one per hue group at `Alpha = 0.6`, and KDE draws one curve per group. Off the diagonal, the dot radius follows `MarkerSize` (left alone, the matplotlib themes draw the size `Axes.scatter` draws where it is given none, as seaborn's `pairplot` does; the library's own themes 3 px). `OffDiagonalKind = None` shows the diagonal marginals only. `= Hexbin` draws density grids for exploratory analysis of high-cardinality data, and ignores hue (v1.10). `CellSpacing` defaults to `0.02` and is clamped to `[0, 0.2]`. See the [cookbook entry](https://xkqg.github.io/MatPlotLibNet/cookbook/pairplot.html).
 
 ### Treemap drilldown (v1.1.4, every node visible on first paint since v1.7.2) <a id="treemap-drilldown"></a>
 
@@ -1058,7 +1104,7 @@ Plt.Create()
     .ToSvg();
 ```
 
-An edge with `IsDirected` gets an arrowhead at the target end (`ArrowHeadBuilder.FancyArrow`). `EdgeThicknessScale` multiplies each edge's `Weight` to give the stroke width, and `NodeRadiusScale` multiplies each node's `SizeScalar` to give the circle radius. There is a DataFrame extension too: `df.NetworkGraph("source", "target", weightCol: "weight", directedCol: "directed")` derives the nodes from the union of the source and target columns.
+An edge with `IsDirected` gets an arrowhead at the target end (the head of `ArrowStyle.FancyArrow`). `EdgeThicknessScale` multiplies each edge's `Weight` to give the stroke width, and `NodeRadiusScale` multiplies each node's `SizeScalar` to give the circle radius. There is a DataFrame extension too: `df.NetworkGraph("source", "target", weightCol: "weight", directedCol: "directed")` derives the nodes from the union of the source and target columns.
 
 ### Relative Rotation Graph (RRG) <a id="relative-rotation-graph"></a>
 
@@ -1207,9 +1253,10 @@ double[] y = [.. Enumerable.Range(0, 25).Select(i => (double)(i / 5) - 2)];
 double[] u = [.. y.Select(b => -b)];
 double[] v = x;
 
-// Barbs take a speed and a compass direction (degrees, 0 = north, clockwise) per point.
+// Barbs take a speed and a compass direction (degrees, 0 = north, clockwise) per point: the way the staff points, which is
+// where the wind comes from, against (u, v), as matplotlib's barbs point.
 double[] speed     = [.. u.Zip(v, (a, b) => 10 * Math.Sqrt(a * a + b * b))];
-double[] direction = [.. u.Zip(v, (a, b) => (450 - Math.Atan2(b, a) * 180 / Math.PI) % 360)];
+double[] direction = [.. u.Zip(v, (a, b) => (630 - Math.Atan2(b, a) * 180 / Math.PI) % 360)];
 
 // Streamplot takes the field on a grid: gu[row, column] over gy[row] and gx[column].
 double[] gx = [-2, -1, 0, 1, 2];
@@ -1227,6 +1274,8 @@ Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Quiver(x, y, u, v)).Save("quiver.svg")
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Barbs(x, y, speed, direction)).Save("barbs.svg");   // wind speed + direction
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.Streamplot(gx, gy, gu, gv)).Save("stream.svg");   // u, v on a grid
 ```
+
+A quiver that names no `Scale` is drawn under both matplotlib themes as matplotlib's `quiver` is: the arrows autoscaled to the width of the axes (a typical arrow, one as long as the mean of the vectors, spans `1 / (1.8 * max(10, sqrt(N)))` of it for `N` arrows), each along its vector as it stands on the screen and drawn as a filled polygon with a head of its own, the axes ranged over the tails of the arrows and the arrows clipped to them. A `Scale` you set is the factor that turns a vector into data units and wins under every theme, `AutoScale = false` keeps data units without one and `AutoScale = true` autoscales under any theme; the library's own themes draw data units. A `QuiverKey` is as long as an arrow of its length in the quiver before it, in whichever of the two units that quiver is drawn.
 
 ---
 
@@ -1259,9 +1308,17 @@ Plt.Create().Spectrogram(signal, sampleRate: 44100).Save("spec.svg");
 Plt.Create().AddSubPlot(1, 1, 1, ax => ax.BrokenBarH(ranges)).Save("brokenbar.svg");
 ```
 
+Several radars on one axes share one web under the matplotlib themes, as matplotlib's polar axes has one radial axis: the outer ring
+is the largest outer value among them, and the rings are labelled and the frame drawn once. Under the library's own themes each
+radar keeps its own largest value at the outer ring.
+
 A spectrogram weights each window once with the Hann window, transforms it at exactly the window's length, and draws each row
 on the frequency of its bin, so a window of 100 samples at 1000 samples a second gives 51 rows 10 Hz apart and a 125 Hz tone
-fills the rows of 120 Hz and 130 Hz. See the [examples page](Examples#1280).
+fills the rows of 120 Hz and 130 Hz. See the [examples page](Examples#1280). Under the matplotlib themes it is matplotlib's
+`specgram`: each cell holds the decibels of the one-sided power density of its window (every row but 0 Hz and the top one counts
+the power of its negative frequency too), and the cells are an image from the centre of the first window less half a step to the
+centre of the last plus half a step, scaled by the style's interpolation (smoothed under the classic style). Under the library's
+own themes each cell holds the magnitude of its bin, on cells over the whole length of the signal.
 
 `Waffle(categories, values)` fills a grid of square cells, ten by ten unless `Rows` and `Columns` say otherwise, by category in
 proportion to its share, so "46 of every 100" is forty-six squares you can count. The cells left over after each category took
@@ -1282,6 +1339,14 @@ A waterfall can mark a level on each bar: `Targets` holds one absolute level for
 chart draws a short mark across the bar at each level, over it. A missing level (NaN) is a step with no mark, and the value axis
 makes room for the highest. A `TableSeries` takes `ColumnAlignments` (left, centre or right for each data column) and
 `ColumnWidths` (relative widths).
+
+A table stands where its theme stands one. Under the matplotlib themes, the default theme among them, it stands where matplotlib's
+`ax.table` stands it by default: below the axes, its data columns sharing the width of the plot, its row headers in a column to the left
+of the plot as wide as their text needs, no cell at the corner above them, and the axes above drawn with its frame and ticks; the tight
+and constrained layouts keep room for it, and text too wide for its cell is set smaller, a point at a time, until every cell holds its
+text. A row is as high as matplotlib makes it on the axes where the figure's margins put them, and a tight or constrained layout that
+moves the axes makes the rows taller or shorter with it; a `CellHeight` you give is kept. Under the library's own themes it fills the plot from its top, the row headers sharing the width. `Location` puts it in either
+place whatever the theme: `t.Location = TableLocation.InPlot` or `TableLocation.BelowAxes`.
 
 ![A waterfall of six bars with a short black mark across each bar at its target](images/budget_waterfall.png)
 
@@ -1561,7 +1626,7 @@ Plt.Create()
 | `StatTileSeries` | the tile above: headline, label, caption, `Target`, inline `Trend`, `Hatch` |
 | `StateSegment` timeline | one band per state over the window; a gap state means "no information", the same as a hatched tile |
 | `BulletGraphSeries` | Stephen Few's design: a bar with a target and bands. Use it instead of a radial gauge |
-| `Theme.Alarm` / `AlarmPalette` | a theme names its `Resting` / `Warning` / `Critical` / `Unknown` colours |
+| `Theme.Alarm` | an `AlarmPalette`: a theme names its `Resting` / `Warning` / `Critical` / `Unknown` colours |
 | `OpsNight` / `OpsPanel` / `OpsWarm` / `OpsContrast` | operator backgrounds for a wall display; they are not meant for a report |
 
 See [[Styling#operator-themes-and-the-alarm-palette]] for the palette and the themes.
@@ -1624,6 +1689,11 @@ Plt.Create()
         .Borders(new Mercator(), Colors.Gray, lineWidth: 0.3))
     .Save("worldmap.svg");
 ```
+
+A map keeps its projection's shape, as cartopy's maps do: one unit of Y as long as one unit of X, the plot the largest rectangle
+of the projection's proportions in its cell, centred, and the projection's own limits under every theme. `SetAspect` gives a
+map another ratio. `Ocean` fills the projection's outline (the oval of a world map, the circle of a globe), and under the
+matplotlib themes that outline is the map's background and is drawn round it in the theme's spine, as cartopy frames a map.
 
 ### Projections (13)
 
@@ -1705,7 +1775,7 @@ Plt.Create()
         .Ocean(projection, new Color(180, 220, 255))    // Fills entire map background
         .Land(projection, new Color(240, 230, 200))     // Fills land masses
         .Coastlines(projection, Colors.Black, 0.5)      // Adds Natural Earth 110m coastlines
-        .Borders(projection, Colors.Gray, 0.3))         // Adds Natural Earth 110m country borders
+        .Borders(projection, Colors.Gray, 0.3))         // Adds the Natural Earth 110m boundaries between countries on land
     .Save("equal_earth.svg");
 ```
 
@@ -1749,14 +1819,23 @@ Plt.Create()
 |---|---|
 | `Choropleth(values, colorMap)`, `Choropleth("POP_EST", colorMap)` | each country in the colour its value has in the colour map: values joined by `ADM0_A3`, or a numeric property of the features (`GeoFeature.NumberOf`, read invariantly); a country with no value takes the map's bad colour, and `WithColorBar()` reads the range of the values that can be drawn |
 | `Points(latitudes, longitudes)` | a scatter of places |
-| `Bubbles(latitudes, longitudes, values)` | a bubble at each place, its area in proportion to its value, the largest 400 square points |
+| `Bubbles(latitudes, longitudes, values)` | a bubble at each place, its area in proportion to its value, the largest drawn as a scatter marker of size 400 (20 points across) |
 | `HexBins(latitudes, longitudes)` | hexagon bins in the plane of the map |
+| `H3Bins(latitudes, longitudes, resolution)` | the places counted into the cells of the H3 index at one resolution (0, 122 cells over the globe, to 15), each cell that holds a place coloured by how many it holds; a cell is about as large on the globe everywhere |
+| `H3Cells(values, colorMap)` | the cells of the H3 index you name by their index (`8928308280fffff`), each coloured by its value; each region keeps its index in the property `h3` |
 | `Flows(flows, color, maxWidth)` | a line along the great circle for each `GeoFlow(From, To, Value)`, as wide as its quantity, cut where it crosses the antimeridian |
 | `Cartogram(values)` | each country resized so that its area is in proportion to its value, about its own centre (a non-contiguous cartogram) |
+| `ContiguousCartogram(values)` | each country resized so that its area is in proportion to its value and bent so that the countries still meet at their borders (a contiguous cartogram, by the fast flow-based method of Gastner, Seguy and More) |
 | `Dorling(values)` | a bubble at the centre of each country, its area in proportion to its value |
 
-A place the projection cannot place, such as the far side of an orthographic globe, is left out. The layers are shown with pictures on the [examples page](Examples#1240).
+A place the projection cannot place, such as the far side of an orthographic globe, is left out. A country or a coastline that crosses
+the horizon of a globe is cut there, as cartopy cuts it: a polygon is closed along the globe's outline from where it leaves to where
+it comes back, and a line ends on the outline. A map is drawn through the limits of its axes, as every other series is: set the limits
+(`SetXLim`, `SetYLim`), or zoom or pan an interactive map, and the map moves with the marks placed on it; a map that is given no limits
+shows its projection's whole bounds. A cartogram that names no colour is drawn in its verb's blue under the library's own themes and in
+the colour of the theme's cycle under the matplotlib themes. The layers are shown with pictures on the [examples page](Examples#1240).
 
 ### A map in JSON
 
-A map writes its projection (its kind and the numbers it was made with, by their PROJ names `lon_0`, `lat_0`, `lat_1`, `lat_2`), its features (the id of the built-in Natural Earth set, or a GeoJSON FeatureCollection with the holes kept, written by `GeoJsonWriter`), and its values, colour map and normaliser, into the package data of the series, and a figure that holds one comes back from JSON as the picture it was. The package registers the reader when it loads; a process that reads the JSON before it has used any type of `MatPlotLibNet.Geo` calls `GeoPolygonSeries.RegisterReader()` once. The MCP server does not list maps.
+A map writes its projection (its kind and the numbers it was made with, by their PROJ names `lon_0`, `lat_0`, `lat_1`, `lat_2`), its features (the id of the built-in Natural Earth set, or a GeoJSON FeatureCollection with the holes kept, written by `GeoJsonWriter`), and its values, colour map and normaliser, into the package data of the series, and a figure that holds one comes back from JSON as the picture it was. The package registers the reader when it loads; a process that reads the JSON before it has used any type of `MatPlotLibNet.Geo` calls `GeoPolygonSeries.RegisterReader()` once. A number the projection does not take (`lat0` for `lat_0`) makes the map one
+the package cannot read, left out with the diagnostic. The MCP server lists maps as `geo_polygon`: see [MCP Server](MCP-Server).

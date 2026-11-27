@@ -1,4 +1,4 @@
-﻿> Coming from Python? [From matplotlib to C#](https://xkqg.github.io/MatPlotLibNet/cookbook/matplotlib-to-csharp.html)
+> Coming from Python? [From matplotlib to C#](https://xkqg.github.io/MatPlotLibNet/cookbook/matplotlib-to-csharp.html)
 > puts every pyplot call beside the line that draws the same chart here.
 
 # Fluent API Cheat Sheet
@@ -96,12 +96,12 @@ for (int row = 0; row < 8; row++)
 Plt.Create()
    .AddSubPlot(1, 1, 1, ax => ax.WithLegend(visible: false).Plot(x, y, s => s.Label = "Signal"))
    .FigText("Source: field survey", 0.01, 0.01)                                // fractions of the figure from its bottom-left corner
-   .FigLegend(legend => legend with { Position = LegendPosition.LowerRight })  // lists the labelled series of every subplot; a second call replaces it
+   .FigLegend(legend => legend with { Position = LegendPosition.LowerRight })  // lists the labelled series of every subplot; each call adds a legend
    .FigImage(shade, 20, 20, image => image.Alpha = 0.6)                        // each value one pixel, offsets in pixels, under the subplots
    .Save("figure-overlays.svg");
 ```
-The three are drawn in the SVG and in every raster and native output, on a figure with no subplot at all. The figure's legend
-reserves no room and is static. See the [examples page](Examples#1280).
+The three are drawn in the SVG and in every raster and native output, on a figure with no subplot at all. The figure's legend is
+static; at an outside place `ConstrainedLayout()` keeps room for it, at any other it takes none. See the [examples page](Examples#1280).
 
 ### Interactivity (SVG only — embeds JS in the output)
 ```csharp
@@ -216,6 +216,7 @@ Plt.Create()
        .WithMinorTicks()
        .WithYTicksMirrored()        // ticks on both left AND right (v1.4.1)
        .WithXTicksMirrored()        // ticks on both top AND bottom (v1.4.1)
+       .WithYTickLabelsOnRight()    // Y labels on the right only, marks on both edges
        .WithTightMargins()          // SetXMargin(0).SetYMargin(0) — data touches spines, no nice-bounds expansion
        .WithXTickLabelRotation(30)  // rotate X-tick labels; auto-30° when labels would overlap
        .WithYTickLabelRotation(45)) // rotate Y-tick labels
@@ -258,6 +259,22 @@ Plt.Create()
 Plt.Create()
    .AddSubPlot(1, 1, 1, ax => ax.Plot(x, y).SetAspect(1))
    .Save("equal.svg");
+
+// an axis turned round, as matplotlib's invert_yaxis(): high values at the bottom; a toggle, so a second call turns it back
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax.Plot(x, y).InvertYAxis())
+   .Save("inverted.svg");
+
+// the X tick labels along the top only, the marks on both edges, as matplotlib's matshow numbers its columns
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax.Plot(x, y).WithXTickLabelsOnTop())
+   .Save("labels_on_top.svg");
+
+// an image keeps square cells under the matplotlib themes (image.aspect 'equal'); SetAspectAuto() stretches it over the plot
+double[,] cells = { { 1, 2, 3 }, { 4, 5, 6 } };
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax.Image(cells).SetAspectAuto())
+   .Save("image_auto.svg");
 
 // a bare canvas: no spines, no ticks, no labels (a Sankey or a Treemap draws without axes on its own)
 Plt.Create()
@@ -383,7 +400,7 @@ Plt.Create()
 |---|---|---|
 | `WithAddRightYAxis(Action<YAxisSlotBuilder>)` | `AxesBuilder` | Stacks one more Y axis on the right, past every right axis already there. A null callback throws `ArgumentNullException`. |
 | `WithAddLeftYAxis(Action<YAxisSlotBuilder>)` | `AxesBuilder` | The same on the left, past the primary Y axis and every left axis already added. |
-| `WithYAxisTitleGap(double pixels)` | `AxesBuilder` | The blank gap between every Y axis title and its tick labels, and between two stacked axes, on both sides. 4 by default, matplotlib's `axes.labelpad`; a negative, NaN or infinite value throws. |
+| `WithYAxisTitleGap(double pixels)` | `AxesBuilder` | The blank gap between every Y axis title and its tick labels, and between two stacked axes, on both sides. 4 by default (matplotlib's `axes.labelpad` under the matplotlib themes: 4 pt under v2, 5 pt under classic); a negative, NaN or infinite value throws. |
 
 The callback's `YAxisSlotBuilder` has the same verbs for every axis: `SetYLabel`, `SetYLim`, `SetYAxisColor`, `Plot`,
 `Scatter`, `StreamingPlot`, `WithDirectLabel` and `Link`. A scale, a tick locator or minor ticks are settings of the axis
@@ -415,17 +432,29 @@ Plt.Create()
 | `Power(exponent)` | the value raised to the exponent | on 0 and above |
 | `Of(forward, inverse)` | your own pair of functions; not written to JSON | where it runs one way |
 
-These members are obsolete, compile as before and name their replacement in the compiler warning:
+`WithAddBottomXAxis` stacks a linked X axis below the plot, matplotlib's `secondary_xaxis('bottom')`: below the primary X
+axis' tick labels and title, each further one below the one before, or at a fraction of the plot's height from the bottom
+spine with `SetLocation` (matplotlib's `secondary_xaxis(-0.2)`). Its builder, `XAxisSlotBuilder`, has `SetXLabel`,
+`SetXAxisColor`, `Link` and `SetLocation`; the axis holds no series:
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Models;
 
-| Obsolete | Use instead |
-|---|---|
-| `WithSecondaryYAxis(...)` | `WithAddRightYAxis(...)`. The old verb configures the first right axis and never stacks; the new one adds an axis on every call |
-| `WithOutwardYAxis(AxisSide, ...)` | `WithAddRightYAxis(...)` or `WithAddLeftYAxis(...)` |
-| `SecondaryAxisBuilder`, `OutwardYAxisBuilder` | `YAxisSlotBuilder` |
-| `Axes.SecondaryYAxis`, `Axes.SecondarySeries` | `Axes.YAxes.Right[0].Axis`, `Axes.YAxes.Right[0].Series` |
-| `Axes.TwinX()`, `Axes.AddOutwardYAxis(side)` | `Axes.YAxes.Right.FirstOrAdd()`, `Axes.YAxes.Right.Add()` or `Axes.YAxes.Left.Add()` |
-| `Axes.RightYAxes`, `Axes.LeftYAxes` | `Axes.YAxes.Right`, `Axes.YAxes.Left` (slot 0 of the left side is the primary axis) |
-| `PlotSecondary(x, y)`, `ScatterSecondary(x, y)` | `WithAddRightYAxis(right => right.Plot(x, y))`, `right.Scatter(x, y)` |
+double[] celsius = [0, 25, 50, 75, 100];
+double[] rate = [1, 3, 4, 3, 2];
+
+Plt.Create()
+   .AddSubPlot(1, 1, 1, ax => ax
+       .Plot(celsius, rate).SetXLabel("°C")
+       .WithAddBottomXAxis(f => f.SetXLabel("°F").Link(AxisTransform.Linear(1.8, 32)))           // below the °C title
+       .WithAddBottomXAxis(k => k.SetXLabel("K").Link(AxisTransform.Linear(1, 273.15)).SetLocation(-0.4)))
+   .Save("linked_below.svg");
+```
+
+The verbs, builders and accessors that put a second, third or fourth Y axis on a subplot before the container are removed in
+1.30.0. An axis is added with `WithAddRightYAxis(...)` or `WithAddLeftYAxis(...)`, whose lambda takes a `YAxisSlotBuilder`, and
+the axes of a side are `Axes.YAxes.Right` and `Axes.YAxes.Left` (slot 0 of the left side is the primary axis). [[Migrating to 1.30.0]]
+names each removed call and its replacement.
 
 ### Direct labels & axis colours
 ```csharp
@@ -483,25 +512,25 @@ Plt.Create()
 
 ---
 
-## 4. Series methods — by family
+## 4. `AxesBuilder` series methods — by family
 
 Every series method takes a final optional `Action<T> configure` to tweak properties.
 
 | Family | Methods |
 |---|---|
-| **XY line/scatter** | `Plot(x, y)`, `Scatter(x, y)`, `DensityScatter(x, y)` (markers coloured by how crowded they are), `ErrorBar(x, y, yErrLow, yErrHi)`, `Step(x, y)`, `FillBetween(x, y, y2)`, `FillBetweenX(y, x1, x2?)` (the area lying down), `GradientColor` on a bar or an area series fades the fill, `StackPlot(x, ySets)` (name the layers with `Labels` and each is a legend entry) |
+| **XY line/scatter** | `Plot(x, y)`, `Scatter(x, y)`, `DensityScatter(x, y)` (markers coloured by how crowded they are), `ErrorBar(x, y, yErrLow, yErrHi)`, `Step(x, y)`, `FillBetween(x, y, y2)` (the `GradientColor` of a bar or an area series fades its fill), `FillBetweenX(y, x1, x2?)` (the area lying down), `StackPlot(x, ySets)` (name the layers with `Labels` and each is a legend entry) |
 | **Signal / realtime** | `SignalXY(x, y)` (monotonic X, fast), `Signal(y, sampleRate, xStart)` (sample rate and offset) |
-| **Categorical** | `Bar(cats, vals)`, `GroupedBar(cats, groups)` (several bars per category in one call), `BrokenBarH(ranges)`, `Gantt(tasks, starts, ends)`, `Waterfall(cats, vals)` (`Targets` marks a level on each bar), `Waffle(cats, vals)` (square cells counted by share), `Eventplot(positions)`, `Countplot(values)` |
+| **Categorical** | `Bar(cats, vals)`, `GroupedBar(cats, groups)` (several bars per category in one call), `BrokenBarH(ranges)`, `Gantt(tasks, starts, ends)` (the rows named by the tasks, the first on top, each task its own colour of the cycle), `Waterfall(cats, vals)` (`Targets` marks a level on each bar), `Waffle(cats, vals)` (square cells counted by share), `Eventplot(positions)`, `Countplot(values)` |
 | **Distribution** | `Hist(data, bins)`, `BoxPlot(datasets)`, `Violin(datasets)`, `Kde(data)`, `Ecdf(data)`, `Rugplot(data)`, `Stripplot(datasets)`, `Swarmplot(datasets)` |
 | **2D grid** | `Heatmap(data)`, `Image(data)`, `Pcolormesh(x, y, c)`, `Histogram2D(x, y, bins)`, `Contour(x, y, z)`, `Contourf(x, y, z)`, `Hexbin(x, y)`, `Tricontour(x, y, z)`, `Tripcolor(x, y, z)` |
 | **Circular** | `Pie(sizes, labels)`, `Donut(sizes, labels)` |
 | **Hierarchical** | `Treemap(root)`, `Sunburst(root)`, `NestedPie(root)`, `Icicle(root)` — all take `TreeNode root` |
 | **Flow** | `Sankey(nodes, links)` with `SankeyNode[]` and `SankeyLink[]`, `Chord(names, flows)` (the flows between groups as a ring of arcs with a ribbon for each flow; `flows` is a square `double[,]`) |
 | **Text** | `WordCloud(words, weights)` (words sized by the square root of their weight and packed without overlap) |
-| **Ternary** | `TernaryScatter(top, left, right)`, `TernaryPlot(top, left, right)` (a line), `Piper(samples)` with `WaterSample` in mg/L; the corners are named by `SetYLabel` (apex), `SetZLabel` (bottom left) and `SetXLabel` (bottom right) |
+| **Ternary** | `TernaryScatter(top, left, right)`, `TernaryPlot(top, left, right)` (a line), `Piper(samples)` (the samples are `WaterSample` values in mg/L); the corners are named by `SetYLabel` (apex), `SetZLabel` (bottom left) and `SetXLabel` (bottom right) |
 | **Polar** | `PolarPlot(r, θ)`, `PolarScatter(r, θ)`, `PolarBar(r, θ)` (with `SetBarMode(BarMode.Stacked)` the bars of the axes stack), `PolarHeatmap(data, θBins, rBins)`, `Radar(cats, vals)` |
-| **Map** (`MatPlotLibNet.Geo`) | `WithProjection(p)`, then `Land(color)`, `Ocean(color)`, `Borders()`, `Coastlines()`, `Choropleth(values, colorMap)`, `Points(lat, lon)`, `Bubbles(lat, lon, values)`, `HexBins(lat, lon)`, `Flows(flows)`, `Cartogram(values)`, `Dorling(values)` — all read the axes' one projection |
-| **Financial** | `Candlestick(open, high, low, close, dates?)`, `OhlcBar(open, high, low, close, dates?)`, `PointAndFigure(prices, boxSize, reversal?)` |
+| **Map** (`MatPlotLibNet.Geo`) | `WithProjection(p)`, then `Land(color)`, `Ocean(color)`, `Borders()`, `Coastlines()`, `Choropleth(values, colorMap)`, `Points(lat, lon)`, `Bubbles(lat, lon, values)`, `HexBins(lat, lon)`, `Flows(flows)`, `Cartogram(values)`, `ContiguousCartogram(values)`, `Dorling(values)` — all read the axes' one projection |
+| **Financial** | `Candlestick(open, high, low, close, dateLabels?)`, `OhlcBar(open, high, low, close, dateLabels?)`, `PointAndFigure(prices, boxSize, reversal?)` |
 | **Pair-selection** | `RelativeRotation(assetCloses, benchmarkCloses, labels)` — an RRG chart: a 2D scatter of RS-Ratio against RS-Momentum, with a fading tail |
 | **3D** | `Surface(x, y, z)`, `Wireframe(x, y, z)`, `Scatter3D(x, y, z)`, `Stem3D(x, y, z)`, `Bar3D(x, y, z)`, `PlanarBar3D(x, y, z)` |
 | **Field** | `Quiver(x, y, u, v)`, `Streamplot(x, y, u, v)`, `Barbs(x, y, speed, dir)`, `QuiverKey(x, y, u, label)` |
@@ -818,9 +847,9 @@ Plt.Create()
 
 ## 10. Where to look next
 
-- [Getting Started](Getting-Started.md) — installation & first chart
-- [Chart Types](Chart-Types.md) — all 91 series types with examples
-- [Styling](Styling.md) — themes, colormaps, `PropCycler`
-- [Matplotlib Themes](MatplotlibThemes.md) — `MatplotlibClassic` vs `MatplotlibV2`
-- [Advanced](Advanced.md) — date axes, math text, animations, GIF, real-time
-- [Accessibility](Accessibility.md) — SVG semantics, keyboard nav, color-blind palette
+- [[Getting Started]] — installation & first chart
+- [[Chart Types]] — all 91 series types with examples
+- [[Styling]] — themes, colormaps, `PropCycler`
+- [[Matplotlib Themes|MatplotlibThemes]] — `MatplotlibClassic` vs `MatplotlibV2`
+- [[Advanced]] — date axes, math text, animations, GIF, real-time
+- [[Accessibility]] — SVG semantics, keyboard nav, color-blind palette

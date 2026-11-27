@@ -143,7 +143,7 @@ Every SVG produced by MatPlotLibNet carries:
 > **`role="img"` hides the group labels from screen readers.** Under WAI-ARIA's children-presentational rule,
 > the whole SVG is one node when it has `role="img"`, so the `aria-label` on a legend, colour bar or series
 > group is never announced. Those labels are still useful for tooling, for a hyperlinked figure (where the role
-> is `group` and the labels are reachable), and for a future version in which the figure is navigable. Today a
+> is `group` and the labels are reachable), and for any viewer that makes the figure navigable. A
 > screen-reader user hears only the `<title>` and the `<desc>`: one sentence, however many values the chart
 > contains. That is why the data table above exists.
 

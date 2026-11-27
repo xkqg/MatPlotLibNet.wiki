@@ -31,7 +31,7 @@ There is nothing to import from the extension and nothing to call. The chart is 
 it draws inline as SVG.
 
 Note what is *not* in that cell: `.Build()`. `Plt.Create()` hands back a builder, and a notebook shows whatever
-the cell ended on, so the builder is what usually arrives. It is drawn like a figure. So is `Plt.Mosaic()`, and
+the cell ended on, so the builder is what usually arrives. It is drawn like a figure. So is `Plt.Mosaic(pattern)`, and
 so is a `Figure` you built earlier and kept in a variable.
 
 Every chart the library draws works this way — 91 chart types, 148 colormaps, candlesticks with indicators,
@@ -60,7 +60,7 @@ The cell says so in words, carrying the message from the renderer itself rather 
 the charting library:
 
 ```
-MatPlotLibNet could not draw this chart. All rows must have the same length. Row 0 has 2 cells; row 1 has 3. (Parameter 'pattern')
+MatPlotLibNet could not draw this chart. Array lengths must match. Got 3 and 2 in row 1. (Parameter 'pattern')
 ```
 
 If a cell hands over something that is not a chart at all, the extension says that too, and names what it got.

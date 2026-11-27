@@ -28,9 +28,9 @@ For installation and usage, see [[Getting Started]].
 |---|---|
 | **Fluent API** | Every builder method returns `this` — chain without intermediate variables |
 | **Immutable data** | Series, themes, and colormaps are C# records — safe to share across threads |
-| **No `Build()` for simple use** | `Save()`, `ToSvg()`, and `ToJson()` call `Build()` internally |
+| **No `Build()` for simple use** | `Save(path)`, `ToSvg()`, and `ToJson()` call `Build()` internally |
 | **DI-friendly** | `IChartRenderer` and `IChartPublisher` are interfaces you wire into `IServiceCollection` |
-| **Extensible renders** | Register custom format transforms via `FigureExtensions.RegisterTransform()` |
+| **Extensible renders** | Register custom format transforms via `FigureExtensions.RegisterTransform(extension, transform)` |
 | **Backward compatible** | New features (PropCycler, constrained layout) are opt-in — existing code is unaffected |
 
 ---
@@ -82,4 +82,4 @@ Plt.Create()
 | JSON | Built-in — `figure.ToJson()` or `figure.Save("chart.json")` |
 | PNG | Via `MatPlotLibNet.Skia` — register `PngTransform` |
 | PDF | Via `MatPlotLibNet.Skia` — register `PdfTransform` |
-| GIF | Via `MatPlotLibNet.Skia` — `animation.SaveGif()` |
+| GIF | Via `MatPlotLibNet.Skia` — `animation.SaveGif(path)` |

@@ -54,12 +54,11 @@ Data source (any thread)     Render timer          UI thread
 | Type | Description |
 |---|---|
 | `RingBuffer<T>` | A fixed-capacity circular sequence of any element type: a value, a record, a point in time. One writer, many readers (`ReaderWriterLockSlim`). An append never allocates; when the buffer is full, the append itself overwrites the oldest element. Measured at 64 M appends/s for `double` and 59 M/s for a four-field struct. |
-| `RingBuffer<T>.Aggregate()` | Folds every held element into a caller-supplied state in one pass, without creating an intermediate collection. Computing the range of a 10 000-point series costs 33 bytes this way and 320 kB as a copy. |
+| `RingBuffer<T>.Aggregate(seed, fold)` | Folds every held element into a caller-supplied state in one pass, without creating an intermediate collection. Computing the range of a 10 000-point series costs 33 bytes this way and 320 kB as a copy. |
 | `RingBufferExtensions` | `Min()` and `Max()` for any `INumber<T>`, computed under one read lock without allocating. `MinOrNaN()` and `MaxOrNaN()` do the same for the `double` ring buffer that an axis reads. |
-| `DoubleRingBuffer` | A thin forwarder to `RingBuffer<double>`, kept under the name it has had since v1.7, so the wrap-around arithmetic is written only once. |
 | `StreamingSnapshot` | Immutable point-in-time copy (`double[] X, double[] Y, long Version`). |
 | `IStreamingSeries` | Contract: `AppendPoint`, `AppendPoints`, `Clear`, `Version`, `Count`, `Capacity`, `CreateSnapshot`. |
-| `StreamingSeries` | Abstract base class with one `RingBuffer<StreamingPoint>`, a version counter and `ComputeDataRange`. It stores whole points in a single buffer instead of separate x and y buffers, so a snapshot is a single read and an x value can never be paired with a y value from a different sample. Renamed from `StreamingSeriesBase` in v1.13.0, because the repository bans the `*Base` suffix. |
+| `StreamingSeries` | Abstract base class with one `RingBuffer<StreamingPoint>`, a version counter and `ComputeDataRange`. It stores whole points in a single buffer instead of separate x and y buffers, so a snapshot is a single read and an x value can never be paired with a y value from a different sample. |
 | `StreamingFigure` | Wraps a `Figure`. Owns the render timer and the version tracking, and provides `ApplyAxisScaling()` and the `RenderRequested` event. |
 | `AxisScaleMode` | A sealed record hierarchy with the modes `Fixed`, `AutoScale`, `SlidingWindow(size)` and `StickyRight(size)`. |
 
@@ -184,7 +183,7 @@ sf.DefaultConfig = new StreamingAxesConfig(
 
 ## Streaming Indicators
 
-57 of the 59 technical indicators have a streaming form: after the bar at index *i* its value is the last value of the batch indicator over the bars up to *i*, to 1e-9, and a test holds every form to that over every prefix of 200 bars. A form attaches to a `StreamingCandlestickSeries` through its `OhlcvBarAppended` event, which carries the bar's volume (`AppendBar(OhlcvBar)`; a bar without one has NaN for a volume). Each form writes its output to its own `StreamingLineSeries`, so the renderer needs no changes. `WithStreaming(axes, indicator)` attaches any of them, and the eleven named verbs below are that call with the indicator made for you. The root of a form is `StreamingIndicator<TInput>`, whatever it reads: a bar (`OhlcvBar`), a price, a row of several series, or a `TransferEntropySample`. The 11 forms that came first derive from `StreamingIndicator`, which a price or a bar goes into (renamed from `StreamingIndicatorBase` in v1.13.0).
+57 of the 59 technical indicators have a streaming form: after the bar at index *i* its value is the last value of the batch indicator over the bars up to *i*, to 1e-9, and a test holds every form to that over every prefix of 200 bars. A form attaches to a `StreamingCandlestickSeries` through its `OhlcvBarAppended` event, which carries the bar's volume (`AppendBar(OhlcvBar)`; a bar without one has NaN for a volume). Each form writes its output to its own `StreamingLineSeries`, so the renderer needs no changes. `WithStreaming(axes, indicator)` attaches any of them, and the eleven named verbs below are that call with the indicator made for you. The root of a form is `StreamingIndicator<TInput>`, whatever it reads: a bar (`OhlcvBar`), a price, a row of several series, or a `TransferEntropySample`. The 11 forms that came first are `StreamingIndicator<double>` (a price), `StreamingIndicator<OhlcvBar>` (a bar) and `StreamingIndicator<TradedPrice>` (a price with its volume).
 
 ```csharp
 using MatPlotLibNet;

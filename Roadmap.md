@@ -74,7 +74,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | Stacked polar bars | The polar bar series of an axes stand on one another when the bar mode is stacked, so a wind rose is one `PolarBar` call for each speed class. See [[Examples]]. |
 | **Done** | Bars stacked on both sides of zero | Layers at or above zero grow up from zero and layers below it grow down, so a Likert scale is a stacked bar chart. See [[Examples]]. |
 | **Done** | Map regions coloured by value | `Choropleth` colours each country by a value through a colour map, with a colour bar. See [[Chart Types]]. |
-| **Done** | Bubble, flow and cartogram maps | `Points`, `Bubbles`, `HexBins`, `Flows`, `Cartogram` and `Dorling` put data on a projection. See [[Chart Types]]. |
+| **Done** | Bubble, flow and cartogram maps | `Points`, `Bubbles`, `HexBins`, `Flows`, `Cartogram`, `ContiguousCartogram` and `Dorling` put data on a projection, and `H3Cells` and `H3Bins` draw the cells of the H3 index. See [[Chart Types]]. |
 | **Done** | A PNG saved without the Skia package | Without `MatPlotLibNet.Skia`, `Save("chart.png")` and `Save("chart.pdf")` are refused and name the package, instead of writing SVG text under a raster name. See [[Getting Started]]. |
 | **Done** | An inset built with the builder that keeps its axes settings | `AddInset` configures the inset where it stands, so its legend, tick locators and formatters, scales, overlays and colour bar are the ones you set. See [[Advanced]]. |
 | **Done** | A grid changed with WithGrid that follows the theme after JSON | `WithGrid` is kept as a change over the theme's grid, so a theme set later or after JSON is read restyles the rest of the grid and keeps the change. See [[Styling]]. |
@@ -122,7 +122,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | Stairs | `Stairs` draws a value for each bin held level between its edges, as an outline or filled down to a baseline, in one series with one legend entry; a missing value is a gap, never a zero. See [[Examples]]. |
 | **Done** | Line segments between two limits | `VLines` and `HLines` draw many vertical or horizontal segments, each from one value to another, as one line with one legend entry; a limit given once serves them all. See [[Examples]]. |
 | **Done** | Contour labels that follow the line | A contour label stands at the middle of its line, turned along it and kept upright, in the colour of the line on a patch the colour of the theme's background. See [[Examples]]. |
-| **Done** | Power spectrum, cross spectrum and coherence | `Psd`, `Csd` and `Cohere` draw Welch's average of windowed segments, with the window, detrend, overlap and scaling that `SpectralOptions` names and matplotlib's defaults for what it leaves out. See [[Examples]]. |
+| **Done** | Power spectrum, cross spectrum and coherence | `Psd`, `Csd` and `Cohere` draw Welch's average of windowed segments, with the window, detrend, overlap, scaling and sides that `SpectralOptions` names and matplotlib's defaults for what it leaves out. See [[Examples]]. |
 | **Done** | Auto- and cross-correlation | `Acorr` and `Xcorr` draw a signal's correlation with itself or with another at every lag, as stems with a line at zero or as markers. See [[Examples]]. |
 | **Done** | Magnitude, phase and angle spectrum | `MagnitudeSpectrum`, `PhaseSpectrum` and `AngleSpectrum` read one transform of a signal as its size, its unwrapped phase or its wrapped angle. See [[Examples]]. |
 | **Done** | The mesh of a triangulation | `Triplot` draws the edges of a triangulation as one line, each shared edge once, from the triangles you give or the ones `Tripcolor` uses. See [[Examples]]. |
@@ -130,7 +130,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | The zoom of an inset | `IndicateZoom` on an inset has the parent draw a rectangle around the area the inset shows, joined to the inset by two lines. See [[Examples]]. |
 | **Done** | Rectangles, polygons and arrows | `Rectangle`, `Polygon` and `Arrow` (matplotlib's `FancyArrow`) are shapes in data coordinates, added with `AddPatch`, drawn through the axes' transform, held in the range and the legend, and read back from JSON and the MCP server. See [[Examples]]. |
 | **Done** | Circles, ellipses, wedges and arcs | `Circle`, `Ellipse`, `Wedge` and `Arc` are matplotlib's Bézier curves in data units, so on a log axis a circle bends while a straight edge stays straight. See [[Examples]]. |
-| **Done** | A second axis in other units | `Link` turns the top X axis or a Y axis past the primary into matplotlib's `secondary_xaxis` or `secondary_yaxis`: the primary's range shown through an `AxisTransform`, each tick where the primary has the value it maps back to. See [[Examples]]. |
+| **Done** | A second axis in other units | `Link` turns the top X axis, a Y axis past the primary or an X axis below the plot (`WithAddBottomXAxis`) into matplotlib's `secondary_xaxis` or `secondary_yaxis`: the primary's range shown through an `AxisTransform`, each tick where the primary has the value it maps back to. See [[Examples]]. |
 
 ## What is done
 
@@ -199,8 +199,8 @@ down with all of its ticks. See [[Styling]] and [[Advanced]].
 `WithOutwardYAxis` stacked one more Y axis past the one before it on either side — four scales total, two on the left
 (the primary axis and one past it) and two on the right, each with its own range, ticks, series and legend entries, the
 way matplotlib moves a twin's spine outward (`ax.spines['right'].set_position(('outward', N))`). Four was also the
-limit. `WithAddRightYAxis` and `WithAddLeftYAxis` now stack as many axes as a chart needs, and `WithOutwardYAxis` is
-obsolete in their favour; the section
+limit. `WithAddRightYAxis` and `WithAddLeftYAxis` now stack as many axes as a chart needs, and replace `WithOutwardYAxis` (removed in
+1.30.0, see [[Migrating to 1.30.0]]); the section
 [A container for the Y axes](#a-container-for-the-y-axes), further down, says how. See [[Styling]].
 
 ### More kinds of series on a second axis
@@ -336,7 +336,8 @@ written without one, as older JSON is, reads back solid. It came with the rest o
 ### Missing values
 
 NaN is the one missing value. A line, a step line and a filled area break at it, as in matplotlib, where the line used
-to run straight across the gap; an infinity and a value a log axis cannot place break them too. A mark that cannot be
+to run straight across the gap; an infinity breaks them too, and a value a log axis cannot place takes them down to the edge
+of the plot, as matplotlib's log scale clips it. A mark that cannot be
 placed is left out, never drawn at NaN. Axis ranges, colour ranges, density estimates and fits use the values that are
 there; a colour map draws a missing value in its bad colour; JSON writes it as `"NaN"` and reads it back. See
 [[Examples]].
@@ -381,9 +382,9 @@ tooltip switch. A 3-D surface with `SetZLabel("Altitude")` and `SetZLim(0, 10)` 
 ### Series that share one colour
 
 A verb that draws several series as one group — a Kaplan-Meier curve alongside its confidence band and censor
-marks, or a raincloud's violin, box and points — asks the axes for a fresh colour group
-(`AxesBuilder.NextColorGroup()`, derived fresh each time from the highest group already held, never stored) and
-sets it on each series it adds back to back. `SeriesSlotExtensions.ColorSlots` folds a contiguous run of one group
+marks, or a raincloud's violin, box and points — puts its members in one fresh colour group
+(`Axes.InColorGroup(members)`, the number derived fresh each time from the highest group already held, never stored) and
+adds them back to back. `SeriesSlotExtensions.ColorSlots` folds a contiguous run of one group
 into one rendered colour slot, which every renderer and the legend's swatch read; a series with no group still
 takes the theme's next colour exactly as before, and a series' own position in the legend's hit-test order is
 unaffected by the group it shares.
@@ -421,8 +422,7 @@ what it shows can differ from side to side by up to about 2 px. The JSON keeps e
 figure within the four axes 1.23.0 allowed writes the file that release wrote.
 
 `WithSecondaryYAxis`, `WithOutwardYAxis` and the accessors and types that went with them, `Axes.SecondaryYAxis`,
-`Axes.RightYAxes` and `Axes.LeftYAxes` among them, are obsolete: they still compile and draw what they drew, and each
-compiler warning names what replaces it. Around the container, the MCP server checks every axis of a chart spec and
+`Axes.RightYAxes` and `Axes.LeftYAxes` among them, were obsolete from 1.24.0 and are removed in 1.30.0; [[Migrating to 1.30.0]] names what replaces each. Around the container, the MCP server checks every axis of a chart spec and
 names the place it refuses, and a live chart session no longer ends for good on one event it cannot apply. See
 [[Examples]] and [[Fluent Cheatsheet]].
 
@@ -479,8 +479,8 @@ one for every two lines of the tick font, a horizontal bar one for every three, 
 calendar heatmap sample colours days from 0 to 11, and its bar reads 0, 2, 4, 6, 8 and 10, where it read 0.0, 2.2, 4.4,
 6.6, 8.8 and 11.0. All the labels share one number format, a tick stands where its value is on the gradient, the bar of
 a figure reads the same ticks as the bar of an axes, and the layout reserves room for the widest label the bar can
-carry. A short bar is not crowded. The bar has no tick setting of its own. Every picture with a colour bar changes. See
-[[Examples]].
+carry. A short bar is not crowded. In 1.30.0 a bar given a locator of its own (`ColorBar.Locator`) names that locator's
+ticks instead. Every picture with a colour bar changes. See [[Examples]].
 
 ### A filled line contour that follows the axes' range
 
@@ -506,7 +506,8 @@ A map (`GeoPolygonSeries`) writes its projection, with the numbers it was made w
 with the holes kept, into the series' package data, and the package registers the reader that rebuilds it. A figure with
 a map comes back from JSON as the picture it was. A process that reads JSON before it has used any type of the package
 calls `GeoPolygonSeries.RegisterReader()` once. A 1.23.0 reader drops the map with the diagnostic for a series kind it
-does not know, and the rest of the figure is intact. The MCP server does not list maps. See [[Chart Types]].
+does not know, and the rest of the figure is intact. The MCP server lists maps too, as `geo_polygon`. See [[Chart Types]]
+and [[MCP Server]].
 
 ### Series that refuse input that does not fit when they are built
 
@@ -552,7 +553,8 @@ A polar axes has one radial scale that its grid and every polar series read: lin
 rings stand at round numbers (a tick locator over the radius, sized to the radius in pixels), are labelled in one number
 format, or by the axis' own formatter, at 22.5° so the labels stay clear of the bars of a wind rose, and a ring labelled
 10 stands exactly where a radius of 10 is drawn, whichever kind of series draws it. The scale reaches 5 % beyond the
-farthest radius, or exactly the limit you gave the axes; a radius below zero, or one that is not a number, is left out.
+farthest radius, or exactly the limit you gave the axes; a radius that is not a number is left out, and so was one below
+zero until 1.30.0, which draws it on a scale that reaches it (and ranges the scale as matplotlib does under its themes).
 On the wind rose sample, whose largest bar is 14.1, the rings read 3.102, 6.204, 9.306, 12.408 and 15.510 side by side on
 the 0° spoke; they now read round numbers. Every polar picture changes. See [[Examples]].
 
@@ -578,9 +580,10 @@ in every foot and end. See [[Examples]].
 can be drawn. The values are joined to the built-in countries by their three-letter code (`ADM0_A3`: FRA, NOR, ...), or a
 numeric property of the features (`POP_EST`, `GDP_MD`) is read, parsed invariantly; a country with no value is drawn in
 the colour map's bad colour. `GeoPolygonSeries` takes `Values` (one for each feature), a `ColorMap` and a `Normalizer`,
-and all three travel in the JSON. A map's ocean or land, which is a plain fill, backs no colour bar. Hexagon cells of the
-H3 index are not drawn: H3 needs an index library that the package does not ship, and `HexBins` bins places into
-hexagons on the map. See [[Chart Types]].
+and all three travel in the JSON. A map's ocean or land, which is a plain fill, backs no colour bar. `H3Cells` colours the
+cells of Uber's H3 index by a value, named by their index, and `H3Bins` counts places into the cells of one resolution,
+through a managed port of the H3 library that the Geo package brings with it; a cell that crosses the antimeridian is cut
+there, and one that goes round a pole is closed along it. See [[Chart Types]].
 
 ### Bubble, flow and cartogram maps
 
@@ -589,8 +592,9 @@ hexagons on the map. See [[Chart Types]].
 line along the great circle for each `GeoFlow` as wide as its quantity and cut where it crosses the antimeridian,
 `Cartogram` resizes each country so that its area is in proportion to its value without moving its centre, and `Dorling`
 puts a bubble at the centre of each country. A place the projection cannot place, such as the far side of an orthographic
-globe, is left out, and a call that is refused leaves the axes as it was. The cartogram is a non-contiguous one; the
-contiguous methods are iterative field algorithms. See [[Chart Types]].
+globe, is left out, and a call that is refused leaves the axes as it was. `Cartogram` keeps each country's shape and place;
+`ContiguousCartogram` bends the countries so that they still meet at their borders, by the fast flow-based method of
+Gastner, Seguy and More. See [[Chart Types]].
 
 ### A PNG saved without the Skia package
 
@@ -934,27 +938,27 @@ Three more verbs of the family read one transform of the whole signal, with noth
 
 ### Text, legend and image on the figure
 
-`FigText`, `FigLegend` and `FigImage` on `FigureBuilder` put text, a legend and an image on the figure itself, in the figure's own coordinates: fractions counted up from the bottom-left corner for text, pixels for an image. One pass draws the images under the subplots and the colour bar, the texts and the legend over them, and both the SVG and the raster renderer run it, so every output shows the same, on a figure with no subplot too; an empty figure with a colour bar now draws its bar as well. The legend lists the labelled series of every subplot, each entry that looks the same once, is static as matplotlib's is, reserves no room and ignores `TightLayout`. Two departures: a figure has one legend, so a second `FigLegend` replaces the first, and `LegendPosition.Best` is the upper right at figure level. The three come back from JSON as `texts`, `images` and `legend`, the MCP server reads them, and the data table gains a table of the texts and one of the images; a 1.27.0 reader skips them. See [[Examples]].
+`FigText`, `FigLegend` and `FigImage` on `FigureBuilder` put text, a legend and an image on the figure itself, in the figure's own coordinates: fractions counted up from the bottom-left corner for text, pixels for an image. One pass draws the images under the subplots and the colour bar, the texts and the legend over them, and both the SVG and the raster renderer run it, so every output shows the same, on a figure with no subplot too; an empty figure with a colour bar now draws its bar as well. The legend lists the labelled series of every subplot, each entry that looks the same once, and is static as matplotlib's is; `LegendPosition.Best` is the upper right at figure level. The three come back from JSON as `texts`, `images` and `legend`, the MCP server reads them, and the data table gains a table of the texts and one of the images; a 1.27.0 reader skips them. In 1.30.0 each `FigLegend` adds a legend, as each `fig.legend()` does (JSON `legends`, an older `legend` read as the first), and a legend at an outside place stands at the middle of that edge of the figure, where `ConstrainedLayout` keeps room for it, as matplotlib's constrained layout does. See [[Examples]].
 
 ### The zoom of an inset
 
-`IndicateZoom` on the builder of an inset sets its `ZoomIndicator`, and the parent draws a rectangle over the region the inset shows, spanning the limits the inset draws (its own, or the margins of one that scales itself to its data), and the two lines from it to the inset's frame that matplotlib's rule keeps. The rule is applied in pixels, so a reversed or logarithmic parent axis needs no case of its own. Departures: the indicator is drawn over the inset, where matplotlib draws it just under; only a Cartesian parent draws it; and it is part of the drawn picture, so a zoom or a pan that the browser's script does on its own has not been tried to move it. It comes back from JSON as `zoomIndicator` on the inset and the MCP server reads it. The same work corrected the comment of `InsetAxes`, whose `y` is the inset's top edge counted down from the top of its parent. See [[Examples]].
+`IndicateZoom` on the builder of an inset sets its `ZoomIndicator`, and the parent draws a rectangle over the region the inset shows, spanning the limits the inset draws (its own, or the margins of one that scales itself to its data), and the two lines from it to the inset's frame that matplotlib's rule keeps. The rule is applied in pixels, so a reversed or logarithmic parent axis needs no case of its own. It is drawn just under the inset, as matplotlib draws it, on a Cartesian, ternary or polar parent (a 3-D parent draws none: matplotlib places that rectangle in the flat view of the 3-D axes, not in its data). It comes back from JSON as `zoomIndicator` on the inset and the MCP server reads it. The same work corrected the comment of `InsetAxes`, whose `y` is the inset's top edge counted down from the top of its parent. See [[Examples]].
 
 ### Rectangles, polygons and arrows
 
 An axes held series, annotations, reference lines and spans, and none of them was a shape of its own: a span is a band across the whole plot, and an annotation draws an arrow only from its text. A patch is a shape you make, style through its own properties and add with `AddPatch`, as matplotlib's `add_patch` adds one: on the axes builder, on the figure builder for the default axes, or on `Axes`, which returns the patch. `Rectangle` is a corner, a width and a height, turned by `Angle` about the corner; `Polygon` runs through its vertices and closes unless `Closed` is false; `Arrow` is matplotlib's `FancyArrow`, every size in data units, with matplotlib's defaults (a shaft 0.001 wide, a head three times as wide and one and a half times as long as it is wide, its tip a head length past the end point), its half arrows and its overhang. Every vertex is held to the one matplotlib computes for the same patch. A patch is drawn after the spans and before the reference lines and the series, through the axes' transform, so it follows a reversed, log or broken axis; the automatic range holds every patch; a labelled patch has a row in the legend, a rectangle in its own colours after the series; and the JSON writes it as `patches`, which the MCP server reads and checks, drawing a spec that holds overlays and no series.
 
-Left out on purpose: a `zorder` for one patch, since the library draws in layers; `rotation_point`, since a rectangle turned about its centre is a `Polygon` of its four corners; a patch on a polar, 3-D or ternary axes; and a table of the patches beside the chart, as no overlay has one. Where it differs from matplotlib: `Alpha` multiplies the opacity of the face, the edge and the hatch, where matplotlib's replaces it; patches and spans stand above the grid, where matplotlib draws the grid above them; an axes of patches alone frames them, where matplotlib stays at 0 to 1; a rectangle of no size counts in the range; a coordinate a log axis cannot place is pinned to the start of the axis; and the legend lists the series before the patches, where matplotlib keeps the order they were added in. See [[Examples]].
+Left out on purpose: a table of the patches beside the chart, as the accessible table lists data and a patch is a drawing. Where it differs from matplotlib: under the library's own themes the grid stands under the patches and the spans, an axes of patches alone frames them and a rectangle of no size counts in the range (the matplotlib themes follow matplotlib on all three); and a coordinate a log axis cannot place is pinned to the start of the axis, where matplotlib pushes it a thousand decades out and clips it at the same edge, so the picture is the same. In 1.30.0 a patch's `Alpha` replaces the opacity of its colours as matplotlib's does, a patch takes a `ZOrder`, a rectangle takes a `RotationPoint` (matplotlib's `rotation_point`), a curved patch of negative size is mirrored, under the matplotlib themes an axes of patches alone stays at 0 to 1 and a rectangle of no size is left out of the range as `add_patch` leaves it, under the matplotlib themes the grid stands over patches and spans as matplotlib draws it, the legend lists the series and the patches in the order they were added, a click on a patch's row hides and shows it, under the matplotlib themes a figure legend lists every row of every subplot as `fig.legend()` does, and a polar, ternary or 3-D axes draws its patches (on a 3-D axes on the plane its `Z` and `ZDir` name). See [[Examples]].
 
 ### Circles, ellipses, wedges and arcs
 
-The row had to say how a circle is drawn on a log axis, and the answer is matplotlib's: a curve is made of cubic Bézier curves built by `Path.unit_circle` and `Path.arc` in data units, and every control point goes through the axes' transform, so on a log axis a circle bends as it does there and a straight edge between two corners stays straight. The outline needs no pixel, so the automatic range is never worked out from the drawing it decides. `Circle` and `Ellipse` take a centre and a radius or two diameters, `Wedge` takes a slice of a disc between two angles, counter-clockwise, or with a `Width` the slice of a ring, and `Arc` is the open curve of an ellipse, with no face, as matplotlib refuses to fill one; an arc's angles name directions from its centre and are stretched on an ellipse as matplotlib stretches them. The range takes a curve where it reaches, not where its control points stand. A shape is sized in data units, so `SetAspect(1)` makes a circle round on the page; on axes of different scales it is an ellipse there. Left out on purpose: a curved patch of size 0 or less draws nothing, where matplotlib draws a negative size mirrored. See [[Examples]].
+The row had to say how a circle is drawn on a log axis, and the answer is matplotlib's: a curve is made of cubic Bézier curves built by `Path.unit_circle` and `Path.arc` in data units, and every control point goes through the axes' transform, so on a log axis a circle bends as it does there and a straight edge between two corners stays straight. The outline needs no pixel, so the automatic range is never worked out from the drawing it decides. `Circle` and `Ellipse` take a centre and a radius or two diameters, `Wedge` takes a slice of a disc between two angles, counter-clockwise, or with a `Width` the slice of a ring, and `Arc` is the open curve of an ellipse, with no face, as matplotlib refuses to fill one; an arc's angles name directions from its centre and are stretched on an ellipse as matplotlib stretches them. The range takes a curve where it reaches, not where its control points stand. A shape is sized in data units, so `SetAspect(1)` makes a circle round on the page; on axes of different scales it is an ellipse there. A curved patch of size 0 draws nothing and a negative size mirrors the shape, as matplotlib's scale does. See [[Examples]].
 
 ### A second axis in other units
 
 `Link(transform)` on the builder of the top X axis, or of a Y axis added past the primary one, makes it matplotlib's `secondary_xaxis` or `secondary_yaxis`. A linked axis has no range and no series of its own: it shows the primary's range and scale written through an `AxisTransform` (`Linear`, `Reciprocal`, `Logarithm`, `Power`, or `Of` a pair of functions of your own), and it stands each tick where the primary has the value the tick maps back to. Its ticks come from its own locator, else from a log locator over a log primary (matplotlib's `functionlog`), else from the default. A limit set on it changes nothing, a pan or a zoom moves it with the primary, and a transform that cannot place the primary's range draws no ticks and says why in the figure's diagnostics. The named transforms travel through JSON and the MCP server as `link`; a pair of functions is code, so it is left out and the axis reads back unlinked. The same work made the top X axis follow its own tick locator, spacing, scale and minor ticks, which it ignored, and stand a series on it where a log or broken primary Y axis puts it.
 
-Left out on purpose: a linked axis on the bottom or at a place of your own, since matplotlib's bottom one draws over the primary's ticks and the library has no stack of X axes; a link on a primary axis, which is ignored; and `Power` below 0, where an inverse from value to value cannot know which side of 0 a range lies on. The builders refuse a series on a linked axis and a link on an axis with series; a figure written by hand that gives a linked axis a series draws the link. See [[Examples]].
+In 1.30.0 a linked X axis also stands below the plot (`WithAddBottomXAxis`, matplotlib's `secondary_xaxis('bottom')`), stacked under the primary X axis' tick labels and title or at a fraction of the plot's height with `SetLocation`, in the container that stacks the Y axes, and a link set on a primary axis is reported in the figure's diagnostics. `Power` stays defined on 0 and above, where an inverse from value to value cannot know which side of 0 a range lies on. The builders refuse a series on a linked axis and a link on an axis with series; a figure written by hand that gives a linked axis a series draws the link. See [[Examples]].
 
 ## What is still to come
 
@@ -972,7 +976,12 @@ platform, and it could never be tested on a headless Linux runner.
 
 ### Full TeX
 
-MathText covers the common cases. A bundled TeX engine is out of scope.
+MathText follows matplotlib's mathtext, which is not TeX either: it is a parser of its own (read from matplotlib 3.11.2: 634
+symbol names, 32 function names, 23 accents and 12 spaces), and its `text.usetex` hands the text to the `latex` and `dvipng` programs of the
+machine. A figure drawn here needs nothing installed, on a server, in a container or on a runner with no TeX, and an engine inside
+the package would be a native dependency on every platform, as a graphics card would. MathText draws the fractions, roots,
+scripts, accents, font switches, delimiters and matrices of that parser, every one of its symbol and function names, its accents and
+its spaces, read from matplotlib into one table.
 
 ### More for Polyglot Notebooks
 
@@ -993,5 +1002,6 @@ its way to a reader who does not see it; see [[Accessibility]].
 ### A one-call connected scatter or fan chart
 
 A connected scatter is already one call, `Plot` with a marker on each point, so it gets no verb of its own; its arrows
-are a row above. A fan chart is a set of bands in one colour; the mechanism for that (`ColorGroup`) now exists, but
-no verb asks for a fan chart yet.
+are a row above. A fan chart is a set of bands in one colour that fades outward: one `FillBetween` per band, given the same
+`Color` and a smaller `Alpha` for each wider band, draws it. The verbs of this library shape data (sort, bin, estimate, stack,
+fold), and a fan chart has none to shape: its band edges arrive computed, so a verb would only repeat that call.

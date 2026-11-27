@@ -29,7 +29,7 @@ A finger on a MAUI chart does the same through one `TouchGestureTranslator`. `Is
 | Touch | What it does |
 |---|---|
 | One-finger drag | What `DragAction` says: `Pan` (the default), `RectangleZoom`, `BrushSelect`, `SpanSelect` or `Rotate`. A drag in progress keeps the action it began with |
-| Pinch | Zoom, in whole 15 % notches |
+| Pinch | Zoom, in whole notches of the wheel: 0.85 of the range in, 1/0.85 out, as matplotlib's wheel |
 | Tap | A click: a data point, a legend entry |
 | Double tap | Home |
 | Hover | The tooltip of the nearest point, where the device has a pointer |
@@ -75,7 +75,7 @@ The managed interaction layer lives entirely in the **zero-dependency core packa
 Native event (Avalonia / Uno / WinUI)
     │
     ▼
-AvaloniaInputAdapter / UnoInputAdapter   ← platform-specific, ~30 lines each
+the control's own input reading         ← platform-specific, a few lines per event
     │
     ▼
 InteractionController                    ← core, composes 15 modifiers
@@ -96,7 +96,7 @@ Action<FigureInteractionEvent> sink           ← server mode (opt-in)
 
 The four controls derive from four different base classes, so what they share is an object they compose, `InteractionHost`. It owns the `InteractionController` and keeps it aimed at the figure the control is showing: the control forwards its input, and hands over the figure and the layout of every paint. The first paint of a figure builds a controller for it, a paint of another figure builds a new one, so a gesture acts on the figure now on screen, and a repaint of the same figure only replaces the layout, so a gesture that is going on keeps going. That is also why Home goes back to where the reader started: the figure remembers the view each axes had before an interaction first moved it, and the host's repaints do not touch that memory.
 
-The streaming controls of WPF, Avalonia and Uno take `IsInteractive` too. A streaming chart the reader has moved stays where they put it while data keeps arriving, until Home hands it back to the scale mode that follows the data.
+The streaming controls of WPF, Avalonia, Uno and MAUI take `IsInteractive` too. A streaming chart the reader has moved stays where they put it while data keeps arriving, until Home hands it back to the scale mode that follows the data. What a streaming control does with its figure (listen to it, let go of it, set the limits from the data before each draw on the control's own thread) is written once in the core package and composed by all four, which differ only in how they reach their thread and ask to be drawn.
 
 ### Controller
 
@@ -131,7 +131,7 @@ A press, a scroll or a key goes to the first modifier in this order that claims 
 
 ### ChartLayout
 
-`ChartLayout` converts pixel positions to data-space coordinates. It is built from `ChartRenderer.ComputeLayout()` after each render pass, and it converts with the range and the scale the renderer draws: an axes that scales itself, explicit limits, and log and symlog axes all read the value under the pointer in data units.
+`ChartLayout` converts pixel positions to data-space coordinates. A native control builds it from the layout its paint returns, laid out in the same pass that draws (for a figure drawn elsewhere, `ChartRenderer.ComputeLayout(figure, context)` gives the same layout), and it converts with the range and the scale the renderer draws: an axes that scales itself, explicit limits, log and symlog axes and an axis with breaks all read the value under the pointer in data units. Past a break the pointer reads the value drawn there, not one short by the gap the break cuts out; the one pixel where a break is cut reads where the break begins.
 
 | Method | Purpose |
 |---|---|
@@ -263,7 +263,7 @@ chartControl.DataPointClicked += point =>
 };
 ```
 
-The WPF, Avalonia and Uno controls all carry the event under that name, and `InteractionController` raises it
+The WPF, Avalonia, Uno and MAUI controls all carry the event under that name, their streaming controls too, and `InteractionController` raises it
 whether the chart applies its events in the control or publishes them to a server. A chart whose figure lives on
 the server reports the same click over SignalR: opt in with `WithServerInteraction(id, i => i.EnableDataCursor())`
 and receive it with `ChartSessionOptions.OnDataCursor`. It needs `IsInteractive`, and
@@ -273,7 +273,7 @@ a click counts when it lands within ten pixels of an actual point — a click th
 
 ### WPF (`MplChartControl`, `MplStreamingChartControl`)
 
-- Inherit `SKElement` and draw through SkiaSharp; `Figure` and `IsInteractive` are dependency properties.
+- Both derive from `MplChartSurface`, an `SKElement` that draws through SkiaSharp and holds what the two share (the gestures, the handler, the clicked point, the paint); `Figure`, `StreamingFigure` and `IsInteractive` are dependency properties.
 - The control forwards its pointer, wheel and key events to the host, shows the rubber band of a brush and the tooltip of the nearest point, and takes `WithServerInteraction` to send gestures to a server.
 - Targets `net8.0-windows10.0.19041.0` and later.
 
@@ -281,18 +281,18 @@ a click counts when it lands within ten pixels of an actual point — a click th
 
 - `MplChartView` inherits `GraphicsView` and draws through `Microsoft.Maui.Graphics`: hatches, gradients, the arcs of a pie and a donut and the library's own text metrics are drawn as the SVG and the PNG draw them.
 - Gestures come from MAUI's pan, pinch and tap recognizers and the graphics view's touch events, and reach the host through `TouchGestureTranslator`. `DragAction` is a bindable property.
-- `MplStreamingChartView` follows a streaming figure and draws it; it takes no gestures.
+- `MplStreamingChartView` follows a streaming figure and draws it, and takes the gestures of `MplChartView`.
 
-### Avalonia (`MplChartControl`)
+### Avalonia (`MplChartControl`, `MplStreamingChartControl`)
 
-- Inherits `Control`. It renders through `ICustomDrawOperation`, drawing on `ISkiaSharpApiLeaseFeature.Lease().SkCanvas`.
+- Both derive from `MplChartSurface`, which inherits `Control`. It renders through `ICustomDrawOperation`, drawing on `ISkiaSharpApiLeaseFeature.Lease().SkCanvas`.
 - `AffectsRender<MplChartControl>(FigureProperty)` invalidates the control automatically when `Figure` changes.
-- The layout update is marshalled to the UI thread with `Dispatcher.UIThread.Post()`.
+- The layout update is marshalled to the UI thread with `Dispatcher.UIThread.Post(…)`.
 - Targets `.NET 10` and `.NET 8`. Requires `Avalonia 12.*` with the Skia backend.
 
-### Uno (`MplChartElement`)
+### Uno (`MplChartElement`, `MplStreamingChartElement`)
 
-- Inherits `SKCanvasElement`. `RenderOverride(SKCanvas, Size)` hands over the canvas directly.
+- Both derive from `MplChartSurface`, which inherits `SKCanvasElement`. `RenderOverride(SKCanvas, Size)` hands over the canvas directly.
 - `Figure` and `IsInteractive` are each a `DependencyProperty`.
 - The layout update is marshalled with `DispatcherQueue.TryEnqueue()`.
 - Targets Windows 10 19041+, Android 21+, iOS 15+ and macCatalyst 15+.
@@ -300,6 +300,6 @@ a click counts when it lands within ten pixels of an actual point — a click th
 ## See also
 
 - [[Package-Map]] — all 14 NuGet and 3 npm packages at a glance
-- [[Roadmap]] — shipped and planned releases
+- [[Roadmap]] — the releases, and what the library does not do and why
 - [MatPlotLibNet.Avalonia README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Avalonia/README.md)
 - [MatPlotLibNet.Uno README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Uno/README.md)

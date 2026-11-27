@@ -68,12 +68,16 @@ df.Scatter("age", "income", hue: "segment").Save("scatter.svg");
 df.Hist("returns", bins: 40, hue: "sector").Save("hist.svg");
 ```
 
-**Financial indicators** (`DataFrameIndicatorExtensions`) — each method resolves the named columns to `double[]` and delegates to the core indicator types:
+**Financial indicators** (`DataFrameIndicatorExtensions`) — an indicator is made from its own class over the data frame's columns: `DataFrameColumnExtensions.Values` reads one column, and one call of `DataFrameIndicatorExtensions` reads each shape of bars an indicator takes. `new Sma(df.Values("close"), 20).Compute()` is a moving average, `new Atr(df.Hlc("high", "low", "close")).Compute()` an average true range.
 
-| Group | Methods |
-|---|---|
-| Price | `Sma`, `Ema`, `Rsi`, `BollingerBands`, `Obv`, `Macd`, `DrawDown` |
-| Candle | `Adx`, `AdxFull`, `Atr`, `Cci`, `WilliamsR`, `Stochastic`, `ParabolicSar`, `KeltnerChannels`, `Vwap` (with an `anchor`) |
+| Call | Reads | For indicators such as |
+|---|---|---|
+| `Hlc` | highs, lows, closes | ADX, ATR, CCI, Williams %R, stochastic, Keltner channels |
+| `Hlcv` | highs, lows, closes, volumes | VWAP, Klinger volume oscillator |
+| `Ohlc` | opens, highs, lows, closes | Garman-Klass, Yang-Zhang |
+| `Cv` | closes, volumes | force index, Amihud |
+| `Hl` | highs, lows | Aroon oscillator, Corwin-Schultz |
+| `Hlv` | highs, lows, volumes | ease of movement |
 
 **Polynomial regression** (`DataFrameNumericsExtensions`):
 
@@ -108,7 +112,8 @@ Raster and vector export via **SkiaSharp**.
 
 - `PngTransform` — renders `Figure` to PNG bytes
 - `PdfTransform` — renders `Figure` to PDF bytes
-- `GifEncoder` — encodes `AnimationBuilder` frames to animated GIF (LZW, NETSCAPE2.0 loop)
+- `GifTransform` — encodes `AnimationBuilder` frames to animated GIF (LZW, NETSCAPE2.0 loop)
+- `AnimationBuilder.SaveGif` / `ToGif` and `SaveFrames` — an animation as a GIF, or as one PNG per frame
 - A PNG is drawn at the figure's dpi (`WithDpi`, or `SaveOptions.Dpi` for one save): a figure is laid out in pixels at 96 dpi and the PNG has dpi / 96 pixels for each, so 500 × 350 at 192 dpi is 1000 × 700. Each GIF frame follows its own figure's dpi. A PDF page is vector and takes no dpi.
 - `SaveOptions.Title` and `Author` go into the PNG's text chunks and the PDF's document information.
 - `.png` and `.pdf` are registered for `figure.Save(...)` when the package's assembly loads. Registering by hand does the same:
@@ -131,7 +136,7 @@ dotnet add package MatPlotLibNet.Avalonia
 
 Native Avalonia 12 chart control backed by **SkiaSharp**.
 
-- `MplChartControl : Control` — `Figure` and `IsInteractive` styled properties
+- `MplChartControl` and `MplStreamingChartControl`, both `MplChartSurface : Control` — `Figure` (or `StreamingFigure`) and `IsInteractive` styled properties
 - Renders via `SkiaRenderContext` through Avalonia's `ISkiaSharpApiLeaseFeature`
 - `IsInteractive = true` turns on the managed interaction layer (pan / zoom / reset / brush-select)
 - The control calls `InvalidateVisual()` automatically after each mutation event
@@ -161,7 +166,7 @@ dotnet add package MatPlotLibNet.Uno
 
 Uno Platform (WinUI 3) chart element backed by **SkiaSharp**. It runs on Windows, Android, iOS, and macCatalyst from one codebase.
 
-- `MplChartElement : SKCanvasElement` — `Figure` and `IsInteractive` dependency properties
+- `MplChartElement` and `MplStreamingChartElement`, both `MplChartSurface : SKCanvasElement` — `Figure` (or `StreamingFigure`) and `IsInteractive` dependency properties
 - `RenderOverride(SKCanvas, Size)` hands the canvas directly to `SkiaRenderContext`
 - `IsInteractive = true` turns on the same managed interaction layer as the Avalonia control
 - Targets `net10.0-windows10.0.19041.0`, `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`
@@ -368,7 +373,7 @@ Plt.Create().Plot(x, y).Build().Display();   // renders inline in the notebook c
 dotnet add package MatPlotLibNet.Wpf
 ```
 
-Native WPF chart control via SkiaSharp. `MplChartControl : SKElement` exposes `Figure` and `IsInteractive` dependency properties. It supports all 9 interaction modifiers: pan, zoom, 3D rotation, rectangle zoom, brush select, span select, legend toggle, crosshair, and hover. Targets `net8.0-windows10.0.19041.0`, because `SkiaSharp.Views.WPF` ships no WPF view for a lower Windows platform version. A project on a bare `netX.0-windows` fails to restore it (NU1202); write `<TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>` (or the `net9.0-` / `net10.0-` equivalent) in your own project file.
+Native WPF chart control via SkiaSharp. `MplChartControl` and `MplStreamingChartControl` derive from `MplChartSurface : SKElement` and expose `Figure` (or `StreamingFigure`) and `IsInteractive` dependency properties. It supports all 9 interaction modifiers: pan, zoom, 3D rotation, rectangle zoom, brush select, span select, legend toggle, crosshair, and hover. Targets `net8.0-windows10.0.19041.0`, because `SkiaSharp.Views.WPF` ships no WPF view for a lower Windows platform version. A project on a bare `netX.0-windows` fails to restore it (NU1202); write `<TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>` (or the `net9.0-` / `net10.0-` equivalent) in your own project file.
 
 ---
 
@@ -378,7 +383,7 @@ Native WPF chart control via SkiaSharp. `MplChartControl : SKElement` exposes `F
 dotnet add package MatPlotLibNet.Geo
 ```
 
-Geographic map projections and rendering. It ships 13 projections (PlateCarree, Mercator, Robinson, Orthographic, LambertConformal, Mollweide, Sinusoidal, AlbersEqualArea, AzimuthalEquidistant, Stereographic, TransverseMercator, NaturalEarth, EqualEarth). It embeds Natural Earth 110m coastlines (134 features) and countries (177 features). It also includes a GeoJSON parser and writer, edge handling (dateline, NaN, clipping), and `GeoPolygonSeries`, a series that renders projected polygons itself, holes included, coloured by a value and written to and read from JSON. A map axes has one projection, and the layers `Land`, `Ocean`, `Borders`, `Coastlines`, `Choropleth`, `Points`, `Bubbles`, `HexBins`, `Flows`, `Cartogram` and `Dorling` read it.
+Geographic map projections and rendering. It ships 13 projections (PlateCarree, Mercator, Robinson, Orthographic, LambertConformal, Mollweide, Sinusoidal, AlbersEqualArea, AzimuthalEquidistant, Stereographic, TransverseMercator, NaturalEarth, EqualEarth). It embeds Natural Earth 110m coastlines (134 features) and countries (177 features). It also includes a GeoJSON parser and writer, edge handling (dateline, NaN, clipping), and `GeoPolygonSeries`, a series that renders projected polygons itself, holes included, coloured by a value and written to and read from JSON. A map axes has one projection, and the layers `Land`, `Ocean`, `Borders`, `Coastlines`, `Choropleth`, `Points`, `Bubbles`, `HexBins`, `H3Cells`, `H3Bins`, `Flows`, `Cartogram`, `ContiguousCartogram` and `Dorling` read it.
 
 ---
 

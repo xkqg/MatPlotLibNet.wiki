@@ -1,20 +1,28 @@
 # Benchmarks
 
-The numbers below were measured on an AMD Ryzen 9 3950X (16C/32T, 3.49 GHz) running Windows 11 24H2, with
-.NET 10.0.6, RyuJIT AVX2, a Release build and BenchmarkDotNet 0.14 / 0.15. The full per-suite tables and their
-history are in [`BENCHMARKS.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/BENCHMARKS.md).
+The headline figures and the live dashboard below were measured for 1.30.0 on an AMD Ryzen 9 9950X3D (16C/32T) running
+Windows 11, with .NET 10.0.15, RyuJIT, a Release build and BenchmarkDotNet 0.15.8, at below-normal priority. The tables from
+Streaming to Technical indicators were measured on an AMD Ryzen 9 3950X (16C/32T, 3.49 GHz) with .NET 10.0.6, for releases before
+1.30.0, and are not measured again here. The full per-suite tables and their history, each section named for the release it was
+measured on, are in [`BENCHMARKS.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/BENCHMARKS.md).
 
-## Headline (current)
+## Headline (1.30.0)
 
-| Scenario | v1.9.0 era | now | Why it moved |
-|---|---:|---:|---|
-| SVG render a 1 000-point line | 66 µs | **33.4 µs** | render-path work v1.10–v1.13 |
-| SVG render with LTTB downsample (100 000 pts) | 1.78 ms | **0.81 ms** | same |
-| JSON round-trip (Figure ⇄ JSON) | 40 µs | **30.8 µs** | per-series `FromSeriesDto` dispatch |
-| PNG export via SkiaSharp (simple) | 27 ms | **12.9 ms** | typeface cache + `SKFontStyle` leak fix |
-| PDF export (simple / complex) | — | 26.2 / 29.3 ms | first published PDF numbers |
-| SIMD `Vec.Sum` / `Vec.Mean` on 100 000 pts | — | **19 µs**, 0 B | |
-| `TransformBatch` (AVX) on 100 000 pts | — | 208 µs | |
+The mean of three rounds of BenchmarkDotNet's short job on the 9950X3D. The column of the v1.9.0 era is the figure the same
+scenario had then, on the 3950X; a dash means the benchmark of that release measured something else. A figure that is drawn again
+after a change is a draw of the changed subplot; one drawn again unchanged is handed the drawing it kept.
+
+| Scenario | v1.9.0 era | 1.30.0 | allocated | Note |
+|---|---:|---:|---:|---|
+| SVG, a 100-point line drawn again after a change | — | **14.5 µs** | 106.5 KB | |
+| SVG, a 3×3 grid of subplots, one changed | — | **244 µs** | 221.4 KB | |
+| SVG, a 10,000-point line drawn again after a change | — | **533 µs** | 808.6 KB | |
+| SVG with LTTB downsample (100 000 points to 2 000), drawn again | 1.78 ms | **168 µs** | 122.8 KB | |
+| JSON round-trip (Figure ⇄ JSON) | 40 µs | **27.9 µs** | 33.6 KB | |
+| PNG export via SkiaSharp (simple) | 27 ms | **8.7 ms** | 51.4 KB | |
+| PDF export (simple / complex) | — | 11.1 / 21.6 ms | 1.7 / 2.2 MB | |
+| SIMD `Vec.Sum` / `Vec.Mean` on 100 000 pts | 19 µs | **4.6 / 4.5 µs** | 0 B | |
+| `TransformBatch` (AVX) on 100 000 pts | 208 µs | **72 µs** | 1.5 MB | |
 
 ## Streaming
 
@@ -90,10 +98,13 @@ Every indicator completes in under 3.3 ms. Multiple indicators run in parallel o
 
 ## Coordinate transform
 
-The transform from data space to pixel space is the hot path. It is a single-pass AVX SIMD interleave:
-`Vector256.Multiply` and `Add` (FMA when available), then `UnpackLow/High`, then `Permute2x128`, then a store
-via `MemoryMarshal.Cast`. Off x86 it falls back to scalar code. It takes 764 ns for 1K points, 53 µs for 10K
-and 208 µs for 100K. Every line, scatter, area and bubble renderer uses this transform, so indicator output
+The transform from data space to pixel space is the hot path. A value becomes a pixel as the value less where
+the range starts, times the pixels per unit, plus where the plot starts, each step rounded once and never fused,
+so a point lands on the same bits whichever path draws it and on every processor, and a narrow range far from 0
+(a millisecond of dates) keeps all its digits. An array of points is a single-pass AVX SIMD interleave: that rule
+four points at a time, then `UnpackLow/High`, then `Permute2x128`, then a store via `MemoryMarshal.Cast`; off x86
+it falls back to scalar code. It takes 343 ns for 1K points, 35 µs for 10K and 72 µs for 100K; one direction of
+100K values takes 31 µs. Every line, scatter, area and bubble renderer uses this transform, so indicator output
 benefits from it automatically.
 
 ## Why server-side SVG
@@ -103,8 +114,50 @@ benefits from it automatically.
 | Zero client cost | the page swaps in the new SVG markup — no canvas redraw, no layout recalculation |
 | Inline SVG | part of the DOM: CSS-styleable, screen-reader accessible, prints as vector |
 | Consistent | every client sees the same chart, no browser rendering differences |
-| Bandwidth | a typical chart is 5–15 KB; SignalR pushes only what changed |
-| Scales | parallel subplot rendering uses every core |
+| Bandwidth | a typical chart is 5–15 KB; a viewer that subscribes with `SubscribeToParts` is sent the whole SVG once and then only the parts that changed (one moved panel of seven: 14 % of the document), and nothing when nothing changed; a viewer that subscribes with `Subscribe` gets the whole SVG each time it changed |
+| Lean | a figure drawn again draws only the axes that changed, its subplots one after another, and the document is copied once into its string |
+
+## A live dashboard
+
+The benchmark program models a server that redraws a dashboard and pushes every SVG: a trend fed a point every quarter second, a
+row of eleven stat tiles, seven stacked panels, four log-scale panels and a lit 3-D surface, each on its own cadence. 1.29.0 and
+1.30.0 ran the same program (without the rows 1.29.0 cannot build) on the 9950X3D with .NET 10.0.15, back to back, six rounds with
+the order alternating, at below-normal priority; each figure is the mean of the six rounds, with the range in brackets. What
+counts is the CPU time of the process, not the clock.
+
+| A round of the wall (eight beats and one of the slow parts) | 1.29.0 | 1.30.0 |
+|---|---:|---:|
+| CPU spent by the process | 22.8 ms (19.8–25.7) | **9.8 ms** (9.5–9.9), −57 % |
+| time on the clock | 16.9 ms | **7.0 ms** |
+| the SVG it writes, over 400 rounds | 922,809 KiB | **532,911 KiB**, −42 % |
+
+Turning a lit 3-D surface beside three panels, one degree a frame (CPU time of the process per frame):
+
+| One frame | 1.29.0 | 1.30.0 |
+|---|---:|---:|
+| SVG | 5.05 ms (4.45–5.73) | **0.97 ms** (0.94–1.02) |
+| SVG with the Skia package loaded | 8.68 ms (8.44–9.58) | **1.06 ms** (0.99–1.17) |
+| in a WPF, Avalonia or Uno control (a Skia raster canvas) | 7.89 ms (7.81–7.97) | **4.97 ms** (4.92–5.04) |
+
+In 1.29.0 a control drew the whole figure through the renderer on every frame. In 1.30.0 it replays the panels from a recording and
+draws only the turned surface again; the surface's faces are most of what is left.
+
+A figure built again for every draw pays its build every time. Building, without drawing, 1.29.0 against 1.30.0:
+
+| Build | 1.29.0 | 1.30.0 | allocated 1.29.0 | allocated 1.30.0 |
+|---|---:|---:|---:|---:|
+| one line, a title, a label | 231 ns | **207 ns** | 4.07 KB | **3.03 KB** |
+| a Pareto chart | 618 ns | 615 ns | 7.77 KB | **5.74 KB** |
+| a 3 x 3 grid of two lines each | 2.53 µs | **2.32 µs** | 35.8 KB | **26.6 KB** |
+| the seven panels of the wall | 2.58 µs | **2.39 µs** | 33.3 KB | **25.1 KB** |
+| the tile row of the wall | 3.06 µs | 3.04 µs | 49.2 KB | **40.0 KB** |
+| 10,000 vertical lines | 25.4 µs | 25.8 µs | 473.4 KB | 472.0 KB |
+
+A new axes starts from one shared legend, grid, spines and tick settings instead of making its own, and the theme a style
+describes is made once per change of the style, not once per figure. The tile row and the 10,000 vertical lines build in the time
+they took in 1.29.0, within the spread of the rounds.
+
+The figures per draw and what changed are in [`BENCHMARKS.md`](https://github.com/xkqg/MatPlotLibNet/blob/main/BENCHMARKS.md).
 
 ## Run them yourself
 
@@ -112,6 +165,10 @@ benefits from it automatically.
 cd Benchmarks/MatPlotLibNet.Benchmarks
 dotnet run -c Release -- --filter "*SvgRendering*"
 dotnet run -c Release -- --filter "*Indicator*"
+dotnet run -c Release -- --filter "*LiveWall*"
+dotnet run -c Release -- --live-wall 60    # a live dashboard for a minute: what each part costs
+dotnet run -c Release -- --live-wall-burst 400  # the same mix without pauses: the CPU time of the process
+dotnet run -c Release -- --drag svg4 300     # a 3-D surface turned a degree a frame: CPU and allocation per frame
 dotnet run -c Release -- --filter "*"      # all suites
 ```
 

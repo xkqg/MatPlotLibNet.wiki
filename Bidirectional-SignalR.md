@@ -11,7 +11,7 @@ Earlier versions handled browser gestures (wheel-zoom, drag-pan, legend click) i
 ```
 ┌─ browser ─────────────────────┐           ┌─ .NET server ─────────────────────────┐
 │ SVG with embedded IIFE       │           │  ChartHub  ·  FigureRegistry            │
-│ SvgSignalRInteractionScript  │           │  ┌──────────────────────────────────┐  │
+│ server-interaction script    │           │  ┌──────────────────────────────────┐  │
 │   wheel → OnZoom ────────────┼─── JS SR ──┼─→│ Publish(chartId, evt)            │  │
 │   drag  → OnPan              │           │  │ ↓ Channel<FigureInteractionEvent>│  │
 │   Home  → OnReset            │           │  │ ↓                                │  │
@@ -188,18 +188,38 @@ await using var connection = new HubConnectionBuilder()
     .WithUrl("http://localhost:5000/charts-hub")
     .Build();
 
-connection.On<string, string>("UpdateChartSvg", (chartId, svg) => Console.WriteLine($"{chartId}: {svg.Length} characters"));
+connection.On<string, string>(HubMethodNames.UpdateChartSvg, (chartId, svg) => Console.WriteLine($"{chartId}: {svg.Length} characters"));
 
 await connection.StartAsync();
-await connection.InvokeAsync("Subscribe", "live-1");          // joins the chart's SignalR group
+await connection.InvokeAsync(HubMethodNames.Subscribe, "live-1");          // joins the chart's SignalR group
 
-await connection.InvokeAsync("OnZoom", new ZoomEvent("live-1", 0, XMin: 0, XMax: 5, YMin: -1, YMax: 1));
-await connection.InvokeAsync("OnPan", new PanEvent("live-1", 0, DxData: 0.5, DyData: 0));
-await connection.InvokeAsync("OnReset", new ResetEvent("live-1", 0, XMin: 0, XMax: 10, YMin: -1, YMax: 1));
-await connection.InvokeAsync("OnLegendToggle", new LegendToggleEvent("live-1", 0, SeriesIndex: 0));
+await connection.InvokeAsync(HubMethodNames.Zoom, new ZoomEvent("live-1", 0, XMin: 0, XMax: 5, YMin: -1, YMax: 1));
+await connection.InvokeAsync(HubMethodNames.Pan, new PanEvent("live-1", 0, DxData: 0.5, DyData: 0));
+await connection.InvokeAsync(HubMethodNames.Reset, new ResetEvent("live-1", 0, XMin: 0, XMax: 10, YMin: -1, YMax: 1));
+await connection.InvokeAsync(HubMethodNames.LegendToggle, new LegendToggleEvent("live-1", 0, SeriesIndex: 0));
 ```
 
-The four new methods return `void` instead of `async Task`. The channel write is synchronous, so the hub call never awaits rendering. Subscribe and Unsubscribe are unchanged from v1.1.x.
+The names of the hub's methods are public constants of `HubMethodNames`: the events a page sends, the messages the server sends a viewer and the subscriptions, the names the library's own clients and scripts use. The four new methods return `void` instead of `async Task`. The channel write is synchronous, so the hub call never awaits rendering. Subscribe and Unsubscribe are unchanged from v1.1.x.
+
+### Only the parts that changed (v1.30.0)
+
+`SubscribeToParts` joins a chart as a viewer that patches. The server sends it the whole document once, every drawn part in a `<g data-mpl-part="…">` group (`SvgPartMarker` names its attribute, opening and closing; `background`, `axes-0`, `axes-1`, …, `overlay`), and after that `UpdateChartParts` with a `ChartSvgParts`: `RootTag` (the root's new opening tag, when a zoom moved the view it carries), `Background`, `Overlay` and `Axes`, each `ChartSvgAxesPart` with its `Index` and its `Markup`, the whole element to put in place of the part of the same name. A new title, other scripts or another number of subplots send the whole document again. A viewer subscribed with `Subscribe` keeps getting the whole SVG; both are sent nothing when nothing changed. The Blazor `ChartSubscriptionClient`, the React, Vue and Angular packages and the Interactive popup subscribe for parts and still hand your component the whole SVG; against a server without `SubscribeToParts` they subscribe the old way.
+
+```csharp
+using MatPlotLibNet.AspNetCore;
+using MatPlotLibNet.Interaction;
+using Microsoft.AspNetCore.SignalR.Client;
+
+await using var connection = new HubConnectionBuilder()
+    .WithUrl("http://localhost:5000/charts-hub")
+    .Build();
+
+connection.On<string, string>(HubMethodNames.UpdateChartSvg, (chartId, svg) => Console.WriteLine($"{chartId}: the whole document, {svg.Length} characters"));
+connection.On<string, ChartSvgParts>(HubMethodNames.UpdateChartParts, (chartId, parts) => Console.WriteLine($"{chartId}: {parts.Axes.Count} subplot(s) changed"));
+
+await connection.StartAsync();
+await connection.InvokeAsync(HubMethodNames.SubscribeToParts, "live-1");
+```
 
 ## Notification events (v1.2.2)
 
@@ -312,6 +332,7 @@ A hover response targets a single client. Earlier versions broadcast everything 
 
 ```csharp
 using MatPlotLibNet.AspNetCore;
+using MatPlotLibNet.Interaction;
 using Microsoft.AspNetCore.SignalR.Client;
 
 await using var connection = new HubConnectionBuilder()
@@ -328,7 +349,7 @@ await connection.StartAsync();
 await connection.InvokeAsync("OnHover", new HoverEventPayload("live-1", AxesIndex: 0, X: 2.5, Y: 0.7));
 ```
 
-The test `SignalRInteractionTestsV122.OnHover_ReturnsTooltip_ToCallerOnly_NotToOtherSubscribers` verifies this: it connects two clients, and only the hovering one gets `ReceiveTooltipContent`.
+The test `SignalRInteractionTests.OnHover_ReturnsTooltip_ToCallerOnly_NotToOtherSubscribers` verifies this: it connects two clients, and only the hovering one gets `ReceiveTooltipContent`.
 
 ---
 
@@ -362,7 +383,7 @@ What `WithServerInteraction` does:
 1. It sets `Figure.ChartId = "live-1"`.
 2. It sets `Figure.ServerInteraction = true`.
 3. For each event type you opted in to, it sets the matching figure flag: zoom, pan or reset sets `EnableZoomPan`, legend toggle sets `EnableLegendToggle`, brush-select sets `EnableSelection`, hover sets `EnableRichTooltips`, and the data cursor sets `EnableDataCursor`. The last three decide which branches the dispatcher script carries.
-4. `SvgTransform` branches on `ServerInteraction`. When it is `true`, it emits `SvgSignalRInteractionScript` and skips the local scripts it replaces: zoom and pan, legend toggle and drag, rich tooltips, and selection. The two paths are mutually exclusive, so nothing is handled twice.
+4. `SvgTransform` branches on `ServerInteraction`. When it is `true`, it emits the server-interaction script and skips the local scripts it replaces: zoom and pan, legend toggle and drag, rich tooltips, and selection. The two paths are mutually exclusive, so nothing is handled twice.
 
 `ServerInteractionBuilder` is a small public class with fluent `EnableZoom()` / `EnablePan()` / `EnableReset()` / `EnableLegendToggle()` / `EnableBrushSelect()` / `EnableHover()` / `EnableDataCursor()` / `All()` methods that return `this`.
 
@@ -394,7 +415,7 @@ app.Run();
 
 ## Browser-side dispatcher script
 
-When `Figure.ServerInteraction == true`, `SvgTransform` emits `SvgSignalRInteractionScript` into the `<svg>` output. The script is a single IIFE with the marker token `mplSignalRInteraction`. It does three things:
+When `Figure.ServerInteraction == true`, `SvgTransform` emits the server-interaction script into the `<svg>` output. The script is a single IIFE with the marker token `mplSignalRInteraction`. It does three things:
 
 1. It finds the `HubConnection` to send through: the one its chart's host element carries (an `MplLiveChart` gives its chart a proxy to the connection its client holds, one for each chart, so two live charts on a page cannot reach for the same global), else the page's own `window.__mpl_signalr_connection`. If there is none, the script does nothing and raises no error.
 2. It reads `data-chart-id` off the root `<svg>` element.
@@ -480,13 +501,11 @@ The Blazor equivalent, at route `/interactive`. It is one `<MplLiveChart>` on a 
 
 ## Testing
 
-- **`Tst/MatPlotLibNet/Interaction/FigureInteractionEventTests.cs`** has 13 tests. They cover each event's `ApplyTo`, the abstractness guards, the inheritance shape, record equality, and the `PanEvent` null-limit no-op.
-- **`Tst/MatPlotLibNet.AspNetCore/FigureRegistryTests.cs`** has 7 tests that use a fake `IChartPublisher`. They cover a publish to an unknown chart returning false, a single-event mutation and publish, burst coalescing (50 events produce a bounded number of publishes), mixed event order, `UnregisterAsync` shutdown, and the legend-toggle flip.
-- **`Tst/MatPlotLibNet.AspNetCore/SignalRInteractionTests.cs`** has 4 real-SignalR round-trip tests, one per hub method. They use `TestServer` and `HubConnectionBuilder`, with no mocks.
-- **`Tst/MatPlotLibNet/Rendering/Svg/SvgSignalRInteractionScriptTests.cs`** has 6 tests. They cover the script emission toggle, the `data-chart-id` attribute, and the local scripts being suppressed when the dispatcher takes over.
-- **`Tst/MatPlotLibNet/Builders/FigureBuilderServerInteractionTests.cs`** has 9 tests. They cover flag routing, chaining, the default off-state, and the return-this semantics of `ServerInteractionBuilder`.
-
-**Test totals as of v1.3.0:** 4 028 tests pass across 11 test projects: core 3 647, Fidelity 146, Skia 40, Avalonia 8, Uno 8, MAUI 27, Blazor 22, AspNetCore 36, Interactive 28, GraphQL 12, DataFrame 54.
+- Every event's `ApplyTo`, the abstractness guards, the inheritance shape, record equality and the `PanEvent` null-limit no-op are tested in `FigureInteractionEventTests`.
+- The figure registry is tested against a fake `IChartPublisher`: a publish to an unknown chart returns false, a single-event mutation publishes, and a burst of 50 events is coalesced into a bounded number of publishes (`FigureRegistryTests`).
+- The hub is tested with real SignalR round trips, one for each hub method, on `TestServer` and `HubConnectionBuilder`, with no mocks (`SignalRInteractionTests`).
+- The script emission toggle, the `data-chart-id` attribute and the local scripts being suppressed when the dispatcher takes over are tested on the SVG the figure writes.
+- `ServerInteractionBuilder` is tested for flag routing, chaining, the default off-state and the return-this semantics.
 
 ## What shipped after v1.2.0
 

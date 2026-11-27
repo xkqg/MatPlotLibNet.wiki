@@ -1,10 +1,10 @@
 # Keyboard Shortcuts
 
-This page lists every keyboard shortcut in MatPlotLibNet's browser-side interaction scripts. For each shortcut it gives the key, what the key does, which script handles it, and the matplotlib equivalent where one exists. Enable the relevant script with `FigureBuilder.WithZoomPan()`, `.WithBrowserInteraction()`, `.WithLegendToggle()`, and so on. See [Home](Home) for the one-call convenience.
+This page lists every keyboard shortcut in MatPlotLibNet's browser-side interaction scripts. For each shortcut it gives the key, what the key does, which builder call turns its script on, and the matplotlib equivalent where one exists. Enable the relevant script with `FigureBuilder.WithZoomPan()`, `.WithBrowserInteraction()`, `.WithLegendToggle()`, and so on. See [Home](Home) for the one-call convenience.
 
 > **Treemap interaction is click-only.** The treemap script starts with every node visible, as in the static SVG. A click on a parent collapses its whole subtree, and a second click restores it. More than one subtree can be collapsed at once. There is no keyboard shortcut, and pressing `Escape` does nothing. Leaves are not clickable.
 
-## 2D charts — `SvgInteractivityScript`
+## 2D charts — `WithZoomPan()`
 
 | Key | Action | matplotlib parity |
 |---|---|---|
@@ -18,7 +18,7 @@ This page lists every keyboard shortcut in MatPlotLibNet's browser-side interact
 
 Wheel, pinch, pan and reset are all detailed in [Interactive Controls](Interactive-Controls).
 
-## 3D charts — `Svg3DRotationScript`
+## 3D charts — `With3DRotation()`
 
 | Key | Action | matplotlib parity |
 |---|---|---|
@@ -30,7 +30,7 @@ Wheel, pinch, pan and reset are all detailed in [Interactive Controls](Interacti
 | Drag (pointer) | Rotate the camera; a drag across the full axes rotates 180° | matplotlib axes3d `_on_move` |
 | Wheel | Change camera distance (always works) | — (matplotlib 3D) |
 
-## Legend items — `SvgLegendToggleScript` + `SvgLegendDragScript`
+## Legend items — `WithLegendToggle()`
 
 | Key / pointer | Action | WCAG / version |
 |---|---|---|
@@ -41,7 +41,7 @@ Wheel, pinch, pan and reset are all detailed in [Interactive Controls](Interacti
 
 Each legend badge carries `role="button"` and `tabindex="0"`, and toggles `aria-pressed` so that assistive technology announces the state change. The drag listener calls `stopPropagation` in the capture phase so that the pan/zoom handlers cannot race `setPointerCapture`. After a real drag (more than 5 px²), a one-shot handler discards the synthetic toggle click that the browser fires when you release the pointer.
 
-## Rich tooltips — `SvgCustomTooltipScript`
+## Rich tooltips — `WithRichTooltips()`
 
 | Key | Action |
 |---|---|
@@ -51,14 +51,14 @@ Each legend badge carries `role="button"` and `tabindex="0"`, and toggles `aria-
 
 Focus positioning uses `getBoundingClientRect()`, so keyboard focus no longer jumps the tip to `(0, 0)`.
 
-## Selection (Shift-drag brush) — `SvgSelectionScript`
+## Selection (Shift-drag brush) — `WithSelection()`
 
 | Key | Action |
 |---|---|
 | `Shift + pointerdown`→`pointermove`→`pointerup` | Create a selection rectangle and emit an `mpl:selection` `CustomEvent` with a `{x1, y1, x2, y2}` payload |
 | `Escape` (during drag) | Cancel selection — rectangle removed, **no event dispatched** |
 
-## Sankey hover — `SvgSankeyHoverScript`
+## Sankey hover — `WithSankeyHover()`
 
 | Key | Action |
 |---|---|
@@ -67,7 +67,7 @@ Focus positioning uses `getBoundingClientRect()`, so keyboard focus no longer ju
 
 Every node rect receives `tabindex="0"`, so pressing Tab moves focus from node to node through the graph.
 
-## SignalR server-routed (`WithServerInteraction(...)`) — `SvgSignalRInteractionScript`
+## SignalR server-routed (`WithServerInteraction(...)`) — the server-interaction script
 
 The script intercepts all of the 2D shortcuts above and forwards them to the SignalR hub as `OnZoom` / `OnPan` / `OnReset` / `OnLegendToggle` / `OnBrushSelect` / `OnHover` invocations. The hub updates the server-side figure and pushes the updated SVG back to all connected clients. See [Bidirectional SignalR](Bidirectional-SignalR).
 
