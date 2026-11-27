@@ -2,7 +2,7 @@
 
 Native chart controls for **Avalonia 12**, **Uno Platform** (WinUI 3), **WPF** and **.NET MAUI** with 15 interaction modifiers. They need no browser, no WebView and no SignalR.
 
-> **All listed interactions are enabled by one switch**: `FigureBuilder.WithBrowserInteraction()` in browser hosts, or the `IsInteractive` property of the Avalonia, Uno, WPF and MAUI controls in native hosts. The library decides which scripts and handlers to wire. There is no per-feature toggle.
+> **All listed interactions are enabled by one switch**: `FigureBuilder.WithBrowserInteraction()` in browser hosts, or the `IsInteractive` property of the Avalonia, Uno, WPF and MAUI controls in native hosts. The library decides which scripts and handlers to wire. A browser chart has no per-feature toggle. A native control takes a `ControllerFactory` that changes which gestures it has (see [Controller](#controller)): leave out the legend toggle, change the zoom, add a gesture of your own or use a controller of your own.
 
 ## Interaction Gestures (v1.4.1, legend drag added in v1.7.2, stacked Y axes added in v1.23.0)
 
@@ -94,25 +94,50 @@ Action<FigureInteractionEvent> sink           ← server mode (opt-in)
 
 ### One host for every control
 
-The four controls derive from four different base classes, so what they share is an object they compose, `InteractionHost`. It owns the `InteractionController` and keeps it aimed at the figure the control is showing: the control forwards its input, and hands over the figure and the layout of every paint. The first paint of a figure builds a controller for it, a paint of another figure builds a new one, so a gesture acts on the figure now on screen, and a repaint of the same figure only replaces the layout, so a gesture that is going on keeps going. That is also why Home goes back to where the reader started: the figure remembers the view each axes had before an interaction first moved it, and the host's repaints do not touch that memory.
+The four controls derive from four different base classes, so what they share is an object they compose, `InteractionHost`. It owns the controller (made by the control's `ControllerFactory`, the built-in `InteractionController` unless you set another) and keeps it aimed at the figure the control is showing: the control forwards its input, and hands over the figure and the layout of every paint. The first paint of a figure builds a controller for it, a paint of another figure builds a new one, so a gesture acts on the figure now on screen, and a repaint of the same figure only replaces the layout, so a gesture that is going on keeps going. That is also why Home goes back to where the reader started: the figure remembers the view each axes had before an interaction first moved it, and the host's repaints do not touch that memory.
 
 The streaming controls of WPF, Avalonia, Uno and MAUI take `IsInteractive` too. A streaming chart the reader has moved stays where they put it while data keeps arriving, until Home hands it back to the scale mode that follows the data. What a streaming control does with its figure (listen to it, let go of it, set the limits from the data before each draw on the control's own thread) is written once in the core package and composed by all four, which differ only in how they reach their thread and ask to be drawn.
 
 ### Controller
 
-`InteractionController` is the central dispatcher. It has two factory methods:
+`InteractionController` is the central dispatcher. Outside a native control it has two factory methods:
 
 | Factory | Mode | Use case |
 |---|---|---|
 | `CreateLocal(figure, layout)` | Local | In-process mutation; the control repaints automatically |
 | `Create(figure, layout, sink)` | Custom | Forwards events to SignalR, to logging, or to any `Action<FigureInteractionEvent>` |
 
+#### Choose the gestures of a native control
+
+Every native control (WPF, Avalonia, Uno and MAUI, and their streaming controls) has a `ControllerFactory`. For each figure it shows, the control makes an `InteractionContext` (the figure, its `ChartId`, the `Layout` of the latest paint, the `Toolbar` of the drawing tools and the `Sink` every gesture goes into) and asks the factory for the controller. The default is `InteractionController.Create`, the fifteen built-in gestures of the table below, so nothing changes until you set it.
+
+`InteractionController.DefaultModifiers(context)` returns those fifteen as a `List<InteractionModifier>`, in the order they claim a gesture. Edit the list (remove one, replace one with a gesture of your own, add one, move one) and make the controller from it with `InteractionController.Create(context, modifiers)`. This keeps every other gesture and drops the legend toggle:
+
+```csharp
+using MatPlotLibNet.Avalonia;
+using MatPlotLibNet.Interaction;
+
+var chart = new MplChartControl();
+chart.ControllerFactory = context =>
+{
+    var modifiers = InteractionController.DefaultModifiers(context);
+    modifiers.RemoveAll(m => m is LegendToggleModifier);
+    return InteractionController.Create(context, modifiers);
+};
+```
+
+Setting `ControllerFactory` again, to switch gestures on or off, makes a new controller from the next paint; a gesture in progress ends, and Home still goes back to the view the figure remembers. `HomeModifier` (double-click, Home and Escape) is public, so you can name it in the list too.
+
+A gesture of your own (one that stands in the place of a built-in one, or takes the role of the hover or the crosshair) and a controller of your own are on [[Custom Interaction]], with an example of each.
+
 ### Modifiers (priority order)
+
+These are the fifteen gestures of `InteractionController.DefaultModifiers`, in the order the list holds them.
 
 | # | Modifier | Gesture | Event |
 |---|---|---|---|
 | 1 | `LegendToggleModifier` | Click on a legend item | `LegendToggleEvent` |
-| 2 | `ResetModifier` | Double-click, or Home / Escape | `ResetEvent` |
+| 2 | `HomeModifier` | Double-click, or Home / Escape | `ResetEvent` |
 | 3 | `Rotate3DModifier` | Right-drag, arrow keys or Home on 3D axes | `Rotate3DEvent` |
 | 4 | `RectangleZoomModifier` | Ctrl + left-drag | `RectangleZoomEvent` |
 | 5 | `BrushSelectModifier` | Shift + left-drag | `BrushSelectEvent` |
@@ -124,7 +149,7 @@ The streaming controls of WPF, Avalonia, Uno and MAUI take `IsInteractive` too. 
 | 11 | `DataCursorModifier` | Left click within ten pixels of a data point | `DataCursorEvent` |
 | 12 | `PanModifier` | Left-drag | `PanEvent` |
 | 13 | `ZoomModifier` | Scroll wheel | `ZoomEvent` |
-| 14 | `CrosshairModifier` | Every mouse move | — (draws the crosshair in the control) |
+| 14 | `CrosshairModifier` | Every mouse move | — (the controller exposes it as `ActiveCrosshair`, for a control or an app to draw) |
 | 15 | `HoverModifier` | Mouse move | `HoverEvent` |
 
 A press, a scroll or a key goes to the first modifier in this order that claims it, and only to that one: a click that misses every data point falls through the data cursor to the pan. The crosshair and the hover are passive and see every move, whichever modifier holds the drag.

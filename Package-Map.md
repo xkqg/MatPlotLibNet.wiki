@@ -139,6 +139,7 @@ Native Avalonia 12 chart control backed by **SkiaSharp**.
 - `MplChartControl` and `MplStreamingChartControl`, both `MplChartSurface : Control` — `Figure` (or `StreamingFigure`) and `IsInteractive` styled properties
 - Renders via `SkiaRenderContext` through Avalonia's `ISkiaSharpApiLeaseFeature`
 - `IsInteractive = true` turns on the managed interaction layer (pan / zoom / reset / brush-select)
+- `ControllerFactory` changes which gestures the control has, or puts a controller of your own in
 - The control calls `InvalidateVisual()` automatically after each mutation event
 - Targets .NET 10 and .NET 8; uses Avalonia 12 with the Skia backend (the default on all platforms)
 
@@ -169,6 +170,7 @@ Uno Platform (WinUI 3) chart element backed by **SkiaSharp**. It runs on Windows
 - `MplChartElement` and `MplStreamingChartElement`, both `MplChartSurface : SKCanvasElement` — `Figure` (or `StreamingFigure`) and `IsInteractive` dependency properties
 - `RenderOverride(SKCanvas, Size)` hands the canvas directly to `SkiaRenderContext`
 - `IsInteractive = true` turns on the same managed interaction layer as the Avalonia control
+- `ControllerFactory` changes which gestures the element has, or puts a controller of your own in
 - Targets `net10.0-windows10.0.19041.0`, `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`
 - Requires Uno.WinUI 5.2+ and SkiaSharp.Views.Uno.WinUI
 
@@ -316,6 +318,7 @@ Native MAUI control rendered via `Microsoft.Maui.Graphics`.
 - `IsInteractive` turns a finger on: a drag pans, zooms into a rectangle, selects or rotates as `DragAction` says, a pinch zooms, a tap clicks and a double tap is Home. It is off by default, so a chart on a scrolling page does not take the drag meant to scroll it
 - The canvas draws hatches, gradients and the arcs of a pie and a donut, as the SVG and the PNG do
 - `ChartEventHandler` takes an `IChartEventHandler` that is told of every gesture
+- `ControllerFactory` changes which gestures the view has, or puts a controller of your own in
 
 ---
 
@@ -373,7 +376,7 @@ Plt.Create().Plot(x, y).Build().Display();   // renders inline in the notebook c
 dotnet add package MatPlotLibNet.Wpf
 ```
 
-Native WPF chart control via SkiaSharp. `MplChartControl` and `MplStreamingChartControl` derive from `MplChartSurface : SKElement` and expose `Figure` (or `StreamingFigure`) and `IsInteractive` dependency properties. It supports all 9 interaction modifiers: pan, zoom, 3D rotation, rectangle zoom, brush select, span select, legend toggle, crosshair, and hover. Targets `net8.0-windows10.0.19041.0`, because `SkiaSharp.Views.WPF` ships no WPF view for a lower Windows platform version. A project on a bare `netX.0-windows` fails to restore it (NU1202); write `<TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>` (or the `net9.0-` / `net10.0-` equivalent) in your own project file.
+Native WPF chart control via SkiaSharp. `MplChartControl` and `MplStreamingChartControl` derive from `MplChartSurface : SKElement` and expose `Figure` (or `StreamingFigure`) and `IsInteractive` dependency properties, and a `ControllerFactory` that changes which gestures the control has or puts a controller of your own in. It supports all fifteen gestures of the interaction layer (the table on [[Interactive Controls]]): pan, zoom, 3D rotation, rectangle zoom, brush select, span select, legend toggle, reset, data cursor, the trendline, level and Fibonacci drawing tools, removing a selected drawing, crosshair, and hover. Targets `net8.0-windows10.0.19041.0`, because `SkiaSharp.Views.WPF` ships no WPF view for a lower Windows platform version. A project on a bare `netX.0-windows` fails to restore it (NU1202); write `<TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>` (or the `net9.0-` / `net10.0-` equivalent) in your own project file.
 
 ---
 

@@ -1,4 +1,4 @@
-﻿**MatPlotLibNet 1.30.0**
+﻿**MatPlotLibNet 1.31.0**
 
 - [[Home]]
 - [[Getting Started]]
@@ -15,6 +15,7 @@
 - [[Streaming]]
 - [[Bidirectional SignalR]]
 - [[Interactive Controls]]
+  - [[Custom Interaction]] — choose the gestures, or write your own
   - [[Keyboard Shortcuts]]
 - [[MCP Server]]
 - [[Verso]]

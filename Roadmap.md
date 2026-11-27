@@ -117,6 +117,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | Streaming forms of more indicators | 57 of the 59 indicators have a streaming form that follows each new bar, attached to a candle series with `WithStreaming`. See [[Streaming]]. |
 | **Done** | Transfer entropy over time | `TransferEntropyOptions` chooses the Kraskov estimate, a rolling window and a series to condition on; the entropy is one value for each bar. See [[Examples]]. |
 | **Done** | A handler of your own for a chart's gestures | `IChartEventHandler` receives every interaction event once, with the viewer it came from, on a server and on a native control. See [[Interactive Controls]]. |
+| **Done** | The gestures of a native chart, chosen by you | A native control's `ControllerFactory` takes the built-in gestures from `InteractionController.DefaultModifiers` (remove, replace or add one) or a controller of your own. See [[Custom Interaction]]. |
 | **Done** | Several viewers as a designed feature | Every event is stamped with its viewer, a page can show each viewer's pointer with a name, and everyone is told who moved the shared view. See [[Bidirectional SignalR]]. |
 | **Done** | The Windows heads tested by CI | A `windows-heads` job builds the MAUI, WPF and Uno packages on every push and runs their suites. See [[Package Map]]. |
 | **Done** | Stairs | `Stairs` draws a value for each bin held level between its edges, as an outline or filled down to a baseline, in one series with one legend entry; a missing value is a gap, never a zero. See [[Examples]]. |
@@ -899,6 +900,10 @@ The options choose the estimator (the Kraskov–Stögbauer–Grassberger nearest
 ### A handler of your own for a chart's gestures
 
 A chart offered a callback for a brush, a hover and a click, and nothing for a zoom, a pan, a legend toggle or a reset. The handler receives every interaction event once, with a context that names the viewer. It is given to `ChartSessionOptions.Handle` on a server and to the `ChartEventHandler` of a native control, so one class reacts to a chart wherever it is shown; `ChartEventHandlerFaulted` reports a handler that throws. A handler that throws costs its own event only. See [[Interactive Controls]].
+
+### The gestures of a native chart, chosen by you
+
+A native control took all fifteen built-in gestures or none, so a different zoom or a chart without the legend toggle meant writing the whole controller. Each control now has a `ControllerFactory`. `InteractionController.DefaultModifiers(context)` returns the fifteen gestures as a list you edit (take one out, put one of your own in its place, add one) and `InteractionController.Create(context, modifiers)` makes the controller from it; a controller of your own implements `IInteractionController` and sends its events into `context.Sink`, and the control's `DataPointClicked` and `ChartEventHandler` work with it unchanged. A control you leave alone behaves as before; one difference in the built-in controller is that a drag with a button no gesture claims keeps the last tooltip. See [[Custom Interaction]].
 
 ### Several viewers as a designed feature
 

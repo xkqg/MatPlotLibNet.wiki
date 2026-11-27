@@ -8,6 +8,7 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
+| [1.31.0](#1310) | The gestures of a native chart chosen by you: a control's `ControllerFactory` takes the built-in gestures as a list you edit (`InteractionController.DefaultModifiers`), a gesture of your own that can take a built-in role, or a controller of your own that keeps the clicked point and the event handler working. |
 | [1.30.0](#1300) | A figure drawn again draws only the axes that changed, every change to a figure reports itself (a value changed in place in an array too), and a live chart over SignalR is sent only the parts that changed (`SubscribeToParts`); the WPF, Avalonia and Uno controls replay every subplot that did not change, a GraphQL publish draws once, a draw writes nothing into the figure, and a voxel chart is drawn at its opacity; a style dresses the figure, a figure shown in the browser is let go of when its handle is disposed, a math label reads its arguments as TeX does, a date axis that runs past the year 9999 is drawn, every public interface can be mocked again, a Gantt chart names its rows, `InvertYAxis` turns an axis round, and an image keeps square cells with no seam in a PNG |
 | [1.29.0](#1290) | Shapes on an axes in data coordinates (`AddPatch` with a rectangle, polygon, arrow, circle, ellipse, wedge or arc) and an axis that shows the primary's values in another unit (`Link` with `AxisTransform`); an `AddSubPlot` cell that comes back from JSON, an MCP spec of overlays alone, a top X axis that follows its own locator and scale, and translucent strokes and text kept in the SVG. |
 | [1.28.0](#1280) | Stairs, line segments between two limits and the mesh of a triangulation (`Stairs`, `VLines`, `HLines`, `Triplot`); a new family of signal verbs that draws a sampled signal's power spectrum, cross spectrum and coherence, its magnitude, phase and angle spectrum and its correlation with itself or another (`Psd`, `Csd`, `Cohere`, `MagnitudeSpectrum`, `PhaseSpectrum`, `AngleSpectrum`, `Acorr`, `Xcorr`); contour labels that follow their line; text, a legend and an image on the figure itself; the zoom of an inset marked on its parent; and a spectrogram that puts a tone in the row of its own frequency. |
@@ -20,6 +21,42 @@ including the fixes that ask nothing new of your code.
 | [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
 | [1.19.0](#1190) | A line named where it ends instead of in the legend, an axis coloured to match its line in one call, and secondary axes that take their tick settings, keep their colours through JSON, answer a legend click and report their own values. |
+
+## 1.31.0
+
+A native chart's gestures are yours to choose. Each WPF, Avalonia, Uno and MAUI control has a `ControllerFactory`; by default it
+makes the built-in controller with all fifteen gestures, so a control you leave alone behaves as before. What the factory is
+given, an `InteractionContext`, is the figure, its layout, its toolbar and the sink every gesture goes into, so a controller of
+your own works with the control's `DataPointClicked` and its event handler as the built-in one does. More on
+[[Custom Interaction]].
+
+### Added
+
+**The built-in gestures as a list you edit.** `InteractionController.DefaultModifiers` returns the fifteen gestures in the order
+they claim a pointer, a wheel or a key; take one out, put one of your own in its place or add one, and make the controller from
+the list. Here the legend toggle is taken out and the wheel still zooms:
+
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Interaction;
+using MatPlotLibNet.Rendering;
+
+var figure = Plt.Create().Plot([1.0, 2, 3], [2.0, 4, 3]).Build();
+var layout = ChartLayout.Create(figure, [new Rect(0, 0, 400, 300)]);
+var context = new InteractionContext(figure, layout, evt => evt.ApplyTo(figure));
+
+var modifiers = InteractionController.DefaultModifiers(context);
+modifiers.RemoveAll(m => m is LegendToggleModifier);
+var controller = InteractionController.Create(context, modifiers);
+
+controller.HandleScroll(new ScrollInputArgs(200, 150, 0, -1));
+Console.WriteLine(modifiers.Count);
+```
+
+![The line through three points after one turn of the wheel in the middle of the plot: the axes show a narrower range around the middle point](images/gestures_without_legend_toggle.png)
+
+You should see `14`, the gestures left, and the line zoomed in about the middle of the plot by the one turn of the wheel the
+zoom claimed. On a control, the three lines that edit the list go into its `ControllerFactory`, which hands you the context.
 
 ## 1.30.0
 
