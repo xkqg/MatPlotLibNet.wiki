@@ -253,7 +253,8 @@ var discrete = new ListedColorMap("my_cat", [Colors.Blue, Colors.Red, Colors.Gre
 A map that ships goes into JSON by its name. A map built in code, like the two above, goes in as what it is made of:
 its colours, their positions, and its under, over and bad colours, so it comes back from `FromJson`, the MCP server and
 every transport as itself. A map of a type you write yourself is code; it travels only by a name registered with
-`ColorMapRegistry.Register`, which the reader has to register too.
+`ColorMapRegistry.Register`, which the reader has to register too. The name of a map the library ships is refused there, and by
+`LinearColorMap.FromList`, as matplotlib refuses to overwrite a builtin.
 
 ### Colormappable Series
 
@@ -977,7 +978,7 @@ same way (`secondary_yaxis`). The [examples page](Examples#1290) shows both.
 | `Dpi` | sizes a PNG: a figure is laid out in pixels at 96 dpi, and the PNG is drawn with dpi / 96 pixels for each, so 500 × 350 at 150 dpi is 781 × 547. Left at 96 it leaves the figure's own `WithDpi` in force; any other value overrides it for that save. An SVG, a PDF page and JSON have no pixels and ignore it. |
 | `PrettifySvg` | writes the SVG indented, one element to a line |
 | `SvgDecimalPrecision` | rounds positions and sizes in the SVG to 0 to 15 decimals, half away from zero; the SVG already writes them to two decimals, so only 0 and 1 change anything. Stroke widths, opacities and text keep their digits |
-| `SvgIdPrefix` | puts a prefix in front of every id the SVG defines and every reference to one (`id`, `url(#)`, `href`, `aria-labelledby`, `aria-describedby`), so several figures on one HTML page cannot collide; a prefix that is not an XML name is refused by name |
+| `SvgIdPrefix` | puts a prefix in front of every id the SVG defines and every reference to one (`id`, `url(#)`, `href`, `aria-labelledby`, `aria-describedby`), a readable name of your own (several figures on one page never share an id without it: each figure hashes its ids with a salt of its own, or with its chart id when it is the picture of a chart, `RcParamKeys.SvgHashSalt` fixes the salt for SVG that is the same on every run); a prefix that is not an XML name is refused by name |
 | `Title`, `Author` | the title and creator in the SVG's metadata, the PDF's document information and the PNG's text chunks |
 
 A GIF follows the dpi of each frame's figure. A format that cannot use a setting ignores it, so the same options can be

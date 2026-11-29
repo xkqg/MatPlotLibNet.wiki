@@ -7,18 +7,17 @@ indicators have a streaming form), a **control room** (`Plt.OpsDashboard()`: KPI
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.30.0 is the current release.** It cleans up, speeds up and makes the library object-oriented again. The releases before it
-added verbs, themes, legends, maps and indicators faster than the structure under them grew; now each rule has one owner that
-every reader asks, what differs between two themes or two kinds of series is a value and not a member copied into each class, and
-each step was measured before and after by the processor time of the process (an axis with breaks maps its points 13 times
-faster, a force-directed graph lays itself out 4 to 5 times faster, and nothing measured takes more CPU than in 1.29.0 beyond the
-spread of the measurement apart from the parse of a label that holds math, which now builds the boxes matplotlib's layout places).
-The speed is greatest in a live chart, which redraws only what changed: a figure drawn
-again draws only the axes that changed since its last draw, a round of a live wall takes 57 % less CPU, a 3-D surface turned
-beside three panels costs 0.9 to 1.0 ms of CPU a frame in SVG where it cost 5.1 ms, and over SignalR a viewer that subscribes with
-`SubscribeToParts` is sent only the parts that changed. Every change to a figure reports itself, a style (`Plt.Style`) now
-dresses the figure, a math label reads its arguments as TeX does, and the matplotlib themes measure text and pad a tight layout as
-matplotlib 3.11 does. Every new call is shown in code on the [examples page](Examples#1300).
+**1.31.1 is the current release.** It lets several charts share one page, and one chart its viewers, components and threads.
+Every figure writes SVG ids of its own, hashed as matplotlib hashes them, so two charts never clip each other or share a title,
+and `RcParamKeys.SvgHashSalt` fixes the salt for SVG that is the same on every run. A chart's script wires only its own chart and
+its own plot, one module mounts every pushed chart so its scripts run, components share one chart client and one connection,
+a server keeps a chart only while someone views it, a native control lets go of what feeds it while off screen, and a style or
+a font set on another thread is taken whole. `RcParamKeys.SvgFontType` (matplotlib's `svg.fonttype`) keeps the text of an SVG
+as text. Every new call is shown in code on the [examples page](Examples#1311).
+
+**1.31.0** lets you choose what a native chart does with the pointer and the keyboard: a control's `ControllerFactory` takes the
+built-in gestures as a list you edit, or a controller of your own ([[Custom Interaction]]). **1.30.0** cleaned up, sped up and made
+the library object-oriented again; a live chart redraws only what changed.
 
 Every earlier release is summed up in one row of the table at the top of the [examples page](Examples), each with the code it
 added, and in full in the [changelog](https://github.com/xkqg/MatPlotLibNet/blob/main/CHANGELOG.md). Code written against 1.29.0 builds again after a recompile, except for a call to one of the members 1.30.0 removed:

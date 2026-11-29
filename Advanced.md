@@ -517,7 +517,7 @@ Surfaces and 3-D bars lit with `WithLighting(dx, dy, dz, ambient, diffuse)` shad
 A 3-D axes rendered to SVG is byte-identical in layout to the same axes rendered to PNG:
 
 - **Text measurement** is unified: `SvgRenderContext` and `SkiaRenderContext` both delegate to `FontMetricsDefault.Current`, which delegates in turn to `SkiaFontMetrics` (bundled DejaVu Sans glyph widths), so there is no font-fallback drift. Under the matplotlib themes a text is measured as matplotlib's Agg backend measures it: each glyph's advance and ink on whole pixels, a line at least the font's typographic ascender and descender tall, math by its ink.
-- **Glyph rendering** in SVG emits text as `<path>` elements with real glyph outlines from Skia, which matches matplotlib's `svg.fonttype='path'`, so the text renders identically whatever fonts are installed.
+- **Glyph rendering** in SVG emits text as `<path>` elements with real glyph outlines from Skia, which matches matplotlib's `svg.fonttype='path'`, so the text renders identically whatever fonts are installed. Set `RcParamKeys.SvgFontType` (matplotlib's `svg.fonttype`) to `"none"` to keep every text a `<text>` element.
 - **Figure-level spacing** (`TightLayout` / `ConstrainedLayout`) runs once via a shared `ChartRenderer.PrepareSpacing` helper used by both the SVG and PNG transform paths.
 
 ### Camera

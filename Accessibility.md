@@ -132,10 +132,10 @@ Every SVG produced by MatPlotLibNet carries:
 | Attribute / Element | Value | Purpose |
 |---|---|---|
 | `role="img"` | on `<svg>`, or `role="group"` when the figure contains a hyperlink | Marks the SVG as one image for assistive tech |
-| `<title id="chart-title">` | the alt text, else the figure title, else the tile labels, else empty | Screen-reader label |
-| `<desc id="chart-desc">` | `Figure.Description` (optional) | Longer description |
-| `aria-labelledby="chart-title"` | on `<svg>` | Links to `<title>` |
-| `aria-describedby="chart-desc"` | on `<svg>` when description set | Links to `<desc>` |
+| `<title id="title-…">` | the alt text, else the figure title, else the tile labels, else empty | Screen-reader label |
+| `<desc id="desc-…">` | `Figure.Description` (optional) | Longer description |
+| `aria-labelledby="title-…"` | on `<svg>` | Links to its own `<title>`: the id is hashed per figure, so two charts on one page never label each other |
+| `aria-describedby="desc-…"` | on `<svg>` when description set | Links to `<desc>` |
 | `aria-label="Chart legend"` | on legend group | Identifies legend section |
 | `aria-label="Color bar"` | on color bar group | Identifies color bar |
 | `aria-label="{series label}"` | on labeled series group | Names each data series |

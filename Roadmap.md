@@ -132,6 +132,9 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | Rectangles, polygons and arrows | `Rectangle`, `Polygon` and `Arrow` (matplotlib's `FancyArrow`) are shapes in data coordinates, added with `AddPatch`, drawn through the axes' transform, held in the range and the legend, and read back from JSON and the MCP server. See [[Examples]]. |
 | **Done** | Circles, ellipses, wedges and arcs | `Circle`, `Ellipse`, `Wedge` and `Arc` are matplotlib's Bézier curves in data units, so on a log axis a circle bends while a straight edge stays straight. See [[Examples]]. |
 | **Done** | A second axis in other units | `Link` turns the top X axis, a Y axis past the primary or an X axis below the plot (`WithAddBottomXAxis`) into matplotlib's `secondary_xaxis` or `secondary_yaxis`: the primary's range shown through an `AxisTransform`, each tick where the primary has the value it maps back to. See [[Examples]]. |
+| **Later** | A finance dashboard in one call | A ready-made figure of a price chart with its indicators and volume underneath, sharing one time axis, the way `Plt.OpsDashboard()` is for a control room. See [[Chart Types]]. |
+| **Later** | Saying why nothing was drawn | A chart that cannot draw its data says why, by name, instead of drawing an empty axes: a series of nothing but NaN, an indicator given fewer bars than its period, a colour map a series cannot use. |
+| **Later** | A live chart and a slow viewer | What a live chart over SignalR does when one viewer reads its updates slower than they arrive: measured first, then one rule for every viewer, so a slow one never holds up the others. |
 
 ## What is done
 
@@ -967,7 +970,27 @@ In 1.30.0 a linked X axis also stands below the plot (`WithAddBottomXAxis`, matp
 
 ## What is still to come
 
-Nothing waits on this list. The rows that stood here were built, and they are above, under what is done. A [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or an [Issue](https://github.com/xkqg/MatPlotLibNet/issues) that needs a row is what puts the next one here.
+A [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or an [Issue](https://github.com/xkqg/MatPlotLibNet/issues) that needs a row is what puts the next one here.
+
+### A finance dashboard in one call
+
+The library has the parts a trading screen is made of (candlesticks, 59 indicators, volume bars, streaming bars) and a
+control room that composes its panels in one call, but a price chart with its indicators and volume under it is still
+built panel by panel. A ready-made figure of those panels, on one shared time axis and in the order a trader reads them,
+is the finance counterpart of `Plt.OpsDashboard()`.
+
+### Saying why nothing was drawn
+
+When a chart cannot draw what it was given, it draws an empty axes today, and the reader has to find out why. A series of
+nothing but NaN, an indicator handed fewer bars than its period and a colour map a series cannot take are each a case the
+library can recognise and name, so the message says what to change.
+
+### A live chart and a slow viewer
+
+A live chart over SignalR sends each viewer only the parts that changed. What happens when one viewer reads those updates
+more slowly than they arrive has not been measured yet. That measurement comes first; then one rule, the same for every
+viewer, decides whether a late viewer gets the newest state instead of every step on the way, so a slow viewer never
+holds up the others.
 
 
 ## What is not on this list

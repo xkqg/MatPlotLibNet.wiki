@@ -96,6 +96,8 @@ Action<FigureInteractionEvent> sink           ← server mode (opt-in)
 
 The four controls derive from four different base classes, so what they share is an object they compose, `InteractionHost`. It owns the controller (made by the control's `ControllerFactory`, the built-in `InteractionController` unless you set another) and keeps it aimed at the figure the control is showing: the control forwards its input, and hands over the figure and the layout of every paint. The first paint of a figure builds a controller for it, a paint of another figure builds a new one, so a gesture acts on the figure now on screen, and a repaint of the same figure only replaces the layout, so a gesture that is going on keeps going. That is also why Home goes back to where the reader started: the figure remembers the view each axes had before an interaction first moved it, and the host's repaints do not touch that memory.
 
+A figure is shown by one control at a time, as matplotlib binds a figure to one canvas: a gesture changes the figure and repaints the control it was made on, so a second control showing the same figure keeps its old picture. Give each control a figure of its own.
+
 The streaming controls of WPF, Avalonia, Uno and MAUI take `IsInteractive` too. A streaming chart the reader has moved stays where they put it while data keeps arriving, until Home hands it back to the scale mode that follows the data. What a streaming control does with its figure (listen to it, let go of it, set the limits from the data before each draw on the control's own thread) is written once in the core package and composed by all four, which differ only in how they reach their thread and ask to be drawn.
 
 ### Controller

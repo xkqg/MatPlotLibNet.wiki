@@ -8,6 +8,7 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
+| [1.31.1](#1311) | Several charts on one page, and one chart for several viewers, components and threads: every figure hashes its SVG ids with a salt of its own, as matplotlib does (`RcParamKeys.SvgHashSalt` fixes it); a chart's script, legend, treemap and zoom act on their own chart and plot; one module mounts every pushed chart; live charts share one client and connection; a server keeps a chart while it is viewed; native controls let go of their feed off screen; a shipped colormap cannot be overwritten; `RcParamKeys.SvgFontType` keeps SVG text as text. |
 | [1.31.0](#1310) | The gestures of a native chart chosen by you: a control's `ControllerFactory` takes the built-in gestures as a list you edit (`InteractionController.DefaultModifiers`), a gesture of your own that can take a built-in role, or a controller of your own that keeps the clicked point and the event handler working. |
 | [1.30.0](#1300) | A figure drawn again draws only the axes that changed, every change to a figure reports itself (a value changed in place in an array too), and a live chart over SignalR is sent only the parts that changed (`SubscribeToParts`); the WPF, Avalonia and Uno controls replay every subplot that did not change, a GraphQL publish draws once, a draw writes nothing into the figure, and a voxel chart is drawn at its opacity; a style dresses the figure, a figure shown in the browser is let go of when its handle is disposed, a math label reads its arguments as TeX does, a date axis that runs past the year 9999 is drawn, every public interface can be mocked again, a Gantt chart names its rows, `InvertYAxis` turns an axis round, and an image keeps square cells with no seam in a PNG |
 | [1.29.0](#1290) | Shapes on an axes in data coordinates (`AddPatch` with a rectangle, polygon, arrow, circle, ellipse, wedge or arc) and an axis that shows the primary's values in another unit (`Link` with `AxisTransform`); an `AddSubPlot` cell that comes back from JSON, an MCP spec of overlays alone, a top X axis that follows its own locator and scale, and translucent strokes and text kept in the SVG. |
@@ -21,6 +22,98 @@ including the fixes that ask nothing new of your code.
 | [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
 | [1.19.0](#1190) | A line named where it ends instead of in the legend, an axis coloured to match its line in one call, and secondary axes that take their tick settings, keep their colours through JSON, answer a legend click and report their own values. |
+
+## 1.31.1
+
+Several charts share one page. Every part of a figure writes its SVG ids under a prefix of its own, followed by a hash of what the
+id defines and of a salt, as matplotlib makes the ids of its SVG: the chart's id when the picture is of a chart (published under it,
+or a figure with a `ChartId`), else one of the figure's own. Two figures never define the same id, so neither clips the other or names
+the other's title, and a chart built anew for every publish writes the ids it wrote before, so a live viewer is sent only what changed.
+To have the same figure write the same bytes on every run, fix the salt with `RcParamKeys.SvgHashSalt`, matplotlib's `svg.hashsalt`.
+
+### Fixed
+
+**Two charts on one page keep their own ids.** The first chart of a page:
+
+<!-- example: two-charts-one-page -->
+```csharp
+using MatPlotLibNet;
+
+string revenue = Plt.Create().WithTitle("Revenue").Plot([1.0, 2, 3], [2.0, 4, 3]).ToSvg();
+```
+
+![The revenue line through three points under its title, the first of the two charts of the example](images/two_charts_one_page.png)
+
+The second chart of the same page, and the ids the two share:
+
+<!-- continues: two-charts-one-page -->
+```csharp
+string costs = Plt.Create().WithTitle("Costs").Plot([1.0, 2, 3], [3.0, 1, 2]).ToSvg();
+
+static string[] Ids(string svg) => [.. System.Text.RegularExpressions.Regex.Matches(svg, "id=\"([^\"]+)\"").Select(m => m.Groups[1].Value)];
+Console.WriteLine(Ids(revenue).Intersect(Ids(costs)).Count());
+```
+
+![The costs line through three points under its title, the second chart of the example, on the same page as the first](images/two_charts_one_page_costs.png)
+
+You should see `0`: no id of the revenue chart is an id of the costs chart. Under a fixed salt
+(`RcParams.Default.Set(RcParamKeys.SvgHashSalt, "my-site")`) the count is still `0`, and drawing the same figure twice writes the
+same bytes.
+
+**Live charts on one page share one connection.** Hand every `MplLiveChart` the one client: it keeps one connection to the hub,
+joins each chart once however many components show it, and leaves a chart on the server when the last component that shows it goes.
+Each component keeps its own updates.
+
+```razor
+@inject IChartSubscriptionClient Shared
+
+<MplLiveChart ChartId="sales" Client="Shared" />
+<MplLiveChart ChartId="costs" Client="Shared" />
+```
+
+**A colormap the library ships keeps its name.** A map of your own is registered under its own name, and the name of a shipped map is
+refused, as matplotlib refuses to overwrite a builtin:
+
+<!-- example: shipped-colormap-name -->
+```csharp
+using MatPlotLibNet.Styling;
+using MatPlotLibNet.Styling.ColorMaps;
+
+ColorStop[] stops = [new(0, Colors.White), new(1, Colors.Navy)];
+var brand = LinearColorMap.FromList("brand", stops);
+try
+{
+    LinearColorMap.FromList("viridis", stops);
+}
+catch (ArgumentException refused)
+{
+    Console.WriteLine(refused.Message);
+}
+```
+
+You should see that `'viridis'` is the name of a colormap the library ships, and every figure still draws the real viridis.
+
+### Added
+
+**The text of an SVG as text.** With `MatPlotLibNet.Skia` loaded, an SVG writes its text as the outlines of the glyphs, as
+matplotlib's `svg.fonttype` `'path'` does. Set the font type to `"none"` and every text stays a `<text>` element, whatever packages
+have loaded:
+
+<!-- example: svg-text-as-text -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Styling;
+
+using (Plt.Style.Context(new StyleSheet("text", new Dictionary<string, object> { [RcParamKeys.SvgFontType] = "none" })))
+{
+    string svg = Plt.Create().WithTitle("Revenue").Plot([1.0, 2, 3], [2.0, 4, 3]).ToSvg();
+    Console.WriteLine(svg.Contains(">Revenue</text>"));
+}
+```
+
+![The revenue line through three points under its title, the same chart as the first example of this release, its title kept as text](images/two_charts_one_page.png)
+
+You should see `True`. Any value but `"path"` and `"none"` is refused when it is set.
 
 ## 1.31.0
 
@@ -291,10 +384,12 @@ You should see `the load panel changed`.
 
 Over SignalR, a browser that subscribes with `SubscribeToParts` instead of `Subscribe` receives the whole document once, every
 drawn part in a `<g data-mpl-part="…">` group, and then `UpdateChartParts` with only the parts that changed. The Blazor, React,
-Vue and Angular clients and the Interactive popup do this already.
+Vue and Angular clients do this already.
 
 ```js
-connection.on("UpdateChartSvg", (chartId, svg) => { /* the whole document, in parts */ });
+import { mountSvg } from "/charts-hub/mount-svg.js";
+
+connection.on("UpdateChartSvg", (chartId, svg) => mountSvg(host, svg, connection));   // the whole document, in parts
 connection.on("UpdateChartParts", (chartId, parts) => { /* parts.rootTag, parts.background, parts.overlay, parts.axes[i].markup */ });
 await connection.invoke("SubscribeToParts", chartId);
 ```

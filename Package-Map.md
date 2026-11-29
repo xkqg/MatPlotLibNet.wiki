@@ -300,7 +300,7 @@ Exposes charts via **HotChocolate** GraphQL.
 - Query: `{ chartDataTable(chartId: "sensor-1") }` — the same chart's data as an HTML table (see [[Accessibility]])
 - Query: `{ chartJson(chartId: "sensor-1") }` — the figure spec
 - Subscription: `subscription { onChartSvgUpdated(chartId: "sensor-1") }`
-- DI registration mirrors the AspNetCore package; it works alongside that package or standalone
+- DI registration mirrors the AspNetCore package; it works alongside that package or standalone, in either order: the `IChartPublisher` the container holds sends every publish to the GraphQL subscribers of its chart, and to the SignalR viewers too when `AddMatPlotLibNetSignalR` is added
 
 ---
 

@@ -22,7 +22,9 @@ Earlier versions handled browser gestures (wheel-zoom, drag-pan, legend click) i
 └──────────────────────────────┘           └───────────────────────────────────────┘
 ```
 
-Each chart has one channel and one reader task, so mutations are serial by construction. There is no `SemaphoreSlim`, no `lock` and no `ConcurrentBag`. A hub method takes no longer than the channel write, and rendering happens off the hub call stack. A burst of 50 wheel events in one reader tick coalesces into one re-render.
+Each chart has one channel and one reader task, so its events are applied one at a time, and the figure is changed and drawn under one lock of its own, so an event never meets a draw of the same figure. A hub method takes no longer than the channel write, and rendering happens off the hub call stack. A burst of 50 wheel events in one reader tick coalesces into one re-render.
+
+**The hub authorizes nothing.** Any connection can join a chart by its id and send it gestures; the name a chart gives a viewer is a label, not a right. Protect a chart that only some users may see or change as any ASP.NET Core endpoint is protected: map the hub in a route group that requires authorization (`app.MapGroup("/secure").RequireAuthorization().MapChartHub()`, which serves the hub and its mount module under `/secure/charts-hub`), or set an authorization fallback policy.
 
 ## Event hierarchy
 
@@ -101,7 +103,8 @@ var app = builder.Build();
 var registry = app.Services.GetRequiredService<FigureRegistry>();
 var figure = Plt.Create().Plot([0.0, 1.0, 2.0], [0.0, 1.0, 4.0]).Build();
 
-// Register: one session per chart id. Registering the id again replaces the session.
+// Register: one session per chart id, which the figure takes as its ChartId; a figure that names another chart is refused.
+// Registering the id again replaces the session: the new one starts when the old one has ended, then sends its figure.
 registry.Register("live-1", figure);
 
 // Publish: the only path that mutates the figure. It queues the event and returns at once;
@@ -426,48 +429,34 @@ When `Figure.ServerInteraction == true`, `SvgTransform` emits the server-interac
    - On `click` on a legend entry (an element with `data-legend-index`), it calls `connection.invoke('OnLegendToggle', { chartId, axesIndex, seriesIndex })`. A click on a plotted line never toggles it.
    - When opted in: a Shift+drag calls `OnBrushSelect` with the corners in data units (`Escape` cancels it), a pointer move calls `OnHover` with at most one request in flight, and a click on a plotted series calls `OnDataCursor` with the series' name and the data point under the click.
 
-A page that uses `MplLiveChart` needs nothing more: the component hands its chart the connection its client already holds, mounts the chart so that its script runs, and mounts a redraw that arrives in the middle of a drag or a band when the chart is idle. A page of your own creates the `HubConnection` and exposes it as `window.__mpl_signalr_connection` before it mounts the first SVG: the script reads the global each time it sends an event, and registers its hover-tooltip handler on the connection when it runs. The React, Vue and Angular components mount a chart the same way, and each package exports `mountSvg(host, svg, hub)`.
+A page that uses `MplLiveChart` needs nothing more: the component hands its chart the connection its client already holds, mounts the chart so that its script runs, and mounts a redraw that arrives in the middle of a drag or a band when the chart is idle. A page of your own creates the `HubConnection` and mounts every SVG with `mountSvg(host, svg, connection)`, which hands the chart's script that connection. The React, Vue and Angular components mount a chart the same way, from the same module.
 
-The script travels inside the SVG, and a browser never runs a `<script>` that arrives through `innerHTML`. So the page mounts every SVG, the first one and each update, with a function that puts the markup in place and re-creates its script elements, such as `mplMountSvg` below. With a plain `innerHTML` the chart is drawn, but the script never runs and no gesture reaches the server.
+The script travels inside the SVG, and a browser never runs a `<script>` that arrives through `innerHTML`. So the page mounts every SVG, the first one and each update, with `mountSvg`: it puts the markup in place, runs its scripts and holds a redraw back while the viewer is in the middle of a drag. `MapChartHub` serves it next to the hub, as `/charts-hub/mount-svg.js`, and the npm packages ship the same module as `@matplotlibnet/client`.
 
 ```html
 <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
-<script>
-    // Mounts a chart's SVG markup in host and runs the scripts inside it. A <script> that arrives through
-    // innerHTML never runs, so each one is replaced by a fresh copy, which the browser runs as it is inserted.
-    function mplMountSvg(host, svgMarkup) {
-        host.innerHTML = svgMarkup;
-        host.querySelectorAll('script').forEach(function (inert) {
-            var live = document.createElementNS(inert.namespaceURI, 'script');
-            for (var i = 0; i < inert.attributes.length; i++)
-                live.setAttribute(inert.attributes[i].name, inert.attributes[i].value);
-            live.textContent = inert.textContent;
-            inert.parentNode.replaceChild(live, inert);
-        });
-    }
+<script type="module">
+    import { mountSvg } from '/charts-hub/mount-svg.js';
 
     const host = document.getElementById('host');
     const conn = new signalR.HubConnectionBuilder()
         .withUrl('/charts-hub')
         .withAutomaticReconnect()
         .build();
-    window.__mpl_signalr_connection = conn;
     conn.on('UpdateChartSvg', (id, svg) => {
-        if (id === 'live-1') mplMountSvg(host, svg);
+        if (id === 'live-1') mountSvg(host, svg, conn);
     });
-    conn.start()
-        .then(() => conn.invoke('Subscribe', 'live-1'))
-        .then(() => fetch('/api/chart/live.svg'))
-        .then(resp => resp.text())
-        .then(svg => mplMountSvg(host, svg));
+    await conn.start();
+    await conn.invoke('Subscribe', 'live-1');
+    mountSvg(host, await (await fetch('/api/chart/live.svg')).text(), conn);
 </script>
 ```
 
-Mounted this way, the script runs again on every mount and wires the new SVG. The hover tooltip is one element per chart and its handler is registered once per connection, so a redraw never leaves a second tooltip on screen.
+Mounted this way, the script runs again on every mount and wires the new SVG. The hover tooltip is one element per chart, removed once the chart is gone, so a redraw never leaves a second tooltip on screen.
 
 ## Several viewers of one chart
 
-Viewers of one chart share its view through SignalR's group, and the last change wins. The hub stamps every event with the connection it came in on and the name the chart gave that connection ("Viewer 1", "Viewer 2"), over whatever the payload claimed, so a client cannot speak for another viewer. After a batch in which a viewer moved the shared view (a zoom, a pan, a reset or a rotation) every viewer is told who. `EnableViewerCursors()` on `WithServerInteraction` has a page send where its pointer is, one position in fifty milliseconds, and draw the others' pointers with their names. A chart says when it is busy (`data-mpl-busy` on its SVG during a drag or a band) and when it is idle again (`mpl:idle`); the code that mounts a redraw waits for it, as `mplMountSvg` above does.
+Viewers of one chart share its view through SignalR's group, and the last change wins. The hub stamps every event with the connection it came in on and the name the chart gave that connection ("Viewer 1", "Viewer 2", in the order they joined), over whatever the payload claimed, so a client cannot speak for another viewer. One who leaves and comes back while others watch is the next viewer, and a chart nobody watches any more starts again at "Viewer 1". After a batch in which a viewer moved the shared view (a zoom, a pan, a reset or a rotation) every viewer is told who. `EnableViewerCursors()` on `WithServerInteraction` has a page send where its pointer is, one position in fifty milliseconds, and draw the others' pointers with their names. A chart says when it is busy (`data-mpl-busy` on its SVG during a drag or a band) and when it is idle again (`mpl:idle`); the code that mounts a redraw waits for it, as `mountSvg` above does.
 
 ## One handler for every event
 
@@ -488,13 +477,13 @@ dotnet run --project Samples/MatPlotLibNet.Samples.AspNetCore
 
 ### `Samples/MatPlotLibNet.Samples.Blazor/Components/Pages/Interactive.razor`
 
-The Blazor equivalent, at route `/interactive`. It is one `<MplLiveChart>` on a figure with `.WithServerInteraction(...)` and `EnableViewerCursors()`: the component hands the chart's script the connection its client holds, so the page writes no JavaScript and sets no `window.__mpl_signalr_connection`. Open it in a second window to see the other viewer's pointer. It also shows `Dispose` implemented via `UnregisterAsync`.
+The Blazor equivalent, at route `/interactive`. It is one `<MplLiveChart>` on a figure with `.WithServerInteraction(...)` and `EnableViewerCursors()`: the component hands the chart's script the connection its client holds, so the page writes no JavaScript and sets no `window.__mpl_signalr_connection`. Open it in a second window to see the other viewer's pointer. The chart is registered once, when the application starts (the sample's `InteractiveChart`), so every window views the same chart; a page that registered it itself would take it from the window before, and closing either window would end it for the other.
 
 ## `ChartSubscriptionClient` lifecycle (v1.13.0 fix)
 
 `ChartSubscriptionClient` in `MatPlotLibNet.Blazor` wraps a SignalR `HubConnection` and subscribes to `UpdateChartSvg` and `UpdateChart`. `MplChart` and `MplLiveChart` use it under the hood. v1.13.0 fixed two lifecycle bugs and clarified a third:
 
-- **Double-connect is now safe.** A second `ConnectAsync` call used to orphan the prior `HubConnection` without any warning, and with `WithAutomaticReconnect` that orphan kept reconnecting forever. `ConnectAsync` now tears down any existing connection first, through `DisposeCurrentHubAsync`.
+- **Double-connect is now safe.** A second `ConnectAsync` call used to orphan the prior `HubConnection` without any warning, and with `WithAutomaticReconnect` that orphan kept reconnecting forever. A second `ConnectAsync` to the same hub now keeps the connection and waits for it, so components that share one client share one connection; to another hub the connection is let go of and every watched chart is joined again on the new one.
 - **Subscription tokens are tracked instead of discarded.** The client captures `On(...)` handler registrations as `IDisposable` tokens and disposes them on teardown.
 - **Teardown races are reported instead of swallowed.** If `HubConnection.DisposeAsync()` throws during a race, the client now catches it and reports it via `ChartDiagnostics.Emit(...)`. `Dispose` and `DisposeAsync` still never throw.
 - **Shared-client note — `MplLiveChart` no longer disposes an injected client.** The optional `Client` parameter (`IChartSubscriptionClient?`) lets `MplLiveChart.DisposeAsync()` dispose only the client it created itself. Pass your own instance to share one connection across components.
