@@ -178,7 +178,7 @@ validates the spec first, and the error message names the field:
 | `"x": [...]` | `Unknown field 'x' at $.subPlots[0].series[0]. describe_chart_schema lists the fields a spec accepts.` |
 | `"scale": "logarithmic"` | `'logarithmic' … is not an accepted value; accepted: Linear, Log, SymLog, Logit, Date.` |
 | `"color": "reddish"` | `'reddish' … is not a colour the library knows: use a CSS4 colour name or #RRGGBB.` |
-| `xData` of 3, `yData` of 1 | `The 'line' series at $.subPlots[0].series[0] was refused: Array lengths must match. Got 3 and 1.` |
+| `xData` of 3, `yData` of 1 | `The 'line' series at $.subPlots[0].series[0] was refused: x has 3 values and y has 1; there must be one value of y for each value of x. (Parameter 'y')` |
 | a `surface` of 2 rows over 3 `yData` and 3 `xData` | `The 'surface' series at $.subPlots[0].series[0] was refused: Array lengths must match. The values have 2 rows and 3 columns; the axes give 3 y and 3 x values.` |
 | `"type": "lien"` on a series of a left axis past the primary one | `'lien' at $.subPlots[0].leftYAxes[1].series[0].type is not a chart type this server lists — did you mean 'line'?` |
 | `"leftYAxes": [null]`, or `null` in any other list of objects | `The entry at $.subPlots[0].leftYAxes[0] is null; it must be an object.` |

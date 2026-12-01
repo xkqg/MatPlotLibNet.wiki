@@ -278,6 +278,32 @@ FigureTemplates.FinancialDashboard(open, high, low, close, volume,
     .Save("financial_dashboard.svg");
 ```
 
+### Finance dashboard (one call)
+
+`Plt.FinanceDashboard(bars)` composes the same layout from the bars and the indicators you name: the candles, the volume beneath them and a panel for each `AddPane`, on one bar axis. `Overlay` draws an indicator over the candles, and `WithDates` names the bars by their dates, one label for each bar.
+
+<!-- example: finance-dashboard-chart-types -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Indicators;
+
+double[] open  = [100, 102, 101, 104, 106, 105, 108, 110, 109, 112, 111, 114, 116, 115, 118, 117, 120, 122, 121, 124, 126, 125];
+double[] close = [102, 101, 104, 106, 105, 108, 110, 109, 112, 111, 114, 116, 115, 118, 117, 120, 122, 121, 124, 126, 125, 128];
+double[] high  = [.. open.Zip(close, (o, c) => Math.Max(o, c) + 1.5)];
+double[] low   = [.. open.Zip(close, (o, c) => Math.Min(o, c) - 1.5)];
+double[] volume = [.. Enumerable.Range(0, open.Length).Select(i => 1000.0 + 50 * (i % 5))];
+
+Plt.FinanceDashboard(OhlcvBars.Ohlc(open, high, low, close).WithVolume(volume))
+    .WithTitle("ACME Corp")
+    .Overlay(new BollingerBands(close, 20))
+    .AddPane(new Rsi(close, 14), ax => ax.SetYLabel("RSI"))
+    .Build()
+    .WithSize(1200, 700)
+    .Save("finance_dashboard_short.svg");
+```
+
+The full example, with dates, a second pane and a configured volume panel, is on the [Examples](Examples#1320) page, with its picture.
+
 ### Candlestick
 ```csharp
 using MatPlotLibNet;

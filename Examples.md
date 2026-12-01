@@ -8,6 +8,7 @@ including the fixes that ask nothing new of your code.
 
 | Release | What it brought |
 |---|---|
+| [1.32.0](#1320) | Easier to start with: a project made from a template (`dotnet new install MatPlotLibNet.Templates`), a finance dashboard in one call (`Plt.FinanceDashboard`), a diagnostic that says which reason it is (`ChartDiagnostic.Id`, [every id with its words](https://xkqg.github.io/MatPlotLibNet/cookbook/diagnostics.html)), a `Save` that refuses an extension it cannot write (`MPL0026`), and a compiler that warns at two arrays of different lengths (`MPL0028`) and at a save the program cannot write (`MPL0021`, `MPL0022`). |
 | [1.31.1](#1311) | Several charts on one page, and one chart for several viewers, components and threads: every figure hashes its SVG ids with a salt of its own, as matplotlib does (`RcParamKeys.SvgHashSalt` fixes it); a chart's script, legend, treemap and zoom act on their own chart and plot; one module mounts every pushed chart; live charts share one client and connection; a server keeps a chart while it is viewed; native controls let go of their feed off screen; a shipped colormap cannot be overwritten; `RcParamKeys.SvgFontType` keeps SVG text as text. |
 | [1.31.0](#1310) | The gestures of a native chart chosen by you: a control's `ControllerFactory` takes the built-in gestures as a list you edit (`InteractionController.DefaultModifiers`), a gesture of your own that can take a built-in role, or a controller of your own that keeps the clicked point and the event handler working. |
 | [1.30.0](#1300) | A figure drawn again draws only the axes that changed, every change to a figure reports itself (a value changed in place in an array too), and a live chart over SignalR is sent only the parts that changed (`SubscribeToParts`); the WPF, Avalonia and Uno controls replay every subplot that did not change, a GraphQL publish draws once, a draw writes nothing into the figure, and a voxel chart is drawn at its opacity; a style dresses the figure, a figure shown in the browser is let go of when its handle is disposed, a math label reads its arguments as TeX does, a date axis that runs past the year 9999 is drawn, every public interface can be mocked again, a Gantt chart names its rows, `InvertYAxis` turns an axis round, and an image keeps square cells with no seam in a PNG |
@@ -22,6 +23,140 @@ including the fixes that ask nothing new of your code.
 | [1.21.0](#1210) | Every chart type and every axes setting back from JSON as itself: a treemap's, sunburst's, dendrogram's and clustermap's trees, a Sankey's nodes and links, a polar chart's data, a tree grid's rows, a streaming chart's points, a planar 3-D bar, and an axes' Z axis, 3-D pane colours and tooltip switch. The MCP server lists and accepts all eight chart types it had refused by name. |
 | [1.20.0](#1200) | Fifteen charts in one call each (lollipop, dumbbell, Pareto, slope graph, dot plot, parallel coordinates, Marimekko, ridgeline, Q-Q plot, Kaplan-Meier, bump chart, control chart, stream graph, calendar heatmap, spy plot), a figure that comes back from JSON as the picture it was, NaN as the one missing value, a PNG drawn at the figure's dpi, and horizontal bars, log-axis bars and waterfall totals that draw what they say. |
 | [1.19.0](#1190) | A line named where it ends instead of in the legend, an axis coloured to match its line in one call, and secondary axes that take their tick settings, keep their colours through JSON, answer a legend click and report their own values. |
+
+## 1.32.0
+
+The library is easier to start with. A project starts from a template, a diagnostic says which reason it is (`ChartDiagnostic.Id` holds an id that stays the same
+when the words of a message are improved, and the cookbook's diagnostics page lists every id with its words), a save of a format
+nobody writes is refused, and the compiler warns at the two mistakes that used to fail only when the program ran.
+
+### Added
+
+**Tell one reason from another by its id.** A period axis (one over the frequency) cannot show a range that crosses 0, so it draws
+no ticks, and the library says so:
+
+<!-- example: diagnostic-id -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Diagnostics;
+using MatPlotLibNet.Models;
+
+var ids = new List<string?>();
+void Collect(ChartDiagnostic diagnostic) => ids.Add(diagnostic.Id);
+
+ChartDiagnostics.Emitted += Collect;
+try
+{
+    Plt.Create()
+        .AddSubPlot(1, 1, 1, ax => ax
+            .Plot([-2.0, 0, 2], [1.0, 4, 9])
+            .SetXLim(-2, 2)
+            .WithAddBottomXAxis(period => period.SetXLabel("period").Link(AxisTransform.Reciprocal())))
+        .ToSvg();
+}
+finally
+{
+    ChartDiagnostics.Emitted -= Collect;
+}
+Console.WriteLine(string.Join(", ", ids));
+```
+
+![A line through three points from -2 to 2, with a period axis below it that has its line and its label but no ticks](images/period_axis_across_zero.png)
+
+You should see `MPL0001`: the linked axis draws no ticks, and the rest of the chart is written.
+
+**Draw a finance dashboard in one call.** `Plt.FinanceDashboard` takes the bars and lays out the candles, the volume beneath them and
+a panel for each indicator you add, all on one date axis:
+
+<!-- example: finance-dashboard -->
+```csharp
+using MatPlotLibNet;
+using MatPlotLibNet.Indicators;
+using MatPlotLibNet.Rendering.TickFormatters;
+using MatPlotLibNet.Styling;
+
+const int days = 60;
+double[] open = new double[days], high = new double[days], low = new double[days], close = new double[days], volume = new double[days];
+DateTime[] dates = new DateTime[days];
+double price = 100;
+for (int i = 0; i < days; i++)
+{
+    double change = (i % 7 - 3) * 0.9 + (i % 3 - 1) * 0.6 + (i % 24 < 14 ? 0.7 : -0.9);
+    open[i] = price;
+    price += change;
+    close[i] = price;
+    high[i] = Math.Max(open[i], close[i]) + 1.2 + i % 4 * 0.3;
+    low[i] = Math.Min(open[i], close[i]) - 1.2 - i % 5 * 0.3;
+    volume[i] = 60_000 + i % 9 * 9_000;
+    dates[i] = new DateTime(2026, 1, 5).AddDays(i);
+}
+
+Plt.FinanceDashboard(OhlcvBars.Ohlc(open, high, low, close).WithVolume(volume))
+    .WithTitle("ACME Corp — 60 Day")
+    .WithDates(dates)
+    .Overlay(new BollingerBands(close, 20))
+    .AddPane(new Rsi(close, 14), ax => ax
+        .SetYLabel("RSI")
+        .SetYLim(0, 100)
+        .AxHLine(70, l => l.LineStyle = LineStyle.Dashed)
+        .AxHLine(30, l => l.LineStyle = LineStyle.Dashed))
+    .AddPane(new Macd(close), ax => ax.SetYLabel("MACD"))
+    .ConfigureVolume(ax => ax.SetYTickFormatter(new EngFormatter()))
+    .Build()
+    .WithSize(1200, 1000)
+    .Save("finance_dashboard.svg");
+```
+
+![The candles of sixty days with Bollinger Bands over them, the volume beneath, then an RSI panel and a MACD panel, all on one date axis](images/finance_dashboard.png)
+
+You should see the candles with the bands over them, a bar of volume under each candle, and below those an RSI panel and a MACD
+panel; the four panels share one axis of dates, so a pan or a zoom of the price panel moves all of them, and the bars stand side by
+side with no gap for a weekend.
+
+**Start a project from a template.** Install the templates once, then make a project that restores, builds and draws a chart as it is:
+
+```bash
+dotnet new install MatPlotLibNet.Templates
+dotnet new mpl-console -n MyChart
+cd MyChart
+dotnet run
+```
+
+You should see a project folder named `MyChart`, and after `dotnet run` the files `chart.svg` and `chart.png` beside the program. The other templates
+are `mpl-wpf` (a window with an interactive chart), `mpl-blazor` (a page with a chart) and `mpl-blazor-live` (a page whose chart every open window
+sees move); a project name with hyphens in it works.
+
+**A save the library cannot write is refused, with its id.** `Save` writes SVG and JSON, and PNG and PDF when the program references
+`MatPlotLibNet.Skia`, which it now loads by itself; it no longer writes SVG text under the name of a format it does not know:
+
+<!-- example: save-refuses-jpg -->
+```csharp
+using MatPlotLibNet;
+
+try
+{
+    Plt.Create().Plot([1.0, 2, 3], [2.0, 4, 3]).Save("chart.jpg");
+}
+catch (InvalidOperationException refusal)
+{
+    Console.WriteLine($"{refusal.HelpLink}: {refusal.Message}");
+}
+```
+
+You should see `MPL0026` and a sentence that names `.jpg` and the formats that are written; no file `chart.jpg` is made, and a file of that name
+that was there stays.
+
+**The compiler warns at two arrays that do not pair.** The core package carries an analyzer, so a project that references it gets this with no
+second package. It marks the second array of a call whose two arrays are written with their length, in the words the call is refused in when it
+runs, and it marks a `Save` whose extension the program cannot write:
+
+```text
+Plt.Create().Plot([1.0, 2, 3], [1.0, 2]);          // warning MPL0028: x has 3 values and y has 2; there must be one value of y for each value of x.
+Plt.Create().Plot([1.0, 2], [3.0, 4]).Save("a.png"); // warning MPL0021, while the project does not reference MatPlotLibNet.Skia
+```
+
+You should see each warning in the error list under the line it marks, with a link to the [diagnostics page](https://xkqg.github.io/MatPlotLibNet/cookbook/diagnostics.html);
+an array held in a variable is never judged, so the warning stands only where the call would be refused.
 
 ## 1.31.1
 

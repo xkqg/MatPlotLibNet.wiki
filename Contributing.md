@@ -190,7 +190,8 @@ The repository has five GitHub Actions workflows. Three of them are the ones a c
 | `release.yml` | `push: tags: v*` | Creates a GitHub Release with auto-generated notes |
 
 The other two publish the documentation site (`pages.yml`) and the MCP server to the MCP registry
-(`publish-mcp-registry.yml`).
+(`publish-mcp-registry.yml`): `publish.yml` calls the second as its last job, once every package is pushed, and it waits until
+nuget.org lists the version.
 
 The CI solution filter `MatPlotLibNet.CI.slnf` covers all cross-platform packages, including `MatPlotLibNet.Mcp`. `MatPlotLibNet.Maui` requires Windows runners and is packed by the platform job instead.
 

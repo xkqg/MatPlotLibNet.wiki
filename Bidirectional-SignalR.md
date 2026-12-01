@@ -181,7 +181,9 @@ The outer `WaitToReadAsync` wakes once per batch. The inner `TryRead` drains tha
 ### Hub methods
 
 `ChartHub`, mapped by `app.MapChartHub()`, is what the browser script calls. Each gesture method is one line on the
-server, `_registry.Publish(evt.ChartId, evt)`. A .NET client calls the same methods:
+server, `_registry.Publish(evt.ChartId, evt)`. A client that connects to a server where no hub is mapped is refused with
+`MPL0027`, which names the address and `app.MapChartHub()`; a gesture for a chart no registry holds is said as `MPL0013`, which names
+`FigureRegistry.Register`. A .NET client calls the same methods:
 
 ```csharp
 using MatPlotLibNet.Interaction;

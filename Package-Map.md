@@ -22,6 +22,7 @@ Everything else depends on this package.
 - Constrained layout engine / tight layout
 - Animation frame model (`AnimationBuilder`)
 - Date axis: `AutoDateLocator`, `AutoDateFormatter`
+- A Roslyn analyzer, inside the package: `MPL0028` warns at two arrays that pair and differ in length, `MPL0021` and `MPL0022` at a `Save` to a format the program cannot write (the ids and their words are on the cookbook's Diagnostics page)
 
 ---
 
@@ -116,7 +117,7 @@ Raster and vector export via **SkiaSharp**.
 - `AnimationBuilder.SaveGif` / `ToGif` and `SaveFrames` — an animation as a GIF, or as one PNG per frame
 - A PNG is drawn at the figure's dpi (`WithDpi`, or `SaveOptions.Dpi` for one save): a figure is laid out in pixels at 96 dpi and the PNG has dpi / 96 pixels for each, so 500 × 350 at 192 dpi is 1000 × 700. Each GIF frame follows its own figure's dpi. A PDF page is vector and takes no dpi.
 - `SaveOptions.Title` and `Author` go into the PNG's text chunks and the PDF's document information.
-- `.png` and `.pdf` are registered for `figure.Save(...)` when the package's assembly loads. Registering by hand does the same:
+- `.png` and `.pdf` are registered for `figure.Save(...)` when the package's assembly loads, and `Save` loads it by its name when the program references it, so no setup call comes first. Registering by hand is never needed; it replaces what the package registered for that extension:
 
 ```csharp
 using MatPlotLibNet;
@@ -390,15 +391,36 @@ Geographic map projections and rendering. It ships 13 projections (PlateCarree, 
 
 ---
 
+## MatPlotLibNet.Templates
+
+```bash
+dotnet new install MatPlotLibNet.Templates
+```
+
+Project templates for `dotnet new`. Each one writes a small project that restores, builds and draws a chart as it is, with the
+MatPlotLibNet packages of the same release. The package holds files and no assembly, so there is nothing to reference.
+
+| Template | What it writes |
+|---|---|
+| `dotnet new mpl-console` | A console program that saves `chart.svg` and `chart.png`. The project references `MatPlotLibNet.Skia`, which writes the PNG, and the code never names it |
+| `dotnet new mpl-wpf` | A WPF window with an interactive `MplChartControl` (Windows only) |
+| `dotnet new mpl-blazor` | A Blazor page with an `MplChart` on it, drawn as SVG on the server |
+| `dotnet new mpl-blazor-live` | A Blazor page with a live chart: one chart registered when the application starts, the hub mapped with `app.MapChartHub()` and a point appended every tenth of a second |
+
+The cookbook page [Starting a project](https://xkqg.github.io/MatPlotLibNet/cookbook/starting-a-project.html) walks through them.
+
+---
+
 ## JavaScript Clients
 
-Each of the three packages provides a **TypeScript SignalR client** that connects to `MatPlotLibNet.AspNetCore` and renders the SVG it receives.
+The React, Vue and Angular packages each give a component that connects to `MatPlotLibNet.AspNetCore` and renders the SVG it receives. They share `@matplotlibnet/client`, the framework-free part (the SignalR hub client, the SVG mount and the parts document), which npm installs with them and which a page without a framework can use on its own.
 
 | Package | Install | Framework |
 |---|---|---|
 | `@matplotlibnet/angular` | `npm install @matplotlibnet/angular` | Angular 17+ |
 | `@matplotlibnet/react` | `npm install @matplotlibnet/react` | React 18+ |
 | `@matplotlibnet/vue` | `npm install @matplotlibnet/vue` | Vue 3 |
+| `@matplotlibnet/client` | `npm install @matplotlibnet/client` | none (shared by the three above) |
 
 ```tsx
 // React example

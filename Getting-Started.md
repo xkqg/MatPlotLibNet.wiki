@@ -2,7 +2,16 @@
 
 ## Installation
 
-Pick the packages you need:
+Starting a new project? Install the templates once, then make a project from one of them:
+
+```bash
+dotnet new install MatPlotLibNet.Templates
+dotnet new mpl-console -n MyChart
+```
+
+The other templates are `dotnet new mpl-wpf`, `dotnet new mpl-blazor` and `dotnet new mpl-blazor-live`, and each project builds as it is.
+
+Adding a chart to a project you already have? Pick the packages you need:
 
 | Package | Command |
 |---|---|
@@ -20,6 +29,7 @@ Pick the packages you need:
 | Geographic maps | `dotnet add package MatPlotLibNet.Geo` |
 | Polyglot / Jupyter | `#r "nuget: MatPlotLibNet.Notebooks"` |
 | MCP server (AI agents) | `dnx MatPlotLibNet.Mcp` — see [[MCP Server]] |
+| Project templates | `dotnet new install MatPlotLibNet.Templates` — see [[Package Map]] |
 
 JavaScript (TypeScript and SignalR clients):
 
@@ -70,20 +80,15 @@ string svg  = Plt.Create().Plot(x, y).ToSvg();
 string json = Plt.Create().Plot(x, y).ToJson();
 ```
 
-### Setting up PNG/PDF
+### PNG and PDF
 
-`MatPlotLibNet.Skia` registers `.png` and `.pdf` itself when its assembly loads, which is the first time your code
-touches one of its types (`figure.ToPng()`, `SkiaFonts`, and so on). A program that only calls `Save("chart.png")`
-touches none, so register the Skia transforms once at startup. Without them `Save("chart.png")` and `Save("chart.pdf")`
-throw an `InvalidOperationException` that names the package; they never write SVG text under a raster name:
-
-```csharp
-using MatPlotLibNet;
-using MatPlotLibNet.Transforms;
-
-FigureExtensions.RegisterTransform(".png", new PngTransform());
-FigureExtensions.RegisterTransform(".pdf", new PdfTransform());
-```
+Add `MatPlotLibNet.Skia` to the project and `Save("chart.png")` writes a PNG: the first `.png` or `.pdf` save loads the
+package by its name, and the package registers its exporters as it loads, so nothing has to be set up and none of its
+members has to be called first. Without the package `Save("chart.png")` and `Save("chart.pdf")` throw an
+`InvalidOperationException` that names it (`MPL0021`). A `.gif` is an animation and is saved with `SaveGif` from its
+`AnimationBuilder`; any other extension (`.jpg`, `.webp`, ...) is refused with the list of the formats that are written
+(`MPL0026`). A refused save never writes SVG text under another format's name, and a file that was there stays. Where the call
+writes the extension (`Save("chart.png")`, `Save($"{dir}/chart.gif")`), the compiler already warns with `MPL0021` or `MPL0022`.
 
 ---
 
@@ -224,7 +229,8 @@ var      ci    = df.ConfidenceBand("x", "y", coefs, evalX);
 | Problem | Cause | Fix |
 |---|---|---|
 | SVG renders blank / axes only | Data arrays empty, all-NaN, or X range too narrow | Check your data before plotting; verify `x.Length > 0` |
-| `Save("chart.png")` or `Save("chart.pdf")` throws `InvalidOperationException` ("needs the exporters of MatPlotLibNet.Skia, which is not loaded") | `MatPlotLibNet.Skia` not installed, or no member of it used and its transforms not registered | `dotnet add package MatPlotLibNet.Skia` and register transforms (see above) |
+| `Save("chart.png")` or `Save("chart.pdf")` throws `InvalidOperationException` ("needs the exporters of MatPlotLibNet.Skia, which this program does not reference") | `MatPlotLibNet.Skia` not referenced, or dropped by trimming | `dotnet add package MatPlotLibNet.Skia`; a trimmed program roots it with `<TrimmerRootAssembly Include="MatPlotLibNet.Skia" />` |
+| `Save("chart.jpg")` throws `InvalidOperationException` ("is no format Save writes") | the library writes `.svg`, `.json`, `.png` and `.pdf` | save under one of those extensions, or register a transform for yours with `FigureExtensions.RegisterTransform` |
 | Legend labels missing | Series added without `.Label` | Set `s.Label = "..."` in the configure lambda |
 | Subplots overlap | No spacing configured | Add `.TightLayout()` or `.WithSubPlotSpacing(...)` |
 | `ShowAsync()` hangs | `MatPlotLibNet.Interactive` not installed | `dotnet add package MatPlotLibNet.Interactive` |

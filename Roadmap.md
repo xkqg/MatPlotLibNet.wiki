@@ -132,9 +132,13 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | Rectangles, polygons and arrows | `Rectangle`, `Polygon` and `Arrow` (matplotlib's `FancyArrow`) are shapes in data coordinates, added with `AddPatch`, drawn through the axes' transform, held in the range and the legend, and read back from JSON and the MCP server. See [[Examples]]. |
 | **Done** | Circles, ellipses, wedges and arcs | `Circle`, `Ellipse`, `Wedge` and `Arc` are matplotlib's Bézier curves in data units, so on a log axis a circle bends while a straight edge stays straight. See [[Examples]]. |
 | **Done** | A second axis in other units | `Link` turns the top X axis, a Y axis past the primary or an X axis below the plot (`WithAddBottomXAxis`) into matplotlib's `secondary_xaxis` or `secondary_yaxis`: the primary's range shown through an `AxisTransform`, each tick where the primary has the value it maps back to. See [[Examples]]. |
-| **Later** | A finance dashboard in one call | A ready-made figure of a price chart with its indicators and volume underneath, sharing one time axis, the way `Plt.OpsDashboard()` is for a control room. See [[Chart Types]]. |
-| **Later** | Saying why nothing was drawn | A chart that cannot draw its data says why, by name, instead of drawing an empty axes: a series of nothing but NaN, an indicator given fewer bars than its period, a colour map a series cannot use. |
-| **Later** | A live chart and a slow viewer | What a live chart over SignalR does when one viewer reads its updates slower than they arrive: measured first, then one rule for every viewer, so a slow one never holds up the others. |
+| **Done** | A finance dashboard in one call | `Plt.FinanceDashboard(bars)` lays out the candles, the volume beneath them and a panel for each indicator on one shared time axis, the way `Plt.OpsDashboard()` is for a control room. See [[Examples]]. |
+| **Done** | Saying why nothing was drawn | Every reason the library speaks has an id from `MPL0001` to `MPL0028`, and an indicator short of bars, a verb for the last series with none and a series of nothing but NaN are each said by name. See [[Examples]]. |
+| **Done** | A live chart and a slow viewer | Each viewer is sent in its own turn, so a viewer that stops reading no longer holds up the others: with two viewers and a frame every 20 ms, the one that still read received 200 of 200 frames where it received 7. See [[Bidirectional SignalR]]. |
+| **Done** | A table of what you want to do | The top of the README and the wiki's home page start from 17 things a reader wants to make, each with the package to install, the first line to write and the template that starts it. See [[Home]]. |
+| **Done** | Saying what is not wired | An unmapped hub (`MPL0027`), a PNG asked for without the Skia package (`MPL0021`), an extension no format writes (`MPL0026`) and a gesture for a chart no registry holds (`MPL0013`) are each said by name, with the call that is missing. See [[Getting Started]]. |
+| **Done** | Starter templates | `dotnet new install MatPlotLibNet.Templates` gives `mpl-console`, `mpl-wpf`, `mpl-blazor` and `mpl-blazor-live`, each the shortest project that restores, builds and draws a chart as it is. See [[Getting Started]]. |
+| **Done** | An analyzer for common mistakes | The core package carries a Roslyn analyzer: `MPL0028` marks two arrays that pair and differ in length, and `MPL0021` and `MPL0022` a `Save` to a PNG, PDF or GIF the program cannot write. See [[Examples]]. |
 
 ## What is done
 
@@ -516,7 +520,7 @@ and [[MCP Server]].
 ### Series that refuse input that does not fit when they are built
 
 A series that cannot be drawn from the data it was given is refused when it is built, with an `ArgumentException` in the
-library's wording ("Array lengths must match. Got 3 and 2."; for a grid, which needs one row for each y value and one
+library's wording ("x has 3 values and y has 2; there must be one value of y for each value of x.", with `MPL0028` in its `HelpLink`; two arrays held to a count, such as one edge more than the values, keep "Array lengths must match. Got 2 and 3."; for a grid, which needs one row for each y value and one
 column for each x value, the sizes it has and the sizes the axes give). That covers the 3-D series, wind barbs, the polar
 series, a pseudocolour mesh (one edge more than it has cells), triangle contours and colours, a Sankey link that names a
 node that does not exist, a stream plot, a surface, a wireframe, a stack plot whose layer is shorter or longer than its x
@@ -606,8 +610,10 @@ The core draws SVG and JSON and nothing else, and `Save` picks the export by the
 `MatPlotLibNet.Skia` loaded, the PNG and PDF exports register themselves. Without it, `Save("chart.png")` and
 `Save("chart.pdf")` throw an `InvalidOperationException` that names the package, and `Save("chart.gif")` throws one that
 sends you to an animation's `SaveGif`. The file is never opened, so a file that was there stays, and no SVG text is
-written under a raster name. Any other extension still writes SVG, and an export you register yourself for an extension
-replaces the refusal. See [[Getting Started]].
+written under a raster name. With the package referenced the save loads it by its name, so nothing of it has to be called
+first. Any other extension no format is written in (`.jpg`, `.webp`) is refused too, with `MPL0026`, where it used to write SVG
+text under that name; `.svg`, `.json`, a path without an extension and an export you register yourself for an extension are
+unchanged. See [[Getting Started]].
 
 ### An inset built with the builder that keeps its axes settings
 
@@ -968,32 +974,46 @@ The row had to say how a circle is drawn on a log axis, and the answer is matplo
 
 In 1.30.0 a linked X axis also stands below the plot (`WithAddBottomXAxis`, matplotlib's `secondary_xaxis('bottom')`), stacked under the primary X axis' tick labels and title or at a fraction of the plot's height with `SetLocation`, in the container that stacks the Y axes, and a link set on a primary axis is reported in the figure's diagnostics. `Power` stays defined on 0 and above, where an inverse from value to value cannot know which side of 0 a range lies on. The builders refuse a series on a linked axis and a link on an axis with series; a figure written by hand that gives a linked axis a series draws the link. See [[Examples]].
 
-## What is still to come
-
-A [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or an [Issue](https://github.com/xkqg/MatPlotLibNet/issues) that needs a row is what puts the next one here.
-
 ### A finance dashboard in one call
 
-The library has the parts a trading screen is made of (candlesticks, 59 indicators, volume bars, streaming bars) and a
-control room that composes its panels in one call, but a price chart with its indicators and volume under it is still
-built panel by panel. A ready-made figure of those panels, on one shared time axis and in the order a trader reads them,
-is the finance counterpart of `Plt.OpsDashboard()`.
+`Plt.FinanceDashboard(bars)` is the finance counterpart of `Plt.OpsDashboard()`. The bars come as one value, `OhlcvBars.Ohlc(open, high, low, close).WithVolume(volume)` (`WithVolume` refuses volumes that are not one for each bar), and the builder lays out the candles, the volume beneath them and a panel of its own for each indicator added with `AddPane(indicator, configure)`; `Overlay(indicator)` draws one over the candles, `WithDates(dates)` names the bars, `ConfigureVolume` dresses the volume panel and `Build()` hands back the `FigureBuilder` to size, theme and save. Every panel shares the price panel's bar axis, so a pan or a zoom of one moves all of them, and the dashboard read back from its JSON draws the same picture. `FigureTemplates.FinancialDashboard` is the same layout with one pane named Oscillator, and its volume now stands under its candles: it scaled the volume to the edges of its bars and the price to the slots of its candles, so at 800 pixels wide the first volume bar stood 1.4 pixels left of its candle and the last 1.4 pixels right of it. See [[Examples]].
 
 ### Saying why nothing was drawn
 
-When a chart cannot draw what it was given, it draws an empty axes today, and the reader has to find out why. A series of
-nothing but NaN, an indicator handed fewer bars than its period and a colour map a series cannot take are each a case the
-library can recognise and name, so the message says what to change.
+Every diagnostic carries the id of the reason it is said for (`ChartDiagnostic.Id`, `MPL0001` to `MPL0028`), so a handler of `ChartDiagnostics.Emitted` tells one reason from another without reading the message, and a refusal holds the same id in the `HelpLink` of its exception. The cookbook's Diagnostics page lists every id with the part that says it and its words, and a test holds the page to the library's list of reasons. Three cases that drew an empty plot without a word are now named: an indicator given fewer bars than it needs before every line of it has a value (`MPL0023`), a colour map, normaliser, bar labels or point budget given to an axes whose last series cannot take it (`MPL0024`), and a series none of whose values its axes can place (`MPL0025`). What is drawn does not change. See [[Examples]].
 
 ### A live chart and a slow viewer
 
-A live chart over SignalR sends each viewer only the parts that changed. What happens when one viewer reads those updates
-more slowly than they arrive has not been measured yet. That measurement comes first; then one rule, the same for every
-viewer, decides whether a late viewer gets the newest state instead of every step on the way, so a slow viewer never
-holds up the others.
+The measurement came first. On a real server with two viewers and a frame every 20 ms, a viewer that read nothing more held every publish of the chart: the viewer that still read received 7 of 200 frames while they were published, its median frame arrived 7.6 s late, and 193 publishes waited with 14.4 MiB between them. The rule is one for every viewer: each is sent in its own turn and a publish returns once its picture is handed to every viewer. The reading viewer now receives 200 of 200 frames, half of them within 0.5 ms, no publish waits, less than 1 MiB is held, and the server still draws once per frame. A viewer behind is sent the newest picture when it reads again, not every one it missed. A publish to a viewer whose sends take 5 ms each lasts 61 us instead of 15 448 us. See [[Bidirectional SignalR]].
 
+### A table of what you want to do
+
+The README and this wiki's home page start from a table of 17 tasks (a picture as SVG, PNG, PDF or GIF; a chart in a WPF, Avalonia, MAUI or Uno app; a Blazor page; a live chart; a React, Vue or Angular app; a Verso notebook cell; your browser from a console program; indicators over a data frame; a map; a control room; an AI assistant over MCP). Each names how to install the package and the first line to write, and the tasks that have a template name it beside the task. A test holds the two tables to one list and each first line that is not C# to the README of its package. See [[Home]].
+
+### Saying what is not wired
+
+The wiring mistakes are said by name, with the call that is missing, where a reader saw a SignalR 404 or an empty picture. A connect to a server that answers but maps no chart hub is refused with `MPL0027`, which names the address and `app.MapChartHub()`; a gesture for a chart no registry holds says `FigureRegistry.Register` or `RegisterStreaming` (`MPL0013`); `Save("chart.png")` without `MatPlotLibNet.Skia` says the program does not reference it (`MPL0021`), and with the package referenced the save loads it by its name, so no `RegisterTransform` setup is needed. `Save` refuses an extension no format is written in (`.jpg`, `.webp`, `.bmp`) with `MPL0026`, where it wrote SVG text under that name. See [[Getting Started]].
+
+### Starter templates
+
+The package `MatPlotLibNet.Templates` holds four templates that each write a small project: `mpl-console` (saves `chart.svg` and `chart.png`), `mpl-wpf` (a window with an interactive `MplChartControl`), `mpl-blazor` (a page with an `MplChart`) and `mpl-blazor-live` (a page whose chart every open window sees move: it registers one chart, maps the hub with `app.MapChartHub()` and appends a point every tenth of a second). Each is made into a project, restored from the packages a build packed and built with every warning an error by the suite `MatPlotLibNet.Templates.Tests`, on Linux and on Windows (the WPF one on Windows only), and the console one is run and its PNG read. See [[Getting Started]].
+
+### An analyzer for common mistakes
+
+The analyzer ships inside the core package, so a project that references MatPlotLibNet, directly or through another of its packages, gets its rules without a second package. `MPL0028` warns at the second array of a call such as `Plot([1.0, 2, 3], [1.0, 2])` in the words the call is refused in when it runs; it reads every verb whose arrays pair value by value and judges only a length the call writes, so an array held in a variable is never judged. `MPL0021` and `MPL0022` warn at the path of a `Save` whose extension the call writes and the program cannot write, read from the table of formats the save itself reads. An extension no format claims is left to the save, which refuses it with `MPL0026`. See [[Examples]].
+
+## What is still to come
+
+A [Discussion](https://github.com/xkqg/MatPlotLibNet/discussions) or an [Issue](https://github.com/xkqg/MatPlotLibNet/issues) that needs a row is what puts the next one here. Nothing else is waiting at the moment.
 
 ## What is not on this list
+
+### A second, simpler API
+
+A facade such as `Chart.Line(x, y).Save("out.png")` beside `Plt` was weighed and left out:
+`Plt.Create().Plot(x, y).WithTitle("Sales").Save("sales.png")` is already one chain, the extension of the file chooses the exporter, and one figure
+serves every output and control. A second entry point would be a second way to answer every question, documented and
+tested twice. The short path is made visible instead: the README table and the templates above.
 
 ### A graphics card
 

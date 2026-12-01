@@ -7,7 +7,16 @@ indicators have a streaming form), a **control room** (`Plt.OpsDashboard()`: KPI
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.31.1 is the current release.** It lets several charts share one page, and one chart its viewers, components and threads.
+**1.32.0 is the current release.** It makes the library easier to start with. The table below names, for 17 things you may want to make,
+the package to install, the first line to write and the page that explains it, and `dotnet new install MatPlotLibNet.Templates` gives four projects that draw a chart
+as they are (a console picture, a WPF window, a Blazor page, a live Blazor page). A chart that draws nothing, or is not wired, says why:
+every reason has an id from `MPL0001` to `MPL0028`, an indicator short of bars and a series of nothing but NaN are named, and an unmapped
+hub says `app.MapChartHub()`. `Save` loads `MatPlotLibNet.Skia` by itself and refuses `.jpg` and every extension no format is written in,
+and the compiler warns at two arrays of different lengths and at a save the program cannot write. `Plt.FinanceDashboard(bars)` is a
+price chart, its volume and a panel for each indicator on one time axis. A live chart whose viewer stops reading no longer holds up the
+others: with two viewers and a frame every 20 ms, the viewer that still read received 200 of 200 frames where it received 7, and every new call is shown in code on the [examples page](Examples#1320).
+
+**1.31.1** lets several charts share one page, and one chart its viewers, components and threads.
 Every figure writes SVG ids of its own, hashed as matplotlib hashes them, so two charts never clip each other or share a title,
 and `RcParamKeys.SvgHashSalt` fixes the salt for SVG that is the same on every run. A chart's script wires only its own chart and
 its own plot, one module mounts every pushed chart so its scripts run, components share one chart client and one connection,
@@ -51,7 +60,7 @@ Plt.Create()
 | [[Examples]] | what each release added, in code that compiles |
 | [[Migrating to 1.30.0]] | what 1.30.0 removed, and what takes its place |
 | [[Chart Types]] | all 91 series with code — including the [control room](Chart-Types#control-room) and the [charts in one call](Chart-Types#charts-in-one-call) |
-| [[Package Map]] | which of the 14 NuGet + 3 npm packages you need |
+| [[Package Map]] | which of the 15 NuGet + 4 npm packages you need |
 | [[Styling]] · [[MatplotlibThemes]] | themes, colours, fonts, layout |
 | [[Advanced]] | animation, geo projections, MathText, DI |
 | [[Streaming]] | live data, O(1) ring buffers, indicators |
@@ -68,17 +77,29 @@ Also: [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) ·
 [A replay timeline in WPF](https://xkqg.github.io/MatPlotLibNet/cookbook/wpf-timeline.html) ·
 [API Reference](https://xkqg.github.io/MatPlotLibNet/api/).
 
-## Who it is for
+## What do you want to do?
 
-| You are… | You get… |
-|---|---|
-| **Blazor / ASP.NET Core** | `<MplChart>` and `<MplLiveChart>`, SignalR push, a REST endpoint — wired with standard DI |
-| **WPF / MAUI / Avalonia / Uno** | native controls, no WebView: the WPF, Avalonia and Uno controls draw through SkiaSharp and the MAUI view through Microsoft.Maui.Graphics, and all four pan, zoom and brush-select, by mouse or by finger |
-| **Data scientist** | inline SVG in notebooks, plotting straight from `Microsoft.Data.Analysis.DataFrame` |
-| **Trading / finance** | candlestick, OHLC, 59 indicators, drawing tools, backtest panels, RRG |
-| **Ops / control room** | `Plt.OpsDashboard()` — KPI tiles, state timelines, a service-topology panel, one shared trend window |
-| **Backend / headless** | render SVG, PNG, PDF or GIF server-side with zero UI dependencies |
-| **Angular / React / Vue** | TypeScript clients on the same hub and the same chart definitions |
+| I want to… | Install | First line |
+|---|---|---|
+| [A picture as SVG](https://xkqg.github.io/MatPlotLibNet/cookbook/line-charts.html) | `dotnet add package MatPlotLibNet` | `Plt.Create().Plot(x, y).Save("chart.svg")` |
+| [A picture as PNG, PDF or GIF](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Skia/README.md) | `dotnet add package MatPlotLibNet.Skia` | `Plt.Create().Plot(x, y).Save("chart.png")` |
+| [A chart in a WPF window](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Wpf/README.md) | `dotnet add package MatPlotLibNet.Wpf` | `new MplChartControl { Figure = Plt.Create().Plot(x, y).Build() }` |
+| [A chart in an Avalonia window](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Avalonia/README.md) | `dotnet add package MatPlotLibNet.Avalonia` | `<local:MplChartControl Figure="{Binding MyFigure}" />` |
+| [A chart in a .NET MAUI app](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Maui/README.md) | `dotnet add package MatPlotLibNet.Maui` | `<mpl:MplChartView Figure="{Binding ChartFigure}" />` |
+| [A chart in an Uno Platform app](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Uno/README.md) | `dotnet add package MatPlotLibNet.Uno` | `<local:MplChartElement Figure="{x:Bind MyFigure, Mode=OneWay}" />` |
+| [A chart on a Blazor page](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Blazor/README.md) | `dotnet add package MatPlotLibNet.Blazor` | `<MplChart Figure="@_figure" CssClass="my-chart" />` |
+| [A live chart that every viewer sees](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.AspNetCore/README.md) | `dotnet add package MatPlotLibNet.AspNetCore` | `app.MapChartHub()` |
+| [A chart in a React app](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/matplotlibnet-react/README.md) | `npm install @matplotlibnet/react` | `<MplChart chartUrl="/api/chart.svg" cssClass="my-chart" />` |
+| [A chart in a Vue app](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/matplotlibnet-vue/README.md) | `npm install @matplotlibnet/vue` | `<MplChart chartUrl="/api/chart.svg" cssClass="my-chart" />` |
+| [A chart in an Angular app](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/matplotlibnet-angular/README.md) | `npm install @matplotlibnet/angular` | `<mpl-chart [chartUrl]="'/api/chart.svg'" [cssClass]="'my-chart'"></mpl-chart>` |
+| [A chart in a Verso notebook cell](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Verso/README.md) | Verso's Extensions panel | `#r "nuget: MatPlotLibNet"` |
+| [A chart in your browser, from a console program](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Interactive/README.md) | `dotnet add package MatPlotLibNet.Interactive` | `await figure.ShowAsync()` |
+| [Indicators over the columns of a data frame](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.DataFrame/README.md) | `dotnet add package MatPlotLibNet.DataFrame` | `new Atr(df.Hlc("high", "low", "close")).Compute()` |
+| [A map](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Geo/README.md) | `dotnet add package MatPlotLibNet.Geo` | `ax.Coastlines(GeoProjection.Robinson)` |
+| [A control room of tiles and timelines](https://xkqg.github.io/MatPlotLibNet/cookbook/dashboard.html) | `dotnet add package MatPlotLibNet` | `Plt.OpsDashboard()` |
+| [An AI assistant that draws charts](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Mcp/README.md) | nothing to install, a host runs the tool | `dnx MatPlotLibNet.Mcp` |
+
+A new project starts from a template: `dotnet new install MatPlotLibNet.Templates`, then `dotnet new mpl-console` (a picture as PNG, PDF or GIF), `dotnet new mpl-wpf` (a chart in a WPF window), `dotnet new mpl-blazor` (a chart on a Blazor page), `dotnet new mpl-blazor-live` (a live chart that every viewer sees).
 
 ## What it is not
 
