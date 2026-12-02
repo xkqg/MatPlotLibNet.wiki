@@ -84,7 +84,7 @@ it through the assembly the cell's own value came from. That is also why the pac
 | | |
 |---|---|
 | **Install** | Verso → Extensions panel → `MatPlotLibNet.Verso` |
-| **Target framework** | net8.0 |
+| **Target framework** | net10.0 |
 | **Dependencies** | `Verso.Abstractions` only, pinned exactly |
 | **Draws** | `Figure`, `FigureBuilder`, `MosaicFigureBuilder` |
 | **Answers for** | `text/html` (default) and `image/svg+xml` |

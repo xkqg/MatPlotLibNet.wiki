@@ -302,7 +302,7 @@ a click counts when it lands within ten pixels of an actual point — a click th
 
 - Both derive from `MplChartSurface`, an `SKElement` that draws through SkiaSharp and holds what the two share (the gestures, the handler, the clicked point, the paint); `Figure`, `StreamingFigure` and `IsInteractive` are dependency properties.
 - The control forwards its pointer, wheel and key events to the host, shows the rubber band of a brush and the tooltip of the nearest point, and takes `WithServerInteraction` to send gestures to a server.
-- Targets `net8.0-windows10.0.19041.0` and later.
+- Targets `net10.0-windows10.0.19041.0`.
 
 ### MAUI (`MplChartView`, `MplStreamingChartView`)
 
@@ -315,7 +315,7 @@ a click counts when it lands within ten pixels of an actual point — a click th
 - Both derive from `MplChartSurface`, which inherits `Control`. It renders through `ICustomDrawOperation`, drawing on `ISkiaSharpApiLeaseFeature.Lease().SkCanvas`.
 - `AffectsRender<MplChartControl>(FigureProperty)` invalidates the control automatically when `Figure` changes.
 - The layout update is marshalled to the UI thread with `Dispatcher.UIThread.Post(…)`.
-- Targets `.NET 10` and `.NET 8`. Requires `Avalonia 12.*` with the Skia backend.
+- Targets `.NET 10`. Requires `Avalonia 12.*` with the Skia backend.
 
 ### Uno (`MplChartElement`, `MplStreamingChartElement`)
 

@@ -15,6 +15,7 @@ hub says `app.MapChartHub()`. `Save` loads `MatPlotLibNet.Skia` by itself and re
 and the compiler warns at two arrays of different lengths and at a save the program cannot write. `Plt.FinanceDashboard(bars)` is a
 price chart, its volume and a panel for each indicator on one time axis. A live chart whose viewer stops reading no longer holds up the
 others: with two viewers and a frame every 20 ms, the viewer that still read received 200 of 200 frames where it received 7, and every new call is shown in code on the [examples page](Examples#1320).
+Every package now targets `net10.0` and no longer `net8.0`, so it runs in a .NET 10 or a .NET 11 project: .NET 8 and .NET 9 are out of support, and a project on .NET 8 stays on 1.31.1, the last release that builds for .NET 8.
 
 **1.31.1** lets several charts share one page, and one chart its viewers, components and threads.
 Every figure writes SVG ids of its own, hashed as matplotlib hashes them, so two charts never clip each other or share a title,

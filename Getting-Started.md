@@ -219,7 +219,7 @@ var      ci    = df.ConfidenceBand("x", "y", coefs, evalX);
 
 ## Prerequisites
 
-- **.NET 10 SDK** (or .NET 8 for `MatPlotLibNet` and `MatPlotLibNet.Skia`)
+- **.NET 10 SDK** (the packages target `net10.0` and run in a .NET 10 or a .NET 11 project; a project on .NET 8 stays on 1.31.1, the last release that builds for .NET 8)
 - Visual Studio 2022, VS Code, or JetBrains Rider
 
 ---
