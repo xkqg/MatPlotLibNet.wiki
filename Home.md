@@ -59,6 +59,7 @@ Plt.Create()
 | [[Getting Started]] | install, first chart, output formats, subplots |
 | [[Fluent Cheatsheet]] | one page: `Plt` · `FigureBuilder` · `AxesBuilder` |
 | [[Examples]] | what each release added, in code that compiles |
+| [[Migrating to 1.32.0]] | which version a .NET 8, 10 or 11 project takes, and what to check |
 | [[Migrating to 1.30.0]] | what 1.30.0 removed, and what takes its place |
 | [[Chart Types]] | all 91 series with code — including the [control room](Chart-Types#control-room) and the [charts in one call](Chart-Types#charts-in-one-call) |
 | [[Package Map]] | which of the 16 NuGet + 4 npm packages you need |

@@ -4,6 +4,7 @@
 - [[Getting Started]]
 - [[Fluent Cheatsheet]]
 - [[Examples]] — each release in code
+- [[Migrating to 1.32.0]] — which version your runtime takes, and what to check
 - [[Migrating to 1.30.0]] — what was removed and what takes its place
 - [[Package Map]]
   - [[MatPlotLibNet]] — the core package
