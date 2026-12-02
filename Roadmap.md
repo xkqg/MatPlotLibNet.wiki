@@ -140,6 +140,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | Starter templates | `dotnet new install MatPlotLibNet.Templates` gives `mpl-console`, `mpl-wpf`, `mpl-blazor` and `mpl-blazor-live`, each the shortest project that restores, builds and draws a chart as it is. See [[Getting Started]]. |
 | **Done** | An analyzer for common mistakes | The core package carries a Roslyn analyzer: `MPL0028` marks two arrays that pair and differ in length, and `MPL0021` and `MPL0022` a `Save` to a PNG, PDF or GIF the program cannot write. See [[Examples]]. |
 | **Done** | A live chart with many viewers, measured | `--viewers` serves one chart to 10, 100, 500 or 1,000 viewers that all read, a frame every 20 ms: every viewer received every frame, the server drew once for each publish whatever the number of viewers, and a frame reached half of them in 1.3, 2.7, 8.6 and 17.4 ms. See [Bidirectional SignalR](https://github.com/xkqg/MatPlotLibNet/wiki/Bidirectional-SignalR). |
+| **Done** | One package for a web app | `MatPlotLibNet.Web` depends on the core, `MatPlotLibNet.AspNetCore` and `MatPlotLibNet.Blazor` at one version, so a Blazor or ASP.NET Core project adds one package; the exporter stays out, because it changes how text is drawn. See [Package Map](https://github.com/xkqg/MatPlotLibNet/wiki/Package-Map). |
 
 ## What is done
 
@@ -1006,6 +1007,10 @@ The analyzer ships inside the core package, so a project that references MatPlot
 ### A live chart with many viewers, measured
 
 The slow-viewer measurement showed what one viewer that stops reading costs; this one shows what viewers that all read cost. `--viewers [viewers] [frames] [points]` of the benchmark program serves one chart on Kestrel to that many patching viewers over WebSockets, publishes a frame every 20 ms without awaiting it, and prints what each viewer received and how late, how many times the server drew, and the process time and memory held. The server and the viewers share one process on one machine, so the process time counts both; the number of draws and the latency are the server's part. With a 2,000-point line (26,004 characters a frame) and 100 frames: 10, 100, 500 and 1,000 viewers each received every frame, the server drew 100 times for 100 publishes at every size, and the median frame arrived after 1.3, 2.7, 8.6 and 17.4 ms (the 99th percentile after 5.5, 15.3, 19.6 and 37.3 ms). No publish was left pending. The beat of 20 ms is kept by the timer of the operating system at about 31 ms here, and at 500 and 1,000 viewers the sends make it about 46 and 62 ms: the cost of many viewers is the bytes written to each, not the drawing. What the run does not show is several server machines: a second instance has its own viewers, and a backplane between them is not part of the library.
+
+### One package for a web app
+
+A project that shows charts on the web names three packages: the core, `MatPlotLibNet.AspNetCore` for the SignalR hub and the endpoints, and `MatPlotLibNet.Blazor` for `<MplChart>` and `<MplLiveChart>`. `MatPlotLibNet.Web` is one id that depends on those three, all at the version of the release, and holds no code of its own, so what a project writes does not change and the three still install on their own. The exporter `MatPlotLibNet.Skia` is left out on purpose: once its assembly loads it writes the core's text as outlines instead of `<text>`, so a package that pulled it in would change the SVG of a project that never asked for a PNG. A project that wants a PNG or a PDF adds `MatPlotLibNet.Skia` itself, and the npm packages for React, Vue and Angular stay apart, because a package from nuget.org cannot carry them.
 
 ## What is still to come
 

@@ -411,6 +411,19 @@ The cookbook page [Starting a project](https://xkqg.github.io/MatPlotLibNet/cook
 
 ---
 
+## MatPlotLibNet.Web
+
+```bash
+dotnet add package MatPlotLibNet.Web
+```
+
+A web app in one package. It holds no code of its own: it depends on `MatPlotLibNet`, `MatPlotLibNet.AspNetCore` and
+`MatPlotLibNet.Blazor`, all three at the same version, so a Blazor or ASP.NET Core project names one package instead of three. The
+exporter is not among them: `MatPlotLibNet.Skia` draws the library's text as outlines once it is loaded, so a project that wants a PNG
+or a PDF adds it itself. The npm packages of the front-end frameworks are separate too.
+
+---
+
 ## JavaScript Clients
 
 The React, Vue and Angular packages each give a component that connects to `MatPlotLibNet.AspNetCore` and renders the SVG it receives. They share `@matplotlibnet/client`, the framework-free part (the SignalR hub client, the SVG mount and the parts document), which npm installs with them and which a page without a framework can use on its own.

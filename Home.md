@@ -61,7 +61,7 @@ Plt.Create()
 | [[Examples]] | what each release added, in code that compiles |
 | [[Migrating to 1.30.0]] | what 1.30.0 removed, and what takes its place |
 | [[Chart Types]] | all 91 series with code — including the [control room](Chart-Types#control-room) and the [charts in one call](Chart-Types#charts-in-one-call) |
-| [[Package Map]] | which of the 15 NuGet + 4 npm packages you need |
+| [[Package Map]] | which of the 16 NuGet + 4 npm packages you need |
 | [[Styling]] · [[MatplotlibThemes]] | themes, colours, fonts, layout |
 | [[Advanced]] | animation, geo projections, MathText, DI |
 | [[Streaming]] | live data, O(1) ring buffers, indicators |
