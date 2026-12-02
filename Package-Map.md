@@ -381,6 +381,19 @@ Native WPF chart control via SkiaSharp. `MplChartControl` and `MplStreamingChart
 
 ---
 
+## MatPlotLibNet.WinForms
+
+```bash
+dotnet add package MatPlotLibNet.WinForms
+```
+
+Native Windows Forms chart control via SkiaSharp. `MplChartControl` shows a `Figure` (or the frames of an animation source) and
+`MplStreamingChartControl` a `StreamingFigure`; both derive from `SKControl`, so there is no WebView. Set `IsInteractive` to pan, zoom,
+turn a 3-D chart and brush-select in the units of the data, `WithServerInteraction(send)` to send the gestures to a server, and use
+`WinFormsAnimationTimer` for a tick on the UI thread. Targets `net10.0-windows10.0.19041.0`, so Windows only, like the WPF package.
+
+---
+
 ## MatPlotLibNet.Geo
 
 ```bash

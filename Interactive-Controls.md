@@ -326,7 +326,7 @@ a click counts when it lands within ten pixels of an actual point — a click th
 
 ## See also
 
-- [[Package-Map]] — all 16 NuGet and 4 npm packages at a glance
+- [[Package-Map]] — all 17 NuGet and 4 npm packages at a glance
 - [[Roadmap]] — the releases, and what the library does not do and why
 - [MatPlotLibNet.Avalonia README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Avalonia/README.md)
 - [MatPlotLibNet.Uno README](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Uno/README.md)

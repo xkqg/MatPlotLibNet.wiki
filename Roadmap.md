@@ -141,6 +141,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | An analyzer for common mistakes | The core package carries a Roslyn analyzer: `MPL0028` marks two arrays that pair and differ in length, and `MPL0021` and `MPL0022` a `Save` to a PNG, PDF or GIF the program cannot write. See [[Examples]]. |
 | **Done** | A live chart with many viewers, measured | `--viewers` serves one chart to 10, 100, 500 or 1,000 viewers that all read, a frame every 20 ms: every viewer received every frame, the server drew once for each publish whatever the number of viewers, and a frame reached half of them in 1.3, 2.7, 8.6 and 17.4 ms. See [Bidirectional SignalR](https://github.com/xkqg/MatPlotLibNet/wiki/Bidirectional-SignalR). |
 | **Done** | One package for a web app | `MatPlotLibNet.Web` depends on the core, `MatPlotLibNet.AspNetCore` and `MatPlotLibNet.Blazor` at one version, so a Blazor or ASP.NET Core project adds one package; the exporter stays out, because it changes how text is drawn. See [Package Map](https://github.com/xkqg/MatPlotLibNet/wiki/Package-Map). |
+| **Done** | A Windows Forms control | `MatPlotLibNet.WinForms` gives a Windows Forms form `MplChartControl` and `MplStreamingChartControl` for a stream, drawn natively through SkiaSharp and worked through the same host as the WPF, Avalonia, Uno and MAUI controls. See [Interactive Controls](https://github.com/xkqg/MatPlotLibNet/wiki/Interactive-Controls). |
 
 ## What is done
 
@@ -1011,6 +1012,10 @@ The slow-viewer measurement showed what one viewer that stops reading costs; thi
 ### One package for a web app
 
 A project that shows charts on the web names three packages: the core, `MatPlotLibNet.AspNetCore` for the SignalR hub and the endpoints, and `MatPlotLibNet.Blazor` for `<MplChart>` and `<MplLiveChart>`. `MatPlotLibNet.Web` is one id that depends on those three, all at the version of the release, and holds no code of its own, so what a project writes does not change and the three still install on their own. The exporter `MatPlotLibNet.Skia` is left out on purpose: once its assembly loads it writes the core's text as outlines instead of `<text>`, so a package that pulled it in would change the SVG of a project that never asked for a PNG. A project that wants a PNG or a PDF adds `MatPlotLibNet.Skia` itself, and the npm packages for React, Vue and Angular stay apart, because a package from nuget.org cannot carry them.
+
+### A Windows Forms control
+
+Windows Forms was the one mainstream .NET desktop surface the library had no control for. `MatPlotLibNet.WinForms` adds `MplChartControl` (a `Figure` or the frames of an animation source) and `MplStreamingChartControl` (a `StreamingFigure` bound once), both deriving from SkiaSharp's `SKControl`, so a figure is drawn by the same painter the WPF, Avalonia and Uno controls use and not through a WebView. A control forwards its mouse, wheel and key input to the one `InteractionHost`, so pan, zoom, 3-D rotation and brush selection act in the units of the data once `IsInteractive` is set, and `WithServerInteraction` hands the gestures to a server instead. A frame or a streamed point arrives on another thread and is marshalled to the control's own; one that arrives while the control has no window is dropped, and the streaming control lets go of its figure when its window goes and follows it again when a window comes back. The package targets `net10.0-windows10.0.19041.0`, like the WPF one, and its suite runs in the `windows-heads` job.
 
 ## What is still to come
 
