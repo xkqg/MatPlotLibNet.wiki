@@ -139,6 +139,7 @@ The table gives one line per row. Every row has a section of its own below, unde
 | **Done** | Saying what is not wired | An unmapped hub (`MPL0027`), a PNG asked for without the Skia package (`MPL0021`), an extension no format writes (`MPL0026`) and a gesture for a chart no registry holds (`MPL0013`) are each said by name, with the call that is missing. See [[Getting Started]]. |
 | **Done** | Starter templates | `dotnet new install MatPlotLibNet.Templates` gives `mpl-console`, `mpl-wpf`, `mpl-blazor` and `mpl-blazor-live`, each the shortest project that restores, builds and draws a chart as it is. See [[Getting Started]]. |
 | **Done** | An analyzer for common mistakes | The core package carries a Roslyn analyzer: `MPL0028` marks two arrays that pair and differ in length, and `MPL0021` and `MPL0022` a `Save` to a PNG, PDF or GIF the program cannot write. See [[Examples]]. |
+| **Done** | A live chart with many viewers, measured | `--viewers` serves one chart to 10, 100, 500 or 1,000 viewers that all read, a frame every 20 ms: every viewer received every frame, the server drew once for each publish whatever the number of viewers, and a frame reached half of them in 1.3, 2.7, 8.6 and 17.4 ms. See [Bidirectional SignalR](https://github.com/xkqg/MatPlotLibNet/wiki/Bidirectional-SignalR). |
 
 ## What is done
 
@@ -1001,6 +1002,10 @@ The package `MatPlotLibNet.Templates` holds four templates that each write a sma
 ### An analyzer for common mistakes
 
 The analyzer ships inside the core package, so a project that references MatPlotLibNet, directly or through another of its packages, gets its rules without a second package. `MPL0028` warns at the second array of a call such as `Plot([1.0, 2, 3], [1.0, 2])` in the words the call is refused in when it runs; it reads every verb whose arrays pair value by value and judges only a length the call writes, so an array held in a variable is never judged. `MPL0021` and `MPL0022` warn at the path of a `Save` whose extension the call writes and the program cannot write, read from the table of formats the save itself reads. An extension no format claims is left to the save, which refuses it with `MPL0026`. See [[Examples]].
+
+### A live chart with many viewers, measured
+
+The slow-viewer measurement showed what one viewer that stops reading costs; this one shows what viewers that all read cost. `--viewers [viewers] [frames] [points]` of the benchmark program serves one chart on Kestrel to that many patching viewers over WebSockets, publishes a frame every 20 ms without awaiting it, and prints what each viewer received and how late, how many times the server drew, and the process time and memory held. The server and the viewers share one process on one machine, so the process time counts both; the number of draws and the latency are the server's part. With a 2,000-point line (26,004 characters a frame) and 100 frames: 10, 100, 500 and 1,000 viewers each received every frame, the server drew 100 times for 100 publishes at every size, and the median frame arrived after 1.3, 2.7, 8.6 and 17.4 ms (the 99th percentile after 5.5, 15.3, 19.6 and 37.3 ms). No publish was left pending. The beat of 20 ms is kept by the timer of the operating system at about 31 ms here, and at 500 and 1,000 viewers the sends make it about 46 and 62 ms: the cost of many viewers is the bytes written to each, not the drawing. What the run does not show is several server machines: a second instance has its own viewers, and a backplane between them is not part of the library.
 
 ## What is still to come
 
