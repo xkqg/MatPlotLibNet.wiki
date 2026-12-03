@@ -7,7 +7,7 @@ indicators have a streaming form), a **control room** (`Plt.OpsDashboard()`: KPI
 native controls for Blazor, WPF, MAUI, Avalonia, Uno and ASP.NET Core. The API is fluent and works with dependency
 injection. There is no JavaScript framework, no WebView and no SaaS.
 
-**1.32.0 is the current release.** It makes the library easier to start with. The table below names, for 17 things you may want to make,
+**1.32.0 is the current release.** It makes the library easier to start with. The table below names, for 19 things you may want to make,
 the package to install, the first line to write and the page that explains it, and `dotnet new install MatPlotLibNet.Templates` gives four projects that draw a chart
 as they are (a console picture, a WPF window, a Blazor page, a live Blazor page). A chart that draws nothing, or is not wired, says why:
 every reason has an id from `MPL0001` to `MPL0028`, an indicator short of bars and a series of nothing but NaN are named, and an unmapped
@@ -86,11 +86,13 @@ Also: [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) ·
 | [A picture as SVG](https://xkqg.github.io/MatPlotLibNet/cookbook/line-charts.html) | `dotnet add package MatPlotLibNet` | `Plt.Create().Plot(x, y).Save("chart.svg")` |
 | [A picture as PNG, PDF or GIF](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Skia/README.md) | `dotnet add package MatPlotLibNet.Skia` | `Plt.Create().Plot(x, y).Save("chart.png")` |
 | [A chart in a WPF window](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Wpf/README.md) | `dotnet add package MatPlotLibNet.Wpf` | `new MplChartControl { Figure = Plt.Create().Plot(x, y).Build() }` |
+| [A chart in a Windows Forms window](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.WinForms/README.md) | `dotnet add package MatPlotLibNet.WinForms` | `new MplChartControl { IsInteractive = true }` |
 | [A chart in an Avalonia window](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Avalonia/README.md) | `dotnet add package MatPlotLibNet.Avalonia` | `<local:MplChartControl Figure="{Binding MyFigure}" />` |
 | [A chart in a .NET MAUI app](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Maui/README.md) | `dotnet add package MatPlotLibNet.Maui` | `<mpl:MplChartView Figure="{Binding ChartFigure}" />` |
 | [A chart in an Uno Platform app](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Uno/README.md) | `dotnet add package MatPlotLibNet.Uno` | `<local:MplChartElement Figure="{x:Bind MyFigure, Mode=OneWay}" />` |
 | [A chart on a Blazor page](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Blazor/README.md) | `dotnet add package MatPlotLibNet.Blazor` | `<MplChart Figure="@_figure" CssClass="my-chart" />` |
 | [A live chart that every viewer sees](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.AspNetCore/README.md) | `dotnet add package MatPlotLibNet.AspNetCore` | `app.MapChartHub()` |
+| [A web app in one package](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Web/README.md) | `dotnet add package MatPlotLibNet.Web` | `builder.Services.AddMatPlotLibNetSignalR();` |
 | [A chart in a React app](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/matplotlibnet-react/README.md) | `npm install @matplotlibnet/react` | `<MplChart chartUrl="/api/chart.svg" cssClass="my-chart" />` |
 | [A chart in a Vue app](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/matplotlibnet-vue/README.md) | `npm install @matplotlibnet/vue` | `<MplChart chartUrl="/api/chart.svg" cssClass="my-chart" />` |
 | [A chart in an Angular app](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/matplotlibnet-angular/README.md) | `npm install @matplotlibnet/angular` | `<mpl-chart [chartUrl]="'/api/chart.svg'" [cssClass]="'my-chart'"></mpl-chart>` |
@@ -100,6 +102,8 @@ Also: [Playground](https://xkqg.github.io/MatPlotLibNet/playground/) ·
 | [A map](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Geo/README.md) | `dotnet add package MatPlotLibNet.Geo` | `ax.Coastlines(GeoProjection.Robinson)` |
 | [A control room of tiles and timelines](https://xkqg.github.io/MatPlotLibNet/cookbook/dashboard.html) | `dotnet add package MatPlotLibNet` | `Plt.OpsDashboard()` |
 | [An AI assistant that draws charts](https://github.com/xkqg/MatPlotLibNet/blob/main/Src/MatPlotLibNet.Mcp/README.md) | nothing to install, a host runs the tool | `dnx MatPlotLibNet.Mcp` |
+
+Two packages are new in 1.32.0: `MatPlotLibNet.WinForms` (a chart in a Windows Forms window) and `MatPlotLibNet.Web` (a web app in one package).
 
 A new project starts from a template: `dotnet new install MatPlotLibNet.Templates`, then `dotnet new mpl-console` (a picture as PNG, PDF or GIF), `dotnet new mpl-wpf` (a chart in a WPF window), `dotnet new mpl-blazor` (a chart on a Blazor page), `dotnet new mpl-blazor-live` (a live chart that every viewer sees).
 
