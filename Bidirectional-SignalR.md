@@ -468,7 +468,7 @@ Viewers of one chart share its view through SignalR's group, and the last change
 
 Two runnable samples ship with v1.2.0:
 
-### `Samples/MatPlotLibNet.Samples.AspNetCore`
+### [`Samples/MatPlotLibNet.Samples.AspNetCore`](https://github.com/xkqg/MatPlotLibNet/tree/main/Samples/MatPlotLibNet.Samples.AspNetCore)
 
 A bare ASP.NET Core app with a static HTML page. It builds a 200-point sinusoid figure, calls `.WithServerInteraction("live-1", i => i.All())`, registers the figure and serves `/api/chart/live.svg`. The page loads `@microsoft/signalr` from a CDN. The sample is about 150 lines of code in total and has no Blazor or Razor dependency.
 
@@ -477,7 +477,7 @@ dotnet run --project Samples/MatPlotLibNet.Samples.AspNetCore
 # → http://localhost:5000
 ```
 
-### `Samples/MatPlotLibNet.Samples.Blazor/Components/Pages/Interactive.razor`
+### [`Samples/MatPlotLibNet.Samples.Blazor/Components/Pages/Interactive.razor`](https://github.com/xkqg/MatPlotLibNet/blob/main/Samples/MatPlotLibNet.Samples.Blazor/Components/Pages/Interactive.razor)
 
 The Blazor equivalent, at route `/interactive`. It is one `<MplLiveChart>` on a figure with `.WithServerInteraction(...)` and `EnableViewerCursors()`: the component hands the chart's script the connection its client holds, so the page writes no JavaScript and sets no `window.__mpl_signalr_connection`. Open it in a second window to see the other viewer's pointer. The chart is registered once, when the application starts (the sample's `InteractiveChart`), so every window views the same chart; a page that registered it itself would take it from the window before, and closing either window would end it for the other.
 

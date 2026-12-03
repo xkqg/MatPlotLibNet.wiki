@@ -85,7 +85,7 @@ dotnet run --project Tst/MatPlotLibNet.Fidelity/MatPlotLibNet.Fidelity.Tests.csp
 ```
 
 CI runs the core suite, the package suites above, the wiki suite and the fidelity suite. The Wpf, Uno and Maui heads need Windows
-or a workload, so the `windows-heads` job of `ci.yml` builds them and runs their suites. Run the fidelity suite yourself when you
+or a workload, so the `windows-heads` job of [`ci.yml`](https://github.com/xkqg/MatPlotLibNet/blob/main/.github/workflows/ci.yml) builds them and runs their suites. Run the fidelity suite yourself when you
 change how something is drawn.
 
 Every class has to clear the strict per-class coverage gate of at least 90 % line and 90 % branch coverage. The gate
@@ -160,22 +160,22 @@ Each test states its limits for each style, the worst score the style measures o
 ## Adding a New Series
 
 1. Pick the right base class: `ChartSeries` (generic), `XYSeries` (X/Y data), `OhlcSeries` (financial OHLC), `DatasetSeries` (multi-dataset distribution).
-2. Add the class to `Src/MatPlotLibNet/Models/Series/` in the appropriate family folder. Implement `ISeriesSerializable.ToSeriesDto()` **and** a static `FromSeriesDto(Axes, SeriesDto)` factory on the series itself, following the Information Expert pattern: the series serializes *and* deserializes itself.
-3. Add a renderer in `Src/MatPlotLibNet/Rendering/SeriesRenderers/` — use `Color.WithOpacity(opacity)` for an opacity, `ApplyDownsampling(x, y, maxPoints)` for XY data.
+2. Add the class to [`Src/MatPlotLibNet/Models/Series/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Src/MatPlotLibNet/Models/Series) in the appropriate family folder. Implement `ISeriesSerializable.ToSeriesDto()` **and** a static `FromSeriesDto(Axes, SeriesDto)` factory on the series itself, following the Information Expert pattern: the series serializes *and* deserializes itself.
+3. Add a renderer in [`Src/MatPlotLibNet/Rendering/SeriesRenderers/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Src/MatPlotLibNet/Rendering/SeriesRenderers) — use `Color.WithOpacity(opacity)` for an opacity, `ApplyDownsampling(x, y, maxPoints)` for XY data.
 4. Say what the kind is to matplotlib once, in its `Artist` override (the call its colour is asked with, its z-order and the look that colours it), and hand a renderer values, not rules: a caller's line width and dash are held as one `GivenStroke` with the kind's `LineWidthRule`, a bar-like patch implements `IEdgedPatch` for its edge, and a theme's numbers are read from its looks. A renderer asks the owner of a rule and never works the rule out again (the repository's CONTRIBUTING.md, "One owner per rule, and a difference is a value").
 5. Add the verb of the axes (`Axes<Family>Verbs`) and, beside it, the verb of the builder: an `extension(AxesBuilder axes)` member of `AxesBuilder<Family>Verbs` in the same family folder, which adds the series through the axes verb and hands it to the caller's callback (`axes.Configured(...)`). `AxesBuilder` itself takes no new method.
-6. Add tests in `Tst/MatPlotLibNet/`.
+6. Add tests in [`Tst/MatPlotLibNet/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Tst/MatPlotLibNet).
 7. Register the discriminator in `SeriesRegistry.RegisterDefaults()` with one `Register("discriminator", MySeries.FromSeriesDto)` line; this gives the series JSON round-trip support. The registry is the only other file a new series kind touches for serialization, so there is no central switch that grows with every series.
 
 ## Adding a New Indicator
 
 1. Pick the right base class: `CandleIndicator<T>` (needs OHLCV), `PriceIndicator<T>` (needs single price array), or `Indicator<T>` (other).
-2. Add the class to `Src/MatPlotLibNet/Indicators/`.
+2. Add the class to [`Src/MatPlotLibNet/Indicators/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Src/MatPlotLibNet/Indicators).
 3. Implement `Compute()` — use base helpers: `ComputeTrueRange()`, `ComputeTypicalPrice()`, `ComputeDonchianMid(period)`.
 4. Implement `Apply(axes)` — draw through the base: `PlotLine(axes, values)` for a line, `PlotBand(axes, result, alpha)` for a band, `Positions(count)` for anything else (a histogram, an area, dots). The base puts each value at the bar it is worked out at, the last at the last bar, so an indicator never types a warm-up; one that holds its own input instead of deriving from `CandleIndicator<T>` or `PriceIndicator<T>` says how many bars it was given (`BarsIn`). An indicator whose values live in a fixed range (an RSI's 0 to 100) states it once as a `PaneRange` (its static `Pane`) and pins its pane with `Pane.Pin(axes)`; its streaming form reads the same `Pane`. `IndicatorContractTests` holds every indicator to both.
 5. Say the defaults, the label and the checks once. Every default of a parameter is a `public const Default<Parameter>` on the class (`Rsi.DefaultPeriod`); an `internal static IndicatorSpec Spec(...)` checks the parameters (`ThrowIfBelow` and its kin) and returns the label, the labels of the lines and the first value. The constructor takes its `Label` from it, and a streaming form passes it to its base, which makes and labels its output lines and reads its warm-up from it. `IndicatorSurfaceContractTests` holds every way to reach the indicator to both.
-6. Add the verb of the builder to the indicator class that matches what the indicator draws (`AxesBuilderIndicatorVerbs` for an overlay on the prices, `AxesBuilderOscillatorVerbs`, `AxesBuilderVolumeIndicatorVerbs`, `AxesBuilderVolatilityIndicatorVerbs`, in `Src/MatPlotLibNet/Indicators/`), ending in `ApplyIndicator`, which places the indicator through the axes and centres it on the bar slots of a candlestick or bar panel.
-7. Add tests in `Tst/MatPlotLibNet/Indicators/`.
+6. Add the verb of the builder to the indicator class that matches what the indicator draws (`AxesBuilderIndicatorVerbs` for an overlay on the prices, `AxesBuilderOscillatorVerbs`, `AxesBuilderVolumeIndicatorVerbs`, `AxesBuilderVolatilityIndicatorVerbs`, in [`Src/MatPlotLibNet/Indicators/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Src/MatPlotLibNet/Indicators)), ending in `ApplyIndicator`, which places the indicator through the axes and centres it on the bar slots of a candlestick or bar panel.
+7. Add tests in [`Tst/MatPlotLibNet/Indicators/`](https://github.com/xkqg/MatPlotLibNet/tree/main/Tst/MatPlotLibNet/Indicators).
 
 ---
 
@@ -185,17 +185,17 @@ The repository has five GitHub Actions workflows. Three of them are the ones a c
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `ci.yml` | Every push / PR | Restore, build, and run all test suites via `dotnet run` |
-| `publish.yml` | `release: [published]` | Packs every package in `MatPlotLibNet.CI.slnf` and pushes them to NuGet. The package count is whatever the filter carries; a test checks that every packable project is published by some workflow |
-| `release.yml` | `push: tags: v*` | Creates a GitHub Release with auto-generated notes |
+| [`ci.yml`](https://github.com/xkqg/MatPlotLibNet/blob/main/.github/workflows/ci.yml) | Every push / PR | Restore, build, and run all test suites via `dotnet run` |
+| [`publish.yml`](https://github.com/xkqg/MatPlotLibNet/blob/main/.github/workflows/publish.yml) | `release: [published]` | Packs every package in [`MatPlotLibNet.CI.slnf`](https://github.com/xkqg/MatPlotLibNet/blob/main/MatPlotLibNet.CI.slnf) and pushes them to NuGet. The package count is whatever the filter carries; a test checks that every packable project is published by some workflow |
+| [`release.yml`](https://github.com/xkqg/MatPlotLibNet/blob/main/.github/workflows/release.yml) | `push: tags: v*` | Creates a GitHub Release with auto-generated notes |
 
-The other two publish the documentation site (`pages.yml`) and the MCP server to the MCP registry
-(`publish-mcp-registry.yml`): `publish.yml` calls the second as its last job, once every package is pushed, and it waits until
+The other two publish the documentation site ([`pages.yml`](https://github.com/xkqg/MatPlotLibNet/blob/main/.github/workflows/pages.yml)) and the MCP server to the MCP registry
+([`publish-mcp-registry.yml`](https://github.com/xkqg/MatPlotLibNet/blob/main/.github/workflows/publish-mcp-registry.yml)): [`publish.yml`](https://github.com/xkqg/MatPlotLibNet/blob/main/.github/workflows/publish.yml) calls the second as its last job, once every package is pushed, and it waits until
 nuget.org lists the version.
 
-The CI solution filter `MatPlotLibNet.CI.slnf` covers all cross-platform packages, including `MatPlotLibNet.Mcp`. `MatPlotLibNet.Maui` requires Windows runners and is packed by the platform job instead.
+The CI solution filter [`MatPlotLibNet.CI.slnf`](https://github.com/xkqg/MatPlotLibNet/blob/main/MatPlotLibNet.CI.slnf) covers all cross-platform packages, including `MatPlotLibNet.Mcp`. `MatPlotLibNet.Maui` requires Windows runners and is packed by the platform job instead.
 
-**Adding a new package:** you must add both the `Src/` and `Tst/` `.csproj` paths to `MatPlotLibNet.CI.slnf`, and add the test runner line to `publish.yml`, otherwise the package will never be packed or published.
+**Adding a new package:** you must add both the `Src/` and `Tst/` `.csproj` paths to [`MatPlotLibNet.CI.slnf`](https://github.com/xkqg/MatPlotLibNet/blob/main/MatPlotLibNet.CI.slnf), and add the test runner line to [`publish.yml`](https://github.com/xkqg/MatPlotLibNet/blob/main/.github/workflows/publish.yml), otherwise the package will never be packed or published.
 
 ---
 
